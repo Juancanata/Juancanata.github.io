@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renombrar fotos de cajas</title>
+<style>
+:root{--fg:#1d1d1f;--muted:#666;--line:#d6d6d6;--card:#fff;--bg:#f5f6f8;--pri:#1a5fa5;--warn:#9a5b00;--warnbg:#fff4e5;--bad:#b3261e;--badbg:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--fg);font-size:15px}
+header{padding:14px 16px 4px;max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px}
+main{max-width:900px;margin:0 auto;padding:8px 16px 100px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--fg)}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.btn{display:inline-block;font:inherit;font-size:15px;padding:9px 14px;border:1px solid var(--pri);border-radius:7px;background:#fff;color:var(--pri);cursor:pointer;text-align:center}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.sm{padding:6px 10px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.ph{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:200px 1fr;gap:12px}
+.ph.bad{border-color:var(--bad)}
+.ph img{width:100%;height:170px;object-fit:contain;background:#222;border-radius:6px;cursor:zoom-in;display:block}
+.flds{display:grid;grid-template-columns:80px 1fr 1fr;gap:0 8px}
+.name{font-family:Consolas,monospace;font-size:14px;font-weight:bold;word-break:break-all;margin-top:8px}
+.msg{font-size:12px;color:var(--warn);margin-top:4px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:center}
+.bar .btn{flex:1;max-width:280px}
+.hide{display:none!important}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px;z-index:9}
+.ov .box{background:var(--card);border-radius:12px;max-width:900px;width:100%;max-height:94vh;overflow:auto;padding:14px}
+.ov ul{padding-left:20px;margin:8px 0}.ov li{margin:6px 0;font-size:14px}
+@media (max-width:640px){.ph{grid-template-columns:1fr}.ph img{height:200px}.g3{grid-template-columns:1fr 1fr}.flds{grid-template-columns:70px 1fr 1fr}}
+@media (prefers-color-scheme:dark){:root{--fg:#eee;--muted:#aaa;--line:#444;--card:#1f1f22;--bg:#141416;--warnbg:#3a2a10;--warn:#f0b25a;--badbg:#3a1614;--bad:#f28b82}input{background:#2a2a2e;color:var(--fg)}.btn{background:transparent}.bar{background:#1f1f22}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16536b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</head>
+<body>
+<header>
+<h1>Renombrar fotos de cajas</h1>
+<div class="sub">Sube las fotos de las cajas ya recortadas, revisa N° de caja, desde y hasta, y descarga cada foto con su nombre para subirla al SharePoint. Funciona sin internet.</div>
+</header>
+<main>
+<section class="card">
+<h2>Datos iniciales</h2>
+<div class="g3">
+<div><label>Sondaje</label><input id="hole" value="MW24-177"></div>
+<div><label>N° de la primera caja</label><input id="box0" inputmode="numeric" placeholder="ej. 1"></div>
+<div><label>Desde de la primera caja (m)</label><input id="d0" inputmode="decimal" placeholder="ej. 0.00"></div>
+</div>
+<div class="btns"><label class="btn pri">Subir fotos<input type="file" id="fIn" accept="image/*" multiple style="display:none"></label><button class="btn" id="bClr">Quitar todas</button></div>
+<div class="hint">Las fotos se ordenan por la hora en que se tomaron. El N° de caja y el Desde se llenan solos (caja anterior + 1 y Hasta anterior); solo escribe el Hasta. Todo se puede corregir en cada foto.</div>
+<div class="note">Ejemplo de nombre: <b>Caja 01_(00.00 m - 03.70 m)_MW24-177.jpg</b></div>
+<div id="st" class="note"></div>
+</section>
+<div id="list"></div>
+</main>
+<div class="bar hide" id="bar"><button class="btn pri hide" id="bShare">Compartir todas</button><button class="btn pri hide" id="bDir">Guardar en carpeta</button><button class="btn" id="bAll">Descargar todas</button></div>
+<div class="ov hide" id="zoom"><div class="box"><img id="zImg" alt="" style="width:100%;max-height:78vh;object-fit:contain;background:#222;border-radius:6px"><div class="btns"><button class="btn pri" id="zNo">Cerrar</button></div></div></div>
+<div class="ov hide" id="rev"><div class="box"><h2>Revisa antes de continuar</h2><ul id="revList"></ul>
+<div class="btns"><button class="btn" id="revBack">Volver a corregir</button><button class="btn pri" id="revGo">Continuar igual</button></div></div></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const pad=(n,k)=>String(n).padStart(k||2,'0');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f2=v=>v==null||isNaN(v)?'':(+v).toFixed(2);
+const m2=v=>{const t=(+v).toFixed(2);return t.length<5?t.padStart(5,'0'):t;}; // 0.00 -> 00.00, 3.7 -> 03.70
+const num=v=>{v=String(v).trim().replace(',','.');return v===''?null:(isNaN(parseFloat(v))?null:parseFloat(v));};
+
+/* ajustes guardados */
+const LS='renombrarCajas_v2';
+try{const s=JSON.parse(localStorage.getItem(LS)||'{}');if(s.hole)$('hole').value=s.hole;}catch(e){}
+function saveSet(){try{localStorage.setItem(LS,JSON.stringify({hole:$('hole').value}));}catch(e){}}
+
+/* fecha de toma (EXIF) para ordenar */
+async function exifDate(file){try{const b=new DataView(await file.slice(0,262144).arrayBuffer());if(b.getUint16(0)!==0xFFD8)return null;let p=2;
+  while(p<b.byteLength-4){const mk=b.getUint16(p),len=b.getUint16(p+2);if(mk===0xFFE1&&b.getUint32(p+4)===0x45786966){const t=p+10,le=b.getUint16(t)===0x4949;
+      const u16=o=>b.getUint16(t+o,le),u32=o=>b.getUint32(t+o,le);
+      const ifd=(o,tag)=>{const n=u16(o);for(let i=0;i<n;i++){const e=o+2+i*12;if(u16(e)===tag)return e;}return null;};
+      let e=ifd(u32(4),0x8769),dt=null;if(e!==null){const d=ifd(u32(e+8),0x9003);if(d!==null)dt=u32(d+8);}
+      if(dt===null){const d=ifd(u32(4),0x0132);if(d!==null)dt=u32(d+8);}
+      if(dt===null)return null;let s='';for(let i=0;i<19;i++)s+=String.fromCharCode(b.getUint8(t+dt+i));
+      const m=s.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime():null;}
+    if((mk&0xFF00)!==0xFF00)break;p+=2+len;}}catch(e){}return null;}
+async function thumb(file){try{const u=URL.createObjectURL(file),im=new Image();im.src=u;await im.decode();const s=500/Math.max(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');
+  c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  return await new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b)),'image/jpeg',0.8));}catch(e){return '';}}
+
+/* fotos y valores */
+let photos=[],uid=0;
+function calc(){let pBox=null,pH=null,pHole=null;
+  photos.forEach((p,k)=>{const m=p.man;p.msg=[];
+    p.box=m.box??(pBox!==null?pBox+1:num($('box0').value));
+    p.D=m.D??(pH!==null?pH:num($('d0').value));
+    p.H=m.H??null;
+    p.hole=(m.hole&&m.hole.trim())||pHole||$('hole').value.trim();
+    if(p.D!=null&&p.H!=null&&p.H<=p.D)p.msg.push('El Hasta debe ser mayor que el Desde.');
+    if(p.D!=null&&p.H!=null&&p.H-p.D>6)p.msg.push('La caja tendría '+f2(p.H-p.D)+' m: revisa el Hasta.');
+    pBox=p.box;pH=p.H;pHole=p.hole;});}
+const ok=p=>p.box!=null&&p.D!=null&&p.H!=null&&p.H>p.D&&p.hole;
+function ext(f){const m=f.name.match(/\.[a-z0-9]+$/i);return m&&!/heic|heif/i.test(m[0])?m[0].toLowerCase().replace('.jpeg','.jpg'):'.jpg';}
+function nameOf(p){return 'Caja '+pad(p.box)+'_('+m2(p.D)+' m - '+m2(p.H)+' m)_'+p.hole+ext(p.file);}
+
+function render(){calc();$('bar').classList.toggle('hide',!photos.length);
+  $('list').innerHTML=photos.map((p,k)=>`<div class="ph${ok(p)?'':' bad'}" data-k="${k}">
+    <div><img src="${p.th||''}" alt="foto" data-zoom="${k}"><div class="top"><span>${esc(p.time)}</span><span><button class="btn sm" data-up="${k}" title="Subir">↑</button> <button class="btn sm" data-down="${k}" title="Bajar">↓</button> <button class="btn sm" data-del="${k}">Quitar</button></span></div></div>
+    <div><div class="flds">
+      <div><label>N° caja</label><input data-f="box" inputmode="numeric" value="${p.box??''}"></div>
+      <div><label>Desde (m)</label><input data-f="D" inputmode="decimal" value="${f2(p.D)}"></div>
+      <div><label>Hasta (m)</label><input data-f="H" inputmode="decimal" value="${f2(p.H)}" placeholder="escribe"></div></div>
+      <label>Sondaje</label><input data-f="hole" value="${esc(p.hole)}">
+      <div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div>${p.msg.map(x=>'<div class="msg">⚠ '+esc(x)+'</div>').join('')}
+      <div class="btns">${ok(p)?`${canShare()?`<button class="btn pri sm" data-share="${k}">Compartir</button>`:''}<button class="btn sm${canShare()?'':' pri'}" data-dl="${k}">Descargar</button>`:''}</div></div></div>`).join('');}
+
+$('list').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const k=+e.target.closest('.ph').dataset.k,p=photos[k];
+  if(f==='hole')p.man.hole=e.target.value.trim()||null;else p.man[f]=f==='box'?(num(e.target.value)===null?null:Math.round(num(e.target.value))):num(e.target.value);
+  render();});
+$('list').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.f)return;e.preventDefault();const k=+e.target.closest('.ph').dataset.k;e.target.blur();
+  setTimeout(()=>{const n=document.querySelectorAll('[data-f="H"]')[k+1];if(n)n.focus();},0);});
+$('list').addEventListener('click',e=>{const d=e.target.dataset;
+  if(d.zoom!==undefined){const u=URL.createObjectURL(photos[+d.zoom].file);$('zImg').src=u;$('zImg').dataset.u=u;$('zoom').classList.remove('hide');}
+  else if(d.up!==undefined){const k=+d.up;if(k>0){[photos[k-1],photos[k]]=[photos[k],photos[k-1]];render();}}
+  else if(d.down!==undefined){const k=+d.down;if(k<photos.length-1){[photos[k+1],photos[k]]=[photos[k],photos[k+1]];render();}}
+  else if(d.del!==undefined){photos.splice(+d.del,1);render();}
+  else if(d.dl!==undefined)descargar(photos[+d.dl]);
+  else if(d.share!==undefined)compartir([photos[+d.share]]);});
+$('zNo').addEventListener('click',()=>{$('zoom').classList.add('hide');URL.revokeObjectURL($('zImg').dataset.u||'');$('zImg').src='';});
+$('zoom').addEventListener('click',e=>{if(e.target.id==='zoom')$('zNo').click();});
+['hole','box0','d0'].forEach(id=>$(id).addEventListener('input',()=>{saveSet();render();}));
+$('bClr').addEventListener('click',()=>{if(photos.length&&!confirm('¿Quitar todas las fotos?'))return;photos=[];render();$('st').textContent='';});
+
+$('fIn').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;$('st').textContent='Cargando '+fs.length+' fotos…';
+  const nw=[];for(const f of fs){const d=await exifDate(f);nw.push({id:++uid,file:f,t:d??f.lastModified,exif:d!=null,th:'',man:{}});}
+  nw.sort((a,b)=>a.t-b.t||a.file.name.localeCompare(b.file.name,undefined,{numeric:true}));
+  nw.forEach(p=>{const d=new Date(p.t);p.time=pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());});
+  photos=photos.concat(nw);render();
+  for(const p of nw){p.th=await thumb(p.file);}render();
+  $('st').textContent=photos.length+' fotos. Escribe el Hasta de cada caja (Enter pasa a la siguiente).';
+  const f=document.querySelector('[data-f="H"]:placeholder-shown');if(f)f.focus();});
+
+/* guardar */
+function fileOf(p){return new File([p.file],nameOf(p),{type:p.file.type||'image/jpeg'});}
+function canShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]}));}catch(e){return false;}}
+const canDir=typeof window.showDirectoryPicker==='function';
+$('bShare').classList.toggle('hide',!canShare());$('bDir').classList.toggle('hide',!canDir||canShare());
+function descargar(p){const a=document.createElement('a');a.href=URL.createObjectURL(p.file);a.download=nameOf(p);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+async function compartir(list){try{await navigator.share({files:list.map(fileOf)});$('st').textContent=list.length+' foto(s) compartida(s).';}
+  catch(e){if(e.name!=='AbortError')alert('No se pudo compartir: '+e.message+'. Usa "Descargar".');}}
+async function todasDescargar(list){for(let i=0;i<list.length;i++){descargar(list[i]);$('st').textContent='Descargando '+(i+1)+' de '+list.length;await new Promise(r=>setTimeout(r,700));}
+  $('st').textContent=list.length+' fotos descargadas.';}
+async function guardarCarpeta(list){let dir;try{dir=await window.showDirectoryPicker({mode:'readwrite'});}catch(e){return;}
+  try{let n=0;for(const p of list){const fh=await dir.getFileHandle(nameOf(p),{create:true}),w=await fh.createWritable();await w.write(p.file);await w.close();n++;$('st').textContent='Guardando… '+n+' de '+list.length;}
+    $('st').textContent=list.length+' fotos guardadas en "'+dir.name+'".';}catch(e){alert('No se pudo guardar: '+e.message);}}
+function revisar(){calc();const W=[],seen={};
+  photos.forEach((p,k)=>{const n='Foto '+(k+1);if(!ok(p))W.push(n+': faltan datos o el Hasta no es mayor que el Desde (no se incluirá).');
+    if(k>0){const q=photos[k-1];if(q.box!=null&&p.box!=null&&p.box!==q.box+1&&p.hole===q.hole)W.push(n+': la caja '+p.box+' no sigue a la '+q.box+'.');
+      if(q.H!=null&&p.D!=null&&Math.abs(q.H-p.D)>0.005&&p.hole===q.hole)W.push(n+': el Desde ('+f2(p.D)+') no es igual al Hasta anterior ('+f2(q.H)+').');}
+    if(ok(p)){const nm=nameOf(p);if(seen[nm])W.push(n+': el nombre se repite con la foto '+seen[nm]+'.');seen[nm]=k+1;}});
+  return W;}
+let pend=null;
+function conRevision(fn){const list=photos.filter(ok);if(!list.length){alert('No hay fotos con datos completos.');return;}const w=revisar();
+  if(!w.length){fn(list);return;}pend=()=>fn(list);$('revList').innerHTML=w.map(x=>'<li>'+esc(x)+'</li>').join('');$('rev').classList.remove('hide');}
+$('bShare').addEventListener('click',()=>conRevision(compartir));
+$('bDir').addEventListener('click',()=>conRevision(guardarCarpeta));
+$('bAll').addEventListener('click',()=>conRevision(todasDescargar));
+$('revBack').addEventListener('click',()=>$('rev').classList.add('hide'));
+$('revGo').addEventListener('click',()=>{$('rev').classList.add('hide');if(pend)pend();});
+render();
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>

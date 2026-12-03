@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nivel de agua tras soplado</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d1d1f;--muted:#666;--line:#d5d8dd;--accent:#185FA5;--accbg:#e6f1fb;--danger:#c62828;--warn:#9a5b00;--warnbg:#fff4e5;--ok:#2e7d32;--okbg:#e8f5e9}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1e;--fg:#eee;--muted:#aaa;--line:#3a3a3a;--accent:#85B7EB;--accbg:#18324a;--danger:#ef7a7a;--warn:#f2b45a;--warnbg:#3a2c14;--ok:#8fd19e;--okbg:#1d3324}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 Arial,sans-serif}
+header{max-width:1440px;margin:0 auto;padding:16px 16px 4px}
+h1{font-size:20px;margin:0}
+header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1440px;margin:0 auto;padding:12px 16px 24px;display:grid;grid-template-columns:360px minmax(380px,1fr) 380px;grid-template-areas:"form draw res" "form draw chart" "lect lect lect";gap:0 16px;align-items:start}
+.s-form{grid-area:form}.s-draw{grid-area:draw}.s-res{grid-area:res}.s-chart{grid-area:chart}.s-lect{grid-area:lect}
+@media (max-width:1100px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"form" "res" "lect" "chart" "draw"}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px}
+details.grp{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+details.grp:first-child{border-top:none;margin-top:0;padding-top:0}
+details.grp summary{font-size:14px;font-weight:bold;cursor:pointer;padding:4px 0 8px;list-style:none}
+details.grp summary::before{content:"\25B8  ";color:var(--muted)}
+details.grp[open] summary::before{content:"\25BE  "}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.fm label{font-size:12px;color:var(--muted);display:block;margin-bottom:2px}
+input[type=number],input[type=text],input[type=time],select{width:100%;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.full{grid-column:1/3}
+.err{font-size:12px;color:var(--danger)}
+.hint{font-size:11px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:normal}
+.tbl-res td{color:var(--muted)}.tbl-res td:last-child{text-align:right;color:var(--fg);font-weight:bold}
+.tbl-lec input{font-size:14px;padding:5px 6px}
+.tbl-lec td.n{color:var(--muted);width:32px}
+.tbl-lec tr.next td{background:var(--accbg)}
+.tbl-prog input{font-size:14px;padding:4px 6px}
+.estado{font-size:17px;font-weight:bold;padding:10px;border-radius:8px;margin-bottom:8px}
+.estado.ok{background:var(--okbg);color:var(--ok)}.estado.no{background:var(--warnbg);color:var(--warn)}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;font-size:13px;padding:8px;border:1px solid var(--accent);border-radius:6px;background:var(--card);color:var(--accent);cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--accent);color:var(--card)}
+.btn.sm{flex:0;padding:5px 10px}
+svg{width:100%;height:auto;display:block}
+#v{max-width:680px;margin:0 auto}
+.ts{font:12px Arial,sans-serif;fill:var(--muted)}
+.scroll{overflow-x:auto}
+.tabs{max-width:1440px;margin:0 auto;padding:8px 16px 0;display:flex;gap:8px}
+.tabs button{font-size:14px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}
+.tabs button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+body.tab-mon .only-cal,body.tab-cal .only-mon,body.tab-proc .not-proc,body:not(.tab-proc) .only-proc{display:none!important}
+body.tab-proc .bar,body.tab-log .bar{display:none!important}
+body.tab-log .not-proc{display:none!important}body:not(.tab-log) .only-log{display:none!important}
+body.tab-log main{grid-template-columns:minmax(0,1fr);grid-template-areas:"logt"}
+.s-log{grid-area:logt;max-width:1150px;width:100%;min-width:0;margin:0 auto}@media (max-width:700px){.zon td:first-child{white-space:normal}}
+.tbl-log td.d{font-size:12px;color:var(--muted);min-width:160px}.tbl-log input[type=number]{min-width:62px}
+.tbl-log input[type=checkbox]{width:18px;height:18px}.tbl-log td.c{text-align:center}
+.zon td{vertical-align:top}.zon td:first-child{white-space:nowrap;font-weight:bold;width:1%}
+.lg{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
+.s-proc{grid-area:proc;max-width:920px;width:100%;margin:0 auto}
+.s-proc h3{font-size:16px;margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.s-proc h3:first-of-type{border-top:none}
+.s-proc p,.s-proc li{font-size:14px;line-height:1.5}
+.s-proc ol,.s-proc ul{padding-left:20px;margin:6px 0}
+.s-proc .tag{display:inline-block;font-size:12px;color:var(--muted);margin-right:8px}
+.s-proc a{color:var(--accent)}
+.toc{columns:2;font-size:13px}.toc a{display:block;padding:2px 0}
+.pipe{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:end}
+.pipe .pt{grid-column:1/4}
+.pipe label{font-size:11px;color:var(--muted);display:block}.pipe input,.pipe select{font-size:14px;padding:5px 6px}
+.pipe .pe{grid-column:1/-1}
+.tbl-log input,.tbl-log select{font-size:13px;padding:4px 5px;width:100%}.tbl-log td{padding:3px 2px}.tbl-log thead th{position:sticky;top:0;background:var(--card)}.tbl-log th{font-size:11px}
+.chk li{margin:4px 0;font-size:13px}
+.tbl-lpm th{text-align:left}.tbl-lpm td{text-align:left!important;font-weight:normal!important;color:var(--fg)!important}
+@media print{body{background:#fff;color:#000}.tabs,.bar,.btns,.pipe button,#bProc,header p{display:none!important}main{display:block}.card{break-inside:avoid;border-color:#999}details.grp summary::before{content:""}}
+.pbar{height:18px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.pbar>div{height:100%;background:var(--accent)}
+.warnbox{font-size:12px;color:var(--warn);background:var(--warnbg);padding:8px;border-radius:6px;margin-top:8px}
+.bar{display:none}
+.tm{display:none}
+@media (max-width:700px){
+.toc{columns:1}
+ .tabs{padding:8px 12px 0;gap:6px}.tabs button{flex:1;font-size:14px;padding:10px 4px;white-space:nowrap}.tl{display:none}.tm{display:inline}
+ main>section{min-width:0}
+ .tbl-log input[type=number],.tbl-log select{padding:5px 4px;min-width:60px}.tbl-log td{padding:2px 1px}.tbl-log input[type=checkbox]{width:22px;height:22px}
+ header{padding:12px 12px 0}main{padding:8px 12px 90px}
+ input[type=number],input[type=text],input[type=time],select{font-size:16px;padding:9px 10px}
+ .bar{display:flex;position:fixed;left:0;right:0;bottom:0;gap:8px;align-items:center;padding:10px 12px;background:var(--card);border-top:1px solid var(--line);z-index:5}
+ .bar span{flex:1;font-size:14px;font-weight:bold;line-height:1.25}
+ .bar button{font-size:13px;padding:8px 12px;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:var(--card)}
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16536b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</head>
+<body class="tab-cal">
+<header>
+<h1>Nivel de agua tras el soplado</h1>
+<p>Anota las lecturas de la sonda medidas desde el tope de la tubería. Calcula el nivel real, estima el nivel final y el agua a botar. Funciona sin internet.</p>
+</header>
+<nav class="tabs"><button data-tab="cal" class="on">1. <span class="tl">Cálculo del soplado</span><span class="tm">Soplado</span></button><button data-tab="mon">2. Monitoreo<span class="tl"> de recuperación</span></button><button data-tab="log">3. Logueo</button><button data-tab="proc">4. <span class="tl">Procedimiento</span><span class="tm">Ayuda</span></button></nav>
+<main>
+<section class="s-form not-proc">
+<div class="card">
+<details class="grp" open><summary>Pozo</summary><div class="fm">
+<div class="full"><label>Código del sondaje</label><input id="codigo" type="text" value="DDH-001"></div>
+<div><label>Prof. del fondo (m)</label><input id="fondo" type="number" inputmode="decimal" step="0.01" value="150"><div class="err"></div></div>
+<div><label>Inclinación (°)</label><input id="inc" type="number" inputmode="decimal" step="1" value="" placeholder="-90"><div class="hint">Vacío o 0 = vertical · 60 = −60°</div><div class="err"></div></div>
+<div><label>Diámetro del pozo</label><select id="dSel"><option value="48">AQ (48.0 mm)</option><option value="60">BQ (60.0 mm)</option><option value="75.7">NQ (75.7 mm)</option><option value="96" selected>HQ (96.0 mm)</option><option value="122.6">PQ (122.6 mm)</option><option value="x">Otro</option></select></div>
+<div><label>Diámetro (mm)</label><input id="dHole" type="number" inputmode="decimal" step="0.1" value="96"><div class="err"></div></div>
+</div></details>
+<details class="grp" open><summary>Tuberías en el pozo</summary>
+<div class="hint" style="margin-bottom:6px">Agrega todo lo que está dentro del pozo. El <b>casing</b> define el espacio del agua; las demás tuberías restan el volumen de sus paredes. La primera tubería wireline es la principal (referencia de la sonda y dibujo).</div>
+<div id="pipes"></div>
+<div class="btns"><button class="btn sm" id="pipeAdd">+ Agregar tubería</button></div>
+<div class="fm" style="margin-top:10px">
+<div><label>Sobrante de la tubería principal (m)</label><input id="sob" type="number" inputmode="decimal" step="0.01" value="0.90"><div class="hint">Referencia de la sonda</div><div class="err"></div></div>
+<div><label>Largo de tubo (m)</label><input id="T" type="number" inputmode="decimal" step="0.01" value="3"><div class="err"></div></div>
+<div><label>Largo del barril (m)</label><input id="bar" type="number" inputmode="decimal" step="0.01" value="2.60"><div class="err"></div></div>
+</div>
+<div class="hint">Diámetros típicos: casing y tubería DCDMA (Boart Longyear), tremie en PVC cédula 40 y mangueras aproximadas. Verifica los de tu equipo.</div>
+</details>
+
+<details class="grp only-cal" open><summary>Datos del soplado</summary><div class="fm">
+<div class="full"><label>Método</label><div style="display:flex;gap:8px"><select id="met" style="flex:1"></select><button class="btn sm" id="bProc">Procedimiento</button></div></div>
+<div><label>Objetivo</label><select id="obj"><option value="secar">Dejar el pozo seco</option><option value="muestreo">Purga para muestreo</option></select></div>
+<div id="boxNv"><label>Volúmenes de pozo a purgar</label><input id="nVol" type="number" inputmode="decimal" step="1" value="3"><div class="hint">EPA: 3 a 5 volúmenes</div><div class="err"></div></div>
+<div><label>Lectura de la sonda antes del soplado (m)</label><input id="na0" type="number" inputmode="decimal" step="0.01" value="36.00"><div class="hint">Desde el tope de la tubería principal</div><div class="err"></div></div>
+<div id="boxToma"><label id="lblToma">Prof. de la toma (m)</label><input id="toma" type="number" inputmode="decimal" step="0.01" value="" placeholder="auto"><div class="hint" id="hToma"></div><div class="err"></div></div>
+<div id="boxPmax"><label>Presión máx. del compresor (bar)</label><input id="pmax" type="number" inputmode="decimal" step="0.5" value="10"><div class="hint">10 bar ≈ 145 psi</div><div class="err"></div></div>
+<div id="boxPerd"><label>Pérdidas en línea (%)</label><input id="perd" type="number" inputmode="decimal" step="5" value="10"><div class="hint">Presión que se pierde en mangueras y uniones</div><div class="err"></div></div>
+<div id="boxLm"><label>Largo de manguera disponible (m)</label><input id="lMang" type="number" inputmode="decimal" step="1" value="" placeholder="sin límite"><div class="err"></div></div>
+<div id="boxSmin"><label>Sumergencia mínima (%)</label><input id="smin" type="number" inputmode="decimal" step="1" value="0"><div class="hint">0 = sin límite (calibrado con el caso de campo). Súbela si el aire deja de levantar agua antes.</div><div class="err"></div></div>
+<div id="boxCapV"><label id="lblCapV">Volumen por viaje (L)</label><input id="capV" type="number" inputmode="decimal" step="0.1" value="3"><div class="err"></div></div>
+<div id="boxVel"><label>Velocidad del cable (m/min)</label><input id="vel" type="number" inputmode="decimal" step="1" value="30"><div class="err"></div></div>
+<div id="boxQs"><label id="lblQs">Caudal de salida (L/min)</label><input id="qs" type="number" inputmode="decimal" step="0.1" value="" placeholder="opcional"><div class="hint">Medido con balde y cronómetro</div><div class="err"></div></div>
+<div><label>Recarga del pozo (L/min)</label><input id="qr" type="number" inputmode="decimal" step="0.1" value="" placeholder="opcional"><div class="hint" id="qrHint"></div><div class="err"></div></div>
+<div><label>Factor de seguridad</label><input id="fs" type="number" inputmode="decimal" step="0.05" value="1.0"><div class="hint">1.0 = sin margen</div><div class="err"></div></div>
+<div><label>Capacidad del recipiente (L)</label><input id="cap" type="number" inputmode="decimal" step="1" value="200"><div class="err"></div></div>
+<div><label>Recipientes ya llenados</label><input id="nRec" type="number" inputmode="decimal" step="1" value="" placeholder="0"><div class="err"></div></div>
+</div></details>
+<details class="grp only-mon" open><summary>Programa de lecturas</summary>
+<div class="fm"><div><label>Fin del soplado (hora)</label><input id="fin" type="time" value="08:00"></div>
+<div><label>Duración máxima (h)</label><input id="durMax" type="number" inputmode="decimal" step="1" value="12"><div class="err"></div></div></div>
+<table class="tbl-prog" style="margin-top:8px"><thead><tr><th>Desde (min)</th><th>Hasta (min)</th><th>Cada (min)</th><th></th></tr></thead><tbody id="prog"></tbody></table>
+<div class="btns"><button class="btn sm" id="pAdd">+ Periodo</button><button class="btn" id="pGen">Rehacer tabla de lecturas</button></div>
+<div class="hint">El último periodo sigue hasta la duración máxima.</div>
+</details>
+<details class="grp only-mon" open><summary>Criterio de estabilización</summary><div class="fm">
+<div><label>Cambio máximo (cm)</label><input id="tol" type="number" inputmode="decimal" step="0.5" value="2"><div class="err"></div></div>
+<div><label>Lecturas seguidas</label><input id="nCrit" type="number" inputmode="decimal" step="1" value="3"><div class="err"></div></div>
+<div><label>Aplicar desde (h)</label><input id="critFrom" type="number" inputmode="decimal" step="0.5" value="4"><div class="hint">Cuando las lecturas ya son cada hora</div><div class="err"></div></div>
+</div></details>
+</div>
+</section>
+
+<section class="s-draw not-proc"><div class="card"><h2>Esquema del pozo</h2>
+<svg id="v" viewBox="0 0 380 900" role="img" aria-label="Esquema del pozo con el nivel de agua">
+<defs><pattern id="mz" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0 L6 6 M6 0 L0 6" stroke="var(--muted)" stroke-width="0.6" fill="none"/></pattern></defs>
+<g id="agua"></g>
+<g id="maqF" transform="translate(91.5,10) scale(0.55)">
+<rect x="145" y="320" width="31" height="47" fill="url(#mz)"/>
+<rect x="182" y="320" width="16" height="47" fill="url(#mz)"/>
+<g fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="138" y="10" width="58" height="10" rx="2"/>
+<line x1="145" y1="20" x2="145" y2="367"/>
+<line x1="190" y1="20" x2="190" y2="320"/>
+<path d="M176 148 H160 V175 H176 M182 148 H206 V175 H182"/>
+<path d="M168 175 V190 H176 M182 190 H192 V175"/>
+<rect x="193" y="122" width="12" height="26" rx="2"/>
+<line x1="191" y1="122" x2="207" y2="122"/>
+<rect x="171" y="128" width="16" height="14" rx="2"/>
+<line id="pf1" x1="176" y1="142" x2="176" y2="400"/>
+<line id="pf2" x1="182" y1="142" x2="182" y2="400"/>
+<line id="pfc" x1="176" y1="142" x2="182" y2="142"/>
+<path d="M145 320 H176 M182 320 H198 V367"/>
+<rect x="102" y="320" width="34" height="73" rx="2"/>
+<line x1="106" y1="393" x2="106" y2="400"/>
+<line x1="132" y1="393" x2="132" y2="400"/>
+<circle cx="110" cy="330" r="4"/><circle cx="119" cy="330" r="4"/><circle cx="128" cy="330" r="4"/>
+<circle cx="110" cy="346" r="2"/><circle cx="119" cy="346" r="2"/><circle cx="128" cy="346" r="2"/>
+<line x1="110" y1="358" x2="110" y2="366"/><line x1="119" y1="358" x2="119" y2="366"/><line x1="128" y1="358" x2="128" y2="366"/>
+<rect x="68" y="371" width="20" height="4" rx="2"/>
+<line x1="78" y1="375" x2="78" y2="389"/>
+<ellipse cx="78" cy="389" rx="9" ry="2"/>
+<path d="M78 391 Q70 393 68 400 M78 391 Q86 393 88 400 M78 391 Q75 395 74 400 M78 391 Q81 395 82 400"/>
+<path d="M138 400 V367 H176 M182 367 H290 V400"/>
+<line x1="138" y1="367" x2="118" y2="400"/><line x1="144" y1="375" x2="128" y2="400"/><line x1="125" y1="388" x2="135" y2="388"/>
+<line x1="138" y1="367" x2="138" y2="342"/><line x1="138" y1="342" x2="118" y2="375"/>
+<line x1="290" y1="367" x2="310" y2="400"/><line x1="284" y1="375" x2="300" y2="400"/><line x1="293" y1="388" x2="303" y2="388"/>
+<line x1="290" y1="367" x2="290" y2="342"/><line x1="290" y1="342" x2="310" y2="375"/>
+<g id="hangF"></g>
+</g>
+</g>
+<g id="maqL" style="display:none"><g id="latT">
+<g fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="10" y="372" width="180" height="28" rx="14"/>
+<circle cx="26" cy="386" r="10"/><circle cx="174" cy="386" r="10"/>
+<circle cx="60" cy="394" r="4"/><circle cx="90" cy="394" r="4"/><circle cx="120" cy="394" r="4"/><circle cx="150" cy="394" r="4"/>
+<rect x="6" y="360" width="200" height="12"/>
+<rect x="18" y="300" width="80" height="60" rx="3"/>
+<line x1="72" y1="312" x2="72" y2="348"/><line x1="78" y1="312" x2="78" y2="348"/><line x1="84" y1="312" x2="84" y2="348"/><line x1="90" y1="312" x2="90" y2="348"/>
+<rect x="26" y="282" width="6" height="18"/><line x1="24" y1="282" x2="34" y2="282"/>
+<rect x="120" y="300" width="26" height="60" rx="2"/>
+<circle cx="126" cy="310" r="3"/><circle cx="133" cy="310" r="3"/><circle cx="140" cy="310" r="3"/>
+<circle cx="126" cy="324" r="1.5"/><circle cx="133" cy="324" r="1.5"/><circle cx="140" cy="324" r="1.5"/>
+<line x1="126" y1="336" x2="126" y2="344"/><line x1="133" y1="336" x2="133" y2="344"/><line x1="140" y1="336" x2="140" y2="344"/>
+<rect x="196" y="372" width="8" height="22"/><rect x="190" y="394" width="20" height="6"/>
+<rect x="206" y="360" width="34" height="12"/>
+<polygon id="sup" points="0,0"/>
+<line id="rod" x1="0" y1="0" x2="0" y2="0"/>
+</g>
+<g id="latR">
+<rect x="216" y="300" width="36" height="50" fill="url(#mz)"/>
+<rect x="258" y="300" width="12" height="50" fill="url(#mz)"/>
+<g fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="210" y="90" width="58" height="10" rx="2"/>
+<line x1="216" y1="100" x2="216" y2="360"/>
+<line x1="238" y1="100" x2="238" y2="300"/>
+<rect x="238" y="140" width="4" height="45"/>
+<path d="M252 148 H242 V175 H252 M258 148 H276 V175 H258"/>
+<path d="M246 175 V190 H252 M258 190 H266 V175"/>
+<rect x="264" y="122" width="12" height="26" rx="2"/>
+<line x1="262" y1="122" x2="278" y2="122"/>
+<rect x="247" y="128" width="16" height="14" rx="2"/>
+<line id="pl1" x1="252" y1="142" x2="252" y2="400"/>
+<line id="pl2" x1="258" y1="142" x2="258" y2="400"/>
+<line id="plc" x1="252" y1="142" x2="258" y2="142"/>
+<path d="M216 300 H252 M258 300 H270 V350 H258 M252 350 H216"/>
+<g id="hangL"></g>
+</g>
+</g>
+</g></g>
+
+<g id="pozo"></g>
+</svg></div></section>
+
+<section class="s-res not-proc"><div id="chkMon" class="card only-mon"></div><div id="res" class="card only-mon"></div><div id="resCal" class="card only-cal"></div><div class="card only-cal"><h2>Avance del soplado</h2><div id="av"></div></div><div class="card only-cal" id="posCard"></div><div class="card only-cal"><h2>Litros por metro por tramo</h2><div id="lpm"></div></div></section>
+<section class="s-chart only-mon not-proc"><div class="card"><h2>Recuperación del nivel</h2><svg id="ch" viewBox="0 0 380 270" role="img" aria-label="Gráfico de recuperación del nivel de agua"></svg>
+<div class="note">Puntos: lecturas. Línea punteada: curva ajustada. Línea horizontal: nivel final estimado.</div></div></section>
+
+<section class="s-lect only-mon not-proc"><div class="card"><h2>Lecturas de la sonda</h2>
+<div class="scroll"><table class="tbl-lec"><thead><tr><th>N°</th><th>Hora</th><th>t (min)</th><th>Lectura sonda (m)</th><th>Nivel bajo terreno (m)</th><th>Cambio (cm)</th><th>Recup. (%)</th></tr></thead><tbody id="lec"></tbody></table></div>
+<div class="btns"><button class="btn sm" id="lAdd">+ Fila</button><button class="btn" id="bDemo">Cargar ejemplo</button><button class="btn" id="bClr">Borrar lecturas</button></div>
+<div class="note">Lectura sonda = distancia desde el tope de la tubería hasta el agua. La fila resaltada es la siguiente lectura.</div>
+</div></section>
+<section class="s-log only-log"><div class="card">
+<h2>Logueo geotécnico por corrida</h2>
+<div class="hint">Sube el Excel del logueo tal cual (.xlsx) o pega la tabla. Funciona sin internet. Las filas de cada corrida (una por estructura) se juntan en una sola.</div>
+<div class="btns"><label class="btn pri" style="text-align:center">Cargar Excel (.xlsx) o CSV<input type="file" id="logFile" accept=".xlsx,.csv,.txt" style="display:none"></label><button class="btn" id="logPaste">Pegar desde Excel</button></div>
+<div class="btns"><button class="btn sm" id="logAdd">+ Corrida</button><button class="btn" id="logDemo">Datos de ejemplo</button><button class="btn" id="logClr">Borrar logueo</button></div>
+<div id="pasteBox" style="display:none;margin-top:8px"><div class="hint">Copia la tabla completa del logueo <b>con sus encabezados</b>, o solo las columnas <b>Desde · Hasta · Rec. % · RQD % · Observación</b>, y pégala aquí.</div>
+<textarea id="pasteTxt" rows="6" style="width:100%;font-size:13px;margin-top:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)"></textarea>
+<div class="btns"><button class="btn pri" id="pasteOk">Importar</button><button class="btn" id="pasteNo">Cancelar</button></div></div>
+<div class="note" id="logMsg"></div>
+<div id="logSum"></div>
+<h2 style="margin-top:14px">Criterio para levantar la tubería</h2>
+<label style="font-size:13px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="useFD" checked> Considerar fallas o cizallas (F) y derrumbes (D)</label>
+<div class="hint">A (agua), K (kárstico), P (pérdida) y R (reperforación) solo se señalan: no cambian el cálculo.</div>
+<h2 style="margin-top:14px">Corridas</h2>
+<div class="scroll" style="max-height:520px;overflow-y:auto;border:1px solid var(--line);border-radius:6px"><table class="tbl-log"><thead><tr><th>Desde (m)</th><th>Hasta (m)</th><th>Rec. %</th><th>RQD %</th><th title="Falla, cizalla o zona de ruptura">F</th><th title="Entrada de agua (Jw B o mayor)">A</th><th title="Rasgos kársticos u oquedades">K</th><th>Incidencia</th><th>Descripción</th><th></th></tr></thead><tbody id="logb"></tbody></table></div>
+<div class="note"><b>F</b> falla, zona de cizalla, zona de ruptura o contacto fallado; también clase estructural 1–3 o grado de rotura 1–3 (gouge). <b>A</b> entrada de agua: Jw B o mayor. <b>K</b> rasgos kársticos, disolución u oquedades. <b>Incidencia</b>: D derrumbe, P pérdida de agua, R reperforación (se detectan en las observaciones o se marcan a mano). Puedes corregir cualquier valor en la tabla.</div>
+</div></section>
+<section class="s-proc only-proc" id="proc"><div class="card">
+<h2>Procedimiento de soplado, purga y medición del nivel</h2>
+<p class="note">Guía general de campo. Adáptala al procedimiento y a los permisos de la unidad minera. <a href="#" data-back="1">← Volver al cálculo</a></p>
+<div class="toc">
+<a href="#pm-general">Antes de empezar</a><a href="#pm-caudal">Medir el caudal con balde</a>
+<a href="#pm-airlift">Airlift con manguera</a><a href="#pm-aireTub">Aire directo por la tubería</a>
+<a href="#pm-n2">Gas lift con nitrógeno</a><a href="#pm-cuchara">Cuchara / achicador</a>
+<a href="#pm-swab">Pistoneo (swab)</a><a href="#pm-sumergible">Bomba sumergible</a>
+<a href="#pm-neumatica">Bomba neumática</a><a href="#pm-inercial">Bomba inercial (Waterra)</a>
+<a href="#pm-succion">Bomba de succión</a><a href="#pm-casing">Agua atrapada en el casing</a>
+<a href="#pm-etapas">Soplado por etapas</a><a href="#pm-transicion">Del soplado al monitoreo</a><a href="#pm-monitoreo">Monitoreo de recuperación</a><a href="#pm-muestreo">Purga para muestreo</a>
+<a href="#pm-ref">Referencias</a>
+</div>
+
+<h3 id="pm-general">Antes de empezar</h3>
+<ol>
+<li>Registra el código del sondaje, la profundidad del fondo, la inclinación y todas las tuberías dentro del pozo (casing, tubería, tremie, manguera) con su profundidad.</li>
+<li>Mide el sobrante de la tubería principal sobre el terreno: es la referencia de la sonda.</li>
+<li>Mide el nivel de agua (NA) con la sonda desde el tope de la tubería. Anota la lectura y la hora.</li>
+<li>Calcula en la pestaña 1 cuánta agua debe salir y elige el método.</li>
+<li>Prepara los recipientes de volumen conocido y define dónde se descargará el agua, según el permiso de la unidad.</li>
+</ol>
+<p><b>Seguridad:</b> EPP completo, protección auditiva cerca del compresor, mangueras de aire con cable de seguridad (whip check) en cada unión, válvula de cierre y manómetro en la línea. No superes la presión de trabajo de mangueras y conexiones. Despresuriza antes de desconectar. Controla la descarga para que no salpique al personal.</p>
+
+<h3 id="pm-caudal">Medir el caudal con balde y cronómetro</h3>
+<ol><li>Usa un balde de volumen conocido (por ejemplo, 20 L).</li><li>Mide cuántos segundos tarda en llenarse.</li><li>Caudal (L/min) = volumen (L) ÷ tiempo (s) × 60. Ejemplo: 20 L en 30 s = 40 L/min.</li><li>Repite 2 o 3 veces y usa el promedio. En airlift el caudal sale a pulsos: mide durante más tiempo.</li></ol>
+
+<h3 id="pm-airlift">Airlift con manguera (aire por manguera, el agua sale por la tubería)</h3>
+<p><span class="tag">Cuándo usarlo</span>Es el método más común con equipo diamantino: se usa el compresor y la propia tubería.</p>
+<p><b>Cómo funciona:</b> el aire se inyecta en la punta de la manguera, bajo el agua. La mezcla de agua y aire es más liviana y el agua del pozo la empuja hacia arriba por la tubería. Para que funcione, la punta debe estar bien sumergida: la <b>sumergencia</b> es el largo sumergido dividido entre el largo total desde la punta hasta la descarga.</p>
+<ol>
+<li>Mide el NA y calcula la sumergencia en la pestaña 1. Si es baja, baja más la manguera (lo ideal es cerca de la broca).</li>
+<li>Marca la manguera cada metro y bájala por dentro de la tubería hasta la profundidad elegida.</li>
+<li>Conecta la manguera al compresor con válvula, manómetro y cables de seguridad.</li>
+<li>Coloca la descarga de la tubería hacia los recipientes o la poza.</li>
+<li>Abre el aire de a poco. La presión para arrancar es aproximadamente la columna de agua sobre la punta (≈ 0.1 bar por metro vertical), más las pérdidas.</li>
+<li>Mide el caudal y cuenta los recipientes llenados.</li>
+<li>Cuando solo salga aire o agua a golpes cortos, el nivel llegó al límite de esa etapa. Sigue el <b>plan por etapas</b> de la pestaña 1: baja los tubos indicados, baja la manguera a la nueva profundidad, mide el NA y vuelve a soplar.</li>
+<li>Cierra el aire, despresuriza y mide el NA de inmediato: esa es la hora de inicio del monitoreo.</li>
+</ol>
+<p><b>Cuidados:</b> el airlift no saca el agua que está debajo de la punta de la manguera. Al bajar el nivel, la sumergencia baja y el airlift se detiene; esa agua queda en el pozo (la pestaña 1 la calcula). Parte del agua puede quedar en el anular del casing y caer después.</p>
+
+<h3 id="pm-aireTub">Aire directo por la tubería (el agua sale por el anular o el casing)</h3>
+<p><span class="tag">Cuándo usarlo</span>Cuando no hay manguera disponible o el diámetro interno de la tubería no permite bajarla.</p>
+<ol>
+<li>Conecta el aire a la cabeza de inyección o al swivel de la tubería.</li>
+<li>El aire baja por la tubería y sale por la broca; el agua sube por el anular entre la tubería y el pozo o el casing.</li>
+<li>Coloca un desviador en la boca del pozo para dirigir la descarga a los recipientes.</li>
+<li>Abre el aire de a poco y controla la presión.</li>
+<li>Sigue los pasos 6 a 8 del airlift.</li>
+</ol>
+<p><b>Cuidados:</b> es el método que más agua deja atrapada en el anular del casing, que luego cae y parece recarga. En terreno inestable, el aire por el anular puede erosionar la pared del pozo. La toma es la broca: el agua debajo de la broca no sale.</p>
+
+<h3 id="pm-n2">Gas lift con nitrógeno</h3>
+<p><span class="tag">Cuándo usarlo</span>Donde no hay compresor, o cuando se quiere evitar el contacto del agua con aire (por ejemplo, para muestreo).</p>
+<ol><li>Usa cilindros de nitrógeno con regulador y manómetro.</li><li>Baja la manguera igual que en el airlift.</li><li>Regula la presión al mínimo que levante el agua.</li><li>Controla el consumo: un cilindro rinde poco volumen de gas; ten cilindros de reserva.</li></ol>
+<p><b>Cuidados:</b> los mismos que el airlift. El nitrógeno desplaza el oxígeno: ventila y no trabajes en espacios cerrados.</p>
+
+<h3 id="pm-cuchara">Cuchara / achicador (bailer)</h3>
+<p><span class="tag">Cuándo usarlo</span>Para volúmenes pequeños, pozos poco profundos o cuando no hay aire disponible.</p>
+<ol><li>Verifica que la cuchara pase por dentro de la tubería y de la broca.</li><li>Mide su volumen útil.</li><li>Bájala con el winche o el cable hasta debajo del nivel de agua; la válvula de pie se abre al bajar y se cierra al subir.</li><li>Súbela y vacíala en el recipiente. Cuenta los viajes.</li><li>Repite hasta sacar el volumen calculado.</li></ol>
+<p><b>Cuidados:</b> es lento y cada viaje agita el pozo (aumenta la turbidez). Baja la cuchara con suavidad para no airear el agua. La pestaña 1 estima los viajes y el tiempo según el volumen de la cuchara y la velocidad del cable.</p>
+
+<h3 id="pm-swab">Pistoneo (swab)</h3>
+<p><span class="tag">Cuándo usarlo</span>Para sacar agua o desarrollar el pozo cuando la tubería permite el paso del pistón.</p>
+<ol><li>Arma el pistón con copas de goma del diámetro interno de la tubería.</li><li>Bájalo con cable por debajo del nivel de agua.</li><li>Súbelo de forma continua: la columna de agua sobre las copas sale por la boca de la tubería.</li><li>Repite las carreras y cuenta el volumen por carrera.</li></ol>
+<p><b>Cuidados:</b> la succión puede arrastrar finos o desestabilizar formaciones blandas. Revisa el desgaste de las copas.</p>
+
+<h3 id="pm-sumergible">Bomba sumergible eléctrica</h3>
+<p><span class="tag">Cuándo usarlo</span>Para volúmenes grandes con caudal estable.</p>
+<ol><li>Verifica que el diámetro de la bomba entre en la tubería o el casing.</li><li>Bájala con cuerda de seguridad, cable eléctrico y manguera de descarga.</li><li>Colócala a la profundidad de toma elegida.</li><li>Arranca y mide el caudal; controla el nivel para que la bomba no trabaje en seco.</li></ol>
+<p><b>Cuidados:</b> no saca el agua debajo de la bomba. Necesita generador o energía en el sitio.</p>
+
+<h3 id="pm-neumatica">Bomba neumática (vejiga o desplazamiento)</h3>
+<p><span class="tag">Cuándo usarlo</span>Para caudales bajos y controlados, típicamente en muestreo.</p>
+<ol><li>Bájala a la profundidad de toma.</li><li>Conecta el controlador y el aire o gas.</li><li>Ajusta los ciclos de llenado y descarga para el caudal deseado.</li></ol>
+<p><b>Cuidados:</b> no alcanza caudales altos: es lenta para sacar volúmenes grandes. Los ciclos pueden agitar pozos sensibles.</p>
+
+<h3 id="pm-inercial">Bomba inercial (Waterra)</h3>
+<p><span class="tag">Cuándo usarlo</span>En pozos de diámetro pequeño y para desarrollo, a mano o con actuador.</p>
+<ol><li>Arma la manguera con la válvula de pie y bájala hasta la profundidad de toma.</li><li>Muévela arriba y abajo con golpes cortos y rápidos: el agua sube por la manguera.</li><li>Mide el caudal con balde.</li></ol>
+<p><b>Cuidados:</b> agita el pozo y aumenta la turbidez. Es más adecuada para desarrollo que para el muestreo final.</p>
+
+<h3 id="pm-succion">Bomba de succión en superficie</h3>
+<p><span class="tag">Cuándo usarlo</span>Solo con niveles de agua someros.</p>
+<ol><li>Baja la manguera de succión hasta la toma.</li><li>Ceba la bomba y arráncala.</li><li>Mide el caudal.</li></ol>
+<p><b>Cuidados:</b> la succión solo levanta el agua unos 7.5 a 8.5 m en vertical. Con el nivel más abajo no funciona; la pestaña 1 lo advierte.</p>
+
+<h3 id="pm-casing">Agua atrapada en el casing</h3>
+<p>Al soplar, parte del agua puede quedar en el anular entre el casing y la tubería y luego caer al pozo. En las primeras lecturas, esa caída parece recarga, pero es agua que ya estaba en el pozo.</p>
+<ul><li>La pestaña 1 calcula cuánta agua cabe en ese anular.</li><li>La pestaña 2 compara lo que ha subido el nivel con esa capacidad. Si subió menos, puede ser agua del casing: espera más lecturas.</li><li>Si el NA inicial está por encima de la zapata, el agua dentro del casing también se suma al volumen a sacar.</li></ul>
+
+<h3 id="pm-etapas">Soplado por etapas (cuándo bajar la manguera o la tubería)</h3>
+<p>El aire solo arranca si la presión del compresor vence la columna de agua que está encima de la punta: ≈ 0.1 bar por cada metro vertical, más las pérdidas en mangueras y uniones. Por eso, si el nivel está alto y la punta muy profunda, el compresor puede no alcanzar.</p>
+<ol><li><b>Etapa 1:</b> baja la manguera hasta la profundidad que indica el plan (la máxima que vence el compresor).</li><li>Sopla hasta que el nivel llegue a la punta (sale solo aire).</li><li><b>Etapa siguiente:</b> como el nivel bajó, el compresor ahora vence más profundidad. Baja la manguera a la nueva toma; si la manguera ya está en la broca, baja los tubos indicados.</li><li>Mide el NA antes de cada etapa: al bajar tubería el nivel sube un poco por el volumen del acero.</li><li>Repite hasta llegar al fondo o hasta el límite que indique el plan (presión, largo de manguera o falta de espacio para un tubo completo).</li></ol>
+<h3 id="pm-transicion">Del soplado al monitoreo (posición de la tubería)</h3>
+<ol><li>Sopla con la broca casi al fondo hasta que solo salga aire: así el aire saca toda el agua. La tubería al fondo no evita la recarga; solo permite secar el pozo completo.</li>
+<li>Cierra el aire y mide con la sonda: el NA debe estar en el fondo (pozo seco). Esa es la <b>hora cero</b> del monitoreo.</li>
+<li>Levanta la tubería a una posición segura para que no quede atrapada por derrumbes o por los finos que se asientan alrededor del barril. Con el pozo seco, levantarla no cambia el nivel.</li>
+<li>Si el pozo no quedó seco, al levantar la tubería el nivel baja por el acero que sale del agua: levanta primero y mide después.</li>
+<li>Durante el monitoreo no vuelvas a mover la tubería.</li></ol>
+<p><b>Cuánto levantar (criterio práctico, valídalo con el supervisor):</b></p>
+<table class="tbl-res tbl-lpm"><tr><th>Roca en el tramo abierto</th><th>Levantar</th></tr>
+<tr><td>RQD &gt; 75 %, sin incidencias</td><td>1 tubo sobre el fondo</td></tr>
+<tr><td>RQD 50–75 %</td><td>Mínimo 2 tubos y por encima del tramo fracturado más profundo cerca del fondo</td></tr>
+<tr><td>RQD 25–50 %</td><td>Por encima de la zona mala más alta</td></tr>
+<tr><td>RQD &lt; 25 %, derrumbes o falla en roca fracturada</td><td>Broca dentro del casing (sobre la zapata); sin casing, por encima de esa zona</td></tr></table>
+<p class="note">La pestaña 3 usa también la recuperación: menos de 80 % cuenta como roca regular (solo importa cerca del fondo, porque la recuperación baja puede ser pérdida de testigo y no roca inestable) y, si está activada la casilla, las fallas o cizallas (F) y los derrumbes (D). Una falla en roca fracturada (RQD &lt; 50 % o Rec. &lt; 80 %) cuenta como muy mala; en roca competente cuenta como regular. Los tramos con Jw (A) o kársticos (K) no cambian la posición: se anotan como posibles entradas de recarga para el monitoreo.</p>
+<h3 id="pm-monitoreo">Monitoreo de recuperación</h3>
+<ol><li>Anota la hora exacta en que termina el soplado.</li><li>Mide el nivel con la sonda siguiendo el programa de la pestaña 2: lecturas más seguidas al inicio (cada 2 a 5 min) y más espaciadas después (cada 30 a 60 min).</li><li>Mide siempre desde el mismo punto (tope de la tubería) y anota la lectura y la hora.</li><li>El nivel se considera estable cuando varias lecturas seguidas cambian menos que el límite elegido (por defecto, 3 lecturas con menos de 2 cm).</li><li>Si no alcanzas a estabilizar, usa el nivel final estimado como referencia e indícalo en el reporte.</li></ol>
+
+<h3 id="pm-muestreo">Purga para muestreo</h3>
+<p>Si el objetivo es tomar una muestra de agua representativa, no hace falta secar el pozo: se purga un número de volúmenes de pozo. La guía de la EPA indica sacar al menos 3 volúmenes y considera adecuado hasta 5, y luego verificar que se estabilicen los parámetros de campo en al menos 3 mediciones seguidas (pH ±0.1, conductividad ±5 %, turbidez estable o menor a 10 NTU).</p>
+
+<h3 id="pm-ref">Referencias</h3>
+<p class="note">Los enlaces requieren internet. El cálculo funciona sin conexión.</p>
+<ul>
+<li><a href="https://epa.gov/sites/production/files/2017-07/documents/groundwater_sampling301_af.r4.pdf">EPA – Groundwater Sampling (SESD SOP)</a>: purga, volúmenes de pozo, bombas, cuchara y estabilización.</li>
+<li><a href="https://dee.nebraska.gov/sites/default/files/water/Wwms%20Characteristics%20Sampling%20Devices.pdf">Nebraska DEE – Características de equipos de muestreo</a>.</li>
+<li><a href="https://www.firgelliauto.com/blogs/mechanisms/compressed-air-lift">Firgelli – Air lift: funcionamiento y sumergencia</a>.</li>
+<li><a href="https://ontario.ca/document/water-supply-wells-requirements-and-best-practices/yield-test">Ontario – Prueba de rendimiento (programa de lecturas)</a>.</li>
+<li><a href="https://oregon.public.law/rules/oar_690-217-0025">Oregon OAR 690-217-0025 – Lecturas y recuperación al 90 %</a>.</li>
+<li><a href="https://en.wikipedia.org/wiki/Exploration_diamond_drilling">Wikipedia – Exploration diamond drilling (diámetros de pozo)</a>.</li>
+<li><a href="https://gdr.openei.org/files/291/Boart%20Longyear_Coring%20Rods%20and%20Casing.pdf">Boart Longyear – Coring rods and casing (catálogo)</a>.</li>
+<li><a href="https://www.epiroc.com/en-uk/products/exploration-geoscience/core-drilling/rods-casing-adaptors-accessories/casing">Epiroc – Casing de perforación (tamaños DCDMA)</a>.</li>
+<li><a href="https://www.thedriller.com/articles/91271-questions-answers-about-grouting-and-sealing-on-drilling-jobs">The Driller – Grouting y tremie (1¼" típico)</a>.</li>
+</ul>
+<p><a href="#" data-back="1">← Volver al cálculo</a></p>
+</div>
+</section>
+</main>
+<div class="bar"><span id="barTxt">—</span><button id="barBtn">Ver</button></div>
+
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const P='var(--fg)',Q='var(--muted)',BR='#854F0B',AZ='#185FA5',RJ='#D9342B',VE='#2e7d32',UM=30,yG=230,KEY='nivelAgua_v7';
+const f2=x=>(Math.round(x*100)/100).toFixed(2),f1=x=>(Math.round(x*10)/10).toFixed(1);
+let G=$('pozo'),W=$('agua'),lastRef=0;
+let prog=[{a:0,b:10,c:2},{a:10,b:30,c:5},{a:30,b:120,c:15},{a:120,b:240,c:30},{a:240,b:720,c:60}];
+let lect=[];let summary='';
+function el(t,a,par){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||G).appendChild(e);return e;}
+function tx(x,y,s,anchor,fill,par){const e=el('text',{x,y,class:'ts','text-anchor':anchor||'start','dominant-baseline':'central'},par);if(fill)e.style.fill=fill;e.textContent=s;return e;}
+function num(id,ok,msg){const i=$(id),e=i.parentNode.querySelector('.err'),v=parseFloat(i.value);
+  if(i.value===''||isNaN(v)||!ok(v)){if(e)e.textContent=msg;return null;}if(e)e.textContent='';return v;}
+function valInc(){const i=$('inc'),e=i.parentNode.querySelector('.err'),v=parseFloat(i.value);
+  if(i.value===''||isNaN(v)||v===0){e.textContent='';return -90;}
+  if(Math.abs(v)<30||Math.abs(v)>90){e.textContent='Entre −30° y −90°';return null;}e.textContent='';return -Math.abs(v);}
+function hora(t){const [h,m]=($('fin').value||'00:00').split(':').map(Number);let tot=Math.round(h*60+m+t);const d=Math.floor(tot/1440);tot=((tot%1440)+1440)%1440;
+  return String(Math.floor(tot/60)).padStart(2,'0')+':'+String(tot%60).padStart(2,'0')+(d>0?' (+'+d+'d)':'');}
+function durTxt(min){if(min<60)return Math.round(min)+' min';const h=Math.floor(min/60),m=Math.round(min-h*60);return h+' h'+(m?' '+m+' min':'');}
+
+/* ---- programa ---- */
+function renderProg(){const tb=$('prog');tb.innerHTML='';
+  prog.forEach((r,i)=>{const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${i===0?0:prog[i-1].b}</td><td>${i===prog.length-1?'<span class="hint">hasta máx.</span>':`<input type="number" inputmode="decimal" value="${r.b}" data-k="b" data-i="${i}">`}</td><td><input type="number" inputmode="decimal" value="${r.c}" data-k="c" data-i="${i}"></td><td>${prog.length>1?`<button class="btn sm" data-del="${i}">×</button>`:''}</td>`;
+    tb.appendChild(tr);});}
+$('prog').addEventListener('input',e=>{const i=e.target.dataset.i;if(i===undefined)return;const v=parseFloat(e.target.value);if(!isNaN(v)&&v>0)prog[+i][e.target.dataset.k]=v;
+  prog.forEach((r,j)=>{r.a=j===0?0:prog[j-1].b;});save();});
+$('prog').addEventListener('change',()=>renderProg());
+$('prog').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;prog.splice(+d,1);prog.forEach((r,j)=>{r.a=j===0?0:prog[j-1].b;});renderProg();save();});
+$('pAdd').addEventListener('click',()=>{const L=prog[prog.length-1];const nb=L.a+L.c*4;prog.splice(prog.length-1,0,{a:L.a,b:nb,c:L.c});prog.forEach((r,j)=>{r.a=j===0?0:prog[j-1].b;});renderProg();save();});
+function plan(){const dm=(num('durMax',v=>v>0,'Ingresa horas')||12)*60;const ts=[];let t=0;
+  prog.forEach((r,i)=>{const end=i===prog.length-1?dm:Math.min(r.b,dm);while(t+r.c<=end+1e-9&&ts.length<200){t+=r.c;ts.push(t);}});return ts;}
+$('pGen').addEventListener('click',()=>{if(lect.some(r=>r.v!=='')&&!confirm('Se rehará la tabla. Las lecturas anotadas se mantienen solo si coincide el tiempo. ¿Continuar?'))return;
+  const old={};lect.forEach(r=>{if(r.v!=='')old[r.t]=r.v;});lect=plan().map(t=>({t:String(t),v:old[t]||''}));renderLect();save();calc();});
+
+/* ---- lecturas ---- */
+function renderLect(){const tb=$('lec');tb.innerHTML='';
+  lect.forEach((r,i)=>{const tr=document.createElement('tr');tr.dataset.i=i;
+    tr.innerHTML=`<td class="n">${i+1}</td><td class="h"></td><td><input type="number" inputmode="decimal" value="${r.t}" data-k="t" data-i="${i}" style="width:80px"></td><td><input type="number" inputmode="decimal" step="0.01" value="${r.v}" data-k="v" data-i="${i}" style="width:110px" placeholder="—"></td><td class="nv"></td><td class="cb"></td><td class="rc"></td>`;
+    tb.appendChild(tr);});}
+$('lec').addEventListener('input',e=>{const i=e.target.dataset.i;if(i===undefined)return;lect[+i][e.target.dataset.k]=e.target.value;save();calc();});
+$('lAdd').addEventListener('click',()=>{const last=lect.length?parseFloat(lect[lect.length-1].t)||0:0;const c=prog[prog.length-1].c;lect.push({t:String(last+c),v:''});renderLect();save();calc();});
+$('bClr').addEventListener('click',()=>{if(!confirm('¿Borrar todas las lecturas?'))return;lect.forEach(r=>r.v='');renderLect();save();calc();});
+$('bDemo').addEventListener('click',()=>{if(lect.some(r=>r.v!=='')&&!confirm('Se reemplazarán las lecturas por datos de ejemplo. ¿Continuar?'))return;
+  const sob=parseFloat($('sob').value)||0.9;lect=plan().filter(t=>t<=300).map(t=>({t:String(t),v:f2(35+105*Math.exp(-t/90)+sob+(Math.sin(t)*0.01))}));
+  plan().filter(t=>t>300).forEach(t=>lect.push({t:String(t),v:''}));renderLect();save();calc();});
+
+/* ---- ajuste exponencial ---- */
+function ajustar(pts){if(pts.length<3)return null;const h0=pts[0].h,hl=pts[pts.length-1].h;if(hl>=h0-0.05)return null;
+  const span=h0-hl,lo=hl-4*span,hi=hl-0.002;let best=null;
+  for(let s=0;s<=400;s++){const hinf=lo+(hi-lo)*s/400;if(pts.some(p=>p.h-hinf<=0))continue;
+    let n=pts.length,sx=0,sy=0,sxx=0,sxy=0;pts.forEach(p=>{const y=Math.log(p.h-hinf);sx+=p.t;sy+=y;sxx+=p.t*p.t;sxy+=p.t*y;});
+    const b=(n*sxy-sx*sy)/(n*sxx-sx*sx);if(!(b<0))continue;const a=(sy-b*sx)/n;
+    let sse=0;pts.forEach(p=>{const e=hinf+Math.exp(a+b*p.t)-p.h;sse+=e*e;});
+    if(!best||sse<best.sse)best={hinf,A:Math.exp(a),tau:-1/b,sse,edge:s===0};}
+  if(best)best.pred=t=>best.hinf+best.A*Math.exp(-t/best.tau);return best;}
+
+/* ---- volumen ---- */
+const AR=d=>Math.PI/4*Math.pow(d/1000,2);
+/* área de confinamiento a la profundidad z: el casing más angosto que la cubre o el pozo */
+function confA(z,g){let m=null;g.cas_.forEach(c=>{if(z<c.b&&(m===null||c.id<m))m=c.id;});return AR(m===null?g.dHole:m);}
+/* volumen de agua (m³) entre a y b: confinamiento menos paredes de tuberías (soloAnular: menos el diámetro externo mayor) */
+function vol(a,b,g,soloAnular){a=Math.max(a,0);b=Math.min(b,g.fondo);if(b<=a)return 0;
+  const zs=[...new Set([a,b,...g.pipes.map(p=>p.b)].filter(z=>z>=a&&z<=b))].sort((x,y)=>x-y);let V=0;
+  for(let i=0;i<zs.length-1;i++){const z=(zs[i]+zs[i+1])/2,len=zs[i+1]-zs[i];let st=0;
+    if(soloAnular){let mx=0;g.tub_.forEach(p=>{if(z<p.b&&p.od>mx)mx=p.od;});st=AR(mx);}
+    else g.tub_.forEach(p=>{if(z<p.b)st+=AR(p.od)-AR(p.id);});
+    V+=Math.max(0,confA(z,g)-st)*len;}
+  return V;}
+function volumen(L,g){return vol(L,g.fondo,g);}
+/* agua que cabe en el anular del casing (entre el casing y la tubería más ancha), de la superficie a la zapata */
+function volTrap(g){return g.casOn?vol(0,Math.min(g.cas,g.fondo),g,true):0;}
+function tramos(g){const zs=[...new Set([0,g.fondo,...g.pipes.map(p=>Math.min(p.b,g.fondo))])].filter(z=>z>=0&&z<=g.fondo).sort((x,y)=>x-y);const out=[];
+  for(let i=0;i<zs.length-1;i++){if(zs[i+1]-zs[i]<0.005)continue;const z=(zs[i]+zs[i+1])/2;
+    const cs=g.cas_.filter(c=>z<c.b).sort((x,y)=>x.id-y.id)[0],ts=g.tub_.filter(p=>z<p.b).map(p=>p.t);
+    out.push({a:zs[i],b:zs[i+1],desc:(cs?'Dentro de '+cs.t:'Pozo abierto ('+g.dHole+' mm)')+(ts.length?' con '+ts.join(' + '):''),lpm:vol(zs[i],zs[i+1],g)/(zs[i+1]-zs[i])*1000});}
+  return out;}
+/* ---- lista de tuberías ---- */
+const CAT={casing:[['AW',57.2,48.4],['BW',73.0,60.3],['NW',88.9,76.2],['HW',114.3,101.6],['PW',139.7,127.0],['SW',168.3,152.4]],
+ rod:[['AQ',44.5,34.9],['BQ',55.6,46.0],['NQ',69.9,60.3],['HQ',88.9,77.8],['PQ',114.3,101.6]],
+ tremie:[['Tremie PVC 1"',33.4,26.6],['Tremie PVC 1¼"',42.2,35.1],['Tremie PVC 1½"',48.3,40.9],['Tremie PVC 2"',60.3,52.5]],
+ hose:[['Manguera ½"',19,12.7],['Manguera ¾"',27,19.1],['Manguera 1"',34,25.4]],
+ otro:[['Otro casing','',''],['Otra tubería','','']]};
+const GRP={casing:'Casing',rod:'Tubería wireline',tremie:'Tremie / PVC cédula 40',hose:'Manguera de aire',otro:'Otro'};
+let pipes=[{s:'casing|HW',od:'114.3',id:'101.6',b:'12'},{s:'rod|HQ',od:'88.9',id:'77.8',b:'148'}];
+const kindOf=s=>{const [g,n]=s.split('|');return g==='otro'?(n==='Otro casing'?'casing':'rod2'):g;};
+function optHtml(sel){let h='';for(const k in CAT)h+=`<optgroup label="${GRP[k]}">`+CAT[k].map(it=>`<option value="${k}|${it[0]}"${sel===k+'|'+it[0]?' selected':''}>${it[0]}</option>`).join('')+'</optgroup>';return h;}
+function renderPipes(){const box=$('pipes');box.innerHTML='';
+  pipes.forEach((p,i)=>{const d=document.createElement('div');d.className='pipe';d.dataset.i=i;
+    d.innerHTML=`<div class="pt"><label>Tipo</label><select data-f="s">${optHtml(p.s)}</select></div><button class="btn sm" data-del="${i}" title="Quitar">×</button><div><label>Prof. (m)</label><input type="number" inputmode="decimal" step="0.01" data-f="b" value="${p.b}"></div><div><label>Ext. (mm)</label><input type="number" inputmode="decimal" step="0.1" data-f="od" value="${p.od}"></div><div><label>Int. (mm)</label><input type="number" inputmode="decimal" step="0.1" data-f="id" value="${p.id}"></div><div class="err pe"></div>`;
+    box.appendChild(d);});}
+$('pipes').addEventListener('input',e=>{const r=e.target.closest('.pipe');if(!r||!e.target.dataset.f)return;const i=+r.dataset.i,f=e.target.dataset.f;pipes[i][f]=e.target.value;
+  if(f==='s'){const [g,n]=pipes[i].s.split('|'),it=CAT[g].find(x=>x[0]===n);if(it&&it[1]!==''){pipes[i].od=String(it[1]);pipes[i].id=String(it[2]);}renderPipes();}
+  save();calc();});
+$('pipes').addEventListener('change',e=>{if(e.target.dataset.f==='s'){/* manejado en input */}});
+$('pipes').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;pipes.splice(+d,1);renderPipes();save();calc();});
+$('pipeAdd').addEventListener('click',()=>{const f=parseFloat($('fondo').value)||0;pipes.push({s:'hose|Manguera ¾"',od:'27',id:'19.1',b:String(f)});renderPipes();save();calc();});
+function leerTuberias(fondo){let msg='';const out=[];
+  pipes.forEach((p,i)=>{const r=document.querySelector(`.pipe[data-i="${i}"]`),e=r?r.querySelector('.pe'):null;let m='';
+    const b=parseFloat(p.b),od=parseFloat(p.od),id=parseFloat(p.id);
+    if(isNaN(b)||b<=0)m='Ingresa la profundidad';else if(b>fondo+1e-6)m='No puede pasar el fondo';
+    else if(isNaN(od)||isNaN(id)||od<=0||id<=0)m='Ingresa los diámetros';else if(id>=od)m='El interno debe ser menor que el externo';
+    if(e)e.textContent=m;if(m&&!msg)msg='Revisa la tubería '+(i+1)+': '+m.toLowerCase();
+    if(!m)out.push({t:p.s.split('|')[1],k:kindOf(p.s),b,od,id,i});});
+  const cs=out.filter(p=>p.k==='casing');
+  out.filter(p=>p.k!=='casing').forEach(p=>cs.forEach(c=>{if(Math.min(p.b,c.b)>0&&p.od>=c.id&&!msg)msg=p.t+' no entra en el casing '+c.t+': revisa los diámetros';}));
+  return{list:out,msg};}
+function nivelTrasVolumen(h0,V,g){if(V<=0)return h0;if(vol(0,h0,g)<=V)return 0;let lo=0,hi=h0;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(vol(m,h0,g)>V)lo=m;else hi=m;}return (lo+hi)/2;}
+
+function calc(){
+  const g={fondo:num('fondo',v=>v>0,'Ingresa el fondo'),dHole:num('dHole',v=>v>10,'Diámetro no válido'),
+    sob:num('sob',v=>v>=0,'Ingresa el sobrante'),T:num('T',v=>v>=0.5,'Largo no válido'),bar:num('bar',v=>v>=0,'Ingresa el largo'),
+    tol:num('tol',v=>v>0,'Ingresa un valor'),nCrit:num('nCrit',v=>v>=2,'Mínimo 2'),critFrom:num('critFrom',v=>v>=0,'Ingresa 0 o más'),inc:valInc()};
+  const R=$('res');
+  if(Object.values(g).some(v=>v===null)){R.innerHTML='<div class="estado no">Completa los datos marcados en rojo</div>';bar();return;}
+  const tb=leerTuberias(g.fondo);g.pipes=tb.list;g.cas_=g.pipes.filter(p=>p.k==='casing');g.tub_=g.pipes.filter(p=>p.k!=='casing');
+  g.main_=g.tub_.find(p=>p.k==='rod')||null;g.rod=!!g.main_;g.rOD=g.rod?g.main_.od:0;g.rID=g.rod?g.main_.id:0;g.bit=g.rod?g.main_.b:0;
+  g.casOn=g.cas_.length>0;g.cas=g.casOn?Math.max(...g.cas_.map(c=>c.b)):0;
+  if(tb.msg){R.innerHTML='<div class="estado no">'+tb.msg+'</div>';bar();return;}
+  const sen=Math.sin(Math.abs(g.inc)*Math.PI/180),vertical=Math.abs(g.inc)>=89.5,vt=x=>vertical?'':' (vert. '+f2(x*sen)+')';
+  const ref=g.rod?g.sob:0;lastRef=ref;
+  const pts=lect.map((r,i)=>({i,t:parseFloat(r.t),v:parseFloat(r.v)})).filter(p=>!isNaN(p.t)&&!isNaN(p.v)).map(p=>({...p,h:p.v-ref})).sort((a,b)=>a.t-b.t);
+  const fit=ajustar(pts);
+  let est=-1;const tolm=g.tol/100;let run=1;
+  for(let k=1;k<pts.length;k++){if(pts[k].t<g.critFrom*60||pts[k-1].t<g.critFrom*60){run=1;continue;}
+    if(Math.abs(pts[k].h-pts[k-1].h)<tolm){run++;if(run>=g.nCrit){est=k;break;}}else run=1;}
+  const h0=pts.length?pts[0].h:null,last=pts.length?pts[pts.length-1]:null;
+  const hFin=est>=0?pts[est].h:(fit?fit.hinf:null);
+  /* filas */
+  const filled=new Set(pts.map(p=>p.i));let nextI=lect.findIndex((r,i)=>!filled.has(i)&&(!last||parseFloat(r.t)>last.t));
+  document.querySelectorAll('#lec tr').forEach(tr=>{const i=+tr.dataset.i,r=lect[i],t=parseFloat(r.t);
+    tr.querySelector('.h').textContent=isNaN(t)?'—':hora(t);tr.classList.toggle('next',i===nextI);
+    const p=pts.find(q=>q.i===i),k=p?pts.indexOf(p):-1;
+    tr.querySelector('.nv').textContent=p?f2(p.h):'';
+    tr.querySelector('.cb').textContent=k>0?f1((pts[k-1].h-p.h)*100):'';
+    tr.querySelector('.rc').textContent=(p&&hFin!==null&&h0-hFin>0.01)?Math.max(0,Math.min(100,Math.round((h0-p.h)/(h0-hFin)*100))):'';});
+  /* resultado */
+  let html='',barTxt='',trapMsg='';
+  if(!pts.length){html='<div class="estado no">Sin lecturas todavía</div><div class="note">Primera lectura a las '+(lect[0]?hora(parseFloat(lect[0].t)):'—')+'. Puedes tocar "Cargar ejemplo" para ver cómo funciona.</div>';barTxt='Sin lecturas';}
+  else{
+    if(est>=0){html+=`<div class="estado ok">Nivel estable: ${f2(pts[est].h)} m</div>`;barTxt='Estable: '+f2(pts[est].h)+' m';}
+    else{html+=`<div class="estado no">Aún no estable</div>`;barTxt='Aún no estable · último '+f2(last.h)+' m';}
+    const rows=[['Última lectura ('+hora(last.t)+')',f2(last.h)+' m'+vt(last.h)]];
+    if(est>=0)rows.push(['Nivel real final',f2(pts[est].h)+' m'+vt(pts[est].h)],['Estable desde',hora(pts[est].t)+' · '+durTxt(pts[est].t)]);
+    if(fit){rows.push(['Nivel final estimado',f2(fit.hinf)+' m'+vt(fit.hinf)]);
+      if(h0-fit.hinf>0.01)rows.push(['Recuperado ahora',Math.round((h0-last.h)/(h0-fit.hinf)*100)+' %']);
+      if(est<0){const tS=fit.tau*Math.log(Math.max(1.0001,(fit.A*60)/(fit.tau*tolm)));rows.push(['Estable aprox. a las',hora(Math.max(tS,last.t))+' · '+durTxt(Math.max(tS,last.t))]);}}
+    if(nextI>=0)rows.push(['Siguiente lectura',hora(parseFloat(lect[nextI].t))]);
+    const vNow=volumen(last.h,g)*1000;rows.push(['Agua en el pozo ahora',Math.round(vNow)+' L']);
+    if(g.casOn&&pts.length>=2){const vT=volTrap(g)*1000,vSub=(volumen(last.h,g)-volumen(h0,g))*1000;
+      rows.push(['Agua que cabe en el anular del casing',Math.round(vT)+' L'],['Agua que ha subido desde la 1.ª lectura',Math.round(vSub)+' L']);
+      trapMsg=vSub<=vT?'<div class="warnbox">Lo que ha subido ('+Math.round(vSub)+' L) es menor que lo que cabe en el anular del casing ('+Math.round(vT)+' L). Puede ser agua que se quedó en el casing y volvió a caer, no recarga real. Espera más lecturas.</div>'
+        :'<div class="note">Ya subió más agua ('+Math.round(vSub)+' L) de la que cabe en el anular del casing ('+Math.round(vT)+' L): hay recarga real del pozo.</div>';}
+    if(hFin!==null){const vF=volumen(hFin,g)*1000;rows.push(['Agua a botar para dejarlo seco',Math.round(vF)+' L ('+f2(vF/1000)+' m³ · '+f1(vF/200)+' cil. 200 L)']);}
+    html+='<table class="tbl-res">'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>';
+    html+=trapMsg;
+    if(fit&&fit.edge)html+='<div class="note" style="color:var(--warn)">El ajuste aún no es confiable: faltan lecturas para estimar bien el nivel final.</div>';
+    if(!fit&&pts.length<3)html+='<div class="note">Con 3 lecturas o más se estima el nivel final.</div>';
+    html+='<div class="note">Volumen: interior del casing hasta la zapata y pozo de '+g.dHole+' mm debajo, menos el acero de la tubería sumergida.</div>';
+    summary=`Sondaje ${$('codigo').value} · nivel de agua tras soplado\n`+rows.map(r=>r[0]+': '+r[1]).join('\n');
+  }
+  html='<h2>Resultado</h2>'+html+'<div class="btns"><button class="btn" id="bCopy">Copiar resumen</button><button class="btn pri" id="bCsv">Exportar CSV</button><button class="btn" data-print>Imprimir / PDF</button></div><div class="note" id="msgBtn"></div>';
+  R.innerHTML=html;$('barTxt').textContent=barTxt;
+  chart(pts,fit,est,g,g.casOn&&pts.length?nivelTrasVolumen(pts[0].h,volTrap(g),g):null);
+  const sop=calcSop(g,fit,vertical,sen);
+  if(document.body.classList.contains('tab-cal')){$('barTxt').textContent=sop.bar;draw(g,sop.h0,null,false,vertical,sen,false,'NA inicial ',sopMarks);}
+  else draw(g,last?last.h:null,hFin,fit&&est<0,vertical,sen,true);
+}
+function bar(){const m=($('res').querySelector('.estado')||{}).textContent||'—';$('resCal').innerHTML='<h2>Cálculo del soplado</h2><div class="estado no">'+m+'</div>';$('av').innerHTML='';$('barTxt').textContent=m;}
+
+/* ---- gráfico ---- */
+function chart(pts,fit,est,g,hTrap){const S=$('ch');S.innerHTML='';const par=S;
+  const L=46,Rr=366,T0=14,B=232;if(!pts.length){tx(190,130,'Sin lecturas','middle',Q,par);return;}
+  const tMax=Math.max(60,pts[pts.length-1].t*(fit?1.4:1.05));
+  const hs=pts.map(p=>p.h);if(fit)hs.push(fit.hinf);let yMin=Math.min(...hs),yMax=Math.max(...hs);const pad=(yMax-yMin)*0.08||1;yMin-=pad;yMax+=pad;
+  const X=t=>L+(t/tMax)*(Rr-L),Y=h=>T0+(h-yMin)/(yMax-yMin)*(B-T0);
+  el('line',{x1:L,y1:T0,x2:L,y2:B,stroke:Q,'stroke-width':0.8},par);el('line',{x1:L,y1:B,x2:Rr,y2:B,stroke:Q,'stroke-width':0.8},par);
+  for(let k=0;k<=4;k++){const h=yMin+(yMax-yMin)*k/4;el('line',{x1:L-4,y1:Y(h),x2:Rr,y2:Y(h),stroke:'var(--line)','stroke-width':0.5},par);tx(L-6,Y(h),f1(h),'end',Q,par);}
+  const stH=tMax>600?120:tMax>240?60:tMax>90?30:15;
+  for(let t=0;t<=tMax;t+=stH){el('line',{x1:X(t),y1:B,x2:X(t),y2:B+4,stroke:Q,'stroke-width':0.6},par);tx(X(t),B+14,t>=60?f1(t/60).replace('.0','')+' h':t+'′','middle',Q,par);}
+  tx(L,6,'m bajo terreno','start',Q,par);
+  if(fit){let d='';for(let s=0;s<=80;s++){const t=tMax*s/80;d+=(s?'L':'M')+X(t)+' '+Y(fit.pred(t));}
+    el('path',{d,fill:'none',stroke:AZ,'stroke-width':1,'stroke-dasharray':'4 3'},par);
+    el('line',{x1:L,x2:Rr,y1:Y(fit.hinf),y2:Y(fit.hinf),stroke:AZ,'stroke-width':0.8,'stroke-dasharray':'2 3'},par);
+    tx(Rr-2,Y(fit.hinf)-8,'Estimado '+f2(fit.hinf)+' m','end',AZ,par);}
+  el('polyline',{points:pts.map(p=>X(p.t)+','+Y(p.h)).join(' '),fill:'none',stroke:P,'stroke-width':1},par);
+  pts.forEach((p,k)=>el('circle',{cx:X(p.t),cy:Y(p.h),r:k===est?4.5:2.6,fill:k===est?VE:'var(--card)',stroke:k===est?VE:P,'stroke-width':1},par));
+  if(hTrap!==null&&hTrap>yMin&&hTrap<yMax){el('line',{x1:L,x2:Rr,y1:Y(hTrap),y2:Y(hTrap),stroke:'#BA7517','stroke-width':0.9,'stroke-dasharray':'5 3'},par);tx(L+4,Y(hTrap)+10,'Hasta aquí puede ser agua del casing','start','#BA7517',par);}
+  if(est>=0)tx(X(pts[est].t),Y(pts[est].h)+14,'Estable','middle',VE,par);}
+
+/* ---- esquema ---- */
+function hangOff(){['hangF','hangL'].forEach(id=>{const e=$(id);if(e)e.innerHTML='';});}
+function draw(g,hNow,hFin,fitOnly,vertical,sen,showSonda,naLbl,marks){G.innerHTML='';W.innerHTML='';hangOff();
+  const fondo=g.fondo,step=fondo<50?5:10,dMax=Math.ceil(fondo/step)*step,casing=g.casOn?Math.min(g.cas,fondo):0;
+  const th=(90-Math.abs(g.inc))*Math.PI/180,u=[Math.sin(th),Math.cos(th)],nv=[Math.cos(th),-Math.sin(th)];let E,k;
+  if(vertical){$('maqF').style.display='';$('maqL').style.display='none';E=[190,yG];k=630/dMax;}
+  else{$('maqF').style.display='none';$('maqL').style.display='';
+    const s=0.55,X0=175,tx0=X0-s*(255+34*Math.tan(th)),ty0=yG-400*s;
+    $('latT').setAttribute('transform',`translate(${tx0},${ty0}) scale(${s})`);$('latR').setAttribute('transform',`rotate(${-(90-Math.abs(g.inc))} 255 366)`);
+    const yEnd=366+34/Math.cos(th);['pl1','pl2'].forEach(id=>$(id).setAttribute('y2',yEnd));
+    const rot=(px,py)=>{const dx=px-255,dy=py-366;return[255+dx*Math.cos(th)+dy*Math.sin(th),366-dx*Math.sin(th)+dy*Math.cos(th)];};
+    const b0=[163,360],t0=rot(216,250),mid=[b0[0]+(t0[0]-b0[0])*0.55,b0[1]+(t0[1]-b0[1])*0.55];
+    const L0=Math.hypot(t0[0]-b0[0],t0[1]-b0[1]),px=-(t0[1]-b0[1])/L0*4,py=(t0[0]-b0[0])/L0*4;
+    $('sup').setAttribute('points',`${b0[0]+px},${b0[1]+py} ${mid[0]+px},${mid[1]+py} ${mid[0]-px},${mid[1]-py} ${b0[0]-px},${b0[1]-py}`);
+    const r=$('rod');r.setAttribute('x1',mid[0]);r.setAttribute('y1',mid[1]);r.setAttribute('x2',t0[0]);r.setAttribute('y2',t0[1]);
+    E=[X0,yG];const L=Math.min(640/Math.cos(th),150/Math.sin(th));k=L/dMax;}
+  ['pf1','pf2','pfc','pl1','pl2','plc'].forEach(id=>{const e=$(id);if(e)e.style.display=g.rod?'':'none';});
+  const p=(m,off)=>[E[0]+u[0]*m*k+nv[0]*off,E[1]+u[1]*m*k+nv[1]*off];
+  const line=(A,B,c,sw,da,par)=>{const at={x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:c||P,'stroke-width':sw||0.8};if(da)at['stroke-dasharray']=da;return el('line',at,par);};
+  const seg=(a,b,o,sw,c,da)=>line(p(a,o),p(b,o),c,sw,da);const cross=(m,o1,o2,sw,c,da)=>line(p(m,o1),p(m,o2),c,sw,da);
+  const poly=(a,b,hw,sw,c,da,fill,par)=>{const q=[p(a,-hw),p(b,-hw),p(b,hw),p(a,hw)];const at={points:q.map(z=>z.join(',')).join(' '),fill:fill||'none',stroke:c||P,'stroke-width':sw};if(da)at['stroke-dasharray']=da;return el('polygon',at,par);};
+  const labs=[],labsI=[];const addLab=(from,text,color,sym)=>{if(vertical)labs.push({from,y:from[1],text,color,sym});else labsI.push([text,color]);};
+  if(hNow!==null&&hNow<fondo){const top=Math.max(hNow,0);if(casing>top)poly(top,casing,7.5,0,'none',null,'#85B7EB',W).setAttribute('fill-opacity',0.55);poly(Math.max(top,casing),fondo,9,0,'none',null,'#85B7EB',W).setAttribute('fill-opacity',0.55);line(p(top,-9),p(top,9),AZ,1.4,null,W);addLab(p(top,9),(naLbl||'NA actual ')+f2(hNow)+' m',AZ,'na');}
+  if(hFin!==null&&hFin<fondo&&(hNow===null||Math.abs(hFin-hNow)>0.05)){const z=Math.max(hFin,0);line(p(z,-13),p(z,13),AZ,1.2,'3 2');addLab(p(z,13),(fitOnly?'NA estimado ':'NA final ')+f2(hFin)+' m',AZ);}
+  el('line',{x1:10,x2:370,y1:yG,y2:yG,stroke:BR,'stroke-width':1.5});
+  const sk=vertical?[170,210]:[163,195];for(let x=24;x<370;x+=26){if(x>sk[0]&&x<sk[1])continue;el('line',{x1:x,x2:x-7,y1:yG,y2:yG+7,stroke:BR,'stroke-width':0.6});}
+  seg(casing,fondo,-10,0.6,Q);seg(casing,fondo,10,0.6,Q);cross(fondo,-13,13,1.4,Q);for(let o=-12;o<=12;o+=6){const a=p(fondo,o);line(a,[a[0]-4,a[1]+5],Q,0.6);}
+  g.cas_.forEach(c=>{const cb=Math.min(c.b,fondo);seg(0,cb,-8,0.9);seg(0,cb,8,0.9);cross(0,-11,11,1.4);cross(cb,-10,-6,0.9);cross(cb,6,10,0.9);addLab(p(cb,10),c.t+' = '+f2(cb)+' m',P);});
+  g.tub_.filter(q=>q!==g.main_).forEach((q,j)=>{const qb=Math.min(q.b,fondo),o=1.5+j*1.2;seg(0,qb,o,0.9,'#7F77DD','3 2');addLab(p(qb,o+1),q.t+' = '+f2(qb)+' m','#7F77DD');});
+  (marks||[]).forEach(m=>{if(m.z>0&&m.z<=fondo){cross(m.z,-12,12,1,m.c,'2 2');addLab(p(m.z,12),m.t,m.c);}});
+  let nT=0;
+  if(g.rod){const tub=g.bit+g.sob-g.bar;nT=Math.max(0,Math.floor((tub+0.05)/g.T));const aj=tub-nT*g.T;let d=-g.sob+(aj>0.05?aj:0);const hw=4;
+    if(nT>0){seg(Math.max(d,0),d+nT*g.T,-hw,0.7);seg(Math.max(d,0),d+nT*g.T,hw,0.7);}
+    for(let i=1;i<=nT;i++){const b=d+g.T;if(b>0){if(i%2===0){cross(b,-hw,-hw-4,1);cross(b,hw,hw+4,1);}else{cross(b,-hw,-hw-2,0.6);cross(b,hw,hw+2,0.6);}}d=b;}
+    const bitH=Math.min(0.35,g.bar/3);poly(Math.max(d,0),g.bit-bitH,7,0.9);
+    const tp=[];for(let j=0;j<=6;j++){const o=-7+j*14/6;tp.push(p(g.bit-(j%2?0.6*bitH:0)-(j===0||j===6?bitH:0),o));}
+    el('polyline',{points:tp.map(q=>q.join(',')).join(' '),fill:'none',stroke:P,'stroke-width':0.9});addLab(p(g.bit,8),'Broca '+f2(g.bit)+' m',P);}
+  if(hNow!==null&&showSonda){const top=vertical?[E[0],yG-g.sob*(vertical?16:0)-2]:p(0,0);const a=p(-(g.rod?g.sob:0),0),b=p(Math.min(Math.max(hNow,0),fondo),0);
+    line(a,b,'#BA7517',0.8,'2 2');el('circle',{cx:b[0],cy:b[1],r:2.4,fill:'#BA7517'});}
+  const cosT=Math.cos(th);let lab=step;while(k*lab*cosT<15)lab+=step;
+  if(vertical)el('line',{x1:150,x2:150,y1:yG,y2:yG+dMax*k,stroke:Q,'stroke-width':0.6});else tx(E[0]-16,yG+14,'Pozo | vertical','end',P);
+  for(let m=0;m<=dMax;m+=step){if(vertical){el('line',{x1:145,x2:155,y1:yG+m*k,y2:yG+m*k,stroke:Q,'stroke-width':0.6});if(m%lab===0)tx(141,yG+m*k,m+' m','end');}
+    else{cross(m,-12,-16,0.6,Q);if(m%lab===0&&m>0){const t=p(m,-19);tx(t[0],t[1],m+' m | '+(m*sen).toFixed(1),'end');}}}
+  const ff=p(fondo,0);let bottom=0;addLab([ff[0]+13,ff[1]],'Fondo '+f2(fondo)+' m'+(vertical?'':' (vert. '+f2(fondo*sen)+')'),P);
+  if(vertical){labs.sort((a,b)=>a.y-b.y);let prev=-1e9;
+    labs.forEach(L=>{L.y=Math.max(L.y,prev+16);prev=L.y;const c=L.color||P;line(L.from,[244,L.y],c===P?Q:c,0.6,'3 3');
+      if(L.sym==='na'){el('polygon',{points:`247,${L.y-5} 257,${L.y-5} 252,${L.y+3}`,fill:'none',stroke:AZ,'stroke-width':1});line([248,L.y+6],[256,L.y+6],AZ,0.8);line([250,L.y+9],[254,L.y+9],AZ,0.8);tx(261,L.y,L.text,null,c);}
+      else tx(247,L.y,L.text,null,c);});bottom=prev+20;}
+  else{line([E[0],yG],[E[0],yG+50],Q,0.8,'4 3');const r=36;el('path',{d:`M${E[0]} ${yG+r} A${r} ${r} 0 0 0 ${E[0]+r*Math.sin(th)} ${yG+r*Math.cos(th)}`,fill:'none',stroke:Q,'stroke-width':0.8});
+    let yI=ff[1]+20;labsI.forEach(([t,c])=>{tx(Math.min(ff[0]+6,372),yI,t,'end',c);yI+=16;});bottom=yI;}
+  const LG=leerLog().filter(r=>r.a<fondo);let W0=380;
+  if(LG.length){W0=540;const x1=398,x2=440,cw=36,y0=p(0,0)[1],yF=p(fondo,0)[1];
+    tx(x1+cw/2,yG-14,'Rec. %','middle',P);tx(x2+cw/2,yG-14,'RQD %','middle',P);
+    [x1,x2].forEach(x=>{el('rect',{x,y:y0,width:cw,height:Math.max(1,yF-y0),fill:'none',stroke:Q,'stroke-width':0.6});el('line',{x1:x+cw/2,x2:x+cw/2,y1:y0,y2:yF,stroke:Q,'stroke-width':0.4,'stroke-dasharray':'2 3'});});
+    LG.forEach(r=>{const ya=p(r.a,0)[1],yb=p(Math.min(r.b,fondo),0)[1],hh=Math.max(0.6,yb-ya-0.4);
+      if(!isNaN(r.rec))el('rect',{x:x1,y:ya,width:cw*Math.max(0,Math.min(100,r.rec))/100,height:hh,fill:'#85B7EB'});
+      el('rect',{x:x2,y:ya,width:cw*Math.max(0,Math.min(100,r.rqd))/100,height:hh,fill:rqdCol(r.rqd)});
+      [['f','#A32D2D'],['w','#185FA5'],['k','#7F4FA8']].forEach(([k,c],j)=>{if(r[k])el('rect',{x:x2+cw+6+j*13,y:ya,width:9,height:hh,fill:c});});
+      if(r.obs){el('rect',{x:x2+cw+45,y:ya,width:9,height:hh,fill:'#BA7517'});if(hh>=11)tx(x2+cw+57,(ya+yb)/2,r.obs,'start','#BA7517');}});
+    ['F','A','K','I'].forEach((t,j)=>tx(x2+cw+10.5+j*13,yG-14,t,'middle',P));}
+  let yy=Math.max(ff[1]+50,vertical?yG+dMax*k+28:0,bottom+10);
+  if(LG.length){tx(20,yy,'RQD:',null,P);[['#639922','> 75'],['#EF9F27','50–75'],['#D85A30','25–50'],['#A32D2D','< 25']].forEach(([c,t],i)=>{el('rect',{x:56+i*62,y:yy-6,width:12,height:12,fill:c});tx(72+i*62,yy,t,null,P);});yy+=20;
+    tx(20,yy,'Rec. en celeste · F falla/cizalla · A agua (Jw) · K kárstico',null,P);yy+=18;
+    tx(20,yy,'I incidencia: D derrumbe · P pérdida de agua · R reperforación',null,P);yy+=20;}
+  if(g.rod){tx(20,yy,nT+' tubos de '+g.T+' m · sobrante '+f2(g.sob)+' m (referencia de la sonda)',null,P);yy+=20;}
+  if(showSonda){tx(20,yy,'Línea naranja punteada: sonda',null,'#BA7517');yy+=20;}
+  tx(20,yy,vertical?'Pozo vertical (−90°)':'Inclinación '+g.inc+'° ('+(90-Math.abs(g.inc))+'° de la vertical)',null,P);
+  $('v').setAttribute('viewBox','0 0 '+W0+' '+Math.ceil(yy+24));}
+
+/* ---- cálculo del soplado ---- */
+let sopSummary='';
+function optNum(id,ok,msg){const i=$(id),e=i.parentNode.querySelector('.err');if(i.value===''){if(e)e.textContent='';return null;}const v=parseFloat(i.value);
+  if(isNaN(v)||!ok(v)){if(e)e.textContent=msg;return false;}if(e)e.textContent='';return v;}
+const MET={
+ airlift:{n:'Airlift con manguera (sale por la tubería)',tipo:'aire',toma:'Prof. de la punta de la manguera (m)',desc:'tub'},
+ aireTub:{n:'Aire directo por la tubería (sale por anular/casing)',tipo:'aire',toma:'Prof. de salida del aire (m)',desc:'sup'},
+ n2:{n:'Gas lift con nitrógeno',tipo:'aire',toma:'Prof. de la punta de la manguera (m)',desc:'tub'},
+ cuchara:{n:'Cuchara / achicador (bailer)',tipo:'viaje',toma:'Prof. máxima de la cuchara (m)',cap:'Volumen de la cuchara (L)'},
+ swab:{n:'Pistoneo (swab)',tipo:'viaje',toma:'Prof. del pistón (m)',cap:'Volumen por carrera (L)'},
+ sumergible:{n:'Bomba sumergible eléctrica',tipo:'flujo',toma:'Prof. de la bomba (m)'},
+ neumatica:{n:'Bomba neumática (vejiga / desplazamiento)',tipo:'flujo',toma:'Prof. de la bomba (m)'},
+ inercial:{n:'Bomba inercial (Waterra)',tipo:'flujo',toma:'Prof. de la válvula de pie (m)'},
+ succion:{n:'Bomba de succión en superficie',tipo:'flujo',toma:'Prof. de la manguera de succión (m)',succ:true}};
+$('met').innerHTML=Object.entries(MET).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');
+function show(id,on){const e=$(id);e.style.display=on?'':'none';}
+let sopMarks=[];
+function calcSop(g,fit,vertical,sen){
+  const R=$('resCal'),vt=x=>vertical?'':' (vert. '+f2(x*sen)+')',ref=g.rod?g.sob:0,head='<h2>Cálculo del soplado</h2>';
+  const mk=$('met').value,M=MET[mk],obj=$('obj').value;sopMarks=[];
+  show('boxNv',obj==='muestreo');show('boxSmin',M.tipo==='aire');['boxPmax','boxPerd','boxLm'].forEach(id=>show(id,M.tipo==='aire'));show('boxLm',M.tipo==='aire'&&M.desc==='tub');show('boxCapV',M.tipo==='viaje');show('boxVel',M.tipo==='viaje');show('boxQs',M.tipo!=='viaje');
+  $('lblToma').textContent=M.toma;if(M.cap)$('lblCapV').textContent=M.cap;
+  $('lblQs').textContent=M.tipo==='aire'?'Caudal de salida del soplado (L/min)':'Caudal de la bomba (L/min)';
+  const hose=g.tub_.find(p=>p.k==='hose');let tomaDef,why;
+  if(M.tipo==='aire'){if(mk!=='aireTub'&&hose){tomaDef=hose.b;why='manguera de la lista';}else{tomaDef=g.rod?g.bit:g.fondo;why=g.rod?'broca':'fondo';}}
+  else if(M.tipo==='viaje'){tomaDef=g.fondo;why='fondo';}else{tomaDef=g.rod?g.bit:g.fondo;why=g.rod?'broca':'fondo';}
+  tomaDef=Math.min(tomaDef,g.fondo);$('hToma').textContent='Vacío = '+f2(tomaDef)+' m ('+why+')';
+  let qrFit=null;if(fit){const z=g.fondo-0.01,aE=vol(z,g.fondo,g)/0.01;qrFit=aE*(g.fondo-fit.hinf)/fit.tau*1000;}
+  $('qrHint').innerHTML=qrFit!==null&&qrFit>0?`<a href="#" id="useQr">Usar la del monitoreo: ${f1(qrFit)} L/min</a>`:'Opcional';
+  const lec=num('na0',v=>v>=0,'Ingresa la lectura'),cap=num('cap',v=>v>0,'Ingresa la capacidad'),fs=num('fs',v=>v>=1,'Mínimo 1.0');
+  const nVol=obj==='muestreo'?num('nVol',v=>v>=1,'Mínimo 1'):1,smin=M.tipo==='aire'?num('smin',v=>v>=0&&v<100,'Entre 0 y 99'):0;
+  const capV=M.tipo==='viaje'?num('capV',v=>v>0,'Ingresa el volumen'):1,vel=M.tipo==='viaje'?num('vel',v=>v>0,'Ingresa la velocidad'):1;
+  const tomaIn=optNum('toma',v=>v>0,'Mayor que 0'),qs=M.tipo==='viaje'?null:optNum('qs',v=>v>0,'Debe ser mayor que 0'),qr=optNum('qr',v=>v>=0,'Ingresa 0 o más'),nRec=optNum('nRec',v=>v>=0,'Ingresa 0 o más');
+  const fail=m=>{R.innerHTML=head+'<div class="estado no">'+m+'</div>';$('av').innerHTML='';$('lpm').innerHTML='';return{h0:null,bar:m};};
+  if([lec,cap,fs,nVol,smin,capV,vel].some(v=>v===null)||[tomaIn,qs,qr,nRec].some(v=>v===false))return fail('Completa los datos marcados en rojo');
+  const toma=Math.min(tomaIn===null?tomaDef:tomaIn,g.fondo),h0=lec-ref;
+  lpmTabla(g,Math.max(h0,0));
+  if(h0>=g.fondo){R.innerHTML=head+'<div class="estado ok">El nivel está en el fondo o más abajo: el pozo ya está seco</div>';$('av').innerHTML='';return{h0:null,bar:'Pozo seco'};}
+  const top=Math.max(h0,0),zap=g.casOn?Math.min(g.cas,g.fondo):0;
+  const vCas=vol(top,zap,g)*1000,vOpen=vol(Math.max(top,zap),g.fondo,g)*1000,V=vCas+vOpen;
+  const vBel=g.rod?vol(Math.max(top,g.bit),g.fondo,g)*1000:0;
+  let conf=0;{const zs=[top,g.fondo,...g.cas_.map(c=>c.b)].filter(z=>z>=top&&z<=g.fondo).sort((a,b)=>a-b);for(let i=0;i<zs.length-1;i++)conf+=confA((zs[i]+zs[i+1])/2,g)*(zs[i+1]-zs[i]);}
+  const vSteel=conf*1000-V,vT=volTrap(g)*1000;
+  /* límite del método */
+  let hLim=toma,razon='debajo de la toma ('+f2(toma)+' m)',S0=null,hStop=null,noArr='',pArr=null;
+  if(M.tipo==='aire'){const H=toma+(M.desc==='tub'?ref:0);S0=(toma-h0)/H*100;hStop=toma-smin/100*H;pArr=Math.max(0,(toma-h0)*sen)*0.0981;
+    if(toma<=top)noArr='La punta del aire ('+f2(toma)+' m) está por encima del nivel de agua: no hay agua que levantar.';
+    else if(smin>0&&S0<smin)noArr='La sumergencia inicial ('+f1(S0)+' %) es menor que la mínima ('+smin+' %): el aire no levantará el agua. Baja más la manguera.';
+    else if(smin>0&&hStop<toma){hLim=hStop;razon='el aire deja de levantar el agua (sumergencia < '+smin+' %)';}}
+  else if(toma<=top)noArr='La toma ('+f2(toma)+' m) está por encima del nivel de agua.';
+  if(M.succ){const lim=7.5/sen;if(lim<hLim){hLim=lim;razon='límite de succión (≈ 7.5 m vertical)';}if(top>=lim)noArr='El agua está a más de ≈ 7.5 m en vertical: una bomba de succión no puede levantarla.';}
+  let plan=null;
+  if(M.tipo==='aire'&&obj==='secar'){
+    const pmax=num('pmax',v=>v>0,'Ingresa la presión'),perd=num('perd',v=>v>=0&&v<90,'Entre 0 y 89'),lMang=optNum('lMang',v=>v>0,'Mayor que 0');
+    if(pmax===null||perd===null||lMang===false)return fail('Completa los datos marcados en rojo');
+    plan=planAire(g,M,top,tomaIn,ref,sen,smin,pmax*(1-perd/100),lMang);
+    if(!plan.et.length){const hm=pmax*(1-perd/100)/0.0981;noArr='Con '+pmax+' bar ('+perd+' % de pérdidas) el compresor vence ≈ '+f1(hm)+' m de agua: la toma debe quedar a menos de '+f2(top+hm/sen)+' m'+(g.rod&&M.desc!=='tub'?' (la broca está a '+f2(g.bit)+' m).':'.');}
+    else{hLim=plan.fin;razon=plan.razon||'fondo';}}
+  hLim=Math.min(Math.max(hLim,top),g.fondo);
+  const vSale=noArr?0:vol(top,hLim,g)*1000,vRes=Math.max(0,V-vSale);
+  let target=noArr?0:(obj==='muestreo'?nVol*V:vSale);
+  /* tiempo */
+  let t=null,vRec=0,viajes=null,msgQ='';
+  if(!noArr){
+    if(M.tipo==='viaje'){const tv=2*((top+hLim)/2+ref)/vel+1;let tot=target;for(let k=0;k<4;k++){viajes=Math.ceil(tot/capV-1e-9);t=viajes*tv;vRec=obj==='secar'?(qr||0)*t:0;tot=target+vRec;}}
+    else if(qs!==null){if(obj==='secar'){const net=qs-(qr||0);if(net<=0)msgQ='Con ese caudal el pozo no baja: la recarga ('+f1(qr)+' L/min) es igual o mayor.';else{t=target/net;vRec=(qr||0)*t;}}else t=target/qs;}}
+  const total=(target+vRec)*fs,nCont=Math.ceil(total/cap-1e-9);
+  const rows=[['Método',M.n],['NA antes del soplado',f2(h0)+' m'+vt(h0)],['Columna de agua',f2(g.fondo-top)+' m']];
+  if(g.casOn&&top<zap)rows.push(['· Dentro del casing ('+f2(top)+' → '+f2(zap)+' m)',Math.round(vCas)+' L']);
+  rows.push(['· Pozo abierto ('+f2(Math.max(top,zap))+' → '+f2(g.fondo)+' m)',Math.round(vOpen)+' L']);
+  if(vSteel>0.5)rows.push(['· Paredes de tuberías descontadas','−'+Math.round(vSteel)+' L']);
+  rows.push(['Agua en el pozo (1 volumen)',Math.round(V)+' L ('+f2(V/1000)+' m³)']);
+  rows.push(['Toma del método',plan&&plan.et.length?(plan.et.length>1?f2(plan.et[0].toma)+' → '+f2(plan.et[plan.et.length-1].toma)+' m ('+plan.et.length+' etapas)':f2(plan.et[0].toma)+' m'):f2(toma)+' m']);
+  if(M.tipo==='aire'&&!plan){rows.push(['Sumergencia inicial',f1(S0)+' %']);if(!noArr){rows.push(['Presión para arrancar ≈',f2(pArr)+' bar ('+f1(pArr*14.5038)+' psi)']);if(smin>0&&hStop<toma)rows.push(['El aire se detiene con el nivel en',f2(hStop)+' m']);}}
+  if(obj==='secar'){rows.push(['Agua que puede sacar el método',Math.round(vSale)+' L']);if(vRes>0.5)rows.push(['Agua que queda en el pozo',Math.round(vRes)+' L']);}
+  else rows.push(['Purga para muestreo',nVol+' × '+Math.round(V)+' L = '+Math.round(nVol*V)+' L']);
+  if(vRec>0.5)rows.push(['Recarga durante el trabajo',Math.round(vRec)+' L']);
+  if(fs>1)rows.push(['Factor de seguridad','× '+fs]);
+  rows.push(['Agua total que debe salir',Math.round(total)+' L'],['Recipientes de '+cap+' L',nCont]);
+  if(viajes!==null)rows.push([M.tipo==='viaje'&&mk==='swab'?'Carreras del pistón':'Viajes de la cuchara',viajes]);
+  if(t!==null)rows.push(['Tiempo estimado',durTxt(t)]);
+  if(g.casOn)rows.push(['Agua que cabe en el anular del casing',Math.round(vT)+' L']);
+  let est,cls;
+  if(noArr){est='El método no puede sacar agua así';cls='no';}
+  else if(obj==='secar'&&vRes>0.5){est='Saldrán ≈ '+Math.round(total)+' L · quedarán ≈ '+Math.round(vRes)+' L';cls='no';}
+  else{est='Debe salir ≈ '+Math.round(total)+' L ('+nCont+' recipientes)';cls=msgQ?'no':'ok';}
+  let html=head+`<div class="estado ${cls}">${est}</div><table class="tbl-res">`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>';
+  if(plan&&plan.et.length){
+    html+='<h2 style="margin-top:12px">Plan de soplado por etapas</h2><div class="scroll"><table class="tbl-res tbl-lpm"><tr><th>Etapa</th><th>Tubería</th><th>'+(M.desc==='tub'?'Manguera a':'Aire sale a')+'</th><th>NA inicio → fin</th><th>Presión</th><th>Agua</th></tr>'+
+      plan.et.map(e=>`<tr><td>${e.k}</td><td>${g.rod?(e.addT?'Bajar '+e.addT+' tubo'+(e.addT>1?'s':'')+' → broca '+f2(e.bit)+' m':'Broca '+f2(e.bit)+' m'):'—'}</td><td>${f2(e.toma)} m</td><td>${f2(e.ini)} → ${f2(e.fin)} m</td><td>${f1(e.p)} bar</td><td>${Math.round(e.v)} L</td></tr>`).join('')+'</table></div>';
+    html+='<div class="note">Presión = columna de agua sobre la toma al inicio de la etapa (≈ 0.1 bar por metro vertical), sin pérdidas. Sumergencia inicial de la etapa 1: '+f1(plan.et[0].S)+' %.'+(plan.razon?' El plan se detiene porque '+plan.razon+'.':'')+'</div>';
+    const tt=plan.et.reduce((a,e)=>a+e.addT,0);if(tt>0)html+='<div class="warnbox">En total hay que bajar '+tt+' tubo'+(tt>1?'s':'')+' ('+f2(tt*g.T)+' m). Al bajar tubería el nivel sube un poco por el volumen del acero; vuelve a medir el NA antes de cada etapa.</div>';}
+  if(noArr)html+='<div class="warnbox">'+noArr+'</div>';
+  if(!noArr&&obj==='secar'&&vRes>0.5)html+='<div class="warnbox">Quedarán ≈ '+Math.round(vRes)+' L entre '+f2(hLim)+' m y el fondo: '+razon+'. Para secarlo más, baja la toma o cambia de método.</div>';
+  if(msgQ)html+='<div class="warnbox">'+msgQ+'</div>';
+  if(M.tipo!=='viaje'&&qs===null)html+='<div class="note">Pon el caudal para estimar el tiempo y sumar la recarga.</div>';
+  if(mk==='aireTub'&&g.casOn)html+='<div class="warnbox">Con aire directo, el agua sube por el anular y el casing: es el método que más agua deja atrapada en el casing (hasta '+Math.round(vT)+' L).</div>';
+  if(!plan&&g.rod&&vBel>0.5&&g.fondo-g.bit>0.3&&M.tipo==='aire')html+='<div class="warnbox">La broca está a '+f2(g.fondo-g.bit)+' m del fondo: el agua de abajo ('+Math.round(vBel)+' L) no sube con el aire. Baja la broca para secarlo por completo.</div>';
+  if(g.casOn&&top<zap)html+='<div class="warnbox">El NA está por encima de la zapata: el agua dentro del casing ('+Math.round(vCas)+' L) también debe salir y ya está sumada.</div>';
+  if(g.casOn)html+='<div class="note">Hasta '+Math.round(vT)+' L pueden quedar en el anular del casing y caer después al pozo. En el monitoreo eso parece recarga: la pestaña 2 lo compara.</div>';
+  html+='<div class="note">Modelo: interior del casing hasta la zapata + pozo abierto debajo − paredes de las tuberías sumergidas (validado en campo: 325 L calculados vs. 322 L sacados). Sumergencia mínima y límite de succión son reglas prácticas: ajústalas a tu equipo.</div>';
+  html+='<div class="btns"><button class="btn" id="bCopyCal">Copiar resumen</button><button class="btn" data-print>Imprimir / PDF</button></div><div class="note" id="msgCal"></div>';
+  R.innerHTML=html;
+  const done=(nRec||0)*cap,pct=total>0?Math.min(100,done/total*100):0,falta=Math.max(0,total-done);
+  $('av').innerHTML=`<div class="pbar"><div style="width:${pct.toFixed(1)}%"></div></div><table class="tbl-res"><tr><td>Agua sacada</td><td>${Math.round(done)} L (${Math.round(pct)} %)</td></tr><tr><td>Falta sacar</td><td>${Math.round(falta)} L · ${Math.ceil(falta/cap-1e-9)} recipientes</td></tr></table><div class="note">Anota los recipientes llenados en "Datos del soplado" (Recipientes ya llenados).</div>`;
+  sopMarks=plan&&plan.et.length?plan.et.slice(0,4).map(e=>({z:e.toma,t:'Etapa '+e.k+': '+f2(e.toma)+' m',c:'#BA7517'})):[{z:toma,t:'Toma '+f2(toma)+' m',c:'#BA7517'}];if(!noArr&&obj==='secar'&&hLim<g.fondo-0.05)sopMarks.push({z:hLim,t:'Nivel mínimo '+f2(hLim)+' m',c:RJ});
+  sopSummary=`Sondaje ${$('codigo').value} · cálculo del soplado\n`+rows.map(r=>r[0].replace('· ','')+': '+r[1]).join('\n')+`\nAvance: ${Math.round(done)} L (${Math.round(pct)} %)`;
+  const bitNow=plan&&plan.et.length?plan.et[plan.et.length-1].bit:g.bit,hEnd=(!noArr&&obj==='secar')?hLim:h0;
+  lastG=g;posMon=calcPos(g,bitNow,hEnd);renderPos(posMon,vertical,sen);renderChk();
+  if(posMon)sopMarks.push({z:posMon.bitF,t:'Monitoreo: '+f2(posMon.bitF)+' m',c:VE});
+  return{h0,bar:noArr?'El método no saca agua':(pct>=100?'Listo: ':'')+'Sale ≈ '+Math.round(total)+' L · avance '+Math.round(pct)+' %'};}
+/* plan de soplado por etapas para métodos con aire */
+function planAire(g,M,top,toma0,ref,sen,smin,pEff,lMang){
+  const tub=M.desc==='tub',hd=tub?ref:0,Hp=pEff/0.0981,lmax=(tub&&lMang)?lMang-hd:Infinity;
+  let lvl=top,bit=g.rod?g.bit:g.fondo;const et=[];let razon='';
+  for(let k=0;k<30;k++){
+    const porP=lvl+Hp/sen;let deseo=Math.min(g.fondo,porP,lmax);if(k===0&&toma0!==null)deseo=Math.min(deseo,toma0);
+    let addT=0;
+    if(g.rod&&deseo>bit+0.01){const n=Math.floor((Math.min(deseo,g.fondo)-bit)/g.T+1e-9);if(n>0){addT=n;bit+=n*g.T;}}
+    const toma=g.rod?(tub?Math.min(deseo,bit):bit):deseo;
+    if(!tub&&g.rod&&bit>porP+0.01){razon='presión';break;}
+    const lim=()=>Math.abs(deseo-lmax)<0.02?'manguera':(Math.abs(deseo-porP)<0.02?'presión':'tubo');
+    if(toma<=lvl+0.3){razon=lvl>=g.fondo-0.02?'':lim();break;}
+    const H=toma+hd,fin=smin>0?Math.max(lvl,toma-smin/100*H):toma,v=vol(lvl,fin,g)*1000;
+    if(v<0.5&&addT===0){razon=smin>0?'sumergencia':lim();break;}
+    et.push({k:et.length+1,addT,bit,toma,ini:lvl,fin,p:(toma-lvl)*sen*0.0981,S:(toma-lvl)/H*100,v});
+    if(fin>=g.fondo-0.02){lvl=fin;razon='';break;}
+    lvl=fin;
+    if(smin===0&&lvl<g.fondo-0.02&&toma>=Math.min(g.fondo,lmax)-0.02&&(!g.rod||g.fondo-bit<g.T||toma>=lmax-0.02)){razon=toma>=lmax-0.02?'manguera':'tubo';break;}
+  }
+  const txt={'':'','presión':'la presión del compresor no alcanza para bajar más la toma','manguera':'la manguera no alcanza más profundo','tubo':'la tubería no puede bajar un tubo completo más (queda menos de un tubo hasta el fondo)','sumergencia':'la sumergencia queda por debajo de la mínima'}[razon];
+  return{et,fin:lvl,razon:txt,bitFin:bit};}
+/* ---- logueo por corrida ---- */
+let runs=[],logMeta={};
+const OBS={'':'—',D:'D derrumbe',P:'P pérdida',R:'R reperf.'};
+function rnd(x){const v=Math.sin(x*12.9898)*43758.5453;return v-Math.floor(v);}
+function demoRuns(f){const out=[];for(let a=0;a<f-0.001;a+=3){const b=Math.min(a+3,f),u=rnd(a+1),w=rnd(a+7);let rec,rqd,obs='',fl=false,k=false,aw=false,d='';
+  if(a<12){rec=35+25*u;rqd=10*w;}else if(a>=60&&a<72){rec=75+15*u;rqd=50+20*w;}
+  else if(a>=132&&a<141){rec=80+15*u;rqd=55+15*w;}else{rec=92+8*u;rqd=78+20*w;}
+  if(a>=117&&a<120){fl=true;d='Zona Cizallamiento';}if(a>=90&&a<99){k=true;d='kárstico';}if(a>=105&&a<114){aw=true;d=(d?d+' · ':'')+'Jw B';}
+  out.push({a:f2(a),b:f2(b),rec:String(Math.round(rec)),rqd:String(Math.round(rqd)),obs,f:fl,w:aw,k,d,lin:'',t:''});}return out;}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function renderLog(){const tb=$('logb');
+  tb.innerHTML=runs.map((r,i)=>`<tr data-i="${i}"><td><input type="number" inputmode="decimal" data-f="a" value="${r.a}"></td><td><input type="number" inputmode="decimal" data-f="b" value="${r.b}"></td><td><input type="number" inputmode="decimal" data-f="rec" value="${r.rec}"></td><td><input type="number" inputmode="decimal" data-f="rqd" value="${r.rqd}"></td>`+
+    ['f','w','k'].map(k=>`<td class="c"><input type="checkbox" data-f="${k}"${r[k]?' checked':''}></td>`).join('')+
+    `<td><select data-f="obs">${Object.entries(OBS).map(([k,v])=>`<option value="${k}"${r.obs===k?' selected':''}>${v}</option>`).join('')}</select></td><td class="d" title="${esc(r.t||'')}">${esc([r.lin,r.d].filter(Boolean).join(' · '))}</td><td><button class="btn sm" data-del="${i}">×</button></td></tr>`).join('');
+  $('logMsg').textContent=runs.length?runs.length+' corridas cargadas'+(logMeta.file?' de '+logMeta.file+(logMeta.sheet?' (hoja '+logMeta.sheet+')':''):'')+'.':'Sin logueo: la posición de la tubería usará un criterio general.';
+  renderLogSum();}
+function leerLog(){return runs.map(r=>({a:parseFloat(r.a),b:parseFloat(r.b),rec:parseFloat(r.rec),rqd:parseFloat(r.rqd),obs:r.obs||'',f:!!r.f,w:!!r.w,k:!!r.k,lin:r.lin||''})).filter(r=>!isNaN(r.a)&&!isNaN(r.b)&&r.b>r.a&&!isNaN(r.rqd)).sort((x,y)=>x.a-y.a);}
+/* juntar corridas seguidas con la misma marca */
+function zonas(L,fn){const z=[];L.forEach(r=>{if(!fn(r))return;const u=z[z.length-1];if(u&&r.a-u.b<=0.05)u.b=Math.max(u.b,r.b);else z.push({a:r.a,b:r.b});});return z;}
+const zTxt=(z,max)=>z.length?z.slice(0,max||8).map(x=>f2(x.a)+'–'+f2(x.b)).join(', ')+(z.length>(max||8)?' y '+(z.length-(max||8))+' más':'')+' m':'—';
+
+/* ---- lectura de tablas (Excel, CSV o pegado) ---- */
+const numv=v=>{if(typeof v==='number')return v;const t=String(v??'').trim().replace(',','.');return t===''?NaN:parseFloat(t);};
+const COD={GEOLFROM:'a',GEOLTO:'b',GTEC_RECOVERY_PCT:'rec',GTEC_RQD_PCT:'rqd',GTEC_DIAMETER:'lin',HOLEID:'hole',PROJECTCODE:'proj',GTEC_DEGREE_BREAK:'rot',GTEC_CEST_TYPE:'est',GTEC_JW:'jw',GTEC_COMMENT:'com',GTEC_CEST_OBS:'obs',STN:'run',GTEC_RECOVERY:'recCm'};
+const LAB=[[/^desde/,'a'],[/^hasta/,'b'],[/recup.*%|%.*recup/,'rec'],[/rqd.*%|%.*rqd/,'rqd'],[/di[aá]metro|^l[ií]nea/,'lin'],[/^sondaje/,'hole'],[/rotura/,'rot'],[/tipo.*(estruc|etruc)/,'est'],[/^jw/,'jw'],[/observ/,'obs'],[/clase/,'cl'],[/comentario/,'com'],[/^obs/,'obs']];
+function headerMap(row){const m={};row.forEach((c,i)=>{const s0=String(c??'').trim();if(!s0)return;const u=s0.toUpperCase();
+  if(COD[u]!==undefined){if(m[COD[u]]===undefined)m[COD[u]]=i;return;}
+  if(/^GTEC_TRAMO\d+_CLASE$/.test(u)){(m.cl=m.cl||[]).push(i);return;}
+  const l=s0.toLowerCase().replace(/\s+/g,' ');for(const [re,k] of LAB){if(re.test(l)){if(k==='cl')(m.cl=m.cl||[]).push(i);else if(m[k]===undefined)m[k]=i;break;}}});
+  return(m.a!==undefined&&m.b!==undefined)?m:null;}
+function tableToRuns(rows){let h=-1,m=null;for(let i=0;i<Math.min(rows.length,8);i++){m=headerMap(rows[i]||[]);if(m){h=i;break;}}
+  const G=new Map();let hole='';
+  if(!m){rows.forEach(c=>{const a=numv(c[0]),b=numv(c[1]),rec=numv(c[2]),rqd=numv(c[3]);if(isNaN(a)||isNaN(b)||b<=a||isNaN(rqd))return;
+      const o=String(c[4]||''),ol=o.toLowerCase(),inc=/derr/.test(ol)?'derrumbe':(/p[eé]rd/.test(ol)?'pérdida de agua':(/reper/.test(ol)?'reperforación':''));G.set(a.toFixed(2)+'|'+b.toFixed(2),{a,b,rec,rqd,txt:[inc||o],est:new Set(),jw:new Set(),cl:new Set(),rot:NaN,lin:''});});}
+  else for(let i=h+1;i<rows.length;i++){const c=rows[i]||[],g=k=>m[k]===undefined?'':c[m[k]];const a=numv(g('a')),b=numv(g('b'));if(isNaN(a)||isNaN(b)||b<=a)continue;
+    const key=a.toFixed(2)+'|'+b.toFixed(2);let o=G.get(key);if(!o){o={a,b,rec:NaN,rqd:NaN,rot:NaN,lin:'',txt:[],est:new Set(),jw:new Set(),cl:new Set()};G.set(key,o);}
+    if(isNaN(o.rec)){o.rec=numv(g('rec'));if(isNaN(o.rec)){const rc=numv(g('recCm')),rn=numv(g('run'));if(!isNaN(rc)&&rn>0)o.rec=rc/rn*100;}}
+    if(isNaN(o.rqd))o.rqd=numv(g('rqd'));if(isNaN(o.rot))o.rot=numv(g('rot'));
+    if(!o.lin&&g('lin'))o.lin=String(g('lin')).trim();if(!hole)hole=String(g('hole')||g('proj')||'').trim();
+    const e=String(g('est')||'').trim();if(e)o.est.add(e);const w=String(g('jw')||'').trim();if(w)o.jw.add(w.toUpperCase());
+    (m.cl||[]).forEach(k=>{const x=String(c[k]??'').match(/\d/);if(x)o.cl.add(+x[0]);});
+    ['obs','com'].forEach(k=>{const t=String(g(k)||'').trim();if(t&&!o.txt.includes(t))o.txt.push(t);});}
+  let L=[...G.values()].filter(o=>!isNaN(o.rqd)||!isNaN(o.rec)).sort((x,y)=>x.a-y.a);
+  ['rec','rqd'].forEach(k=>{const v=L.map(o=>o[k]).filter(x=>!isNaN(x));if(v.length&&Math.max(...v)<=1.5)L.forEach(o=>{if(!isNaN(o[k]))o[k]*=100;});});
+  const out=L.map(o=>{const T=o.txt.join(' '),est=[...o.est],cl=[...o.cl].sort(),jw=[...o.jw].sort();
+    const f=est.some(e=>/falla|cizall|ruptura|fallad/i.test(e))||o.rot<=3||cl.some(c=>c<=3);
+    const w=jw.some(j=>/^[B-F]/.test(j)),k=/k[aá]rst|disoluci|oqued|cavern/i.test(T);
+    const obs=/derrumb|caving/i.test(T)?'D':(/p[eé]rdida\s+(total\s+|parcial\s+)?de\s+(agua|circulaci|retorno|fluido)|^p[eé]rdida de agua$/i.test(T)?'P':(/reperf/i.test(T)?'R':''));
+    const d=[est.join(', '),cl.length?'clase '+cl.join('/'):'',isNaN(o.rot)?'':'rotura '+o.rot,jw.length?'Jw '+jw.join('/'):'',k?'kárstico':''].filter(Boolean).join(' · ');
+    const rq=isNaN(o.rqd)?(isNaN(o.rec)?NaN:0):o.rqd;
+    return{a:f2(o.a),b:f2(o.b),rec:isNaN(o.rec)?'':String(Math.round(o.rec)),rqd:isNaN(rq)?'':String(Math.round(rq)),obs,f,w,k,d,lin:o.lin,t:T.slice(0,500)};});
+  return{runs:out,hole,header:!!m};}
+function textToRows(txt){const ls=txt.split(/\r?\n/).filter(l=>l.trim());const sep=ls.some(l=>l.includes('\t'))?'\t':(ls.some(l=>l.includes(';'))?';':',');
+  return ls.map(l=>l.split(sep).map(x=>x.replace(/^"|"$/g,'')));}
+function parseLog(txt){return tableToRuns(textToRows(txt));}
+/* lector de .xlsx sin internet (zip + deflate del navegador) */
+async function unzipX(buf){const dv=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let e=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}
+  if(e<0)throw new Error('No es un archivo .xlsx válido');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    files[td.decode(u.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),off:dv.getUint32(p+42,true)};p+=46+nl+xl+cl;}
+  return async name=>{const f=files[name];if(!f)return null;const st=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),d=u.subarray(st,st+f.cs);
+    if(f.m===0)return td.decode(d);if(f.m!==8)throw new Error('Compresión no soportada');
+    if(typeof DecompressionStream==='undefined')throw new Error('Este navegador no puede abrir .xlsx: actualízalo o pega la tabla');
+    const s=new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return td.decode(await new Response(s).arrayBuffer());};}
+const TN=(n,t)=>n.getElementsByTagNameNS('*',t);
+function colIdx(ref){let n=0;for(const ch of ref){const c=ch.charCodeAt(0);if(c<65||c>90)break;n=n*26+c-64;}return n-1;}
+function sheetRows(doc,sst){const out=[];for(const row of TN(doc,'row')){const ri=parseInt(row.getAttribute('r'))-1,arr=[];
+    for(const c of TN(row,'c')){const r=c.getAttribute('r'),t=c.getAttribute('t'),ve=TN(c,'v')[0],ci=r?colIdx(r):arr.length;let v='';
+      if(t==='s')v=ve?sst[+ve.textContent]:'';else if(t==='inlineStr')v=[...TN(c,'t')].map(x=>x.textContent).join('');else if(ve)v=(t==='str'||t==='b'||t==='e')?ve.textContent:parseFloat(ve.textContent);
+      arr[ci]=v;}
+    out[isNaN(ri)?out.length:ri]=arr;}
+  return Array.from(out,r=>r||[]);}
+async function readXlsx(buf){const get=await unzipX(buf),XP=x=>new DOMParser().parseFromString(x,'application/xml');
+  const wbx=await get('xl/workbook.xml');if(!wbx)throw new Error('No es un archivo .xlsx válido');const wb=XP(wbx);
+  const rm={},rl=await get('xl/_rels/workbook.xml.rels');if(rl)for(const r of TN(XP(rl),'Relationship'))rm[r.getAttribute('Id')]=r.getAttribute('Target');
+  const sst=[],ss=await get('xl/sharedStrings.xml');if(ss)for(const si of TN(XP(ss),'si'))sst.push([...TN(si,'t')].map(t=>t.textContent).join(''));
+  const sh=[...TN(wb,'sheet')].map(x=>{const id=x.getAttribute('r:id')||x.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let t=rm[id]||'';t=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'');return{name:x.getAttribute('name'),path:t};});
+  sh.sort((a,b)=>(/sondaje|logueo|geotec/i.test(b.name)?1:0)-(/sondaje|logueo|geotec/i.test(a.name)?1:0));
+  for(const x of sh){const xml=await get(x.path);if(!xml)continue;const r=tableToRuns(sheetRows(XP(xml),sst));if(r.header&&r.runs.length)return{...r,sheet:x.name};}
+  for(const x of sh){const xml=await get(x.path);if(!xml)continue;const r=tableToRuns(sheetRows(XP(xml),sst));if(r.runs.length)return{...r,sheet:x.name};}
+  return{runs:[]};}
+function aplicarLog(r,file){runs=r.runs;logMeta={file:file||'',sheet:r.sheet||'',hole:r.hole||''};
+  const cod=$('codigo');if(r.hole&&(!cod.value.trim()||cod.value==='DDH-001'))cod.value=r.hole;
+  renderLog();save();calc();}
+
+/* ---- resumen del logueo ---- */
+function renderLogSum(){const L=leerLog(),B=$('logSum');if(!L.length){B.innerHTML='';return;}
+  const wavg=k=>{let s=0,w=0;L.forEach(r=>{if(!isNaN(r[k])){s+=r[k]*(r.b-r.a);w+=r.b-r.a;}});return w?Math.round(s/w)+' %':'—';};
+  const fmax=L[L.length-1].b,fondo=parseFloat($('fondo').value);
+  const seg=[];L.forEach(r=>{if(!r.lin)return;const u=seg[seg.length-1];if(u&&u.lin===r.lin)u.b=r.b;else seg.push({lin:r.lin,a:r.a,b:r.b});});
+  const lab=($('dSel').selectedOptions[0]||{}).text||'',lin0=lab.split(' ')[0];
+  let h='<h2 style="margin-top:10px">Resumen'+(logMeta.hole?' · '+esc(logMeta.hole):'')+'</h2><table class="tbl-res">'+
+    [['Tramo logueado',f2(L[0].a)+' – '+f2(fmax)+' m ('+L.length+' corridas)'],['Recuperación promedio',wavg('rec')],['RQD promedio',wavg('rqd')]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>';
+  if(seg.length){h+='<div class="note">Línea en el logueo: '+seg.map(x=>esc(x.lin)+' '+f2(x.a)+'–'+f2(x.b)+' m').join(' · ')+'. El volumen del agua usa el diámetro del pozo de la pestaña 1 ('+esc(lab)+'), no el del logueo.</div>';
+    if(lin0&&!/^Otro/.test(lab)&&seg.some(x=>!x.lin.toUpperCase().startsWith(lin0.toUpperCase())))h+='<div class="warnbox">El logueo indica '+[...new Set(seg.map(x=>x.lin))].join(' y ')+', pero en la pestaña 1 el pozo es '+lin0+'. Revisa cuál es el correcto: puede ser un error del registro.</div>';}
+  if(!isNaN(fondo)&&Math.abs(fmax-fondo)>0.05)h+='<div class="warnbox">El logueo llega a '+f2(fmax)+' m y el fondo de la pestaña 1 es '+f2(fondo)+' m. <a href="#" id="useFondo">Usar '+f2(fmax)+' m como fondo</a></div>';
+  const Z=[['<span class="lg" style="background:#A32D2D"></span>F falla / cizalla',zonas(L,r=>r.f)],['<span class="lg" style="background:#185FA5"></span>A entrada de agua (Jw)',zonas(L,r=>r.w)],['<span class="lg" style="background:#7F4FA8"></span>K kárstico',zonas(L,r=>r.k)],
+    ['D derrumbe',zonas(L,r=>r.obs==='D')],['P pérdida de agua',zonas(L,r=>r.obs==='P')],['R reperforación',zonas(L,r=>r.obs==='R')],
+    ['RQD &lt; 25 %',zonas(L,r=>r.rqd<25)],['RQD 25–50 %',zonas(L,r=>r.rqd>=25&&r.rqd<50)],['Rec. &lt; 50 %',zonas(L,r=>r.rec<50)],['Rec. 50–80 %',zonas(L,r=>r.rec>=50&&r.rec<80)]];
+  h+='<h2 style="margin-top:12px">Zonas</h2><table class="zon">'+Z.map(z=>`<tr><td>${z[0]}</td><td>${zTxt(z[1],10)}</td></tr>`).join('')+'</table>';
+  const nW=L.filter(r=>r.w).length,nE=runs.filter(r=>/Jw/.test(r.d||'')).length;
+  if(nW>8&&nW===nE)h+='<div class="note">Todas las corridas con estructuras tienen Jw B o mayor: si es un valor puesto por defecto, desmarca la columna A donde no hubo agua.</div>';
+  B.innerHTML=h;}
+function recargaTxt(g){const zap=g&&g.casOn?Math.min(g.cas,g.fondo):0,L=leerLog().filter(r=>r.b>zap&&r.a<(g?g.fondo:1e9));
+  const w=zonas(L,r=>r.w),k=zonas(L,r=>r.k);if(!w.length&&!k.length)return '';
+  return '<div class="note"><b>Posibles entradas de recarga según el logueo</b> (tramo abierto): '+(w.length?'Jw en '+zTxt(w,6):'')+(w.length&&k.length?'; ':'')+(k.length?'kárstico en '+zTxt(k,6):'')+'. Solo es referencia: si la recuperación es rápida, puede venir de estas zonas.</div>';}
+
+$('logb').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f||e.target.type==='checkbox')return;runs[+tr.dataset.i][f]=e.target.value;save();calc();renderLogSum();});
+$('logb').addEventListener('change',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;
+  if(e.target.type==='checkbox')runs[+tr.dataset.i][f]=e.target.checked;else if(f==='obs')runs[+tr.dataset.i].obs=e.target.value;else return;save();calc();renderLogSum();});
+$('logb').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;runs.splice(+d,1);renderLog();save();calc();});
+$('logAdd').addEventListener('click',()=>{const L=runs.length?parseFloat(runs[runs.length-1].b)||0:0;runs.push({a:f2(L),b:f2(L+3),rec:'',rqd:'',obs:'',f:false,w:false,k:false,d:'',lin:'',t:''});renderLog();save();calc();});
+$('logDemo').addEventListener('click',()=>{if(runs.length&&!confirm('Se reemplazará el logueo por datos de ejemplo. ¿Continuar?'))return;runs=demoRuns(parseFloat($('fondo').value)||150);logMeta={};renderLog();save();calc();$('logMsg').textContent='Datos de ejemplo inventados: reemplázalos con tu logueo.';});
+$('logClr').addEventListener('click',()=>{if(!confirm('¿Borrar todo el logueo?'))return;runs=[];logMeta={};renderLog();save();calc();});
+$('logPaste').addEventListener('click',()=>{$('pasteBox').style.display='';$('pasteTxt').focus();});
+$('pasteNo').addEventListener('click',()=>{$('pasteBox').style.display='none';});
+$('pasteOk').addEventListener('click',()=>{const r=parseLog($('pasteTxt').value);if(!r.runs.length){$('logMsg').textContent='No se encontraron corridas válidas. Revisa que estén las columnas Desde y Hasta.';return;}
+  $('pasteBox').style.display='none';$('pasteTxt').value='';aplicarLog(r,'');});
+$('logFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('logMsg').textContent='Leyendo '+f.name+'…';
+  try{let r;if(/\.xlsx$/i.test(f.name))r=await readXlsx(await f.arrayBuffer());else r=parseLog(await f.text());
+    if(!r.runs.length){$('logMsg').textContent='No se encontraron corridas en '+f.name+'. Revisa que tenga las columnas Desde y Hasta (o GEOLFROM y GEOLTO).';return;}
+    aplicarLog(r,f.name);}catch(err){$('logMsg').textContent='No se pudo leer '+f.name+': '+err.message;}});
+$('logSum').addEventListener('click',e=>{if(e.target.id==='useFondo'){e.preventDefault();$('fondo').value=f2(leerLog().slice(-1)[0].b);save();calc();renderLogSum();}});
+$('useFD').addEventListener('change',()=>{save();calc();});
+const rqdCol=v=>v>75?'#639922':v>50?'#EF9F27':v>25?'#D85A30':'#A32D2D';
+
+/* ---- posición de la tubería para el monitoreo ---- */
+let posMon=null,lastG=null;
+function calcPos(g,bitNow,hEnd){
+  if(!g.rod)return null;
+  const T=g.T,zap=g.casOn?Math.min(g.cas,g.fondo):0,L=leerLog().filter(r=>r.b>zap+0.01&&r.a<g.fondo);
+  const uF=$('useFD').checked,frac=r=>r.rqd<50||r.rec<80;
+  const isBad=r=>r.rqd<25||(uF&&(r.obs==='D'||(r.f&&frac(r)))),isPoor=r=>!isBad(r)&&r.rqd<50,isFair=r=>!isBad(r)&&!isPoor(r)&&(r.rqd<75||r.rec<80||(uF&&r.f));
+  const bad=L.filter(isBad),poor=L.filter(isPoor),fair=L.filter(isFair);
+  const zn=a=>a.slice(0,3).map(r=>f2(r.a)+'–'+f2(r.b)).join(', ')+(a.length>3?'…':'');
+  let target,crit,cls;
+  if(!L.length){target=g.fondo-T;crit='Sin logueo del tramo abierto: se usa el mínimo (1 tubo). Carga el logueo para ajustar.';cls='Sin datos';}
+  else if(bad.length){const top=Math.min(...bad.map(r=>r.a));cls=uF?'RQD < 25 %, derrumbe o falla en roca fracturada':'RQD < 25 %';
+    if(g.casOn){target=zap-1;crit='Hay tramos muy malos ('+zn(bad)+' m): deja la broca dentro del casing, sobre la zapata.';}
+    else{target=top-1;crit='Hay tramos muy malos ('+zn(bad)+' m) y no hay casing: deja la broca por encima de '+f2(top)+' m.';}}
+  else if(poor.length){const top=Math.min(...poor.map(r=>r.a));target=top-1;cls='RQD 25–50 %';crit='Roca mala desde '+f2(top)+' m ('+zn(poor)+'): deja la broca por encima de ese tramo.';}
+  else if(fair.length){target=g.fondo-2*T;const ov=fair.filter(r=>r.b>target);if(ov.length)target=Math.min(target,Math.min(...ov.map(r=>r.a))-1);cls='RQD 50–75 %, Rec. < 80 %'+(uF?' o falla en roca competente':'');crit='Roca regular: mínimo 2 tubos y por encima del tramo fracturado más profundo cerca del fondo.';}
+  else{target=g.fondo-T;cls='RQD > 75 % y Rec. ≥ 80 %';crit='Roca buena en todo el tramo abierto: basta con levantar 1 tubo.';}
+  target=Math.max(0,Math.min(target,bitNow));
+  const n=Math.max(0,Math.ceil((bitNow-target)/T-1e-9)),bitF=Math.max(0,bitNow-n*T);
+  let hNew=null;
+  if(hEnd!==null&&hEnd<g.fondo-0.02){const mk=b=>{const ps=g.pipes.map(p=>p===g.main_?{...p,b}:p);return{...g,pipes:ps,tub_:ps.filter(p=>p.k!=='casing'),cas_:g.cas_};};
+    const g1=mk(bitNow),g2=mk(bitF),Vw=vol(hEnd,g.fondo,g1);let lo=hEnd,hi=g.fondo;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(vol(m,g.fondo,g2)>Vw)lo=m;else hi=m;}hNew=(lo+hi)/2;}
+  return{n,bitF,bitNow,crit,cls,hEnd,hNew,T};}
+function renderPos(pm,vertical,sen){const C=$('posCard');
+  if(!pm){C.innerHTML='<h2>Posición de la tubería para el monitoreo</h2><div class="note">Agrega una tubería wireline en la lista para calcular cuánto levantarla.</div>';return;}
+  const rows=[['Broca al terminar el soplado',f2(pm.bitNow)+' m'],['Calidad de roca del tramo abierto',pm.cls],['Levantar',pm.n+' tubo'+(pm.n===1?'':'s')+' ('+f2(pm.n*pm.T)+' m)'],['Broca para el monitoreo',f2(pm.bitF)+' m'+(vertical?'':' (vert. '+f2(pm.bitF*sen)+')')]];
+  let h='<h2>Posición de la tubería para el monitoreo</h2><div class="estado ok">'+(pm.n?'Levanta '+pm.n+' tubo'+(pm.n===1?'':'s')+' → broca a '+f2(pm.bitF)+' m':'No hace falta levantar: la broca ('+f2(pm.bitF)+' m) ya está sobre la posición segura')+'</div><table class="tbl-res">'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table><div class="note">'+pm.crit+'</div>';
+  if(pm.hNew!==null&&pm.hNew-pm.hEnd>0.01)h+='<div class="warnbox">El pozo no queda seco: al levantar la tubería el nivel bajará de '+f2(pm.hEnd)+' a '+f2(pm.hNew)+' m por el acero que sale del agua. Levanta primero y mide el NA después: esa es la lectura inicial del monitoreo.</div>';
+  else h+='<div class="note">Con el pozo seco, levantar la tubería no cambia el nivel. Mide el NA al terminar el soplado (hora cero) y después levanta.</div>';
+  h+='<div class="note">Criterio práctico, no es una norma: valídalo con el supervisor y el perforista. '+(runs.length?'Logueo: '+runs.length+' corridas (pestaña 3).':'Carga el logueo en la pestaña 3.')+' A (agua) y K (kárstico) no cambian la posición.</div>';
+  C.innerHTML=h;}
+function renderChk(){const pm=posMon;$('chkMon').innerHTML='<h2>Antes de iniciar el monitoreo</h2><ol class="chk">'+
+  '<li>Sopla con la broca casi al fondo hasta que solo salga aire.</li>'+
+  '<li>Cierra el aire y mide con la sonda: el NA debe estar en el fondo (pozo seco). Esa es la <b>hora cero</b>.</li>'+
+  '<li>Levanta la tubería'+(pm&&pm.n===0?': no hace falta, la broca ya está en posición segura ('+f2(pm.bitF)+' m)':pm?': <b>'+pm.n+' tubo'+(pm.n===1?'':'s')+'</b>, broca a <b>'+f2(pm.bitF)+' m</b> ('+pm.cls+')':' a una posición segura')+'.</li>'+
+  '<li>Anota la hora de fin del soplado en el programa de lecturas.</li>'+
+  '<li>Mide la recuperación sin volver a mover la tubería.</li></ol>'+recargaTxt(lastG);}
+function lpmTabla(g,top){const T=tramos(g);
+  $('lpm').innerHTML='<div class="scroll"><table class="tbl-res tbl-lpm"><tr><th>Tramo (m)</th><th>Espacio del agua</th><th>L/m</th><th>Agua (L)</th></tr>'+
+  T.map(r=>`<tr><td>${f2(r.a)} – ${f2(r.b)}</td><td>${r.desc}</td><td>${f2(r.lpm)}</td><td>${Math.round(vol(Math.max(r.a,top),r.b,g)*1000)}</td></tr>`).join('')+'</table></div><div class="note">L/m = litros de agua por metro de pozo en ese tramo (ya descuenta las paredes de las tuberías).</div>';}
+function setTab(t,quiet){['cal','mon','log','proc'].forEach(k=>document.body.classList.toggle('tab-'+k,t===k));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='log')renderLogSum();if(!quiet){save();calc();}}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab);});
+$('resCal').addEventListener('click',e=>{if(e.target.id==='bCopyCal')copyText(sopSummary,'msgCal');});
+document.addEventListener('click',e=>{if(e.target.matches('[data-print]')){document.querySelectorAll('details').forEach(d=>d.open=true);window.print();}});
+$('bProc').addEventListener('click',()=>{setTab('proc');const t=$('pm-'+$('met').value);if(t)setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),50);});
+$('proc').addEventListener('click',e=>{if(e.target.dataset.back){e.preventDefault();setTab('cal');window.scrollTo(0,0);}});
+document.querySelector('.s-form').addEventListener('click',e=>{if(e.target.id==='useQr'){e.preventDefault();const m=e.target.textContent.match(/([\d.]+) L/);if(m){$('qr').value=m[1];save();calc();}}});
+
+/* ---- guardar / cargar ---- */
+const IDS=['pmax','perd','lMang','met','obj','nVol','toma','smin','capV','vel','na0','cap','fs','qs','qr','nRec','codigo','fondo','inc','dSel','dHole','sob','T','bar','fin','durMax','tol','nCrit','critFrom'];
+function save(){try{const d={prog,lect,pipes,runs,logMeta,useFD:$('useFD').checked,tab:['cal','mon','log','proc'].find(k=>document.body.classList.contains('tab-'+k))||'cal'};IDS.forEach(id=>d[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('nivelAgua_v6')||'null');if(!d)return false;IDS.forEach(id=>{if(id in d)$(id).value=d[id];});
+  if(Array.isArray(d.prog)&&d.prog.length)prog=d.prog;if(Array.isArray(d.lect))lect=d.lect;if(Array.isArray(d.pipes))pipes=d.pipes;if(Array.isArray(d.runs))runs=d.runs;if(d.logMeta)logMeta=d.logMeta;if('useFD' in d)$('useFD').checked=!!d.useFD;if(d.tab)setTab(d.tab,true);return true;}catch(e){return false;}}
+$('dSel').addEventListener('change',()=>{const v=$('dSel').value;if(v!=='x')$('dHole').value=v;});
+
+document.querySelectorAll('.s-form input,.s-form select').forEach(i=>{if(i.closest('#prog'))return;i.addEventListener('input',()=>{save();calc();});i.addEventListener('change',()=>{save();calc();});});
+$('fin').addEventListener('input',()=>calc());
+$('res').addEventListener('click',e=>{if(e.target.id==='bCopy'){copyText(summary||'Sin lecturas');}
+  if(e.target.id==='bCsv'){const rows=[['N','hora','t_min','lectura_sonda_m','nivel_bajo_terreno_m']];
+    lect.forEach((r,i)=>{const t=parseFloat(r.t),v=parseFloat(r.v);rows.push([i+1,isNaN(t)?'':hora(t),r.t,r.v,isNaN(v)?'':f2(v-lastRef)]);});
+    const csv='﻿'+rows.map(r=>r.join(';')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+    a.download=($('codigo').value||'sondaje')+'_nivel_agua.csv';document.body.appendChild(a);a.click();a.remove();}});
+function copyText(t,mid){mid=mid||'msgBtn';const ok=()=>{$(mid).textContent='Resumen copiado.';};
+  const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){$(mid).textContent='No se pudo copiar.';}a.remove();};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();}
+$('barBtn').addEventListener('click',()=>$('res').scrollIntoView({behavior:'smooth',block:'start'}));
+if(!load())lect=plan().map(t=>({t:String(t),v:''}));
+if(window.innerWidth<700)document.querySelectorAll('details.grp').forEach((d,i)=>{if(i>1&&!d.classList.contains('only-cal'))d.removeAttribute('open');});
+if(!localStorage.getItem(KEY)&&!localStorage.getItem('nivelAgua_v6'))runs=demoRuns(150);renderPipes();renderLog();renderProg();renderLect();calc();
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>
