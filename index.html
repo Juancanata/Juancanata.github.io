@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16536b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apps de campo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#1d1d1f;padding:calc(env(safe-area-inset-top) + 14px) 16px 24px}
+h1{font-size:22px;margin:4px 0 2px;color:#16536b}
+.sub{font-size:13px;color:#666;margin-bottom:14px}
+a.app{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #d7dde2;border-radius:12px;padding:14px;margin-bottom:10px;text-decoration:none;color:inherit}
+a.app b{display:block;font-size:16px;color:#16536b}
+a.app span{font-size:13px;color:#555}
+.ico{width:44px;height:44px;border-radius:10px;background:#16536b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.est{font-size:13px;padding:8px 10px;border-radius:8px;margin:12px 0;background:#e3ebef;color:#16536b}
+.est.ok{background:#e8f5e9;color:#2e7d32}
+.help{font-size:13px;color:#444;background:#fff;border:1px solid #d7dde2;border-radius:12px;padding:12px}
+.help ol{padding-left:18px;margin:6px 0}
+.ver{font-size:11px;color:#888;margin-top:14px}
+@media (prefers-color-scheme:dark){body{background:#141416;color:#eee}a.app,.help{background:#1f1f22;border-color:#444}a.app span,.help{color:#bbb}.sub{color:#aaa}}
+</style>
+</head>
+<body>
+<h1>Apps de campo</h1>
+<div class="sub">Funcionan sin internet una vez abiertas.</div>
+<a class="app" href="lugeon.html"><div class="ico">📈</div><div><b>Ensayo Lugeon</b><span>Tipo de flujo, UL, K y Q desde el Excel</span></div></a>
+<div class="est" id="est">Comprobando si las apps están guardadas en el teléfono…</div>
+<div class="help" id="help">
+<b>Instalar en el iPhone</b>
+<ol>
+<li>Abre esta página en <b>Safari</b> (con internet).</li>
+<li>Toca <b>Compartir</b> (cuadro con flecha) → <b>Agregar a pantalla de inicio</b>.</li>
+<li>Abre el ícono <b>Campo</b> y entra una vez a cada app.</li>
+<li>Prueba en modo avión antes de subir a campo.</li>
+</ol>
+</div>
+<div class="ver">Versión 5acb7b03</div>
+<script>
+(function(){
+  var st=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+  if(st)document.getElementById('help').style.display='none';
+  var e=document.getElementById('est');
+  if(!('serviceWorker' in navigator)||!('caches' in window)){e.textContent='Este navegador no permite usar las apps sin internet. Usa Safari actualizado.';return;}
+  navigator.serviceWorker.ready.then(function(){return caches.keys();}).then(function(k){
+    if(k.some(function(x){return x==='apps-campo-5acb7b03';})){e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';}
+    else e.textContent='Guardando las apps… deja esta página abierta unos segundos.';
+  });
+  setTimeout(function(){caches.keys().then(function(k){if(k.indexOf('apps-campo-5acb7b03')>=0){e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';}});},4000);
+})();
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>

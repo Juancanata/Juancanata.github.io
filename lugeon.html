@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensayo Lugeon – Interpretación</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f4f6f8;color:#222;font-size:15px}
+header{background:#16536b;color:#fff;padding:12px 16px}
+header h1{margin:0;font-size:19px}
+header p{margin:3px 0 0;font-size:13px;opacity:.85}
+main{max-width:980px;margin:auto;padding:12px}
+.box{background:#fff;border:1px solid #d7dde2;border-radius:6px;padding:12px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 8px;color:#16536b}
+h3{font-size:15px;margin:12px 0 6px}
+label.btn,button{display:inline-block;background:#16536b;color:#fff;border:0;border-radius:4px;padding:9px 14px;font-size:14px;cursor:pointer}
+button.sec{background:#e3ebef;color:#16536b}
+input[type=file]{display:none}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid #d7dde2;padding:5px 6px;text-align:center}
+th{background:#eaf0f3}
+td.l,th.l{text-align:left}
+tr.sel td{background:#e6f4ea;font-weight:bold}
+.scroll{overflow-x:auto}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.res div{background:#eaf0f3;border-radius:5px;padding:8px}
+.res b{display:block;font-size:12px;color:#555;font-weight:normal}
+.res span{font-size:18px;font-weight:bold;color:#16536b}
+.flow{font-size:18px;font-weight:bold}
+.note{background:#fff8e1;border-left:4px solid #e0a800;padding:6px 10px;margin:6px 0;font-size:13.5px}
+.err{background:#fdecea;border-left:4px solid #c62828;padding:6px 10px;margin:6px 0}
+.rule{background:#f1f7fa;border-left:4px solid #16536b;padding:6px 10px;margin:6px 0}
+.small{font-size:12.5px;color:#555}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
+.types div{border:1px solid #d7dde2;border-radius:5px;padding:4px;text-align:center;font-size:12.5px}
+.types div.best{border:2px solid #16536b;background:#eaf0f3}
+.types div.rec{outline:2px dashed #2e7d32;outline-offset:-4px}
+.qc td{text-align:left}
+.ok{color:#2e7d32;font-weight:bold}.rev{color:#c62828;font-weight:bold}
+svg text{font-family:Arial;font-size:11px}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16536b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</head>
+<body>
+<header>
+<h1>Ensayo Lugeon – Tipo de flujo, UL, K y Q</h1>
+<p>Formato "PACKER TEST" (hojas FIELD FORM / CALC FORM). Funciona sin internet.</p>
+</header>
+<main>
+<div class="box">
+<label class="btn" for="f">📂 Cargar Excel del ensayo</label>
+<input type="file" id="f" accept=".xlsx,.xlsm" multiple>
+<button class="sec" id="clr">Limpiar</button>
+<p class="small">Puedes cargar varios tramos a la vez. Se leen las presiones PM1–PM5 y las lecturas del caudalímetro (m³) de la hoja FIELD FORM; todo se recalcula aquí con las mismas fórmulas del formato.</p>
+</div>
+<div id="sum"></div>
+<div id="out"></div>
+<div class="box">
+<h2>Criterio de interpretación (Houlsby)</h2>
+<div class="scroll"><table>
+<tr><th class="l">Flujo</th><th class="l">Cómo se ve (L1…L5)</th><th class="l">Qué se reporta</th></tr>
+<tr><td class="l">Muy baja (&lt; 1 UL)</td><td class="l">Todas las UL menores a 1</td><td class="l">"&lt; 1 UL" (media geométrica)</td></tr><tr><td class="l">Laminar</td><td class="l">Las 5 UL parecidas (±20 %)</td><td class="l">Media geométrica de las 5</td></tr>
+<tr><td class="l">Turbulento</td><td class="l">UL baja al subir la presión; L3 la menor; L1≈L5, L2≈L4</td><td class="l">La UL más baja (L3)</td></tr>
+<tr><td class="l">Dilatación</td><td class="l">L3 claramente mayor; L1≈L5, L2≈L4 (reversible)</td><td class="l">Media geométrica de L1, L2, L4, L5</td></tr>
+<tr><td class="l">Lavado</td><td class="l">UL sube con el tiempo: L5 > L1, L4 > L2 (irreversible)</td><td class="l">L5</td></tr>
+<tr><td class="l">Relleno</td><td class="l">UL baja con el tiempo: L5 < L1, L4 < L2</td><td class="l">L5</td></tr>
+</table></div>
+<h3>Cómo elegir si hay dudas (práctica recomendada)</h3>
+<ol class="small" style="font-size:13.5px;color:#222">
+<li><b>Primero, la reversibilidad.</b> Compara L1 con L5 y L2 con L4 (misma presión). Si al final cambió y no volvió (sube = lavado, baja = relleno), eso manda, porque es un cambio permanente en el macizo.</li>
+<li><b>Si es reversible, mira la forma con la presión:</b> baja en el pico = turbulento, sube en el pico = dilatación, plana = laminar.</li>
+<li><b>Si todas las UL son menores a 1:</b> muy baja permeabilidad. Se reporta "&lt; 1 UL" (Houlsby 1990); el patrón es solo referencial.</li>
+<li><b>Si sigue la duda:</b> reporta el rango (valor menor y mayor de las opciones) y explica en observaciones. Para filtraciones o drenaje, el K mayor es el lado seguro.</li>
+<li><b>Cruza con el logueo del tramo:</b> fracturas abiertas o con relleno de arcilla apoyan lavado; fracturas cerradas y RQD alto apoyan laminar o turbulento.</li>
+</ol>
+<p class="small">% de parecido: forma de L1–L5 comparada con cada gráfica tipo (correlación), ponderada por cuánto varían las UL. Es una ayuda visual, no reemplaza el criterio.<br>Dos valores se consideran iguales si difieren menos de 20 % (o menos de 0.05 UL cuando son muy bajos).<br>
+Q = suma de lecturas ÷ minutos · H = PM/1.42 + sen(α)·H<sub>gravedad</sub> · K = Q/(2π·L·H)·ln(L/r) · UL = (Q/L)·10/PM(bar), igual que la hoja CALC FORM (la UL usa la presión del manómetro).</p>
+</div>
+</main>
+<script>
+// ===== Lector XLSX mínimo (sin internet) =====
+async function inflateRaw(u8){
+  const ds=new DecompressionStream('deflate-raw');
+  const s=new Blob([u8]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function unzip(buf){
+  const u8=new Uint8Array(buf), dv=new DataView(buf), files={};
+  let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-70000);i--){ if(dv.getUint32(i,true)===0x06054b50){e=i;break;} }
+  if(e<0) throw new Error('No es un archivo .xlsx válido');
+  const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true);
+  const td=new TextDecoder();
+  for(let k=0;k<n;k++){
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true);
+    const nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true);
+    const off=dv.getUint32(p+42,true);
+    const name=td.decode(u8.subarray(p+46,p+46+nl));
+    files[name]={method,csize,off};
+    p+=46+nl+xl+cl;
+  }
+  return {async text(name){
+    const f=files[name]; if(!f) return null;
+    const ln=dv.getUint16(f.off+26,true), lx=dv.getUint16(f.off+28,true);
+    const data=u8.subarray(f.off+30+ln+lx,f.off+30+ln+lx+f.csize);
+    const out=f.method===0?data:await inflateRaw(data);
+    return td.decode(out);
+  }};
+}
+function xmlDec(s){return s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,d)=>String.fromCharCode(d)).replace(/&amp;/g,'&');}
+function tText(x){let r='';x.replace(/<t[^>]*>([\s\S]*?)<\/t>/g,(m,t)=>{r+=t;});return xmlDec(r);}
+async function readXlsx(buf){
+  const z=await unzip(buf);
+  const wb=await z.text('xl/workbook.xml'), rels=await z.text('xl/_rels/workbook.xml.rels');
+  const ssx=await z.text('xl/sharedStrings.xml'); const ss=[];
+  if(ssx) ssx.replace(/<si>([\s\S]*?)<\/si>/g,(m,s)=>{ss.push(tText(s));});
+  const relMap={}; rels.replace(/<Relationship\b[^>]*>/g,m=>{const id=(m.match(/Id="([^"]+)"/)||[])[1],t=(m.match(/Target="([^"]+)"/)||[])[1];relMap[id]=t;});
+  const sheets={};
+  const list=[]; wb.replace(/<sheet\b[^>]*>/g,m=>{list.push({name:xmlDec((m.match(/name="([^"]*)"/)||[])[1]||''),rid:(m.match(/r:id="([^"]+)"/)||[])[1]});});
+  for(const s of list){
+    let t=relMap[s.rid]; if(!t) continue; t=t.replace(/^\/?xl\//,'').replace(/^\//,'');
+    const x=await z.text('xl/'+t); if(!x) continue; const cells={};
+    x.replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,(m,attr,inner)=>{
+      const r=(attr.match(/\br="([A-Z]+\d+)"/)||[])[1]; if(!r||!inner) return;
+      const t=(attr.match(/\bt="(\w+)"/)||[])[1]; const v=(inner.match(/<v>([\s\S]*?)<\/v>/)||[])[1];
+      let val;
+      if(t==='s') val=v!=null?ss[+v]:null;
+      else if(t==='inlineStr') val=tText(inner);
+      else if(t==='str'||t==='e') val=v!=null?xmlDec(v):null;
+      else if(t==='b') val=v==='1';
+      else val=v!=null&&v!==''?parseFloat(v):null;
+      cells[r]=val;
+    });
+    sheets[s.name]=cells;
+  }
+  return sheets;
+}
+
+// ===== Cálculo Lugeon (mismas fórmulas del formato Stantec "PACKER TEST") =====
+const STAGE_COLS=[['N69','I'],['Y69','U'],['AN69','AH'],['AZ69','AT'],['BL69','BG']];
+function num(v){ if(v==null||v==='') return null; const n=typeof v==='number'?v:parseFloat(String(v).replace(',','.')); return isFinite(n)?n:null; }
+function xlDate(v){ const n=num(v); if(n==null) return v||''; const d=new Date(Date.UTC(1899,11,30)+Math.round(n*86400000)); return d.toISOString().slice(0,10).split('-').reverse().join('/'); }
+function xlTime(v){ const n=num(v); if(n==null) return v||''; const m=Math.round((n%1)*1440); return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
+function geomean(a){ a=a.filter(x=>x!=null); if(!a.length) return null; if(a.some(x=>x<=0)) return 0; return Math.exp(a.reduce((s,x)=>s+Math.log(x),0)/a.length); }
+function mean(a){ a=a.filter(x=>x!=null); return a.length?a.reduce((s,x)=>s+x,0)/a.length:null; }
+
+function findFieldSheet(sheets){
+  if(sheets['FIELD FORM']) return sheets['FIELD FORM'];
+  for(const k in sheets){ if(Object.values(sheets[k]).some(v=>typeof v==='string'&&/PACKER TEST FORM/i.test(v))) return sheets[k]; }
+  return null;
+}
+
+function analyze(sheets,fileName){
+  const c=findFieldSheet(sheets);
+  if(!c) throw new Error('No encontré la hoja "FIELD FORM" (formato PACKER TEST).');
+  const warn=[];
+  const top=num(c.BE10), bot=num(c.BJ10), alpha=num(c.AN10)??90, diam=num(c.AP12);
+  const gwl=num(c.AK13), hm=num(c.AV13)??0, a=num(c.BL13)??0;
+  if(top==null||bot==null) throw new Error('Faltan las profundidades del tramo (From / to).');
+  if(diam==null) throw new Error('Falta el diámetro del pozo (2r).');
+  const L=bot-top, r=diam/200, mid=(top+bot)/2;
+  const gw=gwl==null?mid+1:gwl;
+  if(gwl==null) warn.push('No hay nivel freático (GWL): se tomó como seco (por debajo del centro del tramo).');
+  const Hg=gw>mid?hm+a+mid:hm+a+gw;
+  const Hc=Math.sin(alpha*Math.PI/180)*Hg;
+
+  const st=STAGE_COLS.map(([pc,col],i)=>{
+    const PM=num(c[pc]); const rd=[];
+    for(let j=0;j<=10;j++) rd.push(num(c[col+(72+j)]));
+    let sum=0,cnt=0,neg=0,prev=rd[0];const deltas=[];
+    for(let j=1;j<=10;j++){ const v=rd[j]; if(v==null) continue; cnt++; if(prev!=null){ const d=v-prev; if(d>0) sum+=d*1000; else if(d<0) neg++; deltas.push(Math.max(d,0)*1000);} prev=v; }
+    const Q=cnt?sum/cnt:null;
+    const HP=PM!=null?PM+Hc*1.42:null, H=HP!=null?HP/1.42:null;
+    const K=(Q!=null&&H)?(Q/60000)/(2*Math.PI*L*H)*Math.log(L/r)*100:null;
+    const UL=(Q!=null&&PM)?(Q/L)*(10/(PM*0.06894757)):null;
+    if(neg) warn.push(`Etapa ${i+1}: ${neg} lectura(s) del caudalímetro bajan respecto a la anterior (se tomaron como 0).`);
+    if(rd[0]==null&&cnt) warn.push(`Etapa ${i+1}: falta la lectura inicial (minuto 0).`);
+    if(cnt&&cnt<10) warn.push(`Etapa ${i+1}: solo ${cnt} lecturas (se esperan 10).`);
+    return {n:i+1,PM,rd,cnt,Q,HP,H,K,UL,deltas};
+  });
+  const P=st.map(s=>s.PM);
+  if(P.some(x=>x==null)) warn.push('Falta la presión de alguna etapa (PM1–PM5).');
+  else if(!(P[0]<P[1]&&P[1]<P[2]&&P[3]<P[2]&&P[4]<P[3])) warn.push('Las presiones no siguen la secuencia sube–baja (P1<P2<P3>P4>P5).');
+  else if(Math.abs(P[0]-P[4])>5||Math.abs(P[1]-P[3])>5) warn.push('P1≠P5 o P2≠P4: la comparación a igual presión pierde validez.');
+
+  const res={file:fileName,info:{
+    sondaje:c.BH3||'', prueba:c.BL6!=null?('PT-'+c.BL6):'', fecha:xlDate(c.F13), turno:c.R13||'',
+    hIni:xlTime(c.AV11), hFin:xlTime(c.AV12), ing:c.L12||'', contratista:c.K10||'', ubic:c.AL11||'',
+    top,bot,L,alpha,diam,gwl,hm,a,rqd:num(c.BP10),lito:c.I83||'', Hg,Hc},stages:st,warn};
+
+  const noData=st.every(s=>s.cnt===0);
+  res.match=[];res.qc=[];
+  if(noData){ res.flow='Sin lecturas'; res.rule='El Excel no tiene lecturas del caudalímetro en ninguna etapa. Llena las lecturas (m³) y vuelve a cargarlo.'; res.sel=[]; return res; }
+  if(st.some(s=>s.UL==null)){ res.flow='Incompleto'; res.rule='Falta alguna etapa completa (presión o lecturas). Se muestra lo calculado, sin clasificar.'; res.sel=[]; return res; }
+
+  classify(res); qc(res);
+  return res;
+}
+
+// Gráficas tipo de Houlsby (forma de L1..L5, centrada)
+const TYPES=[
+ {k:'LAM',name:'Laminar',      shape:[0,0,0,0,0],   use:'Media geométrica L1–L5', sel:[1,2,3,4,5]},
+ {k:'TUR',name:'Turbulento',   shape:[1,0,-1,0,1],  use:'La UL más baja',          sel:'min'},
+ {k:'DIL',name:'Dilatación',   shape:[-1,-1,4,-1,-1],use:'Media geom. L1, L2, L4, L5',sel:[1,2,4,5]},
+ {k:'LAV',name:'Lavado',       shape:[-2,-1,0,1,2], use:'L5',                       sel:[5]},
+ {k:'REL',name:'Relleno',      shape:[2,1,0,-1,-2], use:'L5',                       sel:[5]},
+];
+function correl(a,b){const ma=mean(a),mb=mean(b);let s=0,sa=0,sb=0;for(let i=0;i<a.length;i++){s+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)**2;sb+=(b[i]-mb)**2;}return sa&&sb?s/Math.sqrt(sa*sb):0;}
+function reportFor(res,t){
+  const st=res.stages; let sel=t.sel;
+  if(sel==='min'){const U=st.map(s=>s.UL); sel=[U.indexOf(Math.min(...U))+1];}
+  const S=sel.map(n=>st[n-1]); const one=S.length===1;
+  return {sel, UL:one?S[0].UL:geomean(S.map(s=>s.UL)), K:one?S[0].K:geomean(S.map(s=>s.K)), Q:one?S[0].Q:mean(S.map(s=>s.Q))};
+}
+function classify(res){
+  const U=res.stages.map(s=>s.UL);
+  const [L1,L2,L3,L4,L5]=U;
+  const tol=(x,y)=>Math.max(0.2*(x+y)/2,0.05);     // ±20 % o 0.05 UL
+  const sim=(x,y)=>Math.abs(x-y)<=tol(x,y);
+  const m=mean(U);
+  // % de parecido con cada gráfica tipo
+  const sd=Math.sqrt(mean(U.map(x=>(x-m)**2))), cv=m>0?sd/m:0;
+  res.match=TYPES.map(t=>{
+    const sc=t.k==='LAM'?Math.max(0,1-cv/0.3):Math.max(0,correl(U,t.shape))*Math.min(1,cv/0.15);
+    return Object.assign({k:t.k,name:t.name,use:t.use,score:sc},reportFor(res,t));
+  });
+  const best=res.match.reduce((a,b)=>b.score>a.score?b:a);
+  res.best=best;
+  let code;
+  if(Math.max(...U)<1) code='BAJA';
+  else if(U.every(x=>sim(x,m))) code='LAM';
+  else{
+    const up15=L5>L1&&!sim(L1,L5), up24=L4>L2&&!sim(L2,L4);
+    const dn15=L5<L1&&!sim(L1,L5), dn24=L4<L2&&!sim(L2,L4);
+    if((up15&&!dn24)||(up24&&!dn15)) code='LAV';
+    else if((dn15&&!up24)||(dn24&&!up15)) code='REL';
+    else if(up15&&dn24||dn15&&up24) code='NC';
+    else{
+      const low=(L1+L5)/2, med=(L2+L4)/2;
+      if(L3<med&&med<=low&&!sim(L3,low)) code='TUR';
+      else if(L3>med&&L3>low&&!sim(L3,med)) code='DIL';
+      else code='LAMD';
+    }
+  }
+  const R={
+   LAM:['Laminar','LAM','Las 5 UL son parecidas (±20 %) sin importar la presión. Se reporta la media geométrica de las 5 etapas.'],
+   LAMD:['Laminar (con dispersión)','LAM','No hay un patrón claro con la presión ni con el tiempo, pero la dispersión es mayor a 20 %. Se trata como laminar; revisa las lecturas.'],
+   BAJA:['Muy baja permeabilidad (< 1 UL)','LAM','Todas las UL son menores a 1. Houlsby (1990) lo trata como laminar sin importar el patrón: se reporta "< 1 UL" con la media geométrica de las 5 etapas.'],
+   TUR:['Turbulento','TUR','La UL baja cuando sube la presión y vuelve al bajarla (reversible). Se reporta la UL más baja (presión máxima).'],
+   DIL:['Dilatación','DIL','La UL de la presión máxima (L3) es claramente mayor y al bajar la presión vuelve a los valores iniciales: las fracturas se abren con la presión. Se reporta sin L3.'],
+   LAV:['Lavado (wash-out)','LAV','A igual presión la UL sube con el tiempo (L5 > L1 y/o L4 > L2): se lava el relleno de las fracturas (cambio permanente). Se reporta L5.'],
+   REL:['Relleno (void filling)','REL','A igual presión la UL baja con el tiempo (L5 < L1 y/o L4 < L2): las fracturas se van sellando. Se reporta L5.'],
+   NC:['No concluyente','LAM','L1–L5 y L2–L4 se contradicen. Revisa las lecturas. Se muestra la media geométrica de las 5 etapas.'],
+  }[code];
+  res.code=code; res.flow=R[0]; res.rule=R[2];
+  const t=res.match.find(x=>x.k===R[1]);
+  res.sel=t.sel; res.how=t.sel.length===1?'one':'gm';
+  res.UL=t.UL; res.K=t.K; res.Q=t.Q; res.recK=t.k;
+  res.ULtxt=res.UL<1?'< 1':res.UL>100?'> 100':res.UL.toFixed(2);
+  res.mixed=code!=='BAJA'&&best.k!==t.k&&best.score>=0.5;
+  if(res.mixed) res.warn.unshift(`La gráfica se parece más a "${best.name}" (${Math.round(best.score*100)} %) que a "${res.match.find(x=>x.k===t.k).name}". Compara las gráficas tipo y decide; abajo están los valores de cada opción.`);
+  if(code==='BAJA') res.rule+=` La forma de la gráfica se parece más a "${best.name}" (${Math.round(best.score*100)} %), solo como referencia.`;
+  res.ULall=geomean(U); res.Kall=geomean(res.stages.map(s=>s.K));
+}
+// Control de calidad
+function qc(res){
+  const st=res.stages, P=st.map(s=>s.PM), out=[];
+  const ok=v=>v?'ok':'rev';
+  const seq=P.every(x=>x!=null)&&P[0]<P[1]&&P[1]<P[2]&&P[3]<P[2]&&P[4]<P[3];
+  out.push([ok(seq),'Presiones suben y bajan (P1<P2<P3>P4>P5)']);
+  const eq=P.every(x=>x!=null)&&Math.abs(P[0]-P[4])<=5&&Math.abs(P[1]-P[3])<=5;
+  out.push([ok(eq),'P1 = P5 y P2 = P4 (±5 psi), para comparar a igual presión']);
+  out.push([ok(st.every(s=>s.cnt===10)),'10 lecturas en cada etapa']);
+  const bad=st.filter(s=>{const d=s.deltas; if(!d||d.length<10) return true;
+     const a=mean(d.slice(0,5)), b=mean(d.slice(5,10)), m=mean(d); return Math.abs(b-a)>Math.max(0.1*m,0.5);}).map(s=>'L'+s.n);
+  out.push([ok(!bad.length),'Caudal estabilizado (min 6–10 vs 1–5 dentro de ±10 % o 0.5 L/min)'+(bad.length?': revisar '+bad.join(', '):'')]);
+  res.qc=out;
+}
+
+
+const $=id=>document.getElementById(id);
+const fK=v=>v==null?'–':v===0?'0':v.toExponential(2).replace('e','E').replace(/E([+-])(\d)$/,'E$10$2');
+const f1=(v,d=1)=>v==null?'–':v.toFixed(d);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let results=[];
+
+$('f').onchange=async e=>{
+  for(const file of e.target.files){
+    try{ const buf=await file.arrayBuffer(); results.push(analyze(await readXlsx(buf),file.name)); }
+    catch(err){ results.push({file:file.name,error:err.message}); }
+  }
+  e.target.value=''; render();
+};
+$('clr').onclick=()=>{results=[];render();};
+
+function chart(r){
+  const W=320,H=170,pad=30,bw=40;
+  const U=r.stages.map(s=>s.UL||0), mx=Math.max(...U,0.5)*1.15;
+  let g='';
+  r.stages.forEach((s,i)=>{
+    const h=(U[i]/mx)*(H-pad-20), x=pad+10+i*55, y=H-pad-h;
+    const on=r.sel.includes(i+1);
+    g+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${on?'#16536b':'#a9bcc6'}"/>`+
+       `<text x="${x+bw/2}" y="${y-4}" text-anchor="middle">${f1(s.UL)}</text>`+
+       `<text x="${x+bw/2}" y="${H-pad+14}" text-anchor="middle">L${i+1}</text>`+
+       `<text x="${x+bw/2}" y="${H-pad+27}" text-anchor="middle" fill="#666">${s.PM??''} psi</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="max-width:420px;width:100%"><line x1="${pad}" y1="${H-pad}" x2="${W-5}" y2="${H-pad}" stroke="#888"/>${g}</svg>
+  <div class="small">Barras oscuras = etapas usadas para el valor reportado.</div>`;
+}
+
+function miniType(shape){
+  const v=shape.map(s=>1+0.17*s), W=110,H=60,mx=Math.max(...v)*1.05; let g='';
+  v.forEach((x,i)=>{const h=x/mx*(H-14),X=8+i*20;g+=`<rect x="${X}" y="${H-12-h}" width="14" height="${h}" fill="#7f9fae"/><text x="${X+7}" y="${H-2}" text-anchor="middle" font-size="9">${i+1}</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:130px">${g}</svg>`;
+}
+const SHAPES={LAM:[0,0,0,0,0],TUR:[1,0,-1,0,1],DIL:[-1,-1,4,-1,-1].map(x=>x*0.6),LAV:[-2,-1,0,1,2],REL:[2,1,0,-1,-2]};
+function typesBlock(r){
+  if(!r.match||!r.match.length) return '';
+  const pct=x=>Math.round(x*100)+' %';
+  const cards=r.match.map(m=>`<div class="${m.k===r.best.k?'best':''} ${m.k===r.recK?'rec':''}"><b>${m.name}</b>${miniType(SHAPES[m.k])}<div>Parecido: <b>${pct(m.score)}</b></div></div>`).join('');
+  const rows=r.match.map(m=>`<tr class="${m.k===r.recK?'sel':''}"><td class="l">${m.name}</td><td>${pct(m.score)}</td><td class="l">${m.use}${m.k==='TUR'?' (L'+m.sel[0]+')':''}</td><td>${f1(m.UL,2)}</td><td>${fK(m.K)}</td><td>${f1(m.Q,2)}</td></tr>`).join('');
+  return `<h3>Gráficas tipo (Houlsby) vs. tu ensayo</h3>
+  <div class="types">${cards}</div>
+  <div class="small">Recuadro azul = la que más se parece por forma. Línea verde punteada = la que elige la regla. Barras = L1 a L5.</div>
+  <h3>Gráfica de tu ensayo</h3>${chart(r)}
+  <h3>Qué reportaría cada interpretación</h3>
+  <div class="scroll"><table><tr><th class="l">Tipo</th><th>Parecido</th><th class="l">Valores usados</th><th>UL</th><th>K (cm/s)</th><th>Q (L/min)</th></tr>${rows}</table></div>`;
+}
+function qcBlock(r){ if(!r.qc||!r.qc.length) return '';
+  return `<h3>Control de calidad</h3><table class="qc">${r.qc.map(q=>`<tr><td class="${q[0]}">${q[0]==='ok'?'✔':'✖'}</td><td>${esc(q[1])}</td></tr>`).join('')}</table>`;}
+function card(r,idx){
+  if(r.error) return `<div class="box"><h2>${esc(r.file)}</h2><div class="err">${esc(r.error)}</div></div>`;
+  const i=r.info, ok=r.sel.length>0;
+  const selTxt=!ok?'–':r.how==='one'?`Solo L${r.sel[0]}`:(r.sel.length===5?'Media geométrica L1–L5':'Media geométrica '+r.sel.map(n=>'L'+n).join(', '));
+  let rows=r.stages.map(s=>`<tr class="${r.sel.includes(s.n)?'sel':''}"><td>L${s.n}</td><td>${s.PM??'–'}</td><td>${f1(s.H,1)}</td><td>${s.cnt}</td><td>${f1(s.Q,2)}</td><td>${f1(s.UL,2)}</td><td>${fK(s.K)}</td><td>${r.sel.includes(s.n)?'✔':''}</td></tr>`).join('');
+  return `<div class="box">
+  <h2>${esc(i.sondaje)} ${esc(i.prueba)} · ${f1(i.top,2)} – ${f1(i.bot,2)} m</h2>
+  <div class="small">${esc(r.file)}<br>Fecha ${esc(i.fecha)} ${esc(i.turno)} (${esc(i.hIni)}–${esc(i.hFin)}) · L = ${f1(i.L,2)} m · Ø = ${f1(i.diam,1)} cm · α = ${i.alpha}° · NF = ${i.gwl??'–'} m · RQD ${i.rqd??'–'} % · ${esc(i.contratista)}</div>
+  ${i.lito?`<div class="small">Litología: ${esc(i.lito)}</div>`:''}
+  <h3>Resultado</h3>
+  <div class="flow">${esc(r.flow)}</div>
+  <div class="res">
+   <div><b>UL a reportar</b><span>${r.ULtxt??'–'}</span>${r.ULtxt==='< 1'?`<b>calculada ${f1(r.UL,2)}</b>`:''}</div>
+   <div><b>K (cm/s)</b><span>${fK(r.K)}</span></div>
+   <div><b>K (m/s)</b><span>${r.K==null?'–':fK(r.K/100)}</span></div>
+   <div><b>Q (L/min)</b><span>${f1(r.Q,2)}</span></div>
+   <div><b>Valores usados</b><span style="font-size:14px">${selTxt}</span></div>
+  </div>
+  <div class="rule">${esc(r.rule)}</div>
+  ${r.warn.map(w=>`<div class="note">⚠ ${esc(w)}</div>`).join('')}
+  <h3>Etapas</h3>
+  <div class="scroll"><table><tr><th>Etapa</th><th>PM (psi)</th><th>H total (m)</th><th>Lect.</th><th>Q (L/min)</th><th>UL</th><th>K (cm/s)</th><th>Usar</th></tr>${rows}</table></div>
+  ${typesBlock(r)}
+  ${qcBlock(r)}
+  ${ok?`<p><button class="sec" onclick="copyOne(${idx})">📋 Copiar resultado</button></p>`:''}
+  </div>`;
+}
+
+function line(r){const i=r.info;return `${i.sondaje}\t${i.prueba}\t${i.top}\t${i.bot}\t${r.flow}\t${r.ULtxt??''}\t${fK(r.K)}\t${r.K==null?'':fK(r.K/100)}\t${r.Q==null?'':r.Q.toFixed(2)}`;}
+const HEAD='Sondaje\tPrueba\tDe (m)\tA (m)\tFlujo\tUL\tK (cm/s)\tK (m/s)\tQ (L/min)';
+function copyTxt(t){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Copiado. Pégalo en Excel.'),()=>prompt('Copia este texto:',t)); }
+function copyOne(k){ copyTxt(HEAD+'\n'+line(results[k])); }
+function copyAll(){ copyTxt(HEAD+'\n'+results.filter(r=>!r.error&&r.sel.length).map(line).join('\n')); }
+
+function render(){
+  const good=results.filter(r=>!r.error);
+  $('sum').innerHTML=good.length>1?`<div class="box"><h2>Resumen</h2><div class="scroll"><table>
+   <tr><th>Sondaje</th><th>Prueba</th><th>Tramo (m)</th><th>Flujo</th><th>UL</th><th>K (cm/s)</th><th>Q (L/min)</th></tr>
+   ${good.map(r=>`<tr><td>${esc(r.info.sondaje)}</td><td>${esc(r.info.prueba)}</td><td>${f1(r.info.top,2)}–${f1(r.info.bot,2)}</td><td>${esc(r.flow)}</td><td>${r.ULtxt??'–'}</td><td>${fK(r.K)}</td><td>${f1(r.Q,2)}</td></tr>`).join('')}
+   </table></div><p><button class="sec" onclick="copyAll()">📋 Copiar tabla</button></p></div>`:'';
+  $('out').innerHTML=results.map(card).join('');
+}
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>
