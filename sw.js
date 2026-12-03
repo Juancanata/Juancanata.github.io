@@ -1,6 +1,6 @@
 /* Service worker: guarda todas las apps en el teléfono para usarlas sin internet */
-const VERSION = 'a8709fcd';
-const FILES = ["./", "fotos.html", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "lugeon.html", "manifest.webmanifest", "pwa.js", "soplado.html", "index.html"];
+const VERSION = '40ff78dc';
+const FILES = ["./", "fotos.html", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "lugeon.html", "manifest.webmanifest", "pwa.js", "reporte.html", "sarta.html", "soplado.html", "index.html"];
 const CACHE = 'apps-campo-' + VERSION;
 
 self.addEventListener('install', e => {

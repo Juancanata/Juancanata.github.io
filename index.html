@@ -25,7 +25,7 @@ a.app span{font-size:13px;color:#555}
 <body>
 <h1>Apps de campo</h1>
 <div class="sub">Funcionan sin internet una vez abiertas.</div>
-<a class="app" href="soplado.html"><div class="ico">💧</div><div><b>Nivel de agua tras el soplado</b><span>Soplado, recuperación, logueo y procedimiento</span></div></a><a class="app" href="lugeon.html"><div class="ico">📈</div><div><b>Ensayo Lugeon</b><span>Tipo de flujo, UL, K y Q desde el Excel</span></div></a><a class="app" href="fotos.html"><div class="ico">📷</div><div><b>Renombrar fotos de cajas</b><span>Nombre de cada foto con caja, desde y hasta</span></div></a>
+<a class="app" href="reporte.html"><div class="ico">📝</div><div><b>Reporte diario</b><span>Llenar el reporte de perforación del turno (.docx)</span></div></a><a class="app" href="soplado.html"><div class="ico">💧</div><div><b>Nivel de agua tras el soplado</b><span>Soplado, recuperación, logueo y procedimiento</span></div></a><a class="app" href="sarta.html"><div class="ico">🔩</div><div><b>Calculadora de sarta</b><span>Tubos, pateros y sobrante</span></div></a><a class="app" href="lugeon.html"><div class="ico">📈</div><div><b>Ensayo Lugeon</b><span>Tipo de flujo, UL, K y Q desde el Excel</span></div></a><a class="app" href="fotos.html"><div class="ico">📷</div><div><b>Renombrar fotos de cajas</b><span>Nombre de cada foto con caja, desde y hasta</span></div></a>
 <div class="est" id="est">Comprobando si las apps están guardadas en el teléfono…</div>
 <div class="help" id="help">
 <b>Instalar en el iPhone</b>
@@ -36,7 +36,7 @@ a.app span{font-size:13px;color:#555}
 <li>Prueba en modo avión antes de subir a campo.</li>
 </ol>
 </div>
-<div class="ver">Versión a8709fcd</div>
+<div class="ver">Versión 40ff78dc</div>
 <script>
 (function(){
   var st=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
@@ -44,10 +44,10 @@ a.app span{font-size:13px;color:#555}
   var e=document.getElementById('est');
   if(!('serviceWorker' in navigator)||!('caches' in window)){e.textContent='Este navegador no permite usar las apps sin internet. Usa Safari actualizado.';return;}
   navigator.serviceWorker.ready.then(function(){return caches.keys();}).then(function(k){
-    if(k.some(function(x){return x==='apps-campo-a8709fcd';})){e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';}
+    if(k.some(function(x){return x==='apps-campo-40ff78dc';})){e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';}
     else e.textContent='Guardando las apps… deja esta página abierta unos segundos.';
   });
-  setTimeout(function(){caches.keys().then(function(k){if(k.indexOf('apps-campo-a8709fcd')>=0){e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';}});},4000);
+  setTimeout(function(){caches.keys().then(function(k){if(k.indexOf('apps-campo-40ff78dc')>=0){e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';}});},4000);
 })();
 </script>
 <script src="pwa.js"></script>

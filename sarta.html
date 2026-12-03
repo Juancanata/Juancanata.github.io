@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de sarta</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d1d1f;--muted:#666;--line:#d5d8dd;--accent:#185FA5;--accbg:#e6f1fb;--danger:#c62828;--warn:#9a5b00;--warnbg:#fff4e5}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1e;--fg:#eee;--muted:#aaa;--line:#3a3a3a;--accent:#85B7EB;--accbg:#18324a;--danger:#ef7a7a;--warn:#f2b45a;--warnbg:#3a2c14}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 Arial,sans-serif}
+header{max-width:1440px;margin:0 auto;padding:16px 16px 4px}
+h1{font-size:20px;margin:0}
+header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1440px;margin:0 auto;padding:12px 16px 24px;display:grid;grid-template-columns:350px minmax(380px,1fr) 370px;grid-template-areas:"form draw res" "form draw zoom";gap:0 16px;align-items:start}
+.s-form{grid-area:form}.s-draw{grid-area:draw}.s-res{grid-area:res}.s-zoom{grid-area:zoom}
+details.grp{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+details.grp:first-child{border-top:none;margin-top:0;padding-top:0}
+details.grp summary{font-size:14px;font-weight:bold;cursor:pointer;padding:4px 0 8px;list-style:none}
+details.grp summary::before{content:"\25B8  ";color:var(--muted)}
+details.grp[open] summary::before{content:"\25BE  "}
+.bar{display:none}
+@media (max-width:1100px){main{grid-template-columns:1fr;grid-template-areas:"form" "res" "draw" "zoom"}}
+@media (max-width:700px){
+ header{padding:12px 12px 0}main{padding:8px 12px 90px}
+ .fm input[type=number],.fm select{font-size:16px;padding:9px 10px}
+ .full label{padding:4px 0}
+ .big{font-size:17px}
+ .bar{display:flex;position:fixed;left:0;right:0;bottom:0;gap:8px;align-items:center;padding:10px 12px;background:var(--card);border-top:1px solid var(--line);z-index:5}
+ .bar span{flex:1;font-size:14px;font-weight:bold;line-height:1.25}
+ .bar button{font-size:13px;padding:8px 12px;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:var(--card)}
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.fm label{font-size:12px;color:var(--muted);display:block;margin-bottom:2px}
+.fm label.chk{display:flex;align-items:center;gap:4px;color:var(--fg)}
+.fm input[type=number],.fm select{width:100%;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.fm input:disabled{opacity:.4}
+.full{grid-column:1/3;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.full label{display:inline!important;color:var(--fg)!important;font-size:13px!important;margin:0!important}
+.sec{grid-column:1/3;font-size:13px;font-weight:bold;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+.sec:first-child{border-top:none;margin-top:0;padding-top:0}
+.err{font-size:12px;color:var(--danger)}
+.hint{font-size:11px;color:var(--muted)}
+.big{font-size:18px;font-weight:bold;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:5px 2px;border-bottom:1px solid var(--line);color:var(--muted)}
+td:last-child{text-align:right;color:var(--fg);font-weight:bold}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+.note.w{color:var(--warn);background:var(--warnbg);padding:6px 8px;border-radius:6px}
+.alt{display:block;width:100%;text-align:left;font-size:13px;padding:7px 9px;margin-top:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+.alt.on{border:2px solid var(--accent);background:var(--accbg)}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;font-size:13px;padding:8px;border:1px solid var(--accent);border-radius:6px;background:var(--card);color:var(--accent);cursor:pointer}
+.btn.pri{background:var(--accent);color:var(--card)}
+svg{width:100%;height:auto;display:block}
+#v{max-width:560px;margin:0 auto}
+.ts{font:12px Arial,sans-serif;fill:var(--muted)}
+.leader{stroke:var(--muted);stroke-width:.6;stroke-dasharray:3 3;fill:none}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16536b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</head>
+<body>
+<header>
+<h1>Calculadora de sarta</h1>
+<p>Llena los datos. El esquema y el resultado se actualizan solos. Funciona sin internet.</p>
+</header>
+<main>
+<section class="s-form">
+<div class="card form">
+<details class="grp" open><summary>Estado actual (antes)</summary><div class="fm">
+<div><label>Prof. actual de la broca (m)</label><input id="profAct" type="number" inputmode="decimal" step="0.01" value="239.95"><div class="err"></div></div>
+<div><label>Sobrante actual sobre el terreno (m)</label><input id="sob" type="number" inputmode="decimal" step="0.01" value="0.90"><div class="err"></div></div>
+<div><label>Prof. del fondo del pozo (m)</label><input id="fondo" type="number" inputmode="decimal" step="0.01" value="239.95"><div class="err"></div></div>
+<div><label>Pateros ya en la sarta (m)</label><input id="patEx" type="number" inputmode="decimal" step="0.01" value="0"><div class="err"></div></div>
+<div><label>Tubo en el cabezal (fuera del pozo)</label><select id="hang"><option value="0">Ninguno</option><option value="1">3 m (1 tubo)</option><option value="2" selected>6 m (1 parada)</option></select></div>
+<div></div>
+</div></details>
+<details class="grp" open><summary>Objetivo</summary><div class="fm">
+<div><label>Tipo de maniobra</label><select id="modo"><option value="broca">Llevar la broca a una profundidad</option><option value="packer">Ensayo con packer (Lugeon / Lefranc)</option></select></div>
+<div id="boxObj"><label>Prof. objetivo de la broca (m)</label><input id="profObj" type="number" inputmode="decimal" step="0.01" value="218"><div class="err"></div></div>
+<div id="boxIni" style="display:none" data-off="1"><label>Inicio del tramo de ensayo (m)</label><input id="tIni" type="number" inputmode="decimal" step="0.01" value="219"><div class="hint">El tramo termina en el fondo</div><div class="err"></div></div>
+<div id="boxPkF" style="display:none" data-off="1"><label>Packer adelante de la broca (m)</label><input id="pkF" type="number" inputmode="decimal" step="0.01" value="1"><div class="err"></div></div>
+<div id="boxPkB" style="display:none" data-off="1"><label>Packer atrás, dentro (m)</label><input id="pkB" type="number" inputmode="decimal" step="0.01" value="1"><div class="err"></div></div>
+<div><label class="chk"><input id="useDes" type="checkbox" checked> Sobrante deseado (m)</label><input id="sobDes" type="number" inputmode="decimal" step="0.01" value="0.90"><div class="err"></div></div>
+<div><label class="chk"><input id="useMin" type="checkbox" checked> Sobrante mínimo (m)</label><input id="sobMin" type="number" inputmode="decimal" step="0.01" value="0.30"><div class="err"></div></div>
+<div id="boxMax" style="display:none" data-off="1"><label>Sobrante máximo (m)</label><input id="sobMax" type="number" inputmode="decimal" step="0.01" value="3.00"><div class="err"></div></div>
+<div class="full">Pateros disponibles para colocar:
+<label><input class="pat" type="checkbox" value="0.5" checked> 0.50</label>
+<label><input class="pat" type="checkbox" value="1" checked> 1.00</label>
+<label><input class="pat" type="checkbox" value="1.5" checked> 1.50</label>
+<label><input class="pat" type="checkbox" value="2" checked> 2.00</label></div>
+<label class="full"><input id="allowRem" type="checkbox" checked> Permitir quitar los pateros que ya están en la sarta</label>
+</div></details>
+<details class="grp" id="grpPozo" open><summary>Pozo y equipo</summary><div class="fm">
+<div><label>Inclinación (°)</label><input id="inc" type="number" inputmode="decimal" step="1" value="" placeholder="-90"><div class="hint">Vacío o 0 = vertical · 60 = −60°</div><div class="err"></div></div>
+<div><label>Prof. del casing (m)</label><input id="cas" type="number" inputmode="decimal" step="0.5" value="12"><div class="err"></div></div>
+<div><label>Nivel de agua (m)</label><input id="nw" type="number" inputmode="decimal" step="0.01" value="45" placeholder="—"><div class="hint">Vacío = sin agua</div><div class="err"></div></div>
+<div><label>Largo de tubo (m)</label><input id="T" type="number" inputmode="decimal" step="0.01" value="3"><div class="err"></div></div>
+<div><label>Largo del barril (m)</label><input id="bar" type="number" inputmode="decimal" step="0.01" value="2.60"><div class="err"></div></div>
+<div id="brocaBox" style="display:none" data-off="1"><label>Largo broca aparte (m)</label><input id="bro" type="number" inputmode="decimal" step="0.01" value="0.20"><div class="err"></div></div>
+<label class="full"><input id="incl" type="checkbox" checked> El barril ya incluye la broca</label>
+</div></details>
+</div>
+</section>
+
+<section class="s-draw">
+<div class="card"><h2>Esquema del pozo</h2>
+<svg id="v" viewBox="0 0 380 940" role="img" aria-label="Esquema de la sarta en el pozo">
+<defs><pattern id="mz" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0 L6 6 M6 0 L0 6" stroke="var(--muted)" stroke-width="0.6" fill="none"/></pattern></defs>
+<g id="agua"></g>
+<g id="maqF" transform="translate(91.5,10) scale(0.55)">
+<rect x="145" y="320" width="31" height="47" fill="url(#mz)"/>
+<rect x="182" y="320" width="16" height="47" fill="url(#mz)"/>
+<g fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="138" y="10" width="58" height="10" rx="2"/>
+<line x1="145" y1="20" x2="145" y2="367"/>
+<line x1="190" y1="20" x2="190" y2="320"/>
+<path d="M176 148 H160 V175 H176 M182 148 H206 V175 H182"/>
+<path d="M168 175 V190 H176 M182 190 H192 V175"/>
+<rect x="193" y="122" width="12" height="26" rx="2"/>
+<line x1="191" y1="122" x2="207" y2="122"/>
+<rect x="171" y="128" width="16" height="14" rx="2"/>
+<line id="pf1" x1="176" y1="142" x2="176" y2="400"/>
+<line id="pf2" x1="182" y1="142" x2="182" y2="400"/>
+<line id="pfc" x1="176" y1="142" x2="182" y2="142"/>
+<path d="M145 320 H176 M182 320 H198 V367"/>
+<rect x="102" y="320" width="34" height="73" rx="2"/>
+<line x1="106" y1="393" x2="106" y2="400"/>
+<line x1="132" y1="393" x2="132" y2="400"/>
+<circle cx="110" cy="330" r="4"/><circle cx="119" cy="330" r="4"/><circle cx="128" cy="330" r="4"/>
+<circle cx="110" cy="346" r="2"/><circle cx="119" cy="346" r="2"/><circle cx="128" cy="346" r="2"/>
+<line x1="110" y1="358" x2="110" y2="366"/><line x1="119" y1="358" x2="119" y2="366"/><line x1="128" y1="358" x2="128" y2="366"/>
+<rect x="68" y="371" width="20" height="4" rx="2"/>
+<line x1="78" y1="375" x2="78" y2="389"/>
+<ellipse cx="78" cy="389" rx="9" ry="2"/>
+<path d="M78 391 Q70 393 68 400 M78 391 Q86 393 88 400 M78 391 Q75 395 74 400 M78 391 Q81 395 82 400"/>
+<path d="M138 400 V367 H176 M182 367 H290 V400"/>
+<line x1="138" y1="367" x2="118" y2="400"/><line x1="144" y1="375" x2="128" y2="400"/><line x1="125" y1="388" x2="135" y2="388"/>
+<line x1="138" y1="367" x2="138" y2="342"/><line x1="138" y1="342" x2="118" y2="375"/>
+<line x1="290" y1="367" x2="310" y2="400"/><line x1="284" y1="375" x2="300" y2="400"/><line x1="293" y1="388" x2="303" y2="388"/>
+<line x1="290" y1="367" x2="290" y2="342"/><line x1="290" y1="342" x2="310" y2="375"/>
+<g id="hangF"></g>
+</g>
+</g>
+<g id="maqL" style="display:none"><g id="latT">
+<g fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="10" y="372" width="180" height="28" rx="14"/>
+<circle cx="26" cy="386" r="10"/><circle cx="174" cy="386" r="10"/>
+<circle cx="60" cy="394" r="4"/><circle cx="90" cy="394" r="4"/><circle cx="120" cy="394" r="4"/><circle cx="150" cy="394" r="4"/>
+<rect x="6" y="360" width="200" height="12"/>
+<rect x="18" y="300" width="80" height="60" rx="3"/>
+<line x1="72" y1="312" x2="72" y2="348"/><line x1="78" y1="312" x2="78" y2="348"/><line x1="84" y1="312" x2="84" y2="348"/><line x1="90" y1="312" x2="90" y2="348"/>
+<rect x="26" y="282" width="6" height="18"/><line x1="24" y1="282" x2="34" y2="282"/>
+<rect x="120" y="300" width="26" height="60" rx="2"/>
+<circle cx="126" cy="310" r="3"/><circle cx="133" cy="310" r="3"/><circle cx="140" cy="310" r="3"/>
+<circle cx="126" cy="324" r="1.5"/><circle cx="133" cy="324" r="1.5"/><circle cx="140" cy="324" r="1.5"/>
+<line x1="126" y1="336" x2="126" y2="344"/><line x1="133" y1="336" x2="133" y2="344"/><line x1="140" y1="336" x2="140" y2="344"/>
+<rect x="196" y="372" width="8" height="22"/><rect x="190" y="394" width="20" height="6"/>
+<rect x="206" y="360" width="34" height="12"/>
+<polygon id="sup" points="0,0"/>
+<line id="rod" x1="0" y1="0" x2="0" y2="0"/>
+</g>
+<g id="latR">
+<rect x="216" y="300" width="36" height="50" fill="url(#mz)"/>
+<rect x="258" y="300" width="12" height="50" fill="url(#mz)"/>
+<g fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="210" y="90" width="58" height="10" rx="2"/>
+<line x1="216" y1="100" x2="216" y2="360"/>
+<line x1="238" y1="100" x2="238" y2="300"/>
+<rect x="238" y="140" width="4" height="45"/>
+<path d="M252 148 H242 V175 H252 M258 148 H276 V175 H258"/>
+<path d="M246 175 V190 H252 M258 190 H266 V175"/>
+<rect x="264" y="122" width="12" height="26" rx="2"/>
+<line x1="262" y1="122" x2="278" y2="122"/>
+<rect x="247" y="128" width="16" height="14" rx="2"/>
+<line id="pl1" x1="252" y1="142" x2="252" y2="400"/>
+<line id="pl2" x1="258" y1="142" x2="258" y2="400"/>
+<line id="plc" x1="252" y1="142" x2="258" y2="142"/>
+<path d="M216 300 H252 M258 300 H270 V350 H258 M252 350 H216"/>
+<g id="hangL"></g>
+</g>
+</g>
+</g></g>
+<g id="pozo"></g>
+</svg>
+</div>
+</section>
+
+<section class="s-res">
+<div id="res" class="card"></div>
+</section>
+<section class="s-zoom">
+<div id="zoomCard" class="card" style="display:none"><h2>Zoom del packer</h2>
+<svg viewBox="0 0 340 330" role="img" aria-label="Detalle del packer con dos sellos">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#185FA5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g fill="none" stroke="var(--muted)" stroke-width="0.8">
+<line x1="40" y1="10" x2="40" y2="300"/><line x1="100" y1="10" x2="100" y2="300"/>
+<line x1="34" y1="300" x2="106" y2="300" stroke-width="1.4"/>
+<line x1="46" y1="300" x2="39" y2="307"/><line x1="62" y1="300" x2="55" y2="307"/><line x1="78" y1="300" x2="71" y2="307"/><line x1="94" y1="300" x2="87" y2="307"/>
+</g>
+<g fill="none" stroke="var(--fg)" stroke-width="1" stroke-linejoin="round">
+<line x1="56" y1="10" x2="56" y2="70"/><line x1="84" y1="10" x2="84" y2="70"/>
+<rect x="52" y="70" width="36" height="100"/>
+<polyline points="52,170 52,180 56,175 61,180 66,175 70,180 74,175 79,180 84,175 88,180 88,170"/>
+</g>
+<g fill="none" stroke="#BA7517" stroke-width="1.2" stroke-linejoin="round">
+<line x1="64" y1="100" x2="64" y2="118"/><line x1="76" y1="100" x2="76" y2="118"/><line x1="64" y1="100" x2="76" y2="100"/>
+<path d="M64 118 Q54 120 54 128 L54 158 Q54 166 64 168 L76 168 Q86 166 86 158 L86 128 Q86 120 76 118"/>
+<line x1="64" y1="168" x2="64" y2="184"/><line x1="76" y1="168" x2="76" y2="184"/>
+<path d="M64 184 Q42 186 42 196 L42 222 Q42 232 64 234 L76 234 Q98 232 98 222 L98 196 Q98 186 76 184"/>
+<line x1="64" y1="234" x2="64" y2="240"/><line x1="76" y1="234" x2="76" y2="240"/><line x1="64" y1="240" x2="76" y2="240"/>
+</g>
+<g fill="none" stroke="#185FA5" stroke-width="1">
+<line x1="70" y1="106" x2="70" y2="246" marker-end="url(#ar)"/>
+<path d="M68 246 Q58 256 52 270" marker-end="url(#ar)"/>
+<path d="M72 246 Q82 256 88 270" marker-end="url(#ar)"/>
+</g>
+<line x1="60" y1="10" x2="60" y2="120" stroke="#BA7517" stroke-width="0.8" stroke-dasharray="2 2"/>
+<g fill="none" stroke="#185FA5" stroke-width="0.8"><line x1="108" y1="241" x2="108" y2="299"/><line x1="104" y1="241" x2="112" y2="241"/><line x1="104" y1="299" x2="112" y2="299"/></g>
+<g class="leader">
+<line x1="84" y1="32" x2="118" y2="32"/><line x1="88" y1="88" x2="118" y2="88"/>
+<line x1="86" y1="142" x2="118" y2="138"/><line x1="88" y1="178" x2="118" y2="178"/>
+<line x1="98" y1="210" x2="118" y2="210"/><line x1="60" y1="40" x2="20" y2="52"/>
+</g>
+<text class="ts" x="122" y="36">Tubería</text>
+<text class="ts" x="122" y="92">Barril</text>
+<text class="ts" x="122" y="134">Sello dentro (atrás)</text>
+<text id="zSD" class="ts" x="122" y="150">—</text>
+<text class="ts" x="122" y="182" id="zBr">Broca</text>
+<text class="ts" x="122" y="206">Sello pozo (adelante)</text>
+<text id="zSP" class="ts" x="122" y="222">—</text>
+<text class="ts" x="122" y="262" style="fill:#185FA5">Tramo de ensayo</text>
+<text id="zTr" class="ts" x="122" y="278" style="fill:#185FA5">—</text>
+<text id="zFo" class="ts" x="122" y="304">Fondo</text>
+<text class="ts" x="4" y="66" style="fill:#BA7517">N₂</text>
+</svg>
+<div class="note">Dibujo de referencia, no a escala. El agua baja por la tubería y el mandril hasta el tramo de ensayo.</div>
+</div>
+</section>
+</main>
+<div class="bar" id="bar"><span id="barTxt">—</span><button id="barBtn">Ver</button></div>
+
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const P='var(--fg)',Q='var(--muted)',BR='#854F0B',AZ='#185FA5',RJ='#D9342B',AM='#BA7517',UM=30,yG=230,KEY='calcSarta_v2';
+const G=$('pozo'),W=$('agua');let sel=0,last=null;
+const f2=x=>(Math.round(x*100)/100).toFixed(2);
+function el(t,a,par){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||G).appendChild(e);return e;}
+function tx(x,y,s,anchor,fill,par){const e=el('text',{x,y,class:'ts','text-anchor':anchor||'start','dominant-baseline':'central'},par);if(fill)e.style.fill=fill;e.textContent=s;return e;}
+function errOf(id){return $(id).parentNode.querySelector('.err');}
+function val(id,ok,msg){const i=$(id),e=errOf(id);if(i.disabled||i.closest('[data-off]')){if(e)e.textContent='';return 0;}const v=parseFloat(i.value);
+  if(i.value===''||isNaN(v)||!ok(v)){e.textContent=msg;return null;}e.textContent='';return v;}
+function valInc(){const i=$('inc'),e=errOf('inc'),v=parseFloat(i.value);
+  if(i.value===''||isNaN(v)||v===0){e.textContent='';return -90;}
+  if(Math.abs(v)<30||Math.abs(v)>90){e.textContent='Entre −30° y −90°';return null;}e.textContent='';return -Math.abs(v);}
+function valNw(){const i=$('nw'),e=errOf('nw'),v=parseFloat(i.value);
+  if(i.value===''){e.textContent='';return -1;}if(isNaN(v)||v<0){e.textContent='Ingresa 0 o más';return null;}e.textContent='';return v;}
+function combos(av){const out=[{L:0,txt:'Ninguno',k:0}];av.forEach(a=>out.push({L:a,txt:f2(a)+' m',k:1}));
+  for(let i=0;i<av.length;i++)for(let j=i+1;j<av.length;j++)out.push({L:av[i]+av[j],txt:f2(av[i])+' + '+f2(av[j])+' m',k:2});return out;}
+function accion(a,patEx){const n=a.n,mv=Math.abs(n),par=Math.floor(mv/2),su=mv%2;const parts=[];
+  if(n!==0)parts.push((n>0?'Sacar ':'Agregar ')+(par?par+' parada'+(par>1?'s':'')+' de 6 m':'')+(par&&su?' + ':'')+(su?'1 tubo de 3 m':''));
+  if(a.rem)parts.push('quitar patero de '+f2(patEx)+' m');
+  if(a.c.L>0)parts.push('poner patero '+a.c.txt);
+  if(!parts.length)return 'No mover tubos';
+  let s=parts.join(', ');s=s.replace(/, ([^,]*)$/,' y $1');return s.charAt(0).toUpperCase()+s.slice(1);}
+function hangPipe(par,x,y0,len,T){par.innerHTML='';if(len<=0)return;const H=len*UM;
+  el('line',{x1:x,y1:y0,x2:x,y2:y0+H},par);el('line',{x1:x+6,y1:y0,x2:x+6,y2:y0+H},par);
+  el('line',{x1:x,y1:y0+H,x2:x+6,y2:y0+H},par);el('path',{d:`M${x+3} ${y0} V${y0-6} H${x-10}`},par);
+  for(let m=T;m<len-0.01;m+=T){el('line',{x1:x-3,x2:x,y1:y0+m*UM,y2:y0+m*UM},par);el('line',{x1:x+6,x2:x+9,y1:y0+m*UM,y2:y0+m*UM},par);}}
+function ground(a,b){el('line',{x1:10,x2:370,y1:yG,y2:yG,stroke:BR,'stroke-width':1.5});
+  for(let x=24;x<370;x+=26){if(x>a&&x<b)continue;el('line',{x1:x,x2:x-7,y1:yG,y2:yG+7,stroke:BR,'stroke-width':0.6});}}
+
+const IDS=['profAct','sob','fondo','patEx','hang','modo','profObj','tIni','pkF','pkB','useDes','sobDes','useMin','sobMin','sobMax','allowRem','inc','cas','nw','T','bar','bro','incl'];
+function save(){try{const d={};IDS.forEach(id=>{const i=$(id);d[id]=i.type==='checkbox'?i.checked:i.value;});
+  d.pats=[...document.querySelectorAll('.pat')].map(c=>c.checked);localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;
+  IDS.forEach(id=>{if(!(id in d))return;const i=$(id);if(i.type==='checkbox')i.checked=d[id];else i.value=d[id];});
+  if(d.pats)document.querySelectorAll('.pat').forEach((c,k)=>{if(k in d.pats)c.checked=d.pats[k];});}catch(e){}}
+
+function show(id,on){const e=$(id);e.style.display=on?'block':'none';if(on)e.removeAttribute('data-off');else e.setAttribute('data-off','1');}
+function draw(){draw0();const b=$('res').querySelector('.big');$('barTxt').textContent=b?b.textContent:'—';}
+function draw0(){
+  const modo=$('modo').value,pk=modo==='packer';
+  show('brocaBox',!$('incl').checked);
+  show('boxObj',!pk);['boxIni','boxPkF','boxPkB'].forEach(id=>show(id,pk));
+  const useDes=$('useDes').checked,useMin=$('useMin').checked;
+  $('sobDes').disabled=!useDes;$('sobMin').disabled=!useMin;show('boxMax',!useDes);
+  const profAct=val('profAct',v=>v>=1,'Ingresa una profundidad'),sob=val('sob',v=>v>=0,'Ingresa el sobrante'),
+    fondo=val('fondo',v=>v>=1,'Ingresa el fondo'),patEx=val('patEx',v=>v>=0,'Ingresa 0 o más'),
+    profObjIn=val('profObj',v=>v>=1,'Ingresa una profundidad'),tIni=val('tIni',v=>v>=1,'Ingresa el inicio'),
+    pkF=val('pkF',v=>v>=0,'Ingresa 0 o más'),pkB=val('pkB',v=>v>=0,'Ingresa 0 o más'),
+    sobDes=val('sobDes',v=>v>=0,'Ingresa 0 o más'),sobMin0=val('sobMin',v=>v>=0,'Ingresa 0 o más'),sobMax=val('sobMax',v=>v>0,'Ingresa un valor'),
+    inc=valInc(),nw=valNw(),cas=val('cas',v=>v>=0,'Ingresa 0 o más'),
+    T=val('T',v=>v>=0.5,'Largo no válido'),bar=val('bar',v=>v>=0,'Ingresa el largo'),bro=val('bro',v=>v>=0,'Ingresa el largo');
+  const R=$('res');G.innerHTML='';W.innerHTML='';last=null;
+  if([profAct,sob,fondo,patEx,profObjIn,tIni,pkF,pkB,sobDes,sobMin0,sobMax,inc,nw,cas,T,bar,bro].some(v=>v===null)){R.innerHTML='<div class="big">Completa los datos marcados en rojo</div>';return;}
+  if(profAct>fondo+1e-6){errOf('profAct').textContent='La broca no puede estar debajo del fondo';R.innerHTML='<div class="big">Revisa la profundidad de la broca y del fondo</div>';return;}
+  if(pk&&tIni>=fondo){errOf('tIni').textContent='Debe ser menor que el fondo';R.innerHTML='<div class="big">El tramo debe empezar antes del fondo</div>';return;}
+  const profObj=pk?tIni-pkF:profObjIn;
+  $('zoomCard').style.display=pk?'block':'none';
+  const sobMin=useMin?sobMin0:0,hangN=parseInt($('hang').value),hangL=hangN*T,allowRem=$('allowRem').checked;
+  const fondoL=bar+($('incl').checked?0:bro),total=profAct+sob,tub=total-fondoL-patEx;
+  if(tub<0){R.innerHTML='<div class="big">Datos no cuadran: revisa profundidad y barril</div>';return;}
+  const nAct=Math.floor((tub+0.05)/T),ajuste=tub-nAct*T,patTot=patEx+(ajuste>0.05?ajuste:0);
+  const sen=Math.sin(Math.abs(inc)*Math.PI/180),vertical=Math.abs(inc)>=89.5,vt=x=>vertical?'':' (vert. '+f2(x*sen)+')';
+  let msgObj='';
+  if(profObj>fondo+1e-6)msgObj='El objetivo ('+f2(profObj)+' m) está debajo del fondo ('+f2(fondo)+' m): no se puede bajar sin perforar.';
+  else if(profObj<fondoL)msgObj='El objetivo es menor que el largo del barril: la broca saldría del pozo.';
+  const cand=[];
+  if(!msgObj){
+    const av=[...document.querySelectorAll('.pat:checked')].map(c=>parseFloat(c.value));
+    const rems=allowRem&&patEx>0?[false,true]:[false];
+    rems.forEach(rem=>{const base=total-(rem?patEx:0);
+      const n0=Math.round((base-(profObj+(useDes?sobDes:sobMin)))/T);
+      for(let nn=n0-3;nn<=n0+3;nn++){if(nAct-nn<0)continue;
+        combos(av).forEach(c=>{const s=base-nn*T+c.L-profObj;if(s<sobMin-1e-9)return;if(!useDes&&s>sobMax+1e-9)return;
+          const mk=c.k+(rem?1:0);const sc=useDes?Math.abs(s-sobDes)+0.01*mk+0.001*Math.abs(nn):mk+0.01*Math.abs(nn)+0.001*s;
+          cand.push({n:nn,c,s,rem,sc});});}});
+    cand.sort((a,b)=>a.sc-b.sc);}
+  const alts=[];cand.forEach(a=>{if(alts.length<3&&!alts.some(b=>b.n===a.n&&b.rem===a.rem&&Math.abs(b.c.L-a.c.L)<1e-6))alts.push(a);});
+  if(sel>=alts.length)sel=0;const best=alts[sel];
+  if(!best){R.innerHTML='<div class="big">No hay combinación válida</div><div class="note w">'+(msgObj||'Revisa los datos, activa más pateros o ajusta el sobrante mínimo/máximo.')+'</div>';}
+  else{
+    const n=best.n,mv=Math.abs(n),par=Math.floor(mv/2),su=mv%2,act=accion(best,patEx);
+    let notas='';
+    if(hangN>0&&n<0){const dc=Math.max(0,mv-hangN);notas+='<div class="note">Usa primero el tubo del cabezal ('+f2(hangL)+' m). De la cama: '+dc+' tubo'+(dc===1?'':'s')+'.</div>';}
+    else if(hangN>0)notas+='<div class="note">El tubo del cabezal ('+f2(hangL)+' m) está fuera del pozo: no se cuenta en la sarta.</div>';
+    if(ajuste>0.05)notas+='<div class="note w">Ajuste no explicado en la sarta: '+f2(ajuste)+' m (posible patero o largo distinto).</div>';
+    const rows=[['Tubos de '+T+' m a '+(n>=0?'sacar':'agregar'),mv],['Paradas de 6 m + tubos sueltos',par+' + '+su],['Patero a poner',best.c.txt]];
+    if(best.rem)rows.push(['Quitar patero existente',f2(patEx)+' m']);
+    rows.push(['Sobrante final',f2(best.s)+' m'+(useDes?' (deseado '+f2(sobDes)+')':'')],['Broca queda en',f2(profObj)+' m'+vt(profObj)],
+      ['Broca al fondo: antes → después',f2(fondo-profAct)+' → '+f2(fondo-profObj)+' m'],['Tubos en el pozo: antes → después',nAct+' → '+(nAct-n)]);
+    if(pk)rows.push(['Tramo de ensayo',f2(tIni)+' – '+f2(fondo)+' m ('+f2(fondo-tIni)+' m)']);
+    let altHtml='';
+    if(alts.length>1)altHtml='<div class="note" style="margin-top:10px">Opciones (clic para ver en el esquema):</div>'+alts.map((a,i)=>`<button class="alt${i===sel?' on':''}" data-i="${i}">${i+1}. ${accion(a,patEx)} → sobrante ${f2(a.s)} m</button>`).join('');
+    R.innerHTML=`<h2>Resultado</h2><div class="big">${act}</div><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>${notas}${altHtml}
+<div class="btns"><button class="btn" id="bCopy">Copiar resultado</button><button class="btn pri" id="bApply">Aplicar maniobra</button></div><div class="note" id="msgBtn"></div>`;
+    last={best,profObj,patEx,act,text:act+'\n'+rows.map(r=>r[0]+': '+r[1]).join('\n')};
+  }
+  if(pk){$('zSD').textContent=f2(profObj-pkB)+' – '+f2(profObj)+' m';$('zBr').textContent='Broca '+f2(profObj)+' m';
+    $('zSP').textContent=f2(profObj)+' – '+f2(profObj+pkF)+' m';$('zTr').textContent=f2(tIni)+' – '+f2(fondo)+' m ('+f2(fondo-tIni)+' m)';$('zFo').textContent='Fondo '+f2(fondo)+' m';}
+
+  const dBot=Math.max(fondo,profObj),step=dBot<50?5:10,dMax=Math.ceil(dBot/step)*step,casing=Math.min(cas,fondo);
+  const th=(90-Math.abs(inc))*Math.PI/180,u=[Math.sin(th),Math.cos(th)],nv=[Math.cos(th),-Math.sin(th)];let E,k;
+  if(vertical){$('maqF').style.display='';$('maqL').style.display='none';
+    const topF=hangN>0?Math.max(142,400-sob*UM):142;['pf1','pf2'].forEach(id=>$(id).setAttribute('y1',topF));['y1','y2'].forEach(a=>$('pfc').setAttribute(a,topF));
+    hangPipe($('hangF'),200,196,hangL,T);E=[190,yG];k=630/dMax;}
+  else{$('maqF').style.display='none';$('maqL').style.display='';
+    const s=0.55,X0=175,tx0=X0-s*(255+34*Math.tan(th)),ty0=yG-400*s;
+    $('latT').setAttribute('transform',`translate(${tx0},${ty0}) scale(${s})`);$('latR').setAttribute('transform',`rotate(${-(90-Math.abs(inc))} 255 366)`);
+    const yEnd=366+34/Math.cos(th),topL=hangN>0?Math.max(142,yEnd-sob*UM):142;
+    ['pl1','pl2'].forEach(id=>{$(id).setAttribute('y2',yEnd);$(id).setAttribute('y1',topL);});['y1','y2'].forEach(a=>$('plc').setAttribute(a,topL));
+    hangPipe($('hangL'),274,196,hangL,T);
+    const rot=(px,py)=>{const dx=px-255,dy=py-366;return[255+dx*Math.cos(th)+dy*Math.sin(th),366-dx*Math.sin(th)+dy*Math.cos(th)];};
+    const b0=[163,360],t0=rot(216,250),mid=[b0[0]+(t0[0]-b0[0])*0.55,b0[1]+(t0[1]-b0[1])*0.55];
+    const L0=Math.hypot(t0[0]-b0[0],t0[1]-b0[1]),px=-(t0[1]-b0[1])/L0*4,py=(t0[0]-b0[0])/L0*4;
+    $('sup').setAttribute('points',`${b0[0]+px},${b0[1]+py} ${mid[0]+px},${mid[1]+py} ${mid[0]-px},${mid[1]-py} ${b0[0]-px},${b0[1]-py}`);
+    const r=$('rod');r.setAttribute('x1',mid[0]);r.setAttribute('y1',mid[1]);r.setAttribute('x2',t0[0]);r.setAttribute('y2',t0[1]);
+    E=[X0,yG];const L=Math.min(640/Math.cos(th),150/Math.sin(th));k=L/dMax;}
+  const p=(m,off)=>[E[0]+u[0]*m*k+nv[0]*off,E[1]+u[1]*m*k+nv[1]*off];
+  const line=(A,B,c,sw,da,par)=>{const at={x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:c||P,'stroke-width':sw||0.8};if(da)at['stroke-dasharray']=da;return el('line',at,par);};
+  const seg=(a,b,o,sw,c,da)=>line(p(a,o),p(b,o),c,sw,da);
+  const cross=(m,o1,o2,sw,c,da)=>line(p(m,o1),p(m,o2),c,sw,da);
+  const poly=(a,b,hw,sw,c,da,fill,par)=>{const q=[p(a,-hw),p(b,-hw),p(b,hw),p(a,hw)];const at={points:q.map(z=>z.join(',')).join(' '),fill:fill||'none',stroke:c||P,'stroke-width':sw};if(da)at['stroke-dasharray']=da;return el('polygon',at,par);};
+  const qc=casing>0?p(casing,vertical?60:22):null;
+  const labsI=[];const labs=[];const addLab=(from,text,color,sym)=>labs.push({from,y:from[1],text,color,sym});
+  let aguaTxt='';
+  if(nw>=0){
+    if(nw<=fondo){
+      poly(nw,fondo,9,0,'none',null,'#85B7EB',W).setAttribute('fill-opacity',0.55);
+      line(p(nw,-9),p(nw,9),AZ,1.4,null,W);
+      const b=p(nw,9);
+      if(vertical)addLab(b,'NA '+f2(nw)+' m',AZ,'na');
+      else{let lx=b[0]+34,ly=b[1];if(lx+92>372)lx=372-92;if(qc&&Math.abs(ly-qc[1])<18)ly=qc[1]+18;
+      line([b[0]+2,b[1]],[lx-2,ly],AZ,0.6,'3 2',W);
+      el('polygon',{points:`${lx+1},${ly-5} ${lx+11},${ly-5} ${lx+6},${ly+3}`,fill:'none',stroke:AZ,'stroke-width':1},W);
+      line([lx+2,ly+6],[lx+10,ly+6],AZ,0.8,null,W);line([lx+4,ly+9],[lx+8,ly+9],AZ,0.8,null,W);
+      tx(lx+15,ly,'NA '+f2(nw)+' m',null,AZ,W);}
+      aguaTxt='Nivel de agua = '+f2(nw)+' m'+vt(nw);
+    } else aguaTxt='Nivel de agua ('+f2(nw)+' m) debajo del fondo';
+  }
+  ground(vertical?170:163,vertical?210:195);
+  seg(casing,fondo,-10,0.6,Q);seg(casing,fondo,10,0.6,Q);
+  cross(fondo,-13,13,1.4,Q);for(let o=-12;o<=12;o+=6){const a=p(fondo,o),b=[a[0]-4,a[1]+5];line(a,b,Q,0.6);}
+  if(casing>0){seg(0,casing,-8,0.9);seg(0,casing,8,0.9);cross(0,-11,11,1.4);cross(casing,-10,-6,0.9);cross(casing,6,10,0.9);
+    if(vertical)addLab(p(casing,10),'Casing = '+f2(casing)+' m',P);
+    else labsI.push(['Casing = '+f2(casing)+' m',P]);}
+  let d=-sob+patTot;const hw=4,dTop=Math.max(d,0),dEnd=d+nAct*T;
+  if(nAct>0){seg(dTop,dEnd,-hw,0.7);seg(dTop,dEnd,hw,0.7);}
+  for(let i=1;i<=nAct;i++){const b=d+T;
+    if(b>0){if(i%2===0){cross(b,-hw,-hw-4,1);cross(b,hw,hw+4,1);}else{cross(b,-hw,-hw-2,0.6);cross(b,hw,hw+2,0.6);}
+      if(i%10===0){cross(b,hw+6,hw+14,0.6,Q);const t=p(b,hw+18);tx(t[0],t[1],'T'+i);}}
+    d=b;}
+  const bitH=Math.min(0.35,fondoL/3);poly(Math.max(d,0),profAct-bitH,7,0.9);
+  const teeth=(z,c,da)=>{const tp=[];for(let j=0;j<=6;j++){const o=-7+j*14/6;tp.push(p(z-(j%2?0.6*bitH:0)-(j===0||j===6?bitH:0),o));}
+    const at={points:tp.map(q=>q.join(',')).join(' '),fill:'none',stroke:c||P,'stroke-width':0.9};if(da)at['stroke-dasharray']=da;el('polyline',at);};
+  teeth(profAct);
+  if(best){
+    if(Math.abs(profObj-profAct)>0.01){poly(Math.max(profObj-fondoL,0),profObj-bitH,9,1,RJ,'3 2');teeth(profObj,RJ,'3 2');}
+    if(pk&&pkF>0){poly(profObj,Math.min(profObj+pkF,fondo),10,1.4,AM);}
+    if(pk){const o1=p(tIni,22),o2=p(fondo,22);line(o1,o2,AZ,1);cross(tIni,18,26,1,AZ);cross(fondo,18,26,1,AZ);
+      if(vertical)addLab(p((tIni+fondo)/2,26),'Tramo '+f2(tIni)+'–'+f2(fondo),AZ);
+      else labsI.push(['Tramo '+f2(tIni)+'–'+f2(fondo)+' m',AZ]);}
+    if(vertical)addLab(p(profObj,10),'Objetivo '+f2(profObj)+' m',RJ);
+    else labsI.unshift(['Objetivo '+f2(profObj)+' m'+vt(profObj),RJ]);
+  }
+  const cosT=Math.cos(th);let lab=step;while(k*lab*cosT<15)lab+=step;
+  if(vertical)el('line',{x1:150,x2:150,y1:yG,y2:yG+dMax*k,stroke:Q,'stroke-width':0.6});else tx(E[0]-16,yG+14,'Pozo | vertical','end',P);
+  for(let m=0;m<=dMax;m+=step){
+    if(vertical){el('line',{x1:145,x2:155,y1:yG+m*k,y2:yG+m*k,stroke:Q,'stroke-width':0.6});if(m%lab===0)tx(141,yG+m*k,m+' m','end');}
+    else{cross(m,-12,-16,0.6,Q);if(m%lab===0&&m>0){const t=p(m,-19);tx(t[0],t[1],m+' m | '+(m*sen).toFixed(1),'end');}}}
+  const fe=p(profAct,0),ff=p(fondo,0);
+  let labBottom=0;
+  if(vertical){addLab([fe[0]+8,fe[1]],'Broca actual '+f2(profAct)+' m',P);
+    if(fondo-profAct>0.05)addLab([ff[0]+13,ff[1]],'Fondo '+f2(fondo)+' m',P);
+    labs.sort((a,b)=>a.y-b.y);let prev=-1e9;
+    labs.forEach(L=>{L.y=Math.max(L.y,prev+16);prev=L.y;const c=L.color||P;
+      line(L.from,[244,L.y],c===P?Q:c,0.6,'3 3');
+      if(L.sym==='na'){el('polygon',{points:`${247},${L.y-5} ${257},${L.y-5} ${252},${L.y+3}`,fill:'none',stroke:AZ,'stroke-width':1});
+        line([248,L.y+6],[256,L.y+6],AZ,0.8);line([250,L.y+9],[254,L.y+9],AZ,0.8);tx(261,L.y,L.text,null,c);}
+      else tx(247,L.y,L.text,null,c);});
+    labBottom=prev+20;}
+  else{line([E[0],yG],[E[0],yG+50],Q,0.8,'4 3');const r=36,ax=E[0]+r*Math.sin(th),ay=yG+r*Math.cos(th);
+    el('path',{d:`M${E[0]} ${yG+r} A${r} ${r} 0 0 0 ${ax} ${ay}`,fill:'none',stroke:Q,'stroke-width':0.8});
+    labsI.push(['Broca actual '+f2(profAct)+' m',P],['Fondo '+f2(fondo)+' m'+vt(fondo),P]);
+    let yI=ff[1]+20;labsI.forEach(([t,c])=>{tx(Math.min(ff[0]+6,372),yI,t,'end',c);yI+=16;});labBottom=yI;}
+  let yy=Math.max(p(dBot,0)[1]+60,vertical?yG+dMax*k+28:0,labBottom+20);
+  tx(20,yy,nAct+' tubos de '+T+' m en el pozo · '+Math.floor(nAct/2)+' paradas'+(nAct%2?' + 1 tubo':''),null,P);
+  if(hangN>0){yy+=20;tx(20,yy,'Tubo en el cabezal: '+f2(hangL)+' m (fuera del pozo)',null,P);}
+  yy+=20;tx(20,yy,vertical?'Pozo vertical (−90°)':'Inclinación '+inc+'° ('+(90-Math.abs(inc))+'° de la vertical)',null,P);
+  if(aguaTxt){yy+=20;tx(20,yy,aguaTxt,null,AZ);}
+  if(msgObj){yy+=20;tx(20,yy,msgObj.length>60?msgObj.slice(0,58)+'…':msgObj,null,RJ);}
+  $('v').setAttribute('viewBox','0 0 380 '+Math.ceil(yy+24));
+}
+function copyText(t){const ok=()=>{$('msgBtn').textContent='Resultado copiado.';};
+  const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){$('msgBtn').textContent='No se pudo copiar.';}a.remove();};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();}
+function apply(){if(!last)return;const b=last.best;
+  $('profAct').value=f2(last.profObj);$('sob').value=f2(b.s);$('patEx').value=f2((b.rem?0:last.patEx)+b.c.L);
+  $('modo').value='broca';$('profObj').value=f2(last.profObj);sel=0;save();draw();$('msgBtn')&&($('msgBtn').textContent='Maniobra aplicada: el después ahora es el estado actual.');}
+document.querySelectorAll('main input,main select').forEach(i=>{const h=()=>{sel=0;save();draw();};i.addEventListener('input',h);i.addEventListener('change',h);});
+$('res').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){sel=+b.dataset.i;draw();return;}
+  if(e.target.id==='bCopy'&&last)copyText('Calculadora de sarta\n'+last.text);
+  if(e.target.id==='bApply')apply();});
+$('barBtn').addEventListener('click',()=>$('res').scrollIntoView({behavior:'smooth',block:'start'}));
+if(window.innerWidth<700)$('grpPozo').removeAttribute('open');
+load();draw();
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>
