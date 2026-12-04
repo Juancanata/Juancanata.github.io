@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16536b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Piezómetro Casagrande</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d1d1f;--muted:#666;--line:#d5d8dd;--accent:#185FA5;--accbg:#e6f1fb;--danger:#c62828;--warn:#9a5b00;--warnbg:#fff4e5;--ok:#2e7d32;--okbg:#e8f5e9}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1e;--fg:#eee;--muted:#aaa;--line:#3a3a3a;--accent:#85B7EB;--accbg:#18324a;--danger:#ef7a7a;--warn:#f2b45a;--warnbg:#3a2c14;--ok:#8fd19e;--okbg:#1d3324}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 Arial,sans-serif}
+header{max-width:1440px;margin:0 auto;padding:16px 16px 4px}
+h1{font-size:20px;margin:0}
+header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.tabs{max-width:1440px;margin:0 auto;padding:8px 16px 0;display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font-size:14px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}
+.tabs button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+main{max-width:1440px;margin:0 auto;padding:12px 16px 24px}
+.pane{display:none}.pane.on{display:block}
+.grid{display:grid;grid-template-columns:360px minmax(340px,1fr) 400px;gap:0 16px;align-items:start}
+@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}.grid>.s-draw{order:3}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.grp{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+details.grp:first-child{border-top:none;margin-top:0;padding-top:0}
+details.grp summary{font-size:14px;font-weight:bold;cursor:pointer;padding:4px 0 8px;list-style:none}
+details.grp summary::before{content:"\25B8  ";color:var(--muted)}
+details.grp[open] summary::before{content:"\25BE  "}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.fm label{font-size:12px;color:var(--muted);display:block;margin-bottom:2px}
+input[type=number],input[type=text],select{width:100%;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.full{grid-column:1/3}
+.hint{font-size:11px;color:var(--muted)}
+.err{font-size:12px;color:var(--danger)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:normal}
+.num{text-align:right;white-space:nowrap}
+.estado{font-size:17px;font-weight:bold;padding:10px;border-radius:8px;margin-bottom:8px;background:var(--okbg);color:var(--ok)}
+.estado.no{background:var(--warnbg);color:var(--warn)}
+.big{font-size:26px}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+.warnbox{font-size:12px;color:var(--warn);background:var(--warnbg);padding:8px;border-radius:6px;margin-top:8px}
+.okbox{font-size:12px;color:var(--ok);background:var(--okbg);padding:8px;border-radius:6px;margin-top:8px}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;font-size:13px;padding:8px;border:1px solid var(--accent);border-radius:6px;background:var(--card);color:var(--accent);cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--accent);color:var(--card)}
+.btn.sm{flex:0;padding:5px 10px}
+.q{flex:0;font-size:12px;padding:3px 9px;border:1px solid var(--accent);border-radius:12px;background:var(--card);color:var(--accent);cursor:pointer;white-space:nowrap;font-weight:normal}
+svg{width:100%;height:auto;display:block}
+#v{max-width:560px;margin:0 auto}
+.ts{font:12px Arial,sans-serif;fill:var(--muted)}
+.scroll{overflow-x:auto}
+.pipe{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;align-items:end}
+.pipe .pt{grid-column:1/4}.pipe label{font-size:11px;color:var(--muted);display:block}.pipe input,.pipe select{font-size:14px;padding:5px 6px}
+.pipe .pe{grid-column:1/-1}
+.tbl-c input,.tbl-c select{font-size:13px;padding:4px 5px;min-width:58px}.tbl-c td{padding:3px 2px}.tbl-c td.w{min-width:120px}
+.tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:10px;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.no{background:var(--warnbg);color:var(--warn)}.tag.nm{background:var(--line);color:var(--muted)}
+.proc{max-width:920px;margin:0 auto}
+.proc h3{font-size:16px;margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.proc h3:first-of-type{border-top:none}
+.proc p,.proc li{font-size:14px;line-height:1.5}
+.proc ol,.proc ul{padding-left:20px;margin:6px 0}
+.proc a{color:var(--accent)}
+.toc{columns:2;font-size:13px}.toc a{display:block;padding:2px 0;color:var(--accent)}
+.fig{border-radius:10px;margin:8px 0;max-width:760px}
+.zgrid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:0 16px;align-items:start}
+@media (max-width:900px){.zgrid{grid-template-columns:minmax(0,1fr)}.toc{columns:1}}
+@media (max-width:700px){input[type=number],input[type=text],select{font-size:16px;padding:9px 10px}.tabs button{flex:1;padding:10px 4px}.tl{display:none}}
+@media (min-width:701px){.tm{display:none}}
+@media print{body{background:#fff;color:#000}.tabs,.btns,.q,.pipe button{display:none!important}.pane{display:block!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1>Piezómetro Casagrande</h1><p>Litros por metro, control de tandas y procedimiento de instalación. Uso personal en campo · funciona sin internet.</p></header>
+<nav class="tabs"><button data-tab="cal" class="on">1. <span class="tl">Cálculo del pozo</span><span class="tm">Cálculo</span></button><button data-tab="ctl">2. <span class="tl">Control de tandas</span><span class="tm">Control</span></button><button data-tab="zoom">3. Zoom<span class="tl">: cuánto sube</span></button><button data-tab="proc">4. <span class="tl">Procedimiento</span><span class="tm">Ayuda</span></button></nav>
+<main>
+<!-- ================= 1 CALCULO ================= -->
+<section class="pane on" id="p-cal"><div class="grid">
+<div class="s-form"><div class="card">
+<details class="grp" open><summary>Pozo</summary><div class="fm">
+<div class="full"><label>Código del sondaje</label><input id="codigo" type="text" value="A4149"></div>
+<div><label>Prof. del fondo (m)</label><input id="fondo" type="number" inputmode="decimal" step="0.01" value="150"></div>
+<div><label>Inclinación (°)</label><input id="inc" type="number" inputmode="decimal" step="1" value="65"><div class="hint">Vacío o 90 = vertical</div></div>
+<div><label>Diámetro del pozo</label><select id="dSel"><option value="75.7">NQ (75.7 mm)</option><option value="96">HQ / HQ3 (96.0 mm)</option><option value="122.6" selected>PQ / PQ3 (122.6 mm)</option><option value="200">8" (200 mm)</option><option value="x">Otro</option></select></div>
+<div><label>Diámetro (mm)</label><input id="dHole" type="number" inputmode="decimal" step="0.1" value="122.6"></div>
+</div></details>
+<details class="grp" open><summary>Tuberías en el pozo</summary>
+<div class="hint" style="margin-bottom:6px">El <b>casing</b> define el espacio mientras está puesto; al retirarlo queda el diámetro de su <b>zapata</b>. El PVC y el tremie restan su diámetro exterior.</div>
+<div id="pipes"></div>
+<div class="btns"><button class="btn sm" id="pipeAdd">+ Agregar tubería</button></div>
+<label style="font-size:13px;display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="retirar" checked> El casing se retira al final</label>
+<div class="hint">Diámetros DCDMA y PVC ASTM. Las zapatas son aproximadas: mide la tuya.</div>
+</details>
+<details class="grp" open><summary>Diseño del piezómetro <button class="q" data-proc="pr-zonas">? Zonas</button></summary><div class="fm">
+<div><label>Ranurado desde (m)</label><input id="ranA" type="number" inputmode="decimal" step="0.01" value="137.5"></div>
+<div><label>Ranurado hasta (m)</label><input id="ranB" type="number" inputmode="decimal" step="0.01" value="149.5"></div>
+<div><label>Techo de la grava filtro (m)</label><input id="tGrava" type="number" inputmode="decimal" step="0.01" value="135"></div>
+<div><label>Grava filtro</label><select id="gTipo"><option>2–4 mm</option><option>3–5 mm</option></select></div>
+<div><label>Techo del sello (m)</label><input id="tSello" type="number" inputmode="decimal" step="0.01" value="130"></div>
+<div><label>Bentonita</label><select id="bTipo"><option>Pellets ⅜" recubiertos (TR30)</option><option>Pellets sin recubrir</option><option>Chips ⅜"</option><option>Chips ¾"</option></select></div>
+<div><label>Techo del relleno (m)</label><input id="tRell" type="number" inputmode="decimal" step="0.01" value="1"></div>
+<div><label>Relleno</label><select id="rTipo"><option value="grava">Grava 3–5 mm</option><option value="grout">Grout cemento–bentonita</option></select></div>
+<div class="full"><button class="q" data-proc="pr-grava">? Elegir grava</button> <button class="q" data-proc="pr-bent">? Reglas de bentonita</button></div>
+</div></details>
+<details class="grp" open><summary>Jarra, sacos y pérdidas</summary><div class="fm">
+<div><label>Volumen de la jarra (L)</label><input id="jarra" type="number" inputmode="decimal" step="0.1" value="1"><div class="hint">Pendiente: confirmar en campo</div></div>
+<div><label>Pérdidas (%)</label><input id="perd" type="number" inputmode="decimal" step="5" value="10"></div>
+<div><label>Saco de grava (L)</label><input id="sacoG" type="number" inputmode="decimal" step="0.5" value="33"><div class="hint">50 kg ≈ 33 L</div></div>
+<div><label>Saco de bentonita (L)</label><input id="sacoB" type="number" inputmode="decimal" step="0.5" value="21.5"></div>
+<div><label>Tamaño del pellet (mm)</label><input id="pellet" type="number" inputmode="decimal" step="0.1" value="9.5"><div class="hint">⅜" = 9.5 mm</div></div>
+</div></details>
+</div></div>
+<div class="s-draw"><div class="card"><h2>Esquema del sondaje</h2>
+<svg id="v" viewBox="0 0 540 900" role="img" aria-label="Esquema del sondaje con el piezómetro">
+<defs><pattern id="mz" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0 L6 6 M6 0 L0 6" stroke="var(--muted)" stroke-width="0.6" fill="none"/></pattern>
+<pattern id="gv" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#EF9F27" fill-opacity=".55"/><circle cx="2.5" cy="2.5" r="1.4" fill="#854F0B"/><circle cx="6.5" cy="6" r="1.4" fill="#854F0B"/></pattern>
+<pattern id="bt" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#8C6A3F"/><circle cx="4" cy="4" r="2" fill="#5b4428"/></pattern></defs>
+<g id="maqF" transform="translate(91.5,10) scale(0.55)">
+<rect x="145" y="320" width="31" height="47" fill="url(#mz)"/>
+<rect x="182" y="320" width="16" height="47" fill="url(#mz)"/>
+<g fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="138" y="10" width="58" height="10" rx="2"/>
+<line x1="145" y1="20" x2="145" y2="367"/>
+<line x1="190" y1="20" x2="190" y2="320"/>
+<path d="M176 148 H160 V175 H176 M182 148 H206 V175 H182"/>
+<path d="M168 175 V190 H176 M182 190 H192 V175"/>
+<rect x="193" y="122" width="12" height="26" rx="2"/>
+<line x1="191" y1="122" x2="207" y2="122"/>
+<rect x="171" y="128" width="16" height="14" rx="2"/>
+<path d="M145 320 H176 M182 320 H198 V367"/>
+<rect x="102" y="320" width="34" height="73" rx="2"/>
+<line x1="106" y1="393" x2="106" y2="400"/>
+<line x1="132" y1="393" x2="132" y2="400"/>
+<circle cx="110" cy="330" r="4"/><circle cx="119" cy="330" r="4"/><circle cx="128" cy="330" r="4"/>
+<circle cx="110" cy="346" r="2"/><circle cx="119" cy="346" r="2"/><circle cx="128" cy="346" r="2"/>
+<line x1="110" y1="358" x2="110" y2="366"/><line x1="119" y1="358" x2="119" y2="366"/><line x1="128" y1="358" x2="128" y2="366"/>
+<rect x="68" y="371" width="20" height="4" rx="2"/>
+<line x1="78" y1="375" x2="78" y2="389"/>
+<ellipse cx="78" cy="389" rx="9" ry="2"/>
+<path d="M78 391 Q70 393 68 400 M78 391 Q86 393 88 400 M78 391 Q75 395 74 400 M78 391 Q81 395 82 400"/>
+<path d="M138 400 V367 H176 M182 367 H290 V400"/>
+<line x1="138" y1="367" x2="118" y2="400"/><line x1="144" y1="375" x2="128" y2="400"/><line x1="125" y1="388" x2="135" y2="388"/>
+<line x1="138" y1="367" x2="138" y2="342"/><line x1="138" y1="342" x2="118" y2="375"/>
+<line x1="290" y1="367" x2="310" y2="400"/><line x1="284" y1="375" x2="300" y2="400"/><line x1="293" y1="388" x2="303" y2="388"/>
+<line x1="290" y1="367" x2="290" y2="342"/><line x1="290" y1="342" x2="310" y2="375"/>
+</g></g>
+<g id="pozo"></g>
+</svg>
+<div class="note">Esquema a lo largo del sondaje (no a escala horizontal). Profundidades medidas por la línea del pozo.</div>
+</div></div>
+<div class="s-res">
+<div class="card" id="resHead"></div>
+<div class="card"><h2>Material por zona <button class="q" data-proc="pr-cant">? Cómo se calcula</button></h2><div id="zonas"></div></div>
+<div class="card"><h2>Litros por metro por tramo</h2><div id="lpm"></div></div>
+<div class="card"><h2>Revisiones</h2><div id="checks"></div></div>
+</div>
+</div></section>
+
+<!-- ================= 2 CONTROL ================= -->
+<section class="pane" id="p-ctl">
+<div class="card"><h2>Control de tandas <span><button class="q" data-proc="pr-control">? Cómo llevarlo</button> <button class="q" data-proc="pr-tremie">? Tremie</button></span></h2>
+<div class="hint">Una fila por tanda. Litros = jarras × volumen de la jarra (o escribe los litros). El techo antes se copia de la fila anterior. Lo esperado sale de la geometría de la pestaña 1 a esa profundidad.</div>
+<div class="scroll"><table class="tbl-c"><thead><tr><th>Fecha / hora</th><th>Material</th><th>Jarras</th><th>Litros</th><th>Techo antes (m)</th><th>Techo después (m)</th><th>Tremie a (m)</th><th>L/m real</th><th>L/m esperado</th><th>Estado</th><th>Obs.</th><th></th></tr></thead><tbody id="ctlb"></tbody></table></div>
+<div class="btns"><button class="btn sm" id="cAdd">+ Tanda</button><button class="btn" id="cDemo">Cargar ejemplo A4149</button><button class="btn" id="cClr">Borrar tandas</button><button class="btn" id="cCsv">Exportar CSV</button><button class="btn" id="cCopy">Copiar resumen</button></div>
+<div class="note" id="cMsg"></div>
+</div>
+<div class="card"><h2>Resumen</h2><div id="cSum"></div></div>
+<div class="card"><h2>Antes de cualquier parada</h2><ol style="margin:0;padding-left:20px;font-size:13px"><li>Termina la tanda y mide el techo.</li><li>Lava el tremie con agua y comprueba que está libre (cinta lastrada).</li><li>Si la parada es por tormenta y no hay tiempo: anota qué material quedó dentro y revísalo antes de seguir.</li><li>Al reanudar: mide nivel, techo y altura del tubo antes de echar.</li></ol></div>
+</section>
+
+<!-- ================= 3 ZOOM ================= -->
+<section class="pane" id="p-zoom"><div class="zgrid">
+<div><div class="card"><h2>Datos <button class="q" data-proc="pr-casing">? Casing</button></h2><div class="fm">
+<div><label>Profundidad del techo (m)</label><input id="zProf" type="number" inputmode="decimal" step="0.1" value="121.1"><div class="hint">La geometría sale de la pestaña 1</div></div>
+<div><label>Litros que echas</label><input id="zLit" type="number" inputmode="decimal" step="0.5" value="1"></div>
+<div class="full"><input id="zRange" type="range" min="0.5" max="40" step="0.5" value="1" style="width:100%"></div>
+<div class="full"><label style="font-size:13px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="zTrem" checked> El tremie está en el anular</label></div>
+<div class="full"><div class="btns" style="margin-top:0"><button class="btn sm" data-l="j">1 jarra</button><button class="btn sm" data-l="5">5 L</button><button class="btn sm" data-l="10">10 L</button><button class="btn sm" data-l="g">1 saco grava</button><button class="btn sm" data-l="b">1 saco bentonita</button></div></div>
+</div></div>
+<div class="card" id="zRes"></div></div>
+<div><div class="card"><h2>Corte y zoom de 1 m</h2><svg id="zs" viewBox="0 0 700 340" role="img" aria-label="Corte del anular y subida de la grava"></svg>
+<div class="note">Izquierda: corte del pozo a esa profundidad (lo naranja es el espacio que llena la grava). Derecha: 1 m de pozo, cuánto sube el techo.</div></div>
+<div class="card"><h2>Cuánto sube 1 jarra según el espacio</h2><div id="zTab"></div></div></div>
+</div></section>
+
+<!-- ================= 4 PROCEDIMIENTO ================= -->
+<section class="pane" id="p-proc"><div class="card proc" id="proc">
+<h2>Procedimiento de instalación · resumen de campo</h2>
+<p class="note">Manda el diseño del sondaje y el PETS del proyecto. Esto es una guía personal. <a href="#" data-back="1">← Volver</a></p>
+<div class="toc"><a href="#pr-zonas">Zonas del pozo</a><a href="#pr-pasos">Pasos de instalación</a><a href="#pr-grava">Elegir la grava</a><a href="#pr-bent">Bentonita</a><a href="#pr-tremie">Tremie</a><a href="#pr-casing">Casing</a><a href="#pr-cant">Litros por metro</a><a href="#pr-control">Control de tandas</a><a href="#pr-problemas">Problemas frecuentes</a><a href="#pr-check">Lista de chequeo</a><a href="#pr-a4149">Lecciones de A4149</a></div>
+
+<h3 id="pr-zonas">Zonas del pozo</h3>
+<svg class="fig" viewBox="0 0 700 466" role="img" aria-label="Perfil típico del piezómetro Casagrande" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="13"><rect width="100%" height="100%" fill="#ffffff" rx="10"/><defs><pattern id="fpgv" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#EF9F27" fill-opacity=".55"/><circle cx="3" cy="3" r="1.8" fill="#854F0B"/><circle cx="8" cy="7" r="1.8" fill="#854F0B"/></pattern><pattern id="fpbt" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#8C6A3F"/><circle cx="5" cy="5" r="2.4" fill="#5b4428"/></pattern><marker id="fpar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d1d1f"/></marker></defs><text x="20" y="28" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">Perfil típico del piezómetro Casagrande</text><text x="20" y="46" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">No a escala · espesores según diseño del sondaje</text><rect x="110" y="96" width="200" height="350" fill="#EFE6D2"/><line x1="90" y1="96" x2="330" y2="96" stroke="#1d1d1f" stroke-width="1.5"/><text x="84" y="100" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="end">Superficie</text><rect x="160" y="96" width="100" height="24" fill="#5F5E5A" fill-opacity="1"/><rect x="160" y="120" width="100" height="130" fill="#B4B2A9" fill-opacity="0.8"/><rect x="160" y="250" width="100" height="60" fill="url(#fpbt)" fill-opacity="1"/><rect x="160" y="310" width="100" height="136" fill="url(#fpgv)" fill-opacity="1"/><line x1="160" y1="96" x2="160" y2="446" stroke="#1d1d1f"/><line x1="260" y1="96" x2="260" y2="446" stroke="#1d1d1f"/><rect x="184" y="56" width="52" height="40" rx="3" fill="none" stroke="#1d1d1f" stroke-width="1.5"/><rect x="200" y="62" width="20" height="290" fill="#fff" stroke="#1d1d1f"/><rect x="200" y="352" width="20" height="72" fill="#fff" stroke="#1d1d1f"/><line x1="203" y1="364" x2="217" y2="364" stroke="#1d1d1f"/><line x1="203" y1="376" x2="217" y2="376" stroke="#1d1d1f"/><line x1="203" y1="388" x2="217" y2="388" stroke="#1d1d1f"/><line x1="203" y1="400" x2="217" y2="400" stroke="#1d1d1f"/><line x1="203" y1="412" x2="217" y2="412" stroke="#1d1d1f"/><path d="M200 424L210 438L220 424" fill="#fff" stroke="#1d1d1f"/><line x1="202" y1="190" x2="218" y2="190" stroke="#185FA5" stroke-width="2.5"/><path d="M262 76L358 72" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="76" font-size="13" font-weight="400" fill="#1d1d1f" text-anchor="start">Protector, tapa con candado y respiradero</text><path d="M262 108L358 104" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="108" font-size="13" font-weight="400" fill="#1d1d1f" text-anchor="start">Dado de concreto</text><path d="M262 170L358 168" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="172" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="start">Relleno: grout cemento–bentonita o grava</text><text x="364" y="188" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">según diseño</text><path d="M262 190L358 210" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="214" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="start">Nivel de agua dentro del PVC</text><text x="364" y="230" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">con sonda desde un punto fijo</text><path d="M262 280L358 274" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="278" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="start">Sello de bentonita</text><text x="364" y="294" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">~1.5 m (PR-GS-008) · mín. 2 m (PETS NTSF)</text><path d="M262 330L358 326" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="330" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="start">Grava 2–4 o 3–5 mm</text><text x="364" y="346" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">3–5 m sobre el ranurado (PR-GS-008)</text><path d="M262 388L358 384" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="388" font-size="13" font-weight="400" fill="#1d1d1f" text-anchor="start">Tubo ranurado = zona de respuesta</text><path d="M262 432L358 428" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="432" font-size="13" font-weight="400" fill="#1d1d1f" text-anchor="start">Punta o tapón + cama de grava</text></svg>
+<ul><li><b>Grava filtro:</b> cama bajo la punta + alrededor del ranurado + 3–5 m encima (PR-GS-008; el PETS NTSF pide 3 m).</li><li><b>Sello:</b> ~1.5 m (PR-GS-008) o mínimo 2 m (PETS NTSF). Manda el diseño.</li><li><b>Relleno:</b> grout cemento–bentonita o grava, según diseño. Con grava hasta superficie, el sello es la única barrera.</li><li><b>Superficie:</b> dado de concreto, protector, tapa con candado y respiradero.</li></ul>
+
+<h3 id="pr-pasos">Pasos de instalación</h3>
+<ol><li>Revisa el diseño (ranurado, sello, relleno), PETS e IPERC. Calcula los litros por zona en la pestaña 1.</li><li>Lava el pozo con agua limpia, mide el fondo y el nivel desde un punto fijo.</li><li>Mide y numera el PVC (tubos de 6 m). Arma el tally: dónde empieza y termina el ranurado.</li><li>Echa la cama de grava si el diseño la pide y mide su techo.</li><li>Baja el PVC sin golpes ni torsión. <b>Anota la altura del tubo sobre el terreno</b>: sirve para saber si sube después.</li><li>Echa la grava por tandas y controla cada una en la pestaña 2.</li><li>Retira el casing por tramos, siempre un poco por encima del techo. Mide techo, nivel y altura del tubo después de cada maniobra.</li><li>Echa la bentonita en tandas chicas. Espera la hidratación y mide el techo del sello.</li><li>Relleno según diseño (grout con tremie de abajo hacia arriba, o grava).</li><li>Terminación, nivel inicial, fondo interior y altura del punto de referencia.</li><li>Desarrollo suave si el diseño lo pide y lecturas hasta estabilizar.</li></ol>
+
+<h3 id="pr-grava">Elegir la grava: 2–4 o 3–5 mm</h3>
+<ul><li><b>2–4 mm:</b> suelo con finos o roca alterada, ranura ~0.5–1 mm. Retiene mejor los finos, pero se atora más en anulares estrechos.</li><li><b>3–5 mm:</b> roca fracturada o competente, ranura ≥ 1 mm. Cae más rápido en el agua, pero deja pasar más finos.</li><li>Criterio de diseño: d30 del filtro ≈ 4–6 veces el d30 de la formación, y la ranura retiene ≥ 90 % de la grava.</li><li>Grava silícea, lavada, sin finos. Anota en el reporte el tamaño exacto y el lote.</li></ul>
+<p><button class="q" data-zoomgo="1">Ver en el zoom cuánto sube</button></p>
+
+<h3 id="pr-bent">Bentonita</h3>
+<ul><li><b>Pellets recubiertos (TR30):</b> retrasan la hidratación ~30 min. Buenos para pozos profundos con agua. Ese tiempo corre también dentro del tremie.</li><li><b>Pellets sin recubrir:</b> bajan rápido en el agua, pero se ponen pegajosos antes.</li><li><b>Chips:</b> hidratan lento; el polvo que traen forma puentes. Para sellos cortos y poca agua.</li><li><b>Granular:</b> solo pozo seco o sello superficial. <b>Polvo:</b> solo dentro de un grout formulado.</li></ul>
+<p><b>Al echarla:</b></p>
+<ol><li>Calcula el volumen + ~10 %. Los fabricantes piden un anular de 2" o más.</li><li>Echa sobre una malla para cernir los finos, una jarra a la vez.</li><li>Mide el techo después de cada tanda. Si no sube lo esperado: parar, puede haber un puente.</li><li>Pozo seco: agua limpia por capas (cada 15–30 cm), sin chorro. Anota los litros de agua.</li><li>Espera la hidratación de la ficha y mide el techo del sello antes del siguiente material.</li><li>Lo que no se mide se reporta como <b>"no medido"</b>, nunca como un valor calculado.</li></ol>
+
+<h3 id="pr-tremie">Tremie</h3>
+<svg class="fig" viewBox="0 0 720 410" role="img" aria-label="Tremie bien y mal usado" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="13"><rect width="100%" height="100%" fill="#ffffff" rx="10"/><defs><pattern id="ftgv" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#EF9F27" fill-opacity=".55"/><circle cx="3" cy="3" r="1.8" fill="#854F0B"/><circle cx="8" cy="7" r="1.8" fill="#854F0B"/></pattern><pattern id="ftbt" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#8C6A3F"/><circle cx="5" cy="5" r="2.4" fill="#5b4428"/></pattern><marker id="ftar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d1d1f"/></marker></defs><text x="20" y="28" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">Tremie: nunca dejar pellets dentro al parar</text><text x="20" y="46" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">Con agua en el pozo, los pellets que quedan en el tremie se hidratan y lo tapan</text><rect x="20" y="62" width="330" height="330" rx="8" fill="none" stroke="#2e7d32" stroke-width="1.5"/><text x="36" y="84" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="start">Bien</text><rect x="80" y="100" width="100" height="280" fill="#EFE6D2"/><rect x="80" y="150" width="100" height="230" fill="#85B7EB" fill-opacity=".35"/><text x="76" y="166" font-size="11" font-weight="400" fill="#185FA5" text-anchor="end">agua</text><rect x="80" y="330" width="100" height="50" fill="url(#ftbt)"/><rect x="102" y="100" width="18" height="280" fill="#fff" stroke="#1d1d1f"/><rect x="144" y="96" width="12" height="194" fill="#fff" stroke="#7F77DD" stroke-width="1.5"/><text x="192" y="120" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">Punta 1–2 m sobre el techo</text><text x="192" y="140" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">Tandas chicas (1 jarra)</text><text x="192" y="160" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">Empujar con poca agua</text><text x="192" y="180" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">Antes de parar: lavar</text><text x="192" y="200" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">y comprobar que está libre</text><text x="192" y="220" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">Medir el techo cada tanda</text><rect x="370" y="62" width="330" height="330" rx="8" fill="none" stroke="#C62828" stroke-width="1.5"/><text x="386" y="84" font-size="14" font-weight="700" fill="#C62828" text-anchor="start">Mal</text><rect x="430" y="100" width="100" height="280" fill="#EFE6D2"/><rect x="430" y="150" width="100" height="230" fill="#85B7EB" fill-opacity=".35"/><text x="426" y="166" font-size="11" font-weight="400" fill="#185FA5" text-anchor="end">agua</text><rect x="430" y="330" width="100" height="50" fill="url(#ftbt)"/><rect x="452" y="100" width="18" height="280" fill="#fff" stroke="#1d1d1f"/><rect x="494" y="96" width="12" height="252" fill="#fff" stroke="#7F77DD" stroke-width="1.5"/><circle cx="500" cy="170" r="3.2" fill="#8C6A3F"/><circle cx="500" cy="179" r="3.2" fill="#8C6A3F"/><circle cx="500" cy="188" r="3.2" fill="#8C6A3F"/><circle cx="500" cy="197" r="3.2" fill="#8C6A3F"/><circle cx="500" cy="206" r="3.2" fill="#8C6A3F"/><circle cx="500" cy="215" r="3.2" fill="#8C6A3F"/><circle cx="500" cy="224" r="3.2" fill="#8C6A3F"/><circle cx="500" cy="233" r="3.2" fill="#8C6A3F"/><circle cx="500" cy="242" r="3.2" fill="#8C6A3F"/><rect x="493" y="250" width="14" height="22" fill="#5b4428"/><text x="514" y="266" font-size="11.5" font-weight="700" fill="#C62828" text-anchor="start">tapón</text><text x="542" y="120" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">Pellets dentro durante</text><text x="542" y="140" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">refrigerio, tormenta o</text><text x="542" y="160" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">cambio de turno</text><text x="542" y="180" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">Punta enterrada en la</text><text x="542" y="200" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">bentonita</text><text x="542" y="220" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">Echar sin medir el techo</text></svg>
+<ul><li><b>Regla principal: nunca dejar pellets ni grava dentro del tremie al parar</b> (refrigerio, tormenta, evacuación, cambio de turno). Con el nivel a ~45 m y el tremie a 130 m hay ~85 m de agua dentro del tubo.</li><li>Diámetro interior del tremie ≥ 3 a 4 veces el pellet. Pellet de ⅜" (9.5 mm): el tremie de 1" (~27 mm) queda justo; el de 1¼" (~35 mm) da más margen.</li><li>Antes de cada tanda: comprobar que está libre con una cinta lastrada.</li><li>Punta 1–2 m sobre el techo; levantarlo a medida que sube el techo.</li><li>Echar una jarra a la vez y empujar con un poco de agua.</li><li>Si se tapa: no presurizar. Sacarlo, limpiarlo, bajarlo y medir el techo.</li><li>Para grout: punta con tapón y salidas laterales, bombeo lento, punta siempre sumergida en el grout.</li></ul>
+
+<h3 id="pr-casing">Casing</h3>
+<svg class="fig" viewBox="0 0 760 390" role="img" aria-label="Al jalar el casing el techo de la grava baja" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="13"><rect width="100%" height="100%" fill="#ffffff" rx="10"/><defs><pattern id="fcgv" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#EF9F27" fill-opacity=".55"/><circle cx="3" cy="3" r="1.8" fill="#854F0B"/><circle cx="8" cy="7" r="1.8" fill="#854F0B"/></pattern><pattern id="fcbt" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#8C6A3F"/><circle cx="5" cy="5" r="2.4" fill="#5b4428"/></pattern><marker id="fcar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d1d1f"/></marker></defs><text x="20" y="28" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">Al jalar el casing, el techo de la grava baja</text><text x="20" y="46" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">Ejemplo: 10 L de grava, PVC de 2" dentro de casing PW (ID 127 mm) y pozo de zapata PW (~144 mm)</text><rect x="65" y="70" width="150" height="260" fill="#EFE6D2"/><rect x="88.0" y="146.54945240754216" width="104" height="183.45054759245784" fill="url(#fcgv)"/><line x1="88.0" y1="70" x2="88.0" y2="330" stroke="#1d1d1f"/><line x1="192.0" y1="70" x2="192.0" y2="330" stroke="#1d1d1f"/><rect x="82" y="70" width="6" height="264" fill="#888780"/><rect x="192" y="70" width="6" height="264" fill="#888780"/><rect x="128" y="70" width="24" height="260" fill="#fff" stroke="#1d1d1f"/><line x1="200.0" y1="330" x2="200.0" y2="146.54945240754216" stroke="#C62828" stroke-width="1.5" marker-end="url(#fcar)"/><text x="206.0" y="242.27472620377108" font-size="13" font-weight="700" fill="#C62828" text-anchor="start">1,02 m</text><text x="140" y="352" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="middle">1. Casing puesto</text><text x="140" y="368" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="middle">9,8 L/m → sube 1,02 m</text><path d="M262 200H318" stroke="#1d1d1f" stroke-width="1.5" marker-end="url(#fcar)"/><text x="290" y="190" font-size="11.5" font-weight="400" fill="#1d1d1f" text-anchor="middle">jalar</text><rect x="325" y="70" width="150" height="260" fill="#EFE6D2"/><rect x="340.0" y="195.97407936513744" width="120" height="134.02592063486256" fill="url(#fcgv)"/><line x1="340.0" y1="70" x2="340.0" y2="330" stroke="#1d1d1f"/><line x1="460.0" y1="70" x2="460.0" y2="330" stroke="#1d1d1f"/><rect x="388" y="70" width="24" height="260" fill="#fff" stroke="#1d1d1f"/><line x1="468.0" y1="330" x2="468.0" y2="195.97407936513744" stroke="#C62828" stroke-width="1.5" marker-end="url(#fcar)"/><text x="474.0" y="266.9870396825687" font-size="13" font-weight="700" fill="#C62828" text-anchor="start">0,74 m</text><text x="400" y="352" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="middle">2. Casing retirado</text><text x="400" y="368" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="middle">13,4 L/m → queda en 0,74 m</text><text x="540" y="110" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="start">Por qué:</text><text x="540" y="130" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">La grava se echa dentro del</text><text x="540" y="147" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">casing, pero al jalarlo rellena</text><text x="540" y="164" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">también el espesor de la pared</text><text x="540" y="181" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">y de la zapata.</text><text x="540" y="198" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start"></text><text x="540" y="215" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">Mide el techo después de</text><text x="540" y="232" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">cada maniobra del casing.</text></svg>
+<ul><li>La grava se echa dentro del casing pero queda en el diámetro de la zapata: al jalar, el techo baja. Mide siempre después de cada maniobra.</li><li>No levantes el casing muy por delante del material: el pozo puede derrumbarse sobre el filtro.</li><li>Si el PVC sube con el casing: detener, medir la altura del tubo y pedir un plan de liberación.</li></ul>
+<p><button class="q" data-zoomgo="1">Ver en el zoom cuánto baja</button></p>
+
+<h3 id="pr-cant">Litros por metro</h3>
+<p>L/m = π/4 × (D² − d²) × 1000, con D = espacio donde queda el material y d = diámetro exterior del PVC (en metros). Si hay otra tubería en el anular, también se resta.</p>
+<ul><li><b>Mientras el casing está puesto</b> el techo sube según el diámetro interior del casing (L/m "al echar").</li><li><b>El consumo final</b> usa el diámetro del pozo o de la zapata (L/m "final").</li><li>Pozo PQ3 con PVC de 2": <b>~9 L por metro</b>. Con jarra de 1 L: ~9 jarras por metro; un saco de grava (33 L) llena ~3.7 m.</li></ul>
+<svg class="fig" viewBox="0 0 760 346" role="img" aria-label="Cuánto sube la grava con una jarra" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="13"><rect width="100%" height="100%" fill="#ffffff" rx="10"/><text x="20" y="28" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">Cuánto sube la grava con 1 jarra de 1 L (PVC de 2")</text><text x="20" y="46" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">Barra llena: solo el PVC · borde: con tremie de 1" en el anular. Más ancho el espacio, menos sube.</text><text x="180" y="85" font-size="12.5" font-weight="400" fill="#1d1d1f" text-anchor="end">Pozo HQ abierto</text><rect x="190" y="72" width="285.2" height="20" fill="none" stroke="#854F0B" stroke-dasharray="3 2"/><rect x="190" y="72" width="228.2" height="20" fill="#EF9F27" fill-opacity=".75"/><text x="483.2015511183403" y="86" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">23 cm (29 con tremie) · 4.4 L/m</text><text x="180" y="117" font-size="12.5" font-weight="400" fill="#1d1d1f" text-anchor="end">Casing HW (ID)</text><rect x="190" y="104" width="228.6" height="20" fill="none" stroke="#854F0B" stroke-dasharray="3 2"/><rect x="190" y="104" width="190.4" height="20" fill="#EF9F27" fill-opacity=".75"/><text x="426.5514475615587" y="118" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">19 cm (23 con tremie) · 5.3 L/m</text><text x="180" y="149" font-size="12.5" font-weight="400" fill="#1d1d1f" text-anchor="end">Zapata HW ~118</text><rect x="190" y="136" width="138.8" height="20" fill="none" stroke="#854F0B" stroke-dasharray="3 2"/><rect x="190" y="136" width="123.8" height="20" fill="#EF9F27" fill-opacity=".75"/><text x="336.8127954924488" y="150" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">12 cm (14 con tremie) · 8.1 L/m</text><text x="180" y="181" font-size="12.5" font-weight="400" fill="#1d1d1f" text-anchor="end">Pozo PQ/PQ3 abierto</text><rect x="190" y="168" width="123.9" height="20" fill="none" stroke="#854F0B" stroke-dasharray="3 2"/><rect x="190" y="168" width="111.7" height="20" fill="#EF9F27" fill-opacity=".75"/><text x="321.8667107108653" y="182" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">11 cm (12 con tremie) · 8.9 L/m</text><text x="180" y="213" font-size="12.5" font-weight="400" fill="#1d1d1f" text-anchor="end">Casing PW (ID)</text><rect x="190" y="200" width="111.9" height="20" fill="none" stroke="#854F0B" stroke-dasharray="3 2"/><rect x="190" y="200" width="101.9" height="20" fill="#EF9F27" fill-opacity=".75"/><text x="309.9100269162118" y="214" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">10 cm (11 con tremie) · 9.8 L/m</text><text x="180" y="245" font-size="12.5" font-weight="400" fill="#1d1d1f" text-anchor="end">Zapata PW ~144</text><rect x="190" y="232" width="79.7" height="20" fill="none" stroke="#854F0B" stroke-dasharray="3 2"/><rect x="190" y="232" width="74.5" height="20" fill="#EF9F27" fill-opacity=".75"/><text x="277.65538446888127" y="246" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">7 cm (8 con tremie) · 13.4 L/m</text><text x="180" y="277" font-size="12.5" font-weight="400" fill="#1d1d1f" text-anchor="end">Casing SW (ID)</text><rect x="190" y="264" width="68.9" height="20" fill="none" stroke="#854F0B" stroke-dasharray="3 2"/><rect x="190" y="264" width="65.0" height="20" fill="#EF9F27" fill-opacity=".75"/><text x="266.920210215007" y="278" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">6 cm (7 con tremie) · 15.4 L/m</text><text x="180" y="309" font-size="12.5" font-weight="400" fill="#1d1d1f" text-anchor="end">Pozo 200 mm (8")</text><rect x="190" y="296" width="36.1" height="20" fill="none" stroke="#854F0B" stroke-dasharray="3 2"/><rect x="190" y="296" width="35.0" height="20" fill="#EF9F27" fill-opacity=".75"/><text x="234.12196158785198" y="310" font-size="12" font-weight="400" fill="#1d1d1f" text-anchor="start">4 cm (4 con tremie) · 28.6 L/m</text></svg>
+
+<h3 id="pr-control">Control de tandas</h3>
+<ul><li>Por cada tanda: litros, techo antes y después, posición del tremie.</li><li>Compara los L/m reales con los esperados. Si te alejas más de ±20 % (en PQ con 2": menos de 7 o más de 11 L/m), para y mide.</li><li><b>L/m alto</b> (sube menos): cavidad, sobreperforación, material que se va por fracturas.</li><li><b>L/m bajo</b> (sube más): puente en el anular, tubo movido o error de medición.</li><li>Al inicio y al final del turno: nivel de agua, fondo interior, techo, altura del tubo y posición del casing.</li></ul>
+
+<h3 id="pr-problemas">Problemas frecuentes</h3>
+<div class="scroll"><table><tr><th>Hallazgo</th><th>Causa posible</th><th>Acción</th></tr>
+<tr><td>Techo sube menos de lo esperado</td><td>Cavidad, sobreperforación, fracturas</td><td>Medir de nuevo; si sigue, informar antes de continuar</td></tr>
+<tr><td>Techo sube más de lo esperado</td><td>Puente, tubo movido, error de medición</td><td>Parar; cinta lastrada; revisar altura del tubo</td></tr>
+<tr><td>Tremie tapado</td><td>Pellets hidratados en una parada, tremie estrecho</td><td>No presurizar; sacar, limpiar, bajar, medir</td></tr>
+<tr><td>PVC sube al jalar el casing</td><td>Fricción o atrapamiento</td><td>Detener; medir altura del tubo; plan de liberación</td></tr>
+<tr><td>La sonda no baja entre PVC y casing</td><td>Anular estrecho, puente</td><td>Revisar diámetros; no forzar</td></tr>
+<tr><td>Nivel no se estabiliza</td><td>Baja K, fuga en unión, sello malo</td><td>Lecturas seriadas desde el mismo punto</td></tr></table></div>
+
+<h3 id="pr-check">Lista de chequeo</h3>
+<ul><li>☐ Diseño: ranurado, sello, relleno y terminación</li><li>☐ Tally del PVC y altura del tubo sobre el terreno</li><li>☐ Litros por zona calculados y material en plataforma</li><li>☐ Jarra medida (volumen real)</li><li>☐ Tremie del diámetro correcto y probado libre</li><li>☐ Techo medido en cada tanda y después de cada maniobra del casing</li><li>☐ Hidratación respetada antes del siguiente material</li><li>☐ Tremie lavado antes de cada parada</li><li>☐ Nivel inicial, fondo interior y fotos</li></ul>
+
+<h3 id="pr-a4149">Lecciones de A4149</h3>
+<ul><li>El total cuadra con PQ3 + PVC 2" (9.0 L/m): grava 8.7 L/m, bentonita 10.2 L/m, relleno 8.4 L/m.</li><li>25/11: 10 L subieron 2.40 m (4.2 L/m, la mitad): "reacomodo del piezómetro". Revisar si el tubo se movió.</li><li>Grava ~2.5 m sobre el ranurado (si el ranurado acaba ~137.5 m): por debajo de los 3–5 m de PR-GS-008. Confirmar con el tally.</li><li>El 02/12 el tremie se tapó dos veces, ambas después de una parada con pellets dentro.</li><li>Se echaron 3 L sin medir y la tabla igual puso 130.30 m.</li><li>La grava de relleno se echó sobre el sello sin esperar la hidratación.</li><li>El nivel dentro del PVC baja (41.90 → 47.45 m): seguirlo desde el mismo punto.</li></ul>
+<p class="note"><a href="#" data-back="1">← Volver</a></p>
+</div></section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',KEY='casagrande_v1';
+const P='var(--fg)',Q='var(--muted)',AZ='#185FA5',BR='#854F0B',TR='#7F77DD';
+const f1=x=>(Math.round(x*10)/10).toFixed(1),f2=x=>(Math.round(x*100)/100).toFixed(2),f0=x=>String(Math.round(x));
+const AR=d=>Math.PI/4*Math.pow(d/1000,2)*1000; /* L por metro */
+let G=$('pozo');
+function el(t,a,par){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||G).appendChild(e);return e;}
+function tx(x,y,s,anchor,fill,par,bold){const e=el('text',{x,y,class:'ts','text-anchor':anchor||'start','dominant-baseline':'central'},par);if(fill)e.style.fill=fill;if(bold)e.style.fontWeight='bold';e.textContent=s;return e;}
+const val=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v;};
+
+/* ---------- tuberías ---------- */
+const CAT={casing:[['NW / NWT',88.9,76.2,98],['HW / HWT',114.3,101.6,118],['PW / PWT',139.7,127.0,144],['SW / SWT',168.3,152.4,175]],
+ pvc:[['PVC 1"',33.4,26.6],['PVC 1½"',48.3,40.9],['PVC 2"',60.3,52.5],['PVC 3"',88.9,77.9],['PVC 4"',114.3,102.3]],
+ tremie:[['Tremie 1"',33.4,26.6],['Tremie 1¼"',42.2,35.1],['Tremie 1½"',48.3,40.9],['Tremie 2"',60.3,52.5]],
+ otro:[['Otra tubería','','']]};
+const GRP={casing:'Casing',pvc:'PVC del piezómetro',tremie:'Tremie',otro:'Otro'};
+let pipes=[{s:'casing|PW / PWT',od:'139.7',id:'127',z:'144',b:'9'},{s:'pvc|PVC 2"',od:'60.3',id:'52.5',z:'',b:'149.5'},{s:'tremie|Tremie 1"',od:'33.4',id:'26.6',z:'',b:'128'}];
+function optHtml(sel){let h='';for(const k in CAT)h+=`<optgroup label="${GRP[k]}">`+CAT[k].map(it=>`<option value="${k}|${it[0]}"${sel===k+'|'+it[0]?' selected':''}>${it[0]}</option>`).join('')+'</optgroup>';return h;}
+function renderPipes(){const box=$('pipes');box.innerHTML='';
+ pipes.forEach((p,i)=>{const k=p.s.split('|')[0],d=document.createElement('div');d.className='pipe';d.dataset.i=i;
+  d.innerHTML=`<div class="pt"><label>Tipo</label><select data-f="s">${optHtml(p.s)}</select></div><button class="btn sm" data-del="${i}" title="Quitar">×</button><div><label>Hasta (m)</label><input type="number" inputmode="decimal" step="0.01" data-f="b" value="${p.b}"></div><div><label>Ext. (mm)</label><input type="number" inputmode="decimal" step="0.1" data-f="od" value="${p.od}"></div><div><label>Int. (mm)</label><input type="number" inputmode="decimal" step="0.1" data-f="id" value="${p.id}"></div>`+(k==='casing'?`<div><label>Zapata (mm)</label><input type="number" inputmode="decimal" step="0.1" data-f="z" value="${p.z}"></div>`:'<div></div>')+'<div class="err pe"></div>';
+  box.appendChild(d);});}
+$('pipes').addEventListener('input',e=>{const r=e.target.closest('.pipe');if(!r||!e.target.dataset.f)return;const i=+r.dataset.i,f=e.target.dataset.f;pipes[i][f]=e.target.value;
+ if(f==='s'){const [g,n]=pipes[i].s.split('|'),it=CAT[g].find(x=>x[0]===n);if(it&&it[1]!==''){pipes[i].od=String(it[1]);pipes[i].id=String(it[2]);pipes[i].z=it[3]?String(it[3]):'';}renderPipes();}
+ save();calc();});
+$('pipes').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;pipes.splice(+d,1);renderPipes();save();calc();});
+$('pipeAdd').addEventListener('click',()=>{pipes.push({s:'tremie|Tremie 1¼"',od:'42.2',id:'35.1',z:'',b:String(val('tSello')||0)});renderPipes();save();calc();});
+
+function geom(){const g={fondo:val('fondo'),dHole:val('dHole'),inc:val('inc'),retirar:$('retirar').checked,err:''};
+ g.pipes=[];pipes.forEach((p,i)=>{const k=p.s.split('|')[0]==='otro'?'otro':p.s.split('|')[0],b=parseFloat(p.b),od=parseFloat(p.od),id=parseFloat(p.id),z=parseFloat(p.z);
+  const r=document.querySelector(`.pipe[data-i="${i}"] .pe`);let m='';
+  if(isNaN(b)||b<=0)m='Ingresa la profundidad';else if(isNaN(od)||od<=0)m='Ingresa el diámetro exterior';else if(!isNaN(id)&&id>=od)m='El interno debe ser menor que el externo';
+  if(r)r.textContent=m;if(m){if(!g.err)g.err='Revisa la tubería '+(i+1);return;}
+  g.pipes.push({k,t:p.s.split('|')[1],b,od,id,z:isNaN(z)?od:z});});
+ g.cas=g.pipes.filter(p=>p.k==='casing');g.oth=g.pipes.filter(p=>p.k!=='casing');g.pvc=g.pipes.find(p=>p.k==='pvc')||null;g.trem=g.pipes.find(p=>p.k==='tremie')||null;
+ if(!g.fondo||!g.dHole)g.err='Completa el fondo y el diámetro del pozo';
+ g.sen=(!g.inc||Math.abs(g.inc)>=89.5)?1:Math.sin(Math.abs(g.inc)*Math.PI/180);return g;}
+/* espacio a la profundidad z. final: casing retirado (zapata) y sin tremie */
+function Dat(z,g,final){const cs=g.cas.filter(c=>z<c.b);if(!cs.length)return{D:g.dHole,txt:'Pozo ('+g.dHole+' mm)'};
+ if(final&&g.retirar){const D=Math.max(...cs.map(c=>c.z));return{D,txt:'Zapata '+cs[0].t.split(' ')[0]+' (~'+D+' mm)'};}
+ const c=cs.reduce((a,b)=>a.id<b.id?a:b);return{D:c.id,txt:'Dentro de casing '+c.t.split(' ')[0]+' ('+c.id+' mm)'};}
+function subAt(z,g,final,tremB){let s=0;g.oth.forEach(p=>{let b=p.b;if(p.k==='tremie'){if(final)return;if(tremB!==undefined&&tremB!==null)b=tremB;}if(z<b)s+=AR(p.od);});return s;}
+function Lm(z,g,final,tremB){return Math.max(0,AR(Dat(z,g,final).D)-subAt(z,g,final,tremB));}
+function cuts(a,b,g){return [...new Set([a,b,...g.pipes.map(p=>p.b)].filter(z=>z>=a&&z<=b))].sort((x,y)=>x-y);}
+function integ(a,b,g,final){if(b<=a)return 0;const zs=cuts(a,b,g);let V=0;for(let i=0;i<zs.length-1;i++)V+=Lm((zs[i]+zs[i+1])/2,g,final)*(zs[i+1]-zs[i]);return V;}
+function gapAt(z,g){const D=Dat(z,g,false).D;let s=0;g.oth.forEach(p=>{if(z<p.b)s+=p.od;});return (D-s)/2;}
+
+/* ---------- cálculo ---------- */
+let lastG=null;
+function calc(){const g=geom();lastG=g;const H=$('resHead');
+ if(g.err){H.innerHTML='<div class="estado no">'+g.err+'</div>';return;}
+ const J=val('jarra')||1,SG=val('sacoG')||33,SB=val('sacoB')||21.5,pf=1+(val('perd')||0)/100;
+ const d={ranA:val('ranA'),ranB:val('ranB'),tG:val('tGrava'),tS:val('tSello'),tR:val('tRell'),rT:$('rTipo').value};
+ /* cabecera */
+ const zRef=(g.pvc?Math.min(g.pvc.b,g.fondo):g.fondo)-0.01,lmF=Lm(zRef,g,true),lmE=Lm(zRef,g,false);
+ H.innerHTML=`<h2>En el tramo abierto (${Dat(zRef,g,true).txt}${g.pvc?' + '+g.pvc.t:''})</h2><div class="estado"><span class="big">${f1(lmF)} L</span> de grava por metro de pozo</div>
+ <table><tr><td>Jarras de ${J} L por metro</td><td class="num"><b>${f1(lmF/J)}</b></td></tr><tr><td>1 jarra sube el techo</td><td class="num"><b>${f0(J/lmE*100)} cm</b>${g.trem&&g.trem.b>zRef?' (con tremie)':''}</td></tr>
+ <tr><td>1 saco de grava (${SG} L) llena</td><td class="num"><b>${f1(SG/lmF)} m</b></td></tr><tr><td>1 saco de bentonita (${SB} L) llena</td><td class="num"><b>${f1(SB/lmF)} m</b></td></tr></table>
+ <div class="note">La grava va en el espacio entre el PVC y la pared, no dentro del tubo. Dentro del PVC caben ${g.pvc&&g.pvc.id?f1(AR(g.pvc.id)):'—'} L de agua por metro.</div>`;
+ /* zonas */
+ const Z=[];const add=(n,a,b,mat,saco,lab)=>{if(a===null||b===null||b<=a)return;const L=integ(a,b,g,true)*pf;Z.push({n,a,b,L,mat,saco,lab});};
+ add('Grava filtro '+$('gTipo').value,d.tG,g.fondo,'g',SG,'sacos de grava');
+ add('Sello: '+$('bTipo').value,d.tS,d.tG,'b',SB,'sacos de bentonita');
+ add(d.rT==='grava'?'Relleno: grava 3–5 mm':'Relleno: grout c–b',d.tR,d.tS,d.rT==='grava'?'g':'r',SG,'sacos de grava');
+ $('zonas').innerHTML='<div class="scroll"><table><tr><th>Zona</th><th>Tramo (m)</th><th class="num">Litros</th><th class="num">Jarras</th><th class="num">Sacos</th></tr>'+
+  Z.map(z=>`<tr><td>${z.n}</td><td>${f2(z.a)}–${f2(z.b)} (${f2(z.b-z.a)} m)</td><td class="num">${f0(z.L)}</td><td class="num">${f0(z.L/J)}</td><td class="num">${z.mat==='r'?'—':f1(z.L/z.saco)}</td></tr>`).join('')+'</table></div>'+
+  `<div class="note">Incluye ${val('perd')||0} % de pérdidas. Volumen final: casing ${g.retirar?'retirado (zapata)':'puesto'}, sin tremie.${Z.some(z=>z.mat==='r')?' El grout va en litros de mezcla.':''}</div>`;
+ /* tramos */
+ const zs=cuts(0,g.fondo,g),T=[];for(let i=0;i<zs.length-1;i++){if(zs[i+1]-zs[i]<0.005)continue;const z=(zs[i]+zs[i+1])/2;
+  const ts=g.oth.filter(p=>z<p.b).map(p=>p.t);T.push({a:zs[i],b:zs[i+1],desc:Dat(z,g,false).txt+(ts.length?' con '+ts.join(' + '):''),e:Lm(z,g,false),f:Lm(z,g,true)});}
+ $('lpm').innerHTML='<div class="scroll"><table><tr><th>Tramo (m)</th><th>Espacio al echar</th><th class="num">Al echar L/m</th><th class="num">Final L/m</th><th class="num">1 jarra sube</th></tr>'+
+  T.map(r=>`<tr><td>${f2(r.a)}–${f2(r.b)}</td><td>${r.desc}</td><td class="num">${f1(r.e)}</td><td class="num">${f1(r.f)}</td><td class="num">${r.e>0?f0(J/r.e*100)+' cm':'—'}</td></tr>`).join('')+'</table></div><div class="note">Al echar: el techo sube según este valor (casing puesto, con tremie). Final: lo que se consume al terminar (casing retirado, sin tremie).</div>';
+ /* revisiones */
+ const C=[];const ok=s=>C.push('<div class="okbox">'+s+'</div>'),wr=s=>C.push('<div class="warnbox">'+s+'</div>');
+ if(d.ranA!==null&&d.tG!==null){const s=d.ranA-d.tG;(s>=3?ok:wr)('Grava sobre el ranurado: <b>'+f2(s)+' m</b>. PR-GS-008 pide 3–5 m; el PETS NTSF, 3 m.'+(s<3?' Confirma con el diseño y el tally.':''));}
+ if(d.tG!==null&&d.tS!==null){const s=d.tG-d.tS;(s>=1.5?ok:wr)('Sello: <b>'+f2(s)+' m</b>. PR-GS-008 ~1.5 m; PETS NTSF mínimo 2 m.');}
+ if(d.ranB!==null&&d.ranB>g.fondo)wr('El ranurado pasa del fondo del pozo.');
+ let mg=1e9,zmg=0;for(let i=0;i<zs.length-1;i++){const z=(zs[i]+zs[i+1])/2,v=gapAt(z,g);if(v<mg){mg=v;zmg=z;}}
+ (mg>=20?ok:wr)('Espacio libre mínimo por lado al echar: <b>'+f0(mg)+' mm</b> (a '+f1(zmg)+' m).'+(mg<20?' Con grava y pellets se forman puentes con facilidad.':''));
+ if(g.trem&&g.trem.id){const r=g.trem.id/(val('pellet')||9.5);(r>=3.5?ok:wr)('Tremie: diámetro interior '+g.trem.id+' mm = '+f1(r)+' veces el pellet.'+(r<3.5?' Queda justo: se tapa con facilidad. <button class="q" data-proc="pr-tremie">? Tremie</button>':''));}
+ if(d.rT==='grava')wr('Relleno con grava: el sello es la única barrera hasta superficie. Confirma con el diseño.');
+ $('checks').innerHTML=C.join('');
+ draw(g,d);calcCtl();calcZoom();}
+
+/* ---------- esquema ---------- */
+function draw(g,d){G.innerHTML='';const yG=230,fondo=g.fondo,step=fondo<50?5:fondo<200?10:20,dMax=Math.ceil(fondo/step)*step,k=630/dMax,X=190,y=m=>yG+m*k;
+ const fillZ=(a,b,f,op)=>{if(b<=a)return;el('rect',{x:X-10,y:y(a),width:20,height:Math.max(0.5,(b-a)*k),fill:f,'fill-opacity':op});};
+ if(d.tG!==null)fillZ(d.tG,fondo,'url(#gv)',1);
+ if(d.tS!==null&&d.tG!==null)fillZ(d.tS,d.tG,'url(#bt)',1);
+ if(d.tR!==null&&d.tS!==null)fillZ(d.tR,d.tS,d.rT==='grava'?'url(#gv)':'#B4B2A9',d.rT==='grava'?0.6:0.8);
+ if(d.tR!==null)fillZ(0,d.tR,'#5F5E5A',0.8);
+ el('line',{x1:10,x2:370,y1:yG,y2:yG,stroke:BR,'stroke-width':1.5});for(let x=24;x<370;x+=26){if(x>165&&x<215)continue;el('line',{x1:x,x2:x-7,y1:yG,y2:yG+7,stroke:BR,'stroke-width':0.6});}
+ el('line',{x1:X-10,x2:X-10,y1:yG,y2:y(fondo),stroke:Q,'stroke-width':0.6});el('line',{x1:X+10,x2:X+10,y1:yG,y2:y(fondo),stroke:Q,'stroke-width':0.6});el('line',{x1:X-13,x2:X+13,y1:y(fondo),y2:y(fondo),stroke:Q,'stroke-width':1.4});
+ const labs=[];const lab=(m,text,color,bold)=>labs.push({from:[X+12,y(m)],y:y(m),text,color,bold});
+ g.cas.forEach(c=>{const cb=Math.min(c.b,fondo);[-8,8].forEach(o=>el('line',{x1:X+o,x2:X+o,y1:yG-6,y2:y(cb),stroke:P,'stroke-width':1}));lab(cb,c.t.split(' ')[0]+' = '+f2(cb)+' m',P);});
+ if(g.pvc){const pb=Math.min(g.pvc.b,fondo);el('rect',{x:X-3,y:yG-14,width:6,height:y(pb)-yG+14,fill:'var(--card)',stroke:P,'stroke-width':0.9});
+  if(d.ranA!==null&&d.ranB!==null&&d.ranB>d.ranA){for(let m=d.ranA;m<=d.ranB;m+=Math.max(0.5,(d.ranB-d.ranA)/8))el('line',{x1:X-3,x2:X+3,y1:y(m),y2:y(m),stroke:P,'stroke-width':0.8});lab((d.ranA+d.ranB)/2,'Ranurado '+f2(d.ranA)+'–'+f2(d.ranB)+' m',P);}
+  lab(pb,g.pvc.t+' hasta '+f2(pb)+' m',P);}
+ if(g.trem){const tb=Math.min(g.trem.b,fondo);el('line',{x1:X+6,x2:X+6,y1:yG-10,y2:y(tb),stroke:TR,'stroke-width':1.6,'stroke-dasharray':'3 2'});lab(tb,g.trem.t+' a '+f2(tb)+' m',TR);}
+ if(d.tG!==null)lab(d.tG,'Techo grava filtro '+f2(d.tG)+' m','#BA7517',true);
+ if(d.tS!==null)lab(d.tS,'Techo sello '+f2(d.tS)+' m','#7a5a30',true);
+ if(d.tR!==null&&d.tR>0.05)lab(d.tR,'Techo relleno '+f2(d.tR)+' m',Q);
+ const na=ctlNA();if(na!==null&&na<fondo){el('line',{x1:X-3,x2:X+3,y1:y(na),y2:y(na),stroke:AZ,'stroke-width':2});lab(na,'Nivel de agua '+f2(na)+' m',AZ);}
+ lab(fondo,'Fondo '+f2(fondo)+' m'+(g.sen<1?' (vert. '+f1(fondo*g.sen)+')':''),P);
+ el('line',{x1:150,x2:150,y1:yG,y2:y(dMax),stroke:Q,'stroke-width':0.6});let lb=step;while(k*lb<15)lb+=step;
+ for(let m=0;m<=dMax;m+=step){el('line',{x1:145,x2:155,y1:y(m),y2:y(m),stroke:Q,'stroke-width':0.6});if(m%lb===0)tx(141,y(m),m+' m','end');}
+ labs.sort((a,b)=>a.y-b.y);let prev=yG-4;labs.forEach(L=>{L.y=Math.max(L.y,prev+16);prev=L.y;el('line',{x1:L.from[0],y1:L.from[1],x2:244,y2:L.y,stroke:L.color===P?Q:L.color,'stroke-width':0.6,'stroke-dasharray':'3 3'});tx(247,L.y,L.text,null,L.color,null,L.bold);});
+ const yy=Math.max(y(dMax)+28,prev+28);tx(20,yy,(g.sen<1?'Inclinación '+g.inc+'° · ':'')+'Esquema a lo largo del sondaje',null,P);
+ $('v').setAttribute('viewBox','0 0 540 '+Math.ceil(yy+20));}
+
+/* ---------- control de tandas ---------- */
+const MAT=['Grava 2–4 mm','Grava 3–5 mm','Bentonita pellets','Bentonita chips','Grout','Agua'];
+let rows=[];
+function renderCtl(){$('ctlb').innerHTML=rows.map((r,i)=>`<tr data-i="${i}"><td class="w"><input type="text" data-f="h" value="${r.h||''}" placeholder="dd/mm hh:mm"></td><td><select data-f="m">${MAT.map(m=>`<option${r.m===m?' selected':''}>${m}</option>`).join('')}</select></td><td><input type="number" inputmode="decimal" data-f="j" value="${r.j||''}"></td><td><input type="number" inputmode="decimal" data-f="l" value="${r.l||''}"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="a" value="${r.a||''}"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="d" value="${r.d||''}" placeholder="no medido"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="t" value="${r.t||''}"></td><td class="num lr"></td><td class="num le"></td><td class="st"></td><td><input type="text" data-f="o" value="${r.o||''}"></td><td><button class="btn sm" data-del="${i}">×</button></td></tr>`).join('');calcCtl();}
+function litros(r){const l=parseFloat(r.l),j=parseFloat(r.j),J=val('jarra')||1;return !isNaN(l)?l:(!isNaN(j)?j*J:NaN);}
+function techoAntes(i){const r=rows[i],a=parseFloat(r.a);if(!isNaN(a))return{v:a,auto:false};for(let k=i-1;k>=0;k--){const d=parseFloat(rows[k].d);if(!isNaN(d))return{v:d,auto:true};}return{v:null};}
+function ctlNA(){return null;}
+let ctlSum='';
+function calcCtl(){const g=lastG;if(!g||g.err)return;const tot={};let pend=0;
+ document.querySelectorAll('#ctlb tr').forEach(tr=>{const i=+tr.dataset.i,r=rows[i],L=litros(r),an=techoAntes(i),d=parseFloat(r.d),t=parseFloat(r.t);
+  const ai=tr.querySelector('[data-f="a"]');ai.placeholder=an.auto?f2(an.v):'';
+  if(!isNaN(L))tot[r.m]=(tot[r.m]||0)+L;
+  let lr='',le='',st='';
+  if(!an.auto)pend=0;
+  if(an.v!==null&&!isNaN(L)){const z=an.v-0.01,e=Lm(z,g,false,isNaN(t)?null:t);le=f1(e);
+   if(isNaN(d)){pend+=L;st='<span class="tag nm">no medido</span>';}
+   else{const h=an.v-d;if(h<=0)st='<span class="tag no">techo no subió</span>';else{const re=(L+pend)/h;lr=f1(re);pend=0;const df=(re-e)/e*100;
+     st=Math.abs(df)<=20?`<span class="tag ok">OK ${df>0?'+':''}${f0(df)} %</span>`:`<span class="tag no">${df>0?'+':''}${f0(df)} % ${df>0?'sube menos: cavidad o pérdida':'sube más: puente o tubo movido'}</span>`;}}}
+  tr.querySelector('.lr').textContent=lr;tr.querySelector('.le').textContent=le;tr.querySelector('.st').innerHTML=st;});
+ let last=null;for(let i=rows.length-1;i>=0;i--){const d=parseFloat(rows[i].d);if(!isNaN(d)){last=d;break;}}
+ const J=val('jarra')||1;const items=Object.entries(tot).map(([m,l])=>`<tr><td>${m}</td><td class="num">${f0(l)} L</td><td class="num">${f1(l/J)} jarras</td></tr>`).join('');
+ $('cSum').innerHTML=(rows.length?`<table><tr><td>Techo actual medido</td><td class="num" colspan="2"><b>${last!==null?f2(last)+' m':'—'}</b></td></tr>${items}</table>`:'<div class="note">Sin tandas todavía.</div>')+(pend>0?'<div class="warnbox">Hay '+f0(pend)+' L sin medir al final: mide el techo antes de seguir.</div>':'');
+ ctlSum=`Sondaje ${$('codigo').value} · control de tandas\n`+rows.map(r=>[r.h,r.m,f1(litros(r))+' L',(r.a||'')+'→'+(r.d||'no medido'),r.o].join(' · ')).join('\n')+`\nTecho actual: ${last!==null?f2(last):'—'} m`;}
+$('ctlb').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;rows[+tr.dataset.i][f]=e.target.value;save();calcCtl();});
+$('ctlb').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;rows.splice(+d,1);renderCtl();save();});
+$('cAdd').addEventListener('click',()=>{const l=rows[rows.length-1];rows.push({h:'',m:l?l.m:MAT[0],j:'',l:'',a:'',d:'',t:l?l.t:'',o:''});renderCtl();save();});
+$('cClr').addEventListener('click',()=>{if(rows.length&&!confirm('¿Borrar todas las tandas?'))return;rows=[];renderCtl();save();});
+$('cDemo').addEventListener('click',()=>{if(rows.length&&!confirm('Se reemplazarán las tandas por el ejemplo de A4149. ¿Continuar?'))return;
+ rows=[['24/11 D','Grava 2–4 mm',15,'150','149.20','','Cama / fondo'],['25/11 D','Grava 2–4 mm',10,'','146.80','','Reacomodo del piezómetro'],['26/11 D','Grava 2–4 mm',50,'','140.40','',''],['26/11 N','Grava 2–4 mm',20,'','138.20','',''],['29/11 N','Grava 2–4 mm',35,'','135.00','',''],
+ ['30/11 D','Bentonita pellets',6,'','134.60','',''],['01/12 D','Bentonita pellets',11,'','133.70','',''],['01/12 N','Bentonita pellets',18,'','131.40','',''],['02/12 D','Bentonita pellets',10,'','130.60','','Tremie tapado 15:00'],['02/12 D','Bentonita pellets',3,'','','','Evacuación, no se midió'],
+ ['02/12 N','Bentonita pellets',3,'130.30','130.00','','Tremie tapado al inicio'],['02/12 N','Grava 3–5 mm',75,'','121.10','','Relleno']].map(a=>({h:a[0],m:a[1],j:'',l:String(a[2]),a:a[3],d:a[4],t:a[5],o:a[6]}));renderCtl();save();});
+$('cCsv').addEventListener('click',()=>{const rs=[['fecha_hora','material','jarras','litros','techo_antes_m','techo_despues_m','tremie_m','obs']].concat(rows.map(r=>[r.h,r.m,r.j,f1(litros(r)),r.a,r.d||'no medido',r.t,r.o]));
+ const csv='﻿'+rs.map(r=>r.join(';')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=($('codigo').value||'sondaje')+'_tandas.csv';document.body.appendChild(a);a.click();a.remove();});
+$('cCopy').addEventListener('click',()=>{const ok=()=>$('cMsg').textContent='Resumen copiado.';const fb=()=>{const a=document.createElement('textarea');a.value=ctlSum;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){}a.remove();};
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(ctlSum).then(ok).catch(fb);else fb();});
+
+/* ---------- zoom ---------- */
+function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTML='';const z=val('zProf'),L=val('zLit');
+ if(z===null||L===null||L<=0){$('zRes').innerHTML='<div class="estado no">Ingresa profundidad y litros</div>';return;}
+ const wt=$('zTrem').checked,tb=wt?(g.trem?Math.max(g.trem.b,z+0.01):null):-1;
+ const sp=Dat(z,g,false),spF=Dat(z,g,true),lmE=Lm(z,g,false,wt?tb:-1),lmF=Lm(z,g,true),cas=sp.D!==spF.D,hE=L/lmE*100,hF=L/lmF*100;
+ const J=val('jarra')||1;
+ $('zRes').innerHTML=`<h2>Resultado a ${f2(z)} m</h2><div class="estado"><span class="big">+${f0(hE)} cm</span> sube el techo con ${f1(L)} L</div><table>
+ <tr><td>Espacio</td><td class="num">${sp.txt}</td></tr><tr><td>Litros por metro al echar</td><td class="num">${f1(lmE)} L/m</td></tr>
+ <tr><td>1 jarra (${J} L) sube</td><td class="num">${f0(J/lmE*100)} cm</td></tr>`+(cas?`<tr><td>Al jalar el casing queda en</td><td class="num"><b>+${f0(hF)} cm</b> (baja ${f0(hE-hF)} cm)</td></tr>`:'')+`</table>`+
+ (wt&&g.trem?`<div class="note">Con ${g.trem.t} en el anular. Sin tremie subiría ${f0(L/Lm(z,g,false,-1)*100)} cm.</div>`:'');
+ /* corte */
+ const cx=150,cy=170,R=120,s=R/(Math.max(sp.D,spF.D)/2);
+ tx(cx,24,'Corte a '+f2(z)+' m','middle',P,S,true);
+ el('circle',{cx,cy,r:spF.D/2*s,fill:cas?'var(--line)':'#F5C98A','fill-opacity':cas?0.5:1,stroke:P,'stroke-width':1,'stroke-dasharray':cas?'4 3':''},S);
+ if(cas){el('circle',{cx,cy,r:sp.D/2*s+ (g.cas.length?((g.cas[0].od-g.cas[0].id)/2*s):0),fill:'#888780',stroke:'none'},S);el('circle',{cx,cy,r:sp.D/2*s,fill:'#F5C98A',stroke:P,'stroke-width':1},S);}
+ const pv=g.pvc&&z<g.pvc.b?g.pvc:null;if(pv)el('circle',{cx,cy,r:pv.od/2*s,fill:'var(--card)',stroke:P,'stroke-width':1.2},S);
+ if(wt&&g.trem){const rp=pv?pv.od/2*s:0,rt=g.trem.od/2*s,tcx=cx+rp+(sp.D/2*s-rp)/2;el('circle',{cx:tcx,cy,r:rt,fill:'var(--card)',stroke:TR,'stroke-width':1.5},S);tx(tcx,cy,'T','middle',TR,S);}
+ tx(cx,cy+R+22,sp.txt,'middle',P,S);if(cas)tx(cx,cy+R+38,'Gris punteado: espacio de la zapata al retirar','middle',Q,S);
+ /* zoom 1 m */
+ const y0=50,y1=290,px=(y1-y0)/100,cols=cas?[['Casing puesto',hE,sp.D],['Casing retirado',hF,spF.D]]:[['Pozo abierto',hE,sp.D]];
+ tx(500,24,'Zoom: 1 m de pozo','middle',P,S,true);
+ el('line',{x1:330,x2:330,y1:y0,y2:y1,stroke:Q,'stroke-width':0.8},S);for(let c=0;c<=100;c+=10){el('line',{x1:325,x2:330,y1:y1-c*px,y2:y1-c*px,stroke:Q,'stroke-width':0.8},S);if(c%20===0)tx(320,y1-c*px,c+' cm','end',Q,S);}
+ cols.forEach((c,i)=>{const x=360+i*165,w=c[2]>sp.D?96:80,h=Math.min(c[1],100)*px;el('rect',{x,y:y0,width:w,height:y1-y0,fill:'var(--line)','fill-opacity':0.35,stroke:Q,'stroke-width':0.6},S);
+  el('rect',{x,y:y1-h,width:w,height:h,fill:'url(#gvz)'},S);el('rect',{x:x+w/2-8,y:y0,width:16,height:y1-y0,fill:'var(--card)',stroke:P,'stroke-width':0.8},S);
+  el('line',{x1:x+w+6,x2:x+w+6,y1:y1,y2:y1-h,stroke:'#C62828','stroke-width':1.5},S);tx(x+w+10,Math.max(y0+8,y1-h),(c[1]>100?'>100':'+'+f0(c[1]))+' cm',null,'#C62828',S,true);tx(x+w/2,y1+18,c[0],'middle',P,S);});
+ const d=document.createElementNS(NS,'defs');d.innerHTML='<pattern id="gvz" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#EF9F27" fill-opacity=".6"/><circle cx="2.5" cy="2.5" r="1.4" fill="#854F0B"/><circle cx="6.5" cy="6" r="1.4" fill="#854F0B"/></pattern>';S.prepend(d);
+ /* tabla espacios */
+ const pvOD=g.pvc?g.pvc.od:60.3,tOD=g.trem?g.trem.od:33.4;const E=[['Pozo HQ abierto',96],['Casing HW (ID)',101.6],['Zapata HW ~118',118],['Pozo PQ/PQ3 abierto',122.6],['Casing PW (ID)',127],['Zapata PW ~144',144],['Casing SW (ID)',152.4],['Pozo 200 mm (8")',200]];
+ $('zTab').innerHTML='<div class="scroll"><table><tr><th>Espacio</th><th class="num">L/m</th><th class="num">1 jarra sube</th><th class="num">Con tremie</th><th class="num">1 saco grava llena</th></tr>'+E.map(([n,D])=>{const lm=AR(D)-AR(pvOD),lt=lm-AR(tOD),fit=(D-pvOD-tOD)/2;
+  return `<tr><td>${n}</td><td class="num">${lm>0?f1(lm):'—'}</td><td class="num">${lm>0?f0(J/lm*100)+' cm':'no entra'}</td><td class="num">${fit>=6?f0(J/lt*100)+' cm':'no entra'}</td><td class="num">${lm>0?f1((val('sacoG')||33)/lm)+' m':'—'}</td></tr>`;}).join('')+`</table></div><div class="note">Con ${g.pvc?g.pvc.t:'PVC 2"'} y ${g.trem?g.trem.t:'tremie 1"'}, jarra de ${J} L. Más ancho el espacio, menos sube cada jarra.</div>`;}
+$('zRange').addEventListener('input',()=>{$('zLit').value=$('zRange').value;save();calcZoom();});
+['zProf','zLit','zTrem'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='zLit')$('zRange').value=$('zLit').value;save();calcZoom();}));
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{const m={j:val('jarra')||1,g:val('sacoG')||33,b:val('sacoB')||21.5}[b.dataset.l]||+b.dataset.l;$('zLit').value=m;$('zRange').value=Math.min(40,m);save();calcZoom();}));
+
+/* ---------- pestañas y ayuda ---------- */
+function setTab(t,quiet){document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(!quiet)save();}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab);});
+document.addEventListener('click',e=>{const q=e.target.closest('[data-proc]');if(q){e.preventDefault();setTab('proc');const t=$(q.dataset.proc);if(t)setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),50);}
+ if(e.target.closest('[data-back]')){e.preventDefault();setTab('cal');window.scrollTo(0,0);}
+ if(e.target.closest('[data-zoomgo]')){e.preventDefault();setTab('zoom');window.scrollTo(0,0);}
+ const a=e.target.closest('.toc a');if(a){e.preventDefault();const t=$(a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});}});
+$('dSel').addEventListener('change',()=>{const v=$('dSel').value;if(v!=='x')$('dHole').value=v;});
+
+/* ---------- guardar ---------- */
+const IDS=['codigo','fondo','inc','dSel','dHole','ranA','ranB','tGrava','gTipo','tSello','bTipo','tRell','rTipo','jarra','perd','sacoG','sacoB','pellet','zProf','zLit'];
+function save(){try{const d={pipes,rows,retirar:$('retirar').checked,zTrem:$('zTrem').checked,tab:(document.querySelector('.pane.on')||{id:'p-cal'}).id.slice(2)};IDS.forEach(id=>d[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;IDS.forEach(id=>{if(id in d)$(id).value=d[id];});if(Array.isArray(d.pipes))pipes=d.pipes;if(Array.isArray(d.rows))rows=d.rows;
+ if('retirar' in d)$('retirar').checked=!!d.retirar;if('zTrem' in d)$('zTrem').checked=!!d.zTrem;$('zRange').value=Math.min(40,parseFloat($('zLit').value)||1);if(d.tab)setTab(d.tab,true);}catch(e){}}
+document.querySelectorAll('#p-cal .s-form input,#p-cal .s-form select').forEach(i=>{if(i.closest('#pipes'))return;['input','change'].forEach(ev=>i.addEventListener(ev,()=>{save();calc();}));});
+load();renderPipes();calc();renderCtl();
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>
