@@ -706,9 +706,9 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
    const fila='<tr><td><b>Tubería '+esc(short(x.t))+'</b><br><span class="hint">según '+esc(x.src||'pestaña Datos')+'</span></td><td class="num"><b>zapata a '+f2(x.b)+' m</b><br><button class="btn sm" data-gozap="'+x.i+'">¿Está mal? Corregir</button></td></tr>';
    let box;if(x.ov>=1.5)box='<div class="warnbox"><b>Primero levanta la tubería ~'+f1(x.ov-0.5)+' m</b> (a ~'+f2(z+0.5)+' m): ya hay '+f2(x.ov)+' m de material dentro.</div>';
    else if(ovD>=1.5)box='<div class="warnbox">Con '+njt+' jarra(s) el material entraría <b>'+f2(ovD)+' m</b> dentro de la tubería (máx. ~1.5 m). '+(maxJ>=1?'Echa hasta <b>'+maxJ+' jarra(s)</b>, levántala y sigue.':'Levántala antes de echar.')+'</div>';
-   else box='<div class="note">Tubería: '+(ovD>0?'el material quedará '+f2(ovD)+' m dentro de la zapata. Bien (máx. ~1.5 m).':'la zapata queda '+f2(-ovD)+' m sobre el techo final.')+'</div>';
+   else box='<div class="note">'+esc(short(x.t))+': '+(ovD>0?'el material quedará '+f2(ovD)+' m dentro de la zapata. Bien (máx. ~1.5 m).':'la zapata queda '+f2(-ovD)+' m sobre el techo final.')+'</div>';
    return[fila,box];});
-  if(!TU.length)TU.push(['','<div class="note">No hay tubería de perforación registrada. Si la PQ (u otra) sigue en el pozo, agrégala en Datos → Tuberías de perforación, marca "Se retira" y pon en "Hasta" dónde está la zapata.</div>']);
+  if(!perf.some(p=>p.r&&/PQ/i.test(p.t)&&num(p.b)>0))TU.push(['','<div class="note">¿La PQ sigue en el pozo? Agrégala para que la app la tome en cuenta: <button class="btn sm" data-addpq="1">+ Agregar barras PQ</button><br><span class="hint">Para otra tubería (HQ, HW…): Datos → Tuberías de perforación.</span></div>']);
   $('zRes').innerHTML='<h2>Si echas '+njt+' jarra'+(njt==='1'?'':'s')+' ('+f1(L)+' L) de '+NM+'</h2>'+
   '<div class="estado"><span class="big">sube ~'+cm(h)+'</span></div><table>'+
   '<tr><td>Techo ahora</td><td class="num">'+f2(z)+' m</td></tr>'+
@@ -963,6 +963,8 @@ $('avEst').addEventListener('change',e=>{if(e.target.id!=='avTr')return;const v=
 $('avEst').addEventListener('click',e=>{const id=e.target.id;
  if(id==='avTrOut'){if(!confirm('¿Marcar el tremie como fuera del pozo? Los cálculos se harán echando directo por el anular.'))return;tremFuera=true;$('zTrem').checked=false;save();calc();}
  if(id==='avTrMeter'){const v=num($('avTrIn').value);if(v===null){alert('Escribe a qué profundidad queda la punta del tremie.');return;}tremFuera=false;$('tB').value=v;$('zTrem').checked=true;const r=rows[rows.length-1];if(r)r.t=String(v);renderCtl();save();calc();if(volverZoom){volverZoom=false;setTab('zoom');window.scrollTo(0,0);}}});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-addpq]'))return;e.preventDefault();const r=prompt('¿A qué profundidad está la zapata de la PQ ahora? (m)');const v=num(r);if(v===null||v<=0)return;
+ const it=PERF.find(x=>x[0]==='Barras PQ');perf.push({t:it[0],b:String(v),b0:String(v),od:String(it[1]),id:String(it[2]),c:String(it[3]),r:true,src:'agregada a mano ('+$('tFecha').value.slice(0,5)+' '+$('tTurno').value+')'});renderPerf();save();calc();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gozap]');if(!b)return;e.preventDefault();volverZoom=true;calcCtl();setTab('av');setTimeout(()=>{const i=document.querySelector('[data-zap="'+b.dataset.gozap+'"]');if(!i){volverZoom=false;alert('Primero carga el avance o escribe el techo actual en Avance.');return;}i.scrollIntoView({behavior:'smooth',block:'center'});i.style.outline='3px solid #C62828';i.focus();i.select();},80);});
 document.addEventListener('click',e=>{if(!e.target.closest('[data-gotr]'))return;e.preventDefault();volverZoom=true;calcCtl();setTab('av');setTimeout(()=>{const i=$('avTr')||$('avTrIn');if(!i){volverZoom=false;alert('Primero carga el avance o escribe el techo actual en Avance.');return;}i.scrollIntoView({behavior:'smooth',block:'center'});i.style.outline='3px solid #C62828';i.focus();i.select();},80);});
 
