@@ -499,6 +499,7 @@ function draw(g){G.innerHTML='';const yG=230,fondo=g.fondo,step=fondo<50?5:fondo
  if(g.trem){const tb=Math.min(g.trem.b,fondo);el('line',{x1:X+8,x2:X+8,y1:yG-10,y2:y(tb),stroke:TR,'stroke-width':1.6,'stroke-dasharray':'3 2'},C);lab(tb,g.trem.t+' a '+f2(tb)+' m',TR);}
  g.zon.forEach(z=>{const b=Math.min(z.b,fondo);lab((z.a+b)/2,MATS[z.m][0]+' '+f2(z.a)+'–'+f2(b),(z.m==='filtro'?'#BA7517':z.m==='bent'||z.m==='chips'?'#7a5a30':Q),z.m==='filtro'||z.m==='bent');});
  if(Tt!==null&&Tt<fondo){el('line',{x1:X-20,x2:X+20,y1:y(Tt),y2:y(Tt),stroke:'#C62828','stroke-width':2.2},C);lab(Tt,'▶ Techo actual '+f2(Tt)+' m · avance '+f1((fondo-Tt)/fondo*100)+' %','#C62828',true);}
+ if(Tt===null)lab(0.01,'⚠ Avance no cargado: pega el WhatsApp en 2. Avance','#C62828',true);
  lab(fondo,'Fondo '+f2(fondo)+' m'+(g.sen<1?' (vert. '+f1(fondo*g.sen)+')':''),P);
  el('line',{x1:X-40,x2:X-40,y1:yG,y2:y(dMax),stroke:Q,'stroke-width':0.6},C);let lb=step;while(k*lb<15)lb+=step;
  for(let m=0;m<=dMax;m+=step){el('line',{x1:X-45,x2:X-35,y1:y(m),y2:y(m),stroke:Q,'stroke-width':0.6},C);if(m%lb===0&&!(a&&m===0)){const q=pt(m,-49);tx(q[0],q[1],m+' m','end');}}
@@ -861,12 +862,13 @@ $('avPrev').addEventListener('click',e=>{if(e.target.id!=='avApply'||!avData)ret
  renderCtl();renderNA();save();calcCtl();renderReps();renderZon();calc();$('avPrev').innerHTML='<div class="okbox">Listo: '+nT+' fila(s) de control y '+nN+' nivel(es) agregados. Turno actual: '+esc($('tFecha').value)+' '+($('tTurno').value==='D'?'Día':'Noche')+'.</div>';avData=null;});
 $('avClr').addEventListener('click',()=>{$('avTxt').value='';$('avPrev').innerHTML='';avData=null;save();});
 $('avTxt').addEventListener('input',()=>save());
+$('avEst').addEventListener('click',e=>{if(e.target.id!=='avT0b')return;const v=num($('avT0').value);if(v===null)return;const g=lastG,z=g?zonAt(v-0.01,g):null;const h=$('tFecha').value.slice(0,5)+' '+$('tTurno').value;rows.push({h,m:z?MATS[z.m][0]:'Filtro de grava',j:'',l:'',a:'',d:String(v),t:'',o:'Techo ingresado a mano'});renderCtl();save();renderZon();calc();});
 $('avEst').addEventListener('change',e=>{if(e.target.id!=='avTr')return;const v=num(e.target.value);if(v===null)return;$('tB').value=v;const r=rows[rows.length-1];if(r)r.t=String(v);renderCtl();save();calc();});
 
 /* ---------- estado y pasos ---------- */
 function renderAvance(g,T){const J=val('jarra')||1,SG=val('sacoG')||33,SB=val('sacoB')||21.5,pf=1+(val('perd')||0)/100;
  $('avPz').innerHTML=ordenHTML(g,T);if($('ordenPz'))$('ordenPz').innerHTML='<div style="margin-top:8px">'+ordenHTML(g,T)+'</div>';
- if(T===null){$('avEst').innerHTML='<div class="note">Sin techo medido. Pega el avance de la guardia anterior o registra una tanda en Control.</div>';$('avPasos').innerHTML='<div class="note">Mide el techo antes de empezar.</div>';return;}
+ if(T===null){$('avEst').innerHTML='<div class="warnbox">Todavía no hay avance en este piezómetro. Pega arriba el WhatsApp de la guardia anterior, o escribe el techo actual:</div><div class="fm"><div><label>Techo actual (m)</label><input id="avT0" type="number" inputmode="decimal" step="0.01"></div><div style="align-self:end"><button class="btn pri" id="avT0b">Guardar techo</button></div></div>';$('avPasos').innerHTML='<div class="note">Mide el techo antes de empezar.</div>';return;}
  const zt=zonAt(T-0.01,g),tp=tremPunta(),nl=na.length?na[na.length-1]:null;
  $('avEst').innerHTML='<div class="estado"><span class="big">'+f2(T)+' m</span> techo actual · avance '+f1((g.fondo-T)/g.fondo*100)+' %</div><table>'+
   (zt?'<tr><td>Tramo actual</td><td class="num">'+MATS[zt.m][0]+' ('+f2(zt.a)+'–'+f2(zt.b)+' m)</td></tr>':'')+
