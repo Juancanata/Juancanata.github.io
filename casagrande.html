@@ -200,6 +200,18 @@ svg{width:100%;height:auto;display:block}
 <div class="btns"><button class="btn sm" id="naAdd">+ Turno</button><button class="btn" id="naDemo">Cargar niveles de A4149</button></div>
 <svg id="naCh" viewBox="0 0 700 260" role="img" aria-label="Nivel de agua por turno" style="margin-top:10px;max-width:760px"></svg>
 <div class="note" id="naNote"></div></div>
+<div class="card"><h2>Control de la grava: conductividad del agua de lavado <button class="q" data-proc="pr-conductividad">? Cómo medir</button></h2>
+<div class="hint">Mide la conductividad eléctrica (CE) y el pH del agua que estuvo en contacto con la grava, lavado por lavado, y compárala con el agua sola (blanco).</div>
+<div class="fm" style="margin-top:6px">
+<div><label>Fecha</label><input id="gvF" type="text" placeholder="dd/mm"></div><div><label>Grava</label><select id="gvT"><option>2–4 mm</option><option>3–5 mm</option></select></div>
+<div><label>Lote / saco</label><input id="gvL" type="text"></div><div><label>Equipo</label><select id="gvE"><option>Tester Hanna HI98129 (pH/CE/TDS)</option><option>Multiparámetro</option><option>Otro conductímetro</option></select></div>
+<div class="full"><label>Proporción grava : agua</label><input id="gvP" type="text" value="1 L de grava : 1 L de agua"></div>
+<div><label>Agua sola: CE (µS/cm)</label><input id="gvAc" type="number" inputmode="decimal"></div><div><label>Agua sola: pH</label><input id="gvAp" type="number" inputmode="decimal" step="0.01"></div>
+<div><label>Agua sola: T (°C)</label><input id="gvAt" type="number" inputmode="decimal" step="0.1"></div><div><label>Origen del agua</label><input id="gvAo" type="text" placeholder="cisterna, pera, piezómetro…"></div>
+</div>
+<div class="scroll" style="margin-top:8px"><table class="tbl-c"><thead><tr><th>Lavado</th><th>CE (µS/cm)</th><th>pH</th><th>T (°C)</th><th>Cambio</th><th></th></tr></thead><tbody id="gvb"></tbody></table></div>
+<div class="btns"><button class="btn sm" id="gvAdd">+ Lavado</button><button class="btn" id="gvClr">Borrar prueba</button></div>
+<div id="gvRes"></div></div>
 <div class="card"><h2>Resumen de turno (WhatsApp)</h2>
 <div class="fm"><div class="full"><label>Comentarios extra (uno por línea)</label><textarea id="tExtra" rows="3" style="width:100%;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)" placeholder="Restricción de pase por O6, trabajos en carretera."></textarea></div></div>
 <pre id="wsp" style="white-space:pre-wrap;font:13px/1.45 Arial,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px"></pre>
@@ -264,8 +276,18 @@ svg{width:100%;height:auto;display:block}
 
 <h3 id="pr-nivel">Cuándo medir el nivel de agua</h3>
 <ul><li><b>Al inicio y al final de cada turno</b>, antes de echar y después de la última tanda: nivel de agua, fondo interior del PVC, techo del material y altura del PVC sobre el terreno.</li><li><b>Antes y después de cada cambio de material</b>: al terminar un filtro y al terminar un sello (después de la hidratación).</li><li><b>Antes de bajar otro PVC</b> (Piez II) y después de bajarlo, en los dos tubos.</li><li><b>Después de cualquier parada larga</b> (tormenta, evacuación) y antes de reanudar.</li><li>Si echas agua (pozo seco, lavar el tremie), anota los litros y la hora: sube el nivel por un rato y no es el nivel real.</li><li>Mientras el sello no esté puesto, el nivel dentro del PVC mezcla todo el pozo. Recién con el sello hidratado el nivel corresponde a la zona del ranurado.</li><li><b>Después de terminar</b>: lecturas frecuentes al inicio (cada 30–60 min el primer día), luego diarias hasta que dos o tres lecturas seguidas cambien menos de 2 cm. Después del desarrollo, igual.</li><li>Siempre desde el mismo punto: terreno (mbnt) o tope del PVC. Si es desde el tope, resta el stick up (0.70 m en A4149) y anota cuál usaste.</li></ul>
-<h3 id="pr-conductividad">¿Hay que medir la conductividad de la grava?</h3>
-<ul><li><b>La permeabilidad de la grava no se mide en campo.</b> Una grava limpia de 2–4 o 3–5 mm tiene una K del orden de 1 a 10 cm/s, miles de veces más que la roca (en A4149, 10⁻⁷ a 10⁻⁴ cm/s). El filtro no controla la respuesta del piezómetro.</li><li>Lo que sí se controla de la grava: <b>que sea la granulometría pedida</b> (certificado o tamizado), lavada, sin finos ni arcilla, y el lote.</li><li>Lo que verifica que el piezómetro funciona es la <b>prueba de respuesta</b> al final: echar o sacar un volumen conocido de agua en el PVC (slug) y medir cómo vuelve el nivel. Si vuelve muy lento comparado con la K de la zona, puede haber finos en el filtro o el sello metido en el ranurado.</li><li>Si te refieres a la <b>conductividad eléctrica</b> del agua: se mide con el multiparámetro durante el desarrollo o el muestreo (junto con pH y turbidez) para ver que el agua se estabiliza. No es una propiedad de la grava.</li></ul>
+<h3 id="pr-conductividad">Conductividad de la grava: prueba de lavado</h3>
+<p>En Antamina se controla la <b>conductividad eléctrica (CE) del agua que estuvo en contacto con la grava</b>: muestra si la grava suelta sales o finos al agua del piezómetro. No es la permeabilidad de la grava (esa no se mide en campo: una grava limpia es miles de veces más permeable que la roca).</p>
+<p><b>Equipos:</b> tester de bolsillo Hanna de pH/CE/TDS (por ejemplo HI98129, rango 0–3999 µS/cm) o un multiparámetro (por ejemplo Hanna HI98194). Para valores de 250–650 µS/cm usa el de rango bajo: el HI98130 es de rango alto (0–20 mS/cm, resolución 0.01 mS/cm).</p>
+<p><b>1. Calibrar (al inicio del día o de la campaña)</b></p>
+<ol><li>Enjuaga el sensor con agua destilada.</li><li>Tester HI98129: calibración de CE en un punto con solución <b>1413 µS/cm</b> (HI7031/HI70031). pH en 2 puntos (4.01 y 7.01).</li><li>Multiparámetro: calibración rápida con su solución (Quick Cal) o CE con 1413 µS/cm; pH con buffers.</li><li>Revisa que la compensación de temperatura esté activa (β ≈ 1.9–2.0 %/°C) para que la CE quede referida a 25 °C. En Antamina el agua está a ~10 °C: sin compensación la lectura sale bastante más baja.</li><li>Anota la fecha de calibración y el lote de la solución.</li></ol>
+<p><b>2. Medir el agua sola (blanco)</b></p>
+<ol><li>Usa siempre la misma agua para todos los lavados y anota de dónde es (cisterna, pera, piezómetro).</li><li>Mide CE, pH y temperatura del agua sola en un recipiente limpio.</li></ol>
+<p><b>3. Prueba de lavado</b></p>
+<ol><li>Toma una muestra representativa del saco (cuarteo), por ejemplo 1 L de grava.</li><li>Ponla en un balde limpio con el mismo volumen de agua (1:1). Usa siempre la misma proporción.</li><li>Agita 1 minuto, deja reposar ~5 minutos.</li><li>Sumerge el sensor sin tocar la grava, muévelo suave y espera que la lectura se estabilice. Anota CE, pH y T: es la lectura <b>inicial</b>.</li><li>Bota el agua, agrega agua nueva y repite: cada repetición es un <b>lavado</b>. Anota cada uno.</li><li>Para cuando la CE del lavado esté cerca de la del agua sola (por ejemplo a menos de 10 %) o deje de bajar (menos de 5 % entre dos lavados). Es un criterio práctico: confírmalo con el supervisor.</li><li>Lava el sensor con agua destilada al terminar y guárdalo como indica el manual (el de pH no debe secarse).</li></ol>
+<p><b>Cómo leer los resultados</b></p>
+<ul><li>En los reportes de 2025: el agua de lavado tenía 262–340 µS/cm, la grava sin lavar 321–457 µS/cm y, después de 5–6 lavados, 250–353 µS/cm. O sea, la grava subía poco la CE y el lavado la acercaba al agua.</li><li>A4149 (24/11/2026) registró 631 µS/cm y pH 8.91 sin decir si fue antes o después de lavar ni la CE del agua. Es más alto que los demás: conviene repetir la prueba completa (blanco + lavados) con la grava que queda.</li><li>pH alto (sobre ~8.5) o CE que no baja: puede ser grava calcárea o con restos de cemento. <b>Otro método rápido:</b> unas gotas de HCl diluido sobre la grava; si hace efervescencia, tiene carbonatos. La especificación debería pedir grava silícea.</li><li>Si la grava trae finos (agua turbia), lavarla sí ayuda, aunque la CE cambie poco.</li></ul>
+<p>La pestaña 2 tiene un registro de la prueba que calcula la reducción, compara con el agua sola y la agrega al resumen de turno.</p>
 <h3 id="pr-problemas">Problemas frecuentes</h3>
 <div class="scroll"><table><tr><th>Hallazgo</th><th>Causa posible</th><th>Acción</th></tr>
 <tr><td>Techo sube menos de lo esperado</td><td>Cavidad, sobreperforación, fracturas</td><td>Medir de nuevo; si sigue, informar antes de continuar</td></tr>
@@ -501,6 +523,30 @@ function drawNA(){const S=$('naCh');S.innerHTML='';const pts=[];na.forEach((r,k)
  const seen=new Set();pts.forEach(p=>{const d=p.l.split(' ').slice(0,2).join(' ');if(seen.has(d))return;seen.add(d);tx(X(p.x),B+16,d,'middle',Q,S);});
  const p1=pts.filter(p=>p.pz===pzs[0]),dv=p1[p1.length-1].v-p1[0].v;
  $('naNote').textContent=pzs[0]+': de '+f2(p1[0].v)+' a '+f2(p1[p1.length-1].v)+' m ('+(dv>0?'bajó ':'subió ')+f2(Math.abs(dv))+' m). '+(Math.abs(p1[p1.length-1].v-(p1[p1.length-2]||p1[0]).v)<0.05?'Última lectura casi igual a la anterior.':'Aún no se estabiliza.');}
+
+/* ---------- prueba de lavado de grava ---------- */
+let gv=[];
+function renderGV(){$('gvb').innerHTML=gv.map((r,i)=>`<tr data-i="${i}"><td>${i===0?'Inicial (sin lavar)':'Lavado '+i}</td><td><input type="number" inputmode="decimal" data-f="c" value="${esc(r.c)}"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="p" value="${esc(r.p)}"></td><td><input type="number" inputmode="decimal" step="0.1" data-f="t" value="${esc(r.t)}"></td><td class="num cb"></td><td><button class="btn sm" data-del="${i}">×</button></td></tr>`).join('');calcGV();}
+$('gvb').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;gv[+tr.dataset.i][f]=e.target.value;save();calcGV();calcCtl();});
+$('gvb').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;gv.splice(+d,1);renderGV();save();calcCtl();});
+$('gvAdd').addEventListener('click',()=>{const l=gv[gv.length-1];gv.push({c:'',p:'',t:l?l.t:''});renderGV();save();});
+$('gvClr').addEventListener('click',()=>{if(!confirm('¿Borrar la prueba de lavado?'))return;gv=[];['gvL','gvAc','gvAp','gvAt','gvAo'].forEach(id=>$(id).value='');renderGV();save();calcCtl();});
+let gvLine='';
+function calcGV(){const C=gv.map(r=>num(r.c)),ac=val('gvAc');gvLine='';
+ document.querySelectorAll('#gvb tr').forEach((tr,i)=>{const c=C[i],p=i>0?C[i-1]:null;tr.querySelector('.cb').textContent=(c!==null&&p!==null&&p>0)?((c-p)/p*100>0?'+':'')+f0((c-p)/p*100)+' %':'';});
+ const v=C.map((c,i)=>({c,i})).filter(o=>o.c!==null);const R=$('gvRes');
+ if(!v.length){R.innerHTML='<div class="note">Referencia de otros sondajes de Antamina (reportes 2025): agua de lavado 262–340 µS/cm; grava sin lavar 321–457 µS/cm; después de 5–6 lavados 250–353 µS/cm. A4149 (24/11/2026): 631 µS/cm y pH 8.91, sin indicar si fue antes o después de lavar.</div>';return;}
+ const ini=v[0].c,fin=v[v.length-1].c,red=(ini-fin)/ini*100,last2=v.length>=2?Math.abs(v[v.length-1].c-v[v.length-2].c)/v[v.length-2].c*100:null;
+ const okAgua=ac!==null&&fin<=ac*1.10,okEst=last2!==null&&last2<=5;let h='<table><tr><td>CE inicial (sin lavar)</td><td class="num"><b>'+f0(ini)+' µS/cm</b></td></tr><tr><td>CE del último lavado</td><td class="num"><b>'+f0(fin)+' µS/cm</b> ('+(v.length-1)+' lavados)</td></tr><tr><td>Reducción</td><td class="num">'+f0(red)+' %</td></tr>'+(ac!==null?'<tr><td>Agua sola</td><td class="num">'+f0(ac)+' µS/cm · el último lavado está '+(fin>=ac?'+':'')+f0((fin-ac)/ac*100)+' %</td></tr>':'')+'</table>';
+ if(ac===null)h+='<div class="warnbox">Mide el agua sola (blanco): sin ella no se puede saber si la grava todavía suelta sales.</div>';
+ else if(okAgua)h+='<div class="okbox"><b>Grava limpia:</b> el agua del último lavado está a menos de 10 % del agua sola.</div>';
+ else if(okEst)h+='<div class="warnbox">La CE ya no baja (menos de 5 % entre los dos últimos lavados) pero sigue '+f0((fin-ac)/ac*100)+' % sobre el agua sola. Revisa si la grava es calcárea (prueba con ácido) o si el agua cambió; consulta al supervisor.</div>';
+ else h+='<div class="warnbox"><b>Sigue lavando</b> y mide de nuevo.</div>';
+ const ph=gv.map(r=>num(r.p)).filter(x=>x!==null);if(ph.length&&Math.max(...ph)>8.5)h+='<div class="warnbox">pH sobre 8.5: puede indicar grava con carbonatos o cemento. Prueba unas gotas de HCl diluido sobre la grava: si hace efervescencia, es calcárea.</div>';
+ h+='<div class="note">Criterio práctico (no es norma): grava limpia cuando el agua del último lavado queda a menos de 10 % del agua sola, o cuando la CE deja de bajar. Confírmalo con el supervisor.</div>';
+ R.innerHTML=h;
+ gvLine='Control de grava '+$('gvT').value+(($('gvL').value)?' (lote '+$('gvL').value+')':'')+': CE inicial '+f0(ini)+' µS/cm, final '+f0(fin)+' µS/cm tras '+(v.length-1)+' lavados'+(ac!==null?', agua '+f0(ac)+' µS/cm':'')+(ph.length?', pH '+ph[ph.length-1].toFixed(2):'')+'.';}
+['gvF','gvT','gvL','gvE','gvP','gvAc','gvAp','gvAt','gvAo'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{save();calcGV();calcCtl();})));
 /* ---------- resumen de turno (WhatsApp) ---------- */
 let wspTxt='';
 function hoy(){const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear();}
@@ -518,6 +564,7 @@ function wsp(g,last){const ff=$('tFecha').value||hoy(),tt=$('tTurno').value,cod=
  tds.forEach(({r,i})=>{const Lt=litros(r),an=techoAntes(i),d=num(r.d);const mat=r.m.toLowerCase().replace('bentonita pellets','bentonita pellets ⅜"').replace('filtro de grava','grava filtro').replace('relleno de grava','grava de relleno');
   L.push('* Se echa '+(isNaN(Lt)?'—':f0(Lt))+' litros de '+mat+(d!==null&&an.v!==null?' y se avanza de '+f2(an.v)+'m a '+f2(d)+'m.':' (techo no medido).')+(r.o?' '+r.o+'.':''));});
  if(!tds.length)L.push('* Sin avance de instalación.');
+ if(gvLine&&enTurno(($('gvF').value||'')+' '+tt,ff,tt))L.push('* '+gvLine);
  const fo=nas.length?num(nas[nas.length-1].fo):null,zt=last!==null?g.zon.find(z=>last>z.a&&last<=z.b):null;
  if(last!==null)L.push('* Al final de turno las prof. son: '+(fo!==null?'Pz: '+f2(fo)+'m, ':'')+(zt?MATS[zt.m][0].toLowerCase().replace('bentonita pellets','bentonita ⅜"'):'techo')+' '+f2(last)+'m.');
  if(last!==null)L.push('* Avance inst. Pz. '+f2((g.fondo-last)/g.fondo*100)+'%');
@@ -643,12 +690,12 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-proc]');if
 $('dSel').addEventListener('change',()=>{const v=$('dSel').value;if(v!=='x')$('dHole').value=v;});
 
 /* ---------- guardar ---------- */
-const IDS=['codigo','fondo','inc','stick','dSel','dHole','met','tTipo','tB','tOD','tID','jarra','perd','sacoG','sacoB','pellet','zProf','zLit','tFecha','tTurno','tMaq','tRet','tExtra','naRef'];
-function save(){try{const d={perf,piez,zon,rows,na,zTrem:$('zTrem').checked,tab:(document.querySelector('.pane.on')||{id:'p-cal'}).id.slice(2)};IDS.forEach(id=>d[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(d));try{localStorage.setItem(KEY+'_img',disImg);}catch(e){}}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;IDS.forEach(id=>{if(id in d)$(id).value=d[id];});['perf','piez','zon','rows'].forEach(k=>{if(Array.isArray(d[k]))({perf:()=>perf=d.perf,piez:()=>piez=d.piez,zon:()=>zon=d.zon,rows:()=>rows=d.rows})[k]();});if(Array.isArray(d.na))na=d.na;
+const IDS=['codigo','fondo','inc','stick','dSel','dHole','met','tTipo','tB','tOD','tID','jarra','perd','sacoG','sacoB','pellet','zProf','zLit','tFecha','tTurno','tMaq','tRet','tExtra','naRef','gvF','gvT','gvL','gvE','gvP','gvAc','gvAp','gvAt','gvAo'];
+function save(){try{const d={perf,piez,zon,rows,na,gv,zTrem:$('zTrem').checked,tab:(document.querySelector('.pane.on')||{id:'p-cal'}).id.slice(2)};IDS.forEach(id=>d[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(d));try{localStorage.setItem(KEY+'_img',disImg);}catch(e){}}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;IDS.forEach(id=>{if(id in d)$(id).value=d[id];});['perf','piez','zon','rows'].forEach(k=>{if(Array.isArray(d[k]))({perf:()=>perf=d.perf,piez:()=>piez=d.piez,zon:()=>zon=d.zon,rows:()=>rows=d.rows})[k]();});if(Array.isArray(d.na))na=d.na;if(Array.isArray(d.gv))gv=d.gv;
  if('zTrem' in d)$('zTrem').checked=!!d.zTrem;$('zRange').value=Math.min(40,num($('zLit').value)||1);disImg=localStorage.getItem(KEY+'_img')||'';if(d.tab)setTab(d.tab,true);}catch(e){}}
 document.querySelectorAll('#p-cal .s-form .fm input,#p-cal .s-form .fm select').forEach(i=>{if(['met','tTipo'].includes(i.id))return;['input','change'].forEach(ev=>i.addEventListener(ev,()=>{save();calc();}));});
-load();if(!$('tFecha').value){$('tFecha').value=hoy();const hh=new Date().getHours();$('tTurno').value=(hh>=7&&hh<19)?'D':'N';}renderNA();renderPerf();renderPiez();renderZon();$('tremBox').style.display=$('met').value==='tremie'?'':'none';showDis();calc();renderCtl();
+load();if(!$('tFecha').value){$('tFecha').value=hoy();const hh=new Date().getHours();$('tTurno').value=(hh>=7&&hh<19)?'D':'N';}renderNA();renderGV();renderPerf();renderPiez();renderZon();$('tremBox').style.display=$('met').value==='tremie'?'':'none';showDis();calc();renderCtl();
 </script>
 <script src="pwa.js"></script>
 </body>
