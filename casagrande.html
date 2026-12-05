@@ -249,15 +249,17 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 </section>
 
 <section class="pane" id="p-zoom"><div class="zgrid">
-<div><div class="card"><h2>Datos <button class="q" data-proc="pr-casing">? Casing</button></h2><div class="fm">
-<div><label>Profundidad del techo (m)</label><input id="zProf" type="number" inputmode="decimal" step="0.1" value="121.1"><div class="hint">La geometría sale de la pestaña Datos</div><button class="btn sm" id="zTA" style="margin-top:4px">Usar techo actual</button></div>
-<div><label>Material</label><select id="zMat"><option value="auto">Según el diseño</option><option value="grava">Grava</option><option value="pellets">Pellets de bentonita</option><option value="chips">Chips de bentonita</option></select></div>
-<div><label>Jarras que echas</label><input id="zJar" type="number" inputmode="decimal" step="1" value="1"></div>
-<div><label>Litros que echas</label><input id="zLit" type="number" inputmode="decimal" step="0.5" value="1"></div>
+<div><div class="card"><h2>¿Cuánto sube y cuánto espero?</h2><div class="fm">
+<div class="full"><label>1. Techo ahora (m)</label><div style="display:flex;gap:8px"><input id="zProf" type="number" inputmode="decimal" step="0.01" value="121.1"><button class="btn sm" id="zTA" style="flex:0 0 auto">Usar último medido</button></div></div>
+<div><label>2. Jarras que vas a echar</label><input id="zJar" type="number" inputmode="decimal" step="1" value="1"></div>
+<div><label>3. Material</label><select id="zMat"><option value="auto">Según el diseño</option><option value="grava">Grava</option><option value="pellets">Pellets de bentonita</option><option value="chips">Chips de bentonita</option></select></div>
+</div>
+<details class="grp" style="margin-top:10px"><summary>Más opciones</summary><div class="fm">
+<div><label>Litros que echas</label><input id="zLit" type="number" inputmode="decimal" step="0.5" value="1"><div class="hint">Jarras × volumen de la jarra (pestaña Datos)</div></div>
 <div class="full"><input id="zRange" type="range" min="0.5" max="40" step="0.5" value="1" style="width:100%"></div>
 <div class="full"><label style="font-size:13px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="zTrem" checked style="width:auto"> El tremie está en el anular</label></div>
 <div class="full"><div class="btns" style="margin-top:0"><button class="btn sm" data-l="j">1 jarra</button><button class="btn sm" data-l="5">5 L</button><button class="btn sm" data-l="10">10 L</button><button class="btn sm" data-l="g">1 saco grava</button><button class="btn sm" data-l="b">1 saco bentonita</button></div></div>
-</div></div>
+</div></details></div>
 <div class="card" id="zRes"></div></div>
 <div><div class="card"><h2>Corte y zoom de 1 m</h2><svg id="zs" viewBox="0 0 700 340" role="img" aria-label="Corte del anular y subida de la grava"></svg>
 <div class="note">Izquierda: corte del pozo a esa profundidad (lo naranja es el espacio que llena el material). Derecha: 1 m de pozo, cuánto sube el techo.</div></div>
@@ -672,12 +674,27 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
  const wt=$('zTrem').checked&&g.trem,tb=wt?Math.max(g.trem.b,z+0.01):-1;
  const sp=Dat(z,g,false),spF=Dat(z,g,true),lmE=Lm(z,g,false,tb),lmF=Lm(z,g,true),cas=sp.D!==spF.D,hE=L/lmE*100,hF=L/lmF*100,J=val('jarra')||1;
  const zt=zonAt(z-0.01,g);
- $('zRes').innerHTML=`<h2>Resultado a ${f2(z)} m</h2><div class="estado"><span class="big">+${f0(hE)} cm</span> sube el techo con ${f1(L)} L</div><table>
- <tr><td>Espacio</td><td class="num">${sp.txt}</td></tr>`+(zt?`<tr><td>Tramo del diseño</td><td class="num">${MATS[zt.m][0]}</td></tr>`:'')+`<tr><td>Litros por metro al echar</td><td class="num">${f1(lmE)} L/m</td></tr>
- <tr><td>1 jarra (${J} L) sube</td><td class="num">${f0(J/lmE*100)} cm</td></tr>`+(cas?`<tr><td>Al retirar la tubería queda en</td><td class="num"><b>+${f0(hF)} cm</b> (baja ${f0(hE-hF)} cm)</td></tr>`:'')+`<tr><td>El techo debería quedar en</td><td class="num"><b>~${f2(z-hE/100)} m</b></td></tr>`+(()=>{const mz=$('zMat').value,m=mz!=='auto'?mz:(zt?({filtro:'grava',relleno:'grava',bent:'pellets',chips:'chips',grout:'grout'})[zt.m]:null);
-  const E={grava:['2–3 min','La grava cae rápido.'],pellets:[L<=3*J?'~5 min':'5–10 min','Después del lavado del tremie. No esperes mucho más: luego empiezan a hincharse.'],chips:['5–10 min','Caen más lento y pueden hacer puente: mide seguido.'],grout:['—','El grout no se mide con cinta: controla el volumen bombeado y que la punta del tremie siga dentro del grout.']}[m];
-  return E?`<tr><td>Espera para medir${m!==mz&&mz==='auto'?' ('+({grava:'grava',pellets:'pellets',chips:'chips',grout:'grout'})[m]+' según el diseño)':''}</td><td class="num"><b>${E[0]}</b></td></tr></table><div class="note">${E[1]} Mide con cinta lastrada, espera 1 min y vuelve a medir: si sale igual, esa es la lectura. Si sube mucho más o mucho menos de lo esperado (±20 %), para y revisa. <button class="q" data-proc="pr-espera">? Tiempos de espera</button></div>`:'</table>';})()+
- (wt?`<div class="note">Con ${g.trem.t} en el anular. Sin tremie subiría ${f0(L/Lm(z,g,false,-1)*100)} cm.</div>`:'');
+ {const mz=$('zMat').value,m=mz!=='auto'?mz:(zt?({filtro:'grava',relleno:'grava',bent:'pellets',chips:'chips',grout:'grout'})[zt.m]:'grava');
+  const NM={grava:'grava',pellets:'pellets de bentonita',chips:'chips de bentonita',grout:'grout'}[m],nj=L/J,njt=Number.isInteger(Math.round(nj*10)/10)?String(Math.round(nj)):f1(nj);
+  const ESP={grava:'2–3 min',pellets:nj<=3?'~5 min':'5–10 min',chips:'5–10 min',grout:null}[m];
+  const h=hE/100,zf=z-h,lo=z-h*1.2,hi=z-h*0.8,cm=x=>x>=1?f2(x)+' m':f0(x*100)+' cm';
+  const pasos=m==='grout'?['El grout no se mide con cinta: controla el volumen bombeado y que la punta del tremie siga dentro del grout.']:
+   [(m==='grava'?'Echa la última jarra.':'Echa la última jarra y lava el tremie enseguida (2–3 jarras de agua, golpeando el tubo).'),
+    'Espera <b>'+ESP+'</b>'+(m==='grava'?' (la grava cae rápido).':' (que terminen de caer; no esperes mucho más porque empiezan a hincharse).'),
+    'Mide el techo con <b>cinta lastrada</b>'+(m==='grava'?'.':', no con la sonda.'),
+    'Espera 1 min y mide otra vez. Si sale igual, esa es la lectura.',
+    'Debe quedar entre <b>'+f2(lo)+' y '+f2(hi)+' m</b>. Si sale más de '+f2(hi)+' m, subió poco: cavidad o pérdida. Si sale menos de '+f2(lo)+' m, subió mucho: puente o tubo movido. En los dos casos para y revisa.'];
+  $('zRes').innerHTML='<h2>Si echas '+njt+' jarra'+(njt==='1'?'':'s')+' ('+f1(L)+' L) de '+NM+'</h2>'+
+  '<div class="estado"><span class="big">sube ~'+cm(h)+'</span></div><table>'+
+  '<tr><td>Techo ahora</td><td class="num">'+f2(z)+' m</td></tr>'+
+  '<tr><td><b>Techo después</b></td><td class="num"><b>~'+f2(zf)+' m</b></td></tr>'+
+  (m!=='grout'?'<tr><td><b>Espera para medir</b></td><td class="num"><b>'+ESP+'</b></td></tr>':'')+
+  (cas?'<tr><td>Al levantar la tubería</td><td class="num">queda en ~'+f2(z-hF/100)+' m</td></tr>':'')+
+  '</table><div class="sub">Cómo medir</div><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.5">'+pasos.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+
+  '<details class="grp" style="margin-top:10px"><summary>Detalle del cálculo</summary><table>'+
+  '<tr><td>Espacio a esa profundidad</td><td class="num">'+sp.txt+'</td></tr>'+(zt?'<tr><td>Tramo del diseño</td><td class="num">'+MATS[zt.m][0]+'</td></tr>':'')+
+  '<tr><td>Litros por metro</td><td class="num">'+f1(lmE)+' L/m</td></tr><tr><td>1 jarra ('+J+' L) sube</td><td class="num">'+f0(J/lmE*100)+' cm</td></tr></table>'+
+  (wt?'<div class="note">Con '+g.trem.t+' en el anular (ocupa espacio, por eso sube un poco más). Sin tremie subiría '+cm(L/Lm(z,g,false,-1))+'.</div>':'')+'</details>';}
  const cx=150,cy=170,R=120,s=R/(Math.max(sp.D,spF.D)/2);
  tx(cx,24,'Corte a '+f2(z)+' m','middle',P,S,true);
  el('circle',{cx,cy,r:spF.D/2*s,fill:cas?'var(--line)':'#F5C98A','fill-opacity':cas?0.5:1,stroke:P,'stroke-width':1,'stroke-dasharray':cas?'4 3':''},S);
@@ -947,7 +964,7 @@ function setTab(t,quiet){document.querySelectorAll('.pane').forEach(p=>p.classLi
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab);});
 document.addEventListener('click',e=>{const q=e.target.closest('[data-proc]');if(q){e.preventDefault();setTab('proc');const t=$(q.dataset.proc);if(t)setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),50);}
  if(e.target.closest('[data-back]')){e.preventDefault();setTab('cal');window.scrollTo(0,0);}
- if(e.target.closest('[data-zoomgo]')){e.preventDefault();setTab('zoom');window.scrollTo(0,0);}
+ if(e.target.closest('[data-zoomgo]')){e.preventDefault();const T=techoAct();if(T!==null){$('zProf').value=f2(T);save();calcZoom();}setTab('zoom');window.scrollTo(0,0);}
  const a=e.target.closest('.toc a');if(a){e.preventDefault();const t=$(a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});}});
 $('dSel').addEventListener('change',()=>{const v=$('dSel').value;if(v!=='x')$('dHole').value=v;});
 
