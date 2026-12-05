@@ -1,5 +1,5 @@
 /* Service worker: guarda todas las apps en el teléfono para usarlas sin internet */
-const VERSION = '20261205m';
+const VERSION = '20261205n';
 const FILES = ["./", "fotos.html", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "casagrande.html", "lib/pdf.min.mjs", "lib/pdf.worker.min.mjs", "lugeon.html", "manifest.webmanifest", "pwa.js", "reporte.html", "sarta.html", "soplado.html", "index.html"];
 const CACHE = 'apps-campo-' + VERSION;
 

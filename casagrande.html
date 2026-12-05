@@ -682,6 +682,8 @@ $('wspCopy').addEventListener('click',()=>{const ok=()=>$('wspMsg').textContent=
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(wspTxt).then(ok).catch(fb);else fb();});
 ['tFecha','tTurno','tMaq','tRet','tExtra','naRef'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{save();drawNA();calcCtl();})));
 /* ---------- zoom ---------- */
+/* cuánto sube el techo con L litros: integra metro a metro; el tremie solo ocupa espacio por encima de su punta */
+function subeCon(z,L,g,tb){let v=0,x=0;const st=0.005;while(x<z){const l=Lm(z-x-st/2,g,false,tb);if(l<=0){x+=st;continue;}if(v+l*st>=L)return x+(L-v)/l;v+=l*st;x+=st;}return x;}
 function calcMed(){const R=$('zMedR');if(!R)return;const q=zLast;if(!q){R.innerHTML='';return;}const m1=val('zMed1'),m2=val('zMed2'),J=val('jarra')||1;
  if(m1===null){R.innerHTML='<div class="note">Cuando midas, escribe aquí el techo. La app compara con lo esperado (~'+f2(q.z-q.h)+' m).</div>';return;}
  const sub=q.z-m1,pe=q.h,df=pe>0?(sub-pe)/pe*100:0,lr=sub>0?q.L/sub:null,cm=x=>Math.abs(x)>=1?f2(x)+' m':f0(x*100)+' cm';const H=[];
@@ -698,8 +700,8 @@ function calcMed(){const R=$('zMedR');if(!R)return;const q=zLast;if(!q){R.innerH
  R.innerHTML=H.join('');}
 function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTML='';const z=val('zProf'),L=val('zLit');
  if(z===null||L===null||L<=0){$('zRes').innerHTML='<div class="estado no">Ingresa profundidad y litros</div>';return;}
- const wt=$('zTrem').checked&&g.trem,tb=wt?Math.max(g.trem.b,z+0.01):-1;
- const sp=Dat(z,g,false),spF=Dat(z,g,true),lmE=Lm(z,g,false,tb),lmF=Lm(z,g,true),cas=sp.D!==spF.D,hE=L/lmE*100,hF=L/lmF*100,J=val('jarra')||1;
+ const tpz=tremPunta(),wt=$('zTrem').checked&&g.trem,tb=wt?(tpz!==null?tpz:g.trem.b):-1;
+ const sp=Dat(z,g,false),spF=Dat(z,g,true),hE=subeCon(z,L,g,tb)*100,lmE=L/(hE/100),lmF=Lm(z,g,true),cas=sp.D!==spF.D,hF=L/lmF*100,J=val('jarra')||1;
  const zt=zonAt(z-0.01,g);
  {const mz=$('zMat').value,m=mz!=='auto'?mz:(zt?({filtro:'grava',relleno:'grava',bent:'pellets',chips:'chips',grout:'grout'})[zt.m]:'grava');
   const NM={grava:'grava',pellets:'pellets de bentonita',chips:'chips de bentonita',grout:'grout'}[m],nj=L/J,njt=Number.isInteger(Math.round(nj*10)/10)?String(Math.round(nj)):f1(nj);
@@ -739,7 +741,7 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
   '<details class="grp" style="margin-top:10px"><summary>Detalle del cálculo</summary><table>'+
   '<tr><td>Espacio a esa profundidad</td><td class="num">'+sp.txt+'</td></tr>'+(zt?'<tr><td>Tramo del diseño</td><td class="num">'+MATS[zt.m][0]+'</td></tr>':'')+
   '<tr><td>Litros por metro</td><td class="num">'+f1(lmE)+' L/m</td></tr><tr><td>1 jarra ('+J+' L) sube</td><td class="num">'+f0(J/lmE*100)+' cm</td></tr></table>'+
-  (wt?'<div class="note">Con '+g.trem.t+' en el anular (ocupa espacio, por eso sube un poco más). Sin tremie subiría '+cm(L/Lm(z,g,false,-1))+'.</div>':'')+'</details>';}
+  (wt?'<div class="note">El '+g.trem.t+' solo ocupa espacio <b>por encima de su punta</b> ('+f2(tb)+' m). '+(tb<=z-hE/100?'Esta tanda no llega a la punta: el tremie no influye.':'La parte de la tanda que pasa la punta sube un poco más porque ahí el tremie ocupa espacio. Sin tremie subiría '+cm(subeCon(z,L,g,-1))+'.')+'</div>':'')+'</details>';}
  const cx=150,cy=170,R=120,s=R/(Math.max(sp.D,spF.D)/2);
  tx(cx,24,'Corte a '+f2(z)+' m','middle',P,S,true);
  el('circle',{cx,cy,r:spF.D/2*s,fill:cas?'var(--line)':'#F5C98A','fill-opacity':cas?0.5:1,stroke:P,'stroke-width':1,'stroke-dasharray':cas?'4 3':''},S);
