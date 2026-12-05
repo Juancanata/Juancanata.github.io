@@ -251,7 +251,7 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 
 <section class="pane" id="p-zoom"><div class="zgrid">
 <div><div class="card"><h2>¿Cuánto sube y cuánto espero?</h2><div class="fm">
-<div class="full"><label>1. Techo ahora (m)</label><div style="display:flex;gap:8px"><input id="zProf" type="number" inputmode="decimal" step="0.01" value="121.1"><button class="btn sm" id="zTA" style="flex:0 0 auto">Usar último medido</button></div></div>
+<div class="full"><label>1. Techo ahora (m)</label><input id="zProf" type="number" inputmode="decimal" step="0.01" value="121.1"><div class="btns" style="margin-top:6px"><button class="btn sm" id="zTA" style="flex:1">Usar último medido</button><button class="btn sm" id="zVH" style="flex:1">Ver historial</button></div></div>
 <div><label>2. Jarras que vas a echar</label><input id="zJar" type="number" inputmode="decimal" step="1" value="1"></div>
 <div><label>3. Material</label><select id="zMat"><option value="auto">Según el diseño</option><option value="grava">Grava</option><option value="pellets">Pellets de bentonita</option><option value="chips">Chips de bentonita</option></select></div>
 </div>
@@ -266,7 +266,7 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <div><label>1.ª lectura del techo (m)</label><input id="zMed1" type="number" inputmode="decimal" step="0.01"><div class="hint">A los minutos de espera indicados arriba</div></div>
 <div><label>2.ª lectura (m) <span class="hint">opcional</span></label><input id="zMed2" type="number" inputmode="decimal" step="0.01"><div class="hint">Pellets: al terminar la hidratación (30–60 min)</div></div>
 </div><div id="zMedR"></div></div>
-<div class="card"><h2>Historial del techo</h2><div class="hint">Las últimas tandas medidas. <b>Volver aquí</b> borra las tandas que vinieron después y deja el techo como estaba en ese momento.</div><div id="zHist"></div></div></div>
+<div class="card" id="zHistC"><h2>Historial del techo</h2><div class="hint">Las últimas tandas medidas. <b>Volver aquí</b> borra las tandas que vinieron después y deja el techo como estaba en ese momento.</div><div id="zHist"></div></div></div>
 <div><div class="card"><h2>Corte y zoom de 1 m</h2><svg id="zs" viewBox="0 0 700 340" role="img" aria-label="Corte del anular y subida de la grava"></svg>
 <div class="note">Izquierda: corte del pozo a esa profundidad (lo naranja es el espacio que llena el material). Derecha: 1 m de pozo, cuánto sube el techo.</div></div>
 <div class="card"><h2>Cuánto sube 1 jarra según el espacio</h2><div id="zTab"></div></div></div>
@@ -784,6 +784,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tabgo]');i
 $('zRange').addEventListener('input',()=>{$('zLit').value=$('zRange').value;$('zJar').value=f1((val('zLit')||0)/(val('jarra')||1)).replace(/\.0$/,'');save();calcZoom();});
 ['zProf','zLit','zTrem','zMat'].forEach(id=>$(id).addEventListener(id==='zMat'?'change':'input',()=>{if(id==='zLit'){$('zRange').value=$('zLit').value;$('zJar').value=f1((val('zLit')||0)/(val('jarra')||1)).replace(/\.0$/,'');}save();calcZoom();}));
 $('zJar').addEventListener('input',()=>{const j=val('zJar');if(j===null)return;const L=j*(val('jarra')||1);$('zLit').value=L;$('zRange').value=Math.min(40,L);save();calcZoom();});
+$('zVH').addEventListener('click',()=>{const c=$('zHistC');c.scrollIntoView({behavior:'smooth',block:'start'});c.style.outline='2px solid var(--accent)';setTimeout(()=>c.style.outline='',1500);});
 $('zTA').addEventListener('click',()=>{const T=techoAct();if(T===null){alert('Todavía no hay techo medido en Control o Avance.');return;}$('zProf').value=f2(T);save();calcZoom();});
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{const m={j:val('jarra')||1,g:val('sacoG')||33,b:val('sacoB')||21.5}[b.dataset.l]||+b.dataset.l;$('zLit').value=m;$('zRange').value=Math.min(40,m);$('zJar').value=f1(m/(val('jarra')||1)).replace(/\.0$/,'');save();calcZoom();}));
 
