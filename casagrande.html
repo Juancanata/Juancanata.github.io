@@ -427,7 +427,7 @@ $('met').addEventListener('change',()=>{$('tremBox').style.display=$('met').valu
 /* ---------- geometría ---------- */
 function parseRan(s){return String(s||'').split(/[;\/]/).map(x=>x.split(/[-–a]+/).map(num)).filter(r=>r.length===2&&r[0]!==null&&r[1]!==null&&r[1]>r[0]).map(r=>[r[0],r[1]]);}
 function geom(){const g={fondo:val('fondo'),dHole:val('dHole'),inc:val('inc'),err:''};
- g.perf=perf.map(p=>({t:p.t,b:num(p.b),od:num(p.od),id:num(p.id),c:num(p.c),r:!!p.r})).filter(p=>p.b&&p.id);
+ g.perf=perf.map(p=>({t:p.t,b:num(p.b),b0:num(p.b0),od:num(p.od),id:num(p.id),c:num(p.c),r:!!p.r})).filter(p=>p.b&&p.id);
  g.perf.forEach(p=>{if(!p.c)p.c=p.od||p.id;});
  g.piez=piez.map((p,i)=>({i,n:p.n||'PVC',t:p.t,b:num(p.b),od:num(p.od),id:num(p.id),ran:parseRan(p.ran),ins:p.ins!==false})).filter(p=>p.b&&p.od);
  g.trem=$('met').value==='tremie'&&!tremFuera&&val('tB')&&val('tOD')?{t:$('tTipo').value,b:val('tB'),od:val('tOD'),id:val('tID')}:null;
@@ -578,8 +578,10 @@ $('cCopy').addEventListener('click',()=>{const ok=()=>$('cMsg').textContent='Res
 function tremInfo(){if(tremFuera)return null;for(let i=rows.length-1;i>=0;i--){const t=num(rows[i].t);if(t!==null)return{v:t,src:'turno '+((rows[i].h||'').trim()||'sin fecha')+(rows[i].rep?' (reporte cargado)':'')};}const v=$('met').value==='tremie'?val('tB'):null;return v===null?null:{v,src:'dato inicial (pestaña Datos)'};}
 let volverZoom=false,tremFuera=false;
 function tremPunta(){if(tremFuera)return null;for(let i=rows.length-1;i>=0;i--){const t=num(rows[i].t);if(t!==null)return t;}return $('met').value==='tremie'?val('tB'):null;}
+function tubIdx(tb){if(!tb)return-1;let k=-1;if(tb.tipo)k=perf.findIndex(p=>p.r&&p.t.toUpperCase().includes(tb.tipo));if(k<0){const c=perf.map((p,i)=>({i,p})).filter(o=>o.p.r&&num(o.p.b)>0);if(c.length)k=c.reduce((a,b)=>(num(a.p.id)||1e9)<(num(b.p.id)||1e9)?a:b).i;}return k;}
+function setZap(i,v,src){const p=perf[i];if(!p)return;if(p.b0==null||p.b0==='')p.b0=p.b;p.b=String(v);p.src=src;}
 function levantar(g,T){/* tuberías que se retiran: cuánto material hay dentro y cuánto levantar */
- const Lb=val('lBar')||3;return perf.map((p,i)=>({i,t:p.t,b:num(p.b),r:!!p.r})).filter(p=>p.r&&p.b>0&&T!==null).map(p=>{const ov=p.b-T;let est,txt;
+ const Lb=val('lBar')||3;return perf.map((p,i)=>({i,t:p.t,b:num(p.b),r:!!p.r,src:p.src||''})).filter(p=>p.r&&p.b>0&&T!==null).map(p=>{const ov=p.b-T;let est,txt;
   if(ov>=1.5){const up=ov-0.5,nb=Math.floor(up/Lb+1e-6);est='sube';txt='<b>Levanta '+esc(short(p.t))+' ~'+f1(up)+' m</b>: zapata a '+f2(p.b)+' m y techo a '+f2(T)+' m, hay '+f2(ov)+' m de material dentro. Déjala a ~'+f2(T+0.5)+' m (0.5–1 m de material dentro)'+(nb>=1?'; son ~'+nb+' barra(s) de '+Lb+' m':'')+'. Con más de ~1.5 m dentro la tubería se puede trabar o arrastrar el PVC.';}
   else if(ov>=0){est='ok';txt=esc(short(p.t))+': zapata a '+f2(p.b)+' m, '+f2(ov)+' m de material dentro. Bien. Levántala cuando el techo llegue a ~'+f2(p.b-1.5)+' m.';}
   else{est='arriba';txt=esc(short(p.t))+': zapata a '+f2(p.b)+' m, '+f2(-ov)+' m <b>sobre</b> el techo: ese tramo está en pozo abierto. No la levantes más; si el pozo es inestable puede caer material sobre el filtro.';}
@@ -656,7 +658,7 @@ function wsp(g,last){const ff=$('tFecha').value||hoy(),tt=$('tTurno').value,cod=
  const L=['TAJO',(tt==='D'?'Estimados buenas noches,':'Estimados buenos días,'),'Reporte '+fd+' (T.'+(tt==='D'?'Día':'Noche')+')','Máquina '+$('tMaq').value,'Sondaje '+cod+' ('+f0(g.fondo)+'m)','','Niveles de agua:'];
  if(nas.length)nas.forEach(r=>{L.push('NAi-'+(r.pz||'Pz1')+': '+(num(r.i)!==null?f2(num(r.i))+'m':'No se mide'));L.push('NAf-'+(r.pz||'Pz1')+': '+(num(r.e)!==null?f2(num(r.e))+'m':'No se mide'));});else L.push('NAi-Pz1: —','NAf-Pz1: —');
  L.push('Retorno agua: '+($('tRet').value||'-'),'','Avance de perforación:',line+': finalizado - '+f0(g.fondo)+'m');
- g.perf.forEach(c=>L.push(short(c.t).split('/').pop()+': finalizado - '+f2(c.b)+' m'));
+ g.perf.forEach(c=>L.push(short(c.t).split('/').pop()+': finalizado - '+f2(c.b0||c.b)+' m'));
  L.push('','Comentarios');
  ($('tExtra').value||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>L.push('* '+x.replace(/^\*\s*/,'')));
  const tds=rows.map((r,i)=>({r,i})).filter(o=>enTurno(o.r.h,ff,tt));
@@ -664,6 +666,9 @@ function wsp(g,last){const ff=$('tFecha').value||hoy(),tt=$('tTurno').value,cod=
   L.push('* Se echa '+(isNaN(Lt)?'—':f0(Lt))+' litros de '+mat+(d!==null&&an.v!==null?' y se avanza de '+f2(an.v)+'m a '+f2(d)+'m.':' (techo no medido).')+(r.o?' '+r.o+'.':''));});
  if(!tds.length)L.push('* Sin avance de instalación.');
  if(gvLine&&enTurno(($('gvF').value||'')+' '+tt,ff,tt))L.push('* '+gvLine);
+ perf.filter(p=>p.r&&num(p.b)>0).forEach(p=>L.push('* Tubería '+short(p.t)+': zapata a '+f2(num(p.b))+'m.'));
+ if($('met').value==='tremie')L.push(tremFuera?'* Tremie fuera del pozo.':(tremPunta()!==null?'* Punta del tremie a '+f2(tremPunta())+'m.':''));
+ if(L[L.length-1]==='')L.pop();
  const fo=nas.length?num(nas[nas.length-1].fo):null,zt=last!==null?g.zon.find(z=>last>z.a&&last<=z.b):null;
  if(last!==null)L.push('* Al final de turno las prof. son: '+(fo!==null?'Pz: '+f2(fo)+'m, ':'')+(zt?MATS[zt.m][0].toLowerCase().replace('bentonita pellets','bentonita ⅜"'):'techo')+' '+f2(last)+'m.');
  if(last!==null)L.push('* Avance inst. Pz. '+f2((g.fondo-last)/g.fondo*100)+'%');
@@ -697,13 +702,20 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
    else TR='<div class="okbox">Tremie bien: la punta ('+f2(tp)+' m) queda '+f2(okD)+' m sobre el techo final. Puedes echar hasta <b>'+maxJ+' jarras</b> antes de tener que subirlo.</div>';
    if(okA>3)TR+='<div class="note">La punta está '+f2(okA)+' m sobre el techo; lo recomendado es 1–2 m. Si el reporte está bien, conviene bajarlo para que los pellets no caigan tanto trecho por el anular.</div>';
    TR=[fila,TR];}
+  const TU=levantar(g,z).map(x=>{const ovD=x.b-zf,lim=x.b-1.5,maxJ=z>lim?Math.floor(integ(lim,z,g,false)/J+1e-6):0;
+   const fila='<tr><td><b>Tubería '+esc(short(x.t))+'</b><br><span class="hint">según '+esc(x.src||'pestaña Datos')+'</span></td><td class="num"><b>zapata a '+f2(x.b)+' m</b><br><button class="btn sm" data-gozap="'+x.i+'">¿Está mal? Corregir</button></td></tr>';
+   let box;if(x.ov>=1.5)box='<div class="warnbox"><b>Primero levanta la tubería ~'+f1(x.ov-0.5)+' m</b> (a ~'+f2(z+0.5)+' m): ya hay '+f2(x.ov)+' m de material dentro.</div>';
+   else if(ovD>=1.5)box='<div class="warnbox">Con '+njt+' jarra(s) el material entraría <b>'+f2(ovD)+' m</b> dentro de la tubería (máx. ~1.5 m). '+(maxJ>=1?'Echa hasta <b>'+maxJ+' jarra(s)</b>, levántala y sigue.':'Levántala antes de echar.')+'</div>';
+   else box='<div class="note">Tubería: '+(ovD>0?'el material quedará '+f2(ovD)+' m dentro de la zapata. Bien (máx. ~1.5 m).':'la zapata queda '+f2(-ovD)+' m sobre el techo final.')+'</div>';
+   return[fila,box];});
+  if(!TU.length)TU.push(['','<div class="note">No hay tubería de perforación registrada. Si la PQ (u otra) sigue en el pozo, agrégala en Datos → Tuberías de perforación, marca "Se retira" y pon en "Hasta" dónde está la zapata.</div>']);
   $('zRes').innerHTML='<h2>Si echas '+njt+' jarra'+(njt==='1'?'':'s')+' ('+f1(L)+' L) de '+NM+'</h2>'+
   '<div class="estado"><span class="big">sube ~'+cm(h)+'</span></div><table>'+
   '<tr><td>Techo ahora</td><td class="num">'+f2(z)+' m</td></tr>'+
   '<tr><td><b>Techo después</b></td><td class="num"><b>~'+f2(zf)+' m</b></td></tr>'+
   (m!=='grout'?'<tr><td><b>Espera para medir</b></td><td class="num"><b>'+ESP+'</b></td></tr>':'')+
-  (cas?'<tr><td>Al levantar la tubería</td><td class="num">queda en ~'+f2(z-hF/100)+' m</td></tr>':'')+(TR?TR[0]:'')+
-  '</table>'+(TR?TR[1]:(m!=='grout'&&$('met').value==='tremie'&&!tremFuera?'<div class="warnbox">No hay posición del tremie: anótala en Avance (Punta del tremie) para saber cuánto puedes echar sin enterrarlo.</div>':''))+'<div class="sub">Cómo medir</div><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.5">'+pasos.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+
+  (cas?'<tr><td>Al levantar la tubería</td><td class="num">queda en ~'+f2(z-hF/100)+' m</td></tr>':'')+(TR?TR[0]:'')+TU.map(x=>x[0]).join('')+
+  '</table>'+TU.map(x=>x[1]).join('')+(TR?TR[1]:(m!=='grout'&&$('met').value==='tremie'&&!tremFuera?'<div class="warnbox">No hay posición del tremie: anótala en Avance (Punta del tremie) para saber cuánto puedes echar sin enterrarlo.</div>':''))+'<div class="sub">Cómo medir</div><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.5">'+pasos.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+
   '<details class="grp" style="margin-top:10px"><summary>Detalle del cálculo</summary><table>'+
   '<tr><td>Espacio a esa profundidad</td><td class="num">'+sp.txt+'</td></tr>'+(zt?'<tr><td>Tramo del diseño</td><td class="num">'+MATS[zt.m][0]+'</td></tr>':'')+
   '<tr><td>Litros por metro</td><td class="num">'+f1(lmE)+' L/m</td></tr><tr><td>1 jarra ('+J+' L) sube</td><td class="num">'+f0(J/lmE*100)+' cm</td></tr></table>'+
@@ -850,7 +862,7 @@ $('avReps').addEventListener('click',e=>{const h=e.target.dataset.rdel;if(h===un
  if(!confirm('¿Borrar el reporte del turno '+h+'?\n\nSe quitarán '+tr.length+' fila(s) de control y '+nv.length+' nivel(es) de ese turno.'+(mano?'\n\nOjo: este reporte se cargó con una versión anterior, así que también se borrará lo que hayas escrito a mano para el turno '+h+'.':'')+'\n\nNo se puede deshacer.'))return;
  rows=rows.filter(r=>!deRep(h,r,false));na=na.filter(r=>!deRep(h,r,true));
  const ult=reps.reduce((a,b)=>(b.at||0)>(a.at||0)?b:a,reps[0]);
- if(ult===R&&R.prev){$('tFecha').value=R.prev.f;$('tTurno').value=R.prev.t;if(R.prev.tB!=null)$('tB').value=R.prev.tB;}
+ if(ult===R&&R.prev){$('tFecha').value=R.prev.f;$('tTurno').value=R.prev.t;if(R.prev.tB!=null)$('tB').value=R.prev.tB;const pp=R.prev.perf;if(pp&&perf[pp.i]){perf[pp.i].b=pp.b;perf[pp.i].src=pp.src;renderPerf();}}
  reps=reps.filter(r=>r!==R);
  renderCtl();renderNA();save();calcCtl();renderReps();renderZon();calc();
  $('avPrev').innerHTML='<div class="okbox">Reporte '+esc(h)+' borrado: '+tr.length+' fila(s) y '+nv.length+' nivel(es). Turno actual: '+esc($('tFecha').value)+' '+($('tTurno').value==='D'?'Día':'Noche')+'.</div>';});
@@ -903,7 +915,7 @@ function ordenHTML(g,T){if(!g.piez.length)return'<div class="note">Sin piezómet
 const pad2=x=>String(x).padStart(2,'0');
 function matDe(t,z,g){t=t.toLowerCase();if(/chip/.test(t))return'Bentonita chips';if(/bentonit|pellet/.test(t))return'Bentonita pellets';if(/grout|lechada|cemento/.test(t))return'Grout cemento–bentonita';
  if(/filtro/.test(t))return'Filtro de grava';if(/relleno/.test(t))return'Relleno de grava';if(/grava/.test(t)){const zt=z!==null&&g?zonAt(z-0.01,g):null;return zt&&zt.m==='relleno'?'Relleno de grava':'Filtro de grava';}if(/agua/.test(t))return'Agua';return null;}
-function leerAvance(t,g){const R={fecha:null,turno:null,tandas:[],na:{},fo:null,techo:null,trem:null};
+function leerAvance(t,g){const R={fecha:null,turno:null,tandas:[],na:{},fo:null,techo:null,trem:null,tub:null};
  const md=t.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})\s*\(?\s*T\.?\s*(D[ií]a|Noche)/i)||t.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](20\d{2})/);
  if(md){R.fecha=pad2(md[1])+'/'+pad2(md[2])+'/'+(md[3].length===2?'20'+md[3]:md[3]);if(md[4])R.turno=/^n/i.test(md[4])?'N':'D';}
  if(!R.turno){if(/T\.?\s*Noche|turno\s*noche/i.test(t))R.turno='N';else if(/T\.?\s*D[ií]a|turno\s*d[ií]a/i.test(t))R.turno='D';}
@@ -913,7 +925,8 @@ function leerAvance(t,g){const R={fecha:null,turno:null,tandas:[],na:{},fo:null,
    const d=av?num(av[2]):null,a=av?num(av[1]):null;const m=matDe(line,a!==null?a:d,g);
    if(l||j)R.tandas.push({l:l?String(num(l[1])):'',j:j?String(num(j[1])):'',a:a!==null?String(a):'',d:d!==null?String(d):'',m:m||'Filtro de grava',o:line.replace(/^\s*\*\s*/,'').trim().slice(0,90)});}});
  const fl=t.match(/prof(?:\.|undidades)?\s*(?:son|finales)?\s*:?([^\n]*)/i)||t.match(/final\s+de\s+turno[^\n]*/i);
- if(fl){const s2=fl[1]!==undefined?fl[1]:fl[0];const pf=s2.match(/Pz\s*\d*\s*:?\s*([\d.,]+)\s*m/i);if(pf)R.fo=num(pf[1]);
+ t.split(/\n/).forEach(line=>{if(R.tub||/finalizad|tremie/i.test(line))return;const m=line.match(/(?:tuber[ií]a|barras?|casing|zapata)\s*(PQ|HQ|NQ|PW|HW|NW|SW)?[^\n\d]{0,30}?(\d+(?:[.,]\d+)?)\s*m\b/i)||line.match(/\b(PQ|HQ|NQ|PW|HW|NW|SW)\b\s*(?:a|en)\s*(\d+(?:[.,]\d+)?)\s*m\b/i);if(m)R.tub={tipo:(m[1]||'').toUpperCase(),v:num(m[2])};});
+ if(fl){const s2=(fl[1]!==undefined?fl[1]:fl[0]).replace(/(tuber[ií]a|barras?|casing|zapata|tremie)[^,;\n]*/gi,'');const pf=s2.match(/Pz\s*\d*\s*:?\s*([\d.,]+)\s*m/i);if(pf)R.fo=num(pf[1]);
   const ps=[...s2.replace(/Pz\s*\d*\s*:?\s*[\d.,]+\s*m/ig,'').matchAll(/([\d]+[.,]\d+)\s*m/g)].map(m=>num(m[1]));if(ps.length)R.techo=ps[ps.length-1];}
  {const tr=t.match(/tremie[^\n\d]{0,40}?([\d]+(?:[.,]\d+)?)\s*m\b/i);R.trem=tr?num(tr[1]):null;}
  if(R.techo===null){const tm=t.match(/techo[^\d\n]{0,25}([\d]+[.,]\d+)\s*m/i);if(tm)R.techo=num(tm[1]);}
@@ -926,7 +939,7 @@ $('avRead').addEventListener('click',()=>{const t=$('avTxt').value.trim();save()
  $('avPrev').innerHTML='<table><tr><td>Turno</td><td class="num">'+(R.fecha?esc(R.fecha):'sin fecha')+(R.turno?' · '+(R.turno==='D'?'Día':'Noche'):'')+'</td></tr>'+
   nas.map(([pz,o])=>'<tr><td>Nivel '+esc(pz)+'</td><td class="num">'+(o.i?f2(+o.i)+' m':'—')+' → '+(o.e?f2(+o.e)+' m':'—')+'</td></tr>').join('')+
   R.tandas.map(x=>'<tr><td>'+esc(x.m)+'</td><td class="num">'+(x.l?x.l+' L':x.j+' jarras')+(x.d?' · '+(x.a||'?')+' → '+x.d+' m':' · techo no medido')+'</td></tr>').join('')+
-  (R.trem!==null?'<tr><td>Tremie</td><td class="num">'+f2(R.trem)+' m</td></tr>':'')+(R.fo!==null?'<tr><td>Fondo Pz</td><td class="num">'+f2(R.fo)+' m</td></tr>':'')+
+  (R.trem!==null?'<tr><td>Tremie</td><td class="num">'+f2(R.trem)+' m</td></tr>':'')+(R.tub?'<tr><td>Tubería'+(R.tub.tipo?' '+R.tub.tipo:'')+'</td><td class="num">zapata a '+f2(R.tub.v)+' m'+(tubIdx(R.tub)<0?' <span class="tag no">no hay tubería en Datos</span>':'')+'</td></tr>':'')+(R.fo!==null?'<tr><td>Fondo Pz</td><td class="num">'+f2(R.fo)+' m</td></tr>':'')+
   '<tr><td><b>Techo al final</b></td><td class="num"><b>'+(R.techo!==null?f2(R.techo)+' m':'no se encontró')+'</b></td></tr></table>'+
   (!R.fecha||!R.turno?'<div class="warnbox">Falta '+(!R.fecha?'la fecha':'')+(!R.fecha&&!R.turno?' y ':'')+(!R.turno?'el turno':'')+' en el texto: se usará el turno anterior al de la pestaña Control.</div>':'')+
   '<div class="btns"><button class="btn pri" id="avApply">Agregar al control y actualizar</button></div><div class="note">Se agregan las tandas y niveles que aún no están, y el turno actual pasa al siguiente.</div>';});
@@ -938,17 +951,19 @@ $('avPrev').addEventListener('click',e=>{if(e.target.id!=='avApply'||!avData)ret
  if(R.techo!==null){const last=techoAct();if(last===null||Math.abs(last-R.techo)>0.005){rows.push({h,m:(()=>{const z=lastG?zonAt(R.techo-0.01,lastG):null;return z?MATS[z.m][0]:'Filtro de grava';})(),j:'',l:'',a:'',d:String(R.techo),t:'',o:'Techo reportado',rep:h});nT++;}}
  Object.entries(R.na).forEach(([pz,o])=>{if(na.some(r=>r.f===f.slice(0,5)&&r.t===t&&(r.pz||'Pz1')===pz))return;na.push({f:f.slice(0,5),t,pz,i:o.i||'',e:o.e||'',fo:R.fo!==null?String(R.fo):'',o:'',rep:h});nN++;});
  const m=f.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m){if(t==='D'){$('tFecha').value=f;$('tTurno').value='N';}else{const d=new Date(+m[3],+m[2]-1,+m[1]+1);$('tFecha').value=pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear();$('tTurno').value='D';}}
- if(R.trem!==null){$('tB').value=R.trem;const r=rows[rows.length-1];if(r&&!num(r.t))r.t=String(R.trem);}
+ if(R.trem!==null){$('tB').value=R.trem;tremFuera=false;const r=rows[rows.length-1];if(r&&!num(r.t))r.t=String(R.trem);}
+ {const k=tubIdx(R.tub);if(k>=0){prev.perf={i:k,b:perf[k].b,src:perf[k].src||''};setZap(k,R.tub.v,'turno '+h+' (reporte)');renderPerf();}}
  {const k=reps.findIndex(r=>r.h===h);const it={h,n:nT+nN,techo:R.techo,src:avSrc||'WhatsApp',at:Date.now(),prev:k>=0&&reps[k].prev?reps[k].prev:prev};if(k>=0)reps[k]=it;else reps.push(it);avSrc='';}
  renderCtl();renderNA();save();calcCtl();renderReps();renderZon();calc();$('avPrev').innerHTML='<div class="okbox">Listo: '+nT+' fila(s) de control y '+nN+' nivel(es) agregados. Turno actual: '+esc($('tFecha').value)+' '+($('tTurno').value==='D'?'Día':'Noche')+'.</div>';avData=null;});
 $('avClr').addEventListener('click',()=>{$('avTxt').value='';$('avPrev').innerHTML='';avData=null;save();});
 $('avTxt').addEventListener('input',()=>save());
 $('avEst').addEventListener('click',e=>{if(e.target.id!=='avT0b')return;const v=num($('avT0').value);if(v===null)return;const g=lastG,z=g?zonAt(v-0.01,g):null;const h=$('tFecha').value.slice(0,5)+' '+$('tTurno').value;rows.push({h,m:z?MATS[z.m][0]:'Filtro de grava',j:'',l:'',a:'',d:String(v),t:'',o:'Techo ingresado a mano'});renderCtl();save();renderZon();calc();});
-$('avEst').addEventListener('change',e=>{const zi=e.target.dataset.zap;if(zi!==undefined){const v=num(e.target.value);if(v===null||!perf[+zi])return;perf[+zi].b=String(v);renderPerf();save();calc();return;}});
+$('avEst').addEventListener('change',e=>{const zi=e.target.dataset.zap;if(zi!==undefined){const v=num(e.target.value);if(v===null||!perf[+zi])return;setZap(+zi,v,'corregido a mano ('+$('tFecha').value.slice(0,5)+' '+$('tTurno').value+')');renderPerf();save();calc();if(volverZoom){volverZoom=false;setTab('zoom');window.scrollTo(0,0);}return;}});
 $('avEst').addEventListener('change',e=>{if(e.target.id!=='avTr')return;const v=num(e.target.value);if(v===null)return;$('tB').value=v;const r=rows[rows.length-1];if(r)r.t=String(v);renderCtl();save();calc();if(volverZoom){volverZoom=false;setTab('zoom');window.scrollTo(0,0);}});
 $('avEst').addEventListener('click',e=>{const id=e.target.id;
  if(id==='avTrOut'){if(!confirm('¿Marcar el tremie como fuera del pozo? Los cálculos se harán echando directo por el anular.'))return;tremFuera=true;$('zTrem').checked=false;save();calc();}
  if(id==='avTrMeter'){const v=num($('avTrIn').value);if(v===null){alert('Escribe a qué profundidad queda la punta del tremie.');return;}tremFuera=false;$('tB').value=v;$('zTrem').checked=true;const r=rows[rows.length-1];if(r)r.t=String(v);renderCtl();save();calc();if(volverZoom){volverZoom=false;setTab('zoom');window.scrollTo(0,0);}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gozap]');if(!b)return;e.preventDefault();volverZoom=true;calcCtl();setTab('av');setTimeout(()=>{const i=document.querySelector('[data-zap="'+b.dataset.gozap+'"]');if(!i){volverZoom=false;alert('Primero carga el avance o escribe el techo actual en Avance.');return;}i.scrollIntoView({behavior:'smooth',block:'center'});i.style.outline='3px solid #C62828';i.focus();i.select();},80);});
 document.addEventListener('click',e=>{if(!e.target.closest('[data-gotr]'))return;e.preventDefault();volverZoom=true;calcCtl();setTab('av');setTimeout(()=>{const i=$('avTr')||$('avTrIn');if(!i){volverZoom=false;alert('Primero carga el avance o escribe el techo actual en Avance.');return;}i.scrollIntoView({behavior:'smooth',block:'center'});i.style.outline='3px solid #C62828';i.focus();i.select();},80);});
 
 /* ---------- estado y pasos ---------- */
@@ -959,7 +974,7 @@ function renderAvance(g,T){const J=val('jarra')||1,SG=val('sacoG')||33,SB=val('s
  $('avEst').innerHTML='<div class="estado"><span class="big">'+f2(T)+' m</span> techo actual · avance '+f1((g.fondo-T)/g.fondo*100)+' %</div><table>'+
   (zt?'<tr><td>Tramo actual</td><td class="num">'+MATS[zt.m][0]+' ('+f2(zt.a)+'–'+f2(zt.b)+' m)</td></tr>':'')+
   ($('met').value==='tremie'?(tremFuera?'<tr><td>Tremie</td><td class="num"><b>Fuera del pozo</b> (se echa directo)<br>Volver a meter con la punta a <input id="avTrIn" type="number" inputmode="decimal" step="0.1" style="width:80px" value="'+f2(Math.max(0,T-1.5))+'"> m <button class="btn sm" id="avTrMeter">Meter tremie</button></td></tr>':'<tr><td>Punta del tremie</td><td class="num"><input id="avTr" type="number" inputmode="decimal" step="0.1" style="width:80px" value="'+(tp!==null?f2(tp):'')+'"> m'+(tremInfo()?' <span class="hint">('+esc(tremInfo().src)+')</span>':'')+(volverZoom?' <span class="hint">· escribe la profundidad correcta y toca fuera: vuelves a Zoom</span>':'')+(tp!==null?(T-tp>=0?' · '+f2(T-tp)+' m sobre el techo':' · <b>'+f2(tp-T)+' m bajo el techo</b>: ¿ya se subió? corrígelo aquí'):'')+' <button class="btn sm" id="avTrOut">Sacar tremie</button></td></tr>'):'')+
-  levantar(g,T).map(x=>'<tr><td>Zapata de '+esc(short(x.t))+'</td><td class="num"><input data-zap="'+x.i+'" type="number" inputmode="decimal" step="0.1" style="width:80px" value="'+f2(x.b)+'"> m · '+(x.ov>=0?f2(x.ov)+' m de material dentro':f2(-x.ov)+' m sobre el techo')+(x.est==='sube'?' · <b>levantar ~'+f1(x.ov-0.5)+' m</b>':'')+'</td></tr>').join('')+
+  levantar(g,T).map(x=>'<tr><td>Zapata de '+esc(short(x.t))+(x.src?'<br><span class="hint">según '+esc(x.src)+'</span>':'')+'</td><td class="num"><input data-zap="'+x.i+'" type="number" inputmode="decimal" step="0.1" style="width:80px" value="'+f2(x.b)+'"> m · '+(x.ov>=0?f2(x.ov)+' m de material dentro':f2(-x.ov)+' m sobre el techo')+(x.est==='sube'?' · <b>levantar ~'+f1(x.ov-0.5)+' m</b>':'')+'</td></tr>').join('')+
   (nl?'<tr><td>Último nivel ('+esc(nl.f)+' '+esc(nl.t)+')</td><td class="num">'+(num(nl.e)!==null?f2(num(nl.e)):num(nl.i)!==null?f2(num(nl.i)):'—')+' m</td></tr>':'')+
   '<tr><td>Falta llenar</td><td class="num">'+f0(integ(0,T,g,true))+' L hasta la superficie</td></tr></table>';
  const S=[],sac=m=>['filtro','relleno'].includes(m)?SG:['bent','chips'].includes(m)?SB:null;
