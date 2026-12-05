@@ -267,7 +267,7 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <div><label>2.ª lectura (m) <span class="hint">opcional</span></label><input id="zMed2" type="number" inputmode="decimal" step="0.01"><div class="hint">Pellets: al terminar la hidratación (30–60 min)</div></div>
 </div><div id="zMedR"></div></div>
 <div class="card" id="zHistC"><h2>Historial del techo</h2><div class="hint">Las últimas tandas medidas. <b>Volver aquí</b> borra las tandas que vinieron después y deja el techo como estaba en ese momento.</div><div id="zHist"></div></div></div>
-<div><div class="card"><h2>Corte y zoom de 1 m</h2><svg id="zs" viewBox="0 0 700 340" role="img" aria-label="Corte del anular y subida de la grava"></svg>
+<div><div class="card"><h2>Corte y zoom de 1 m</h2><svg id="zs" viewBox="0 0 700 390" role="img" aria-label="Corte del anular y subida de la grava"></svg>
 <div class="note">Izquierda: corte del pozo a esa profundidad (lo naranja es el espacio que llena el material). Derecha: 1 m de pozo, cuánto sube el techo.</div></div>
 <div class="card"><h2>Cuánto sube 1 jarra según el espacio</h2><div id="zTab"></div></div></div>
 </div></section>
@@ -756,8 +756,8 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
  if(cas){const cv=g.perf.filter(c=>z<c.b).reduce((a,b)=>a.id<b.id?a:b);el('circle',{cx,cy,r:Math.min(spF.D,cv.od)/2*s,fill:'#888780'},S);el('circle',{cx,cy,r:sp.D/2*s,fill:'#F5C98A',stroke:P,'stroke-width':1},S);}
  const pz=g.piez.filter(p=>p.ins&&z<p.b),tw=pz.reduce((a,p)=>a+p.od,0);let x0=cx-tw/2*s;
  pz.forEach(p=>{const r=p.od/2*s;el('circle',{cx:x0+r,cy,r,fill:'var(--card)',stroke:P,'stroke-width':1.2},S);tx(x0+r,cy,p.n.replace('Piez ',''),'middle',Q,S);x0+=2*r;});
- if(wt){const rt=g.trem.od/2*s,ry=cy+sp.D/2*s-rt-2;el('circle',{cx,cy:ry,r:rt,fill:'var(--card)',stroke:TR,'stroke-width':1.5},S);tx(cx,ry,'T','middle',TR,S);}
- tx(cx,cy+R+22,sp.txt,'middle',P,S);if(cas)tx(cx,cy+R+38,'Gris punteado: hueco al retirar la tubería','middle',Q,S);
+ if(wt&&z<tb){const rt=g.trem.od/2*s,ry=cy+sp.D/2*s-rt-2;el('circle',{cx,cy:ry,r:rt,fill:'var(--card)',stroke:TR,'stroke-width':1.5},S);tx(cx,ry,'T','middle',TR,S);}
+ tx(cx,cy+R+22,sp.txt,'middle',P,S);if(wt&&z>=tb){const y0=cy+R+(cas?58:44);tx(cx,y0,'Sin tremie aquí','middle',TR,S);tx(cx,y0+20,'(punta más arriba, a '+f2(tb)+' m)','middle',TR,S);}if(cas)tx(cx,cy+R+38,'Gris punteado: hueco al retirar la tubería','middle',Q,S);
  const y0=50,y1=290,px=(y1-y0)/100,cols=cas?[['Tubería puesta',hE,sp.D],['Tubería retirada',hF,spF.D]]:[['Pozo abierto',hE,sp.D]];
  tx(500,24,'Zoom: 1 m de pozo','middle',P,S,true);
  el('line',{x1:330,x2:330,y1:y0,y2:y1,stroke:Q,'stroke-width':0.8},S);for(let c=0;c<=100;c+=10){el('line',{x1:325,x2:330,y1:y1-c*px,y2:y1-c*px,stroke:Q,'stroke-width':0.8},S);if(c%20===0)tx(320,y1-c*px,c+' cm','end',Q,S);}
