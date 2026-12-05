@@ -333,6 +333,13 @@ function subAt(z,g,final,tremB){let s=0;g.oth.forEach(p=>{let b=p.b;if(p.k==='tr
 function Lm(z,g,final,tremB){return Math.max(0,AR(Dat(z,g,final).D)-subAt(z,g,final,tremB));}
 function cuts(a,b,g){return [...new Set([a,b,...g.perf.map(p=>p.b),...g.oth.map(p=>p.b)].filter(z=>z>=a&&z<=b))].sort((x,y)=>x-y);}
 function integ(a,b,g,final){if(b<=a)return 0;const zs=cuts(a,b,g);let V=0;for(let i=0;i<zs.length-1;i++)V+=Lm((zs[i]+zs[i+1])/2,g,final)*(zs[i+1]-zs[i]);return V;}
+function packFit(D,ods){/* acomoda los tubos dentro del círculo: el mayor contra la pared, los demás alrededor */
+ const R=D/2,c=ods.slice().sort((a,b)=>b-a).map(d=>d/2),P=[];if(!c.length)return{ok:true,gap:D};if(c[0]>R)return{ok:false,gap:R-c[0]};
+ P.push([-(R-c[0]),0,c[0]]);let gmin=1e9;
+ for(let i=1;i<c.length;i++){const r=c[i],d=R-r;if(d<0)return{ok:false,gap:-r};let best=null;
+  for(let a=0;a<360;a+=1){const x=d*Math.cos(a*Math.PI/180),y=d*Math.sin(a*Math.PI/180);let g=1e9;P.forEach(p=>{g=Math.min(g,Math.hypot(x-p[0],y-p[1])-p[2]-r);});if(g>=0&&(best===null||g>best.g))best={x,y,g};}
+  if(!best)return{ok:false,gap:-1};P.push([best.x,best.y,r]);gmin=Math.min(gmin,best.g);}
+ return{ok:true,gap:gmin};}
 function freeAt(z,g){const D=Dat(z,g,false).D;let s=0;g.oth.forEach(p=>{if(z<p.b)s+=p.od;});return D-s;}
 const zonAt=(z,g)=>g.zon.find(q=>z>=q.a&&z<q.b)||null;
 
@@ -359,7 +366,9 @@ function calc(){const g=geom();lastG=g;const H=$('resHead');
  /* revisiones */
  const C=[];const ok=s=>C.push('<div class="okbox">'+s+'</div>'),wr=s=>C.push('<div class="warnbox">'+s+'</div>');
  let mn=1e9,zm=0;for(let i=0;i<zs.length-1;i++){const z=(zs[i]+zs[i+1])/2,v=freeAt(z,g);if(v<mn){mn=v;zm=z;}}
- if(mn<0)wr('<b>No entran:</b> a '+f1(zm)+' m la suma de diámetros (PVC'+(g.trem?' + tremie':'')+') supera el espacio en '+f0(-mn)+' mm. Revisa diámetros, barras o casing.');
+ if(mn<0){const ods=g.oth.filter(p=>zm<p.b).map(p=>p.od),pk=packFit(Dat(zm,g,false).D,ods);
+  if(!pk.ok)wr('<b>No entran:</b> a '+f1(zm)+' m los tubos (PVC'+(g.trem?' + tremie':'')+') no caben en el espacio, ni acomodados. Revisa diámetros, barras o casing.');
+  else wr('A '+f1(zm)+' m los tubos no entran en línea (faltan '+f0(-mn)+' mm), pero sí acomodados alrededor: queda ~'+f0(pk.gap)+' mm entre tubos. Espacios muy chicos para grava y pellets: baja los tubos con cuidado para que no se enreden.');}
  else (mn>=40?ok:wr)('Espacio libre en la línea de los tubos al echar: <b>'+f0(mn)+' mm</b> (a '+f1(zm)+' m).'+(mn<40?' Con grava y pellets se forman puentes con facilidad.':''));
  g.piez.forEach(p=>{if(!p.ran.length){wr(p.n+': falta el ranurado.');return;}const top=Math.min(...p.ran.map(r=>r[0])),bot=Math.max(...p.ran.map(r=>r[1]));
   const zf=zonAt(top+0.01,g);if(!zf||zf.m!=='filtro'){wr(p.n+': el ranurado ('+f2(top)+'–'+f2(bot)+' m) no está dentro de un tramo de filtro.');return;}
@@ -485,7 +494,7 @@ async function leerDiseno(file){const lib=await pdfLib();const pdf=await lib.get
  const dep=yy=>aa+bb*yy,yOf=d=>(d-aa)/bb,tr=Math.max(...tick.map(t=>t.x+t.w)),dMaxT=Math.max(...tick.map(t=>+t.s));
  const decs=it.filter(t=>/^\d{1,3}[.,]\d{1,2}$/.test(t.s)&&t.x>tr+20*S&&t.x<tr+110*S&&t.y>yOf(-2)&&t.y<yOf(dMaxT+2));const dc={};decs.forEach(t=>{const k=Math.round(t.x/(8*S));(dc[k]=dc[k]||[]).push(t);});
  const bl=Object.values(dc).sort((a,b)=>b.length-a.length)[0]||[];const bx=bl.length?Math.min(...bl.map(t=>t.x)):tr+60*S;
- const labels=bl.map(t=>num(t.s)).filter(v=>v!==null).sort((a,b)=>a-b);
+ const labIt=it.filter(t=>/^\d{1,3}([.,]\d{1,2})?$/.test(t.s)&&Math.abs(t.x-bx)<14*S&&t.y>yOf(-2)&&t.y<yOf(dMaxT+2));const labels=labIt.map(t=>num(t.s)).filter(v=>v!==null).sort((a,b)=>a-b);const intL=labIt.filter(t=>!/[.,]/.test(t.s)).map(t=>num(t.s));
  const xa=Math.round(tr+0.2*(bx-tr)),xb=Math.round(bx-1.5*S),W=xb-xa;
  const rowCls=yy=>{const d=cx.getImageData(xa,Math.round(yy),W,1).data,cnt={};let tot=0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r>245&&g>245&&b>245)continue;if((r+g+b)/3<110)continue;const k=(r>>3)+','+(g>>3)+','+(b>>3);cnt[k]=(cnt[k]||0)+1;tot++;}
   if(tot<W*0.15)return null;const best=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0].split(',').map(v=>v*8+4);return classify(best);};
@@ -495,6 +504,7 @@ async function leerDiseno(file){const lib=await pdfLib();const pdf=await lib.get
   if(cur&&cur.c===c)cur.y1=yy;else{cur={c,y0:yy,y1:yy};runs.push(cur);}}
  const minLen=0.5;let R=runs.map(r=>({c:r.c,a:dep(r.y0),b:dep(r.y1)}));
  for(let k=0;k<4;k++){const out=[];R.forEach(r=>{const l=out[out.length-1];if(l&&(r.b-r.a<minLen||l.c===r.c)){l.b=r.b;}else out.push({...r});});R=out;}
+ const snapP=v=>{let b=null;intL.forEach(l=>{if(Math.abs(l-v)<1.5&&(b===null||Math.abs(l-v)<Math.abs(b-v)))b=l;});return b!==null?b:snap(v);};
  const snap=v=>{let best=null;labels.forEach(l=>{if(Math.abs(l-v)<1.2&&(best===null||Math.abs(l-v)<Math.abs(best-v)))best=l;});return best!==null?best:Math.round(v*10)/10;};
  const fondo=Math.round(dep(lastY)*10)/10;const Z=R.map((r,i)=>({a:i===0?0:snap(r.a),b:i===R.length-1?fondo:snap(R[i+1].a),m:r.c}));
  for(let i=1;i<Z.length;i++)Z[i].a=Z[i-1].b;
@@ -507,28 +517,29 @@ async function leerDiseno(file){const lib=await pdfLib();const pdf=await lib.get
    if(line){gr++;if(gr>2*S)break;}else gr=0;
    if(wht||line){run=0;bot=j;if(line&&!pd)lines.push(dep(yStart+j));pd=line;}else{run++;pd=false;if(run>2*S)break;}}
   const grp=[];lines.forEach(d=>{const g=grp[grp.length-1];if(g&&d-g.b<1.7){g.b=d;g.n++;}else grp.push({a:d,b:d,n:1});});
-  const dense=grp.filter(g=>g.n>=4);const ran=dense.length?[snap(Math.min(...dense.map(g=>g.a))),snap(Math.max(...dense.map(g=>g.b)))]:null;
-  const pb=snap(dep(yStart+bot));if(ran&&pb-ran[1]<2.6)ran[1]=pb;return{b:pb,ran};}).filter(p=>p.b>1);
- const mD=all.match(/Piez\s*I\s*:\s*([\d.,]+)\s*"/i)||all.match(/[ØO]\s*([\d.,]+)\s*"/);const dia=mD?num(mD[1]):null;
- const pv=dia===1?PVC[0]:dia===1.25?PVC[1]:dia===1.5?PVC[2]:dia===2?PVC[3]:dia===3?PVC[4]:dia===4?PVC[5]:null;
+  const dense=grp.filter(g=>g.n>=4);const ran=dense.length?[snapP(Math.min(...dense.map(g=>g.a))),snapP(Math.max(...dense.map(g=>g.b)))]:null;
+  const pb=snapP(dep(yStart+bot));if(ran&&pb-ran[1]<2.6)ran[1]=pb;return{b:pb,ran};}).filter(p=>p.b>1);
+ const mD=all.match(/Piez\s*I\s*:\s*([\d.,]+)\s*"/i)||all.match(/[ØO]\s*([\d.,]+)\s*"/);const dia=mD?num(mD[1]):null;const m2=all.match(/Piez\s*II\s*:\s*([\d.,]+)\s*"/i);const dia2=m2?num(m2[1]):dia;
+ const pvOf=d=>d===1?PVC[0]:d===1.25?PVC[1]:d===1.5?PVC[2]:d===2?PVC[3]:d===3?PVC[4]:d===4?PVC[5]:null;
+ const pv=pvOf(dia),pv2=pvOf(dia2);
  const cas=[...all.matchAll(/\(?\s*(PWT|HWT|NWT|SWT|PW|HW|NW|SW)\s*:\s*([\d.,]+)\s*m/gi)].map(m=>({t:m[1].toUpperCase(),b:num(m[2])}));
- const code=(all.match(/\b([A-Z]{1,4}\d{2}-\d{2,4}[A-Z]?)\b/)||[])[1]||'';
- const dip=(all.match(/Dip\s*:?\s*(-?\d{1,2})/i)||all.match(/(-\d{2})\s*°/)||[])[1];const stick=(all.match(/Stick\s*up\s*([\d.,]+)\s*m/i)||[])[1];
+ const bh=it.find(t=>/BOREHOLE|SONDAJE/i.test(t.s));const cands=it.filter(t=>/^[A-Z]{1,4}\d{2}-?\d{2,4}[A-Z]?$/.test(t.s));const code=(bh&&cands.length?cands.reduce((a,b)=>Math.hypot(a.x-bh.x,a.y-bh.y)<Math.hypot(b.x-bh.x,b.y-bh.y)?a:b).s:'')||(cands.find(t=>t.y<hd.y)||cands[0]||{}).s||(all.match(/\b([A-Z]{1,4}\d{2}-\d{2,4}[A-Z]?)\b/)||[])[1]||'';
+ const dip=(all.match(/Dip\s*:?\s*-?\s*(\d{1,2})\s*°?/i)||all.match(/-\s*(\d{2})\s*°/)||[])[1];const stick=(all.match(/Stick\s*up\s*([\d.,]+)\s*m/i)||[])[1];
  const used=new Set(Z.flatMap(z=>[z.a,z.b]));piezR.forEach(p=>{used.add(p.b);if(p.ran)p.ran.forEach(v=>used.add(v));});const otras=labels.filter(l=>!used.has(l));
  /* imagen de la columna */
  const x0=Math.max(0,Math.round(tr-30*S)),x1=Math.min(cv.width,Math.round(bx+45*S)),y0=Math.max(0,Math.round(yOf(0)-50*S)),y1=Math.min(cv.height,Math.round(yOf(dMaxT)+12*S));
  const c2=document.createElement('canvas'),sc=Math.min(1,1400/(y1-y0));c2.width=Math.round((x1-x0)*sc);c2.height=Math.round((y1-y0)*sc);c2.getContext('2d').drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,c2.width,c2.height);
- return{code,dip:dip?Math.abs(num(dip)):null,stick:stick?num(stick):null,cas,dia,pv,piez:piezR,zon:Z,fondo,otras,img:c2.toDataURL('image/jpeg',0.75)};}
+ return{code,dip:dip?Math.abs(num(dip)):null,stick:stick?num(stick):null,cas,dia,dia2,pv,pv2,piez:piezR,zon:Z,fondo,otras,img:c2.toDataURL('image/jpeg',0.75)};}
 $('disFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const M=$('disMsg');M.textContent='Leyendo '+f.name+'…';
  try{const d=await leerDiseno(f);
   if(!d.zon.length)throw new Error('No se reconocieron tramos de relleno.');
   if(!confirm('Se encontraron '+d.zon.length+' tramos y '+d.piez.length+' tubo(s) PVC. Se reemplazarán el diseño y la tubería de instalación. ¿Continuar?')){M.textContent='Cancelado.';return;}
   if(d.code)$('codigo').value=d.code;if(d.dip)$('inc').value=d.dip;if(d.stick!==null)$('stick').value=d.stick;$('fondo').value=d.fondo;
   zon=d.zon.map(z=>({a:String(z.a),b:String(z.b),m:z.m}));
-  const pv=d.pv||PVC[3];piez=d.piez.map((p,i)=>({n:'Piez '+['I','II','III','IV'][i],t:pv[0],b:String(p.b),od:String(pv[1]),id:String(pv[2]),ran:p.ran?p.ran[0]+'-'+p.ran[1]:''}));
+  piez=d.piez.map((p,i)=>{const pv=(i===0?d.pv:(d.pv2||d.pv))||PVC[3];return{n:'Piez '+['I','II','III','IV'][i],t:pv[0],b:String(p.b),od:String(pv[1]),id:String(pv[2]),ran:p.ran?p.ran[0]+'-'+p.ran[1]:''};});
   if(d.cas.length){const cs=d.cas.map(c=>{const it=PERF.find(x=>x[0].includes(c.t.replace(/T$/,'')+' /'))||PERF[2];return{t:it[0],b:String(c.b),od:String(it[1]),id:String(it[2]),c:String(it[3]),r:true};});perf=perf.filter(p=>!p.t.startsWith('Casing')).concat(cs);}
   disImg=d.img;showDis();renderPerf();renderPiez();renderZon();save();calc();
-  M.innerHTML='<b>Diseño leído:</b> '+esc(d.code||'sin código')+(d.dip?' · inclinación '+d.dip+'°':'')+(d.cas.length?' · '+d.cas.map(c=>c.t+' '+c.b+' m').join(', '):'')+' · '+d.piez.length+' PVC'+(d.dia?' de '+d.dia+'"':'')+' · '+d.zon.length+' tramos. '+(d.otras.length?'Otras marcas sin usar: '+d.otras.join(', ')+' m. ':'')+'<b>Revisa</b> el diámetro del pozo, las barras y el tremie: no vienen en el diseño.';
+  M.innerHTML='<b>Diseño leído:</b> '+esc(d.code||'sin código')+(d.dip?' · inclinación '+d.dip+'°':'')+(d.cas.length?' · '+d.cas.map(c=>c.t+' '+c.b+' m').join(', '):'')+' · '+d.piez.length+' PVC'+(d.dia?' ('+[d.dia,d.dia2].slice(0,d.piez.length).map(x=>x+'"').join(' y ')+')':'')+' · '+d.zon.length+' tramos. '+(d.otras.length?'Otras marcas sin usar: '+d.otras.join(', ')+' m. ':'')+'<b>Revisa</b> el diámetro del pozo, las barras y el tremie: no vienen en el diseño.';
  }catch(err){M.innerHTML='<span class="err">No se pudo leer el diseño: '+esc(err.message)+'</span> Puedes llenar los tramos a mano.';}});
 function showDis(){$('disCard').style.display=disImg?'':'none';if(disImg)$('disImg').src=disImg;}
 $('disHide').addEventListener('click',()=>{if(!confirm('¿Quitar la imagen del diseño? Los tramos se mantienen.'))return;disImg='';showDis();save();});
