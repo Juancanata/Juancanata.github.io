@@ -82,7 +82,7 @@ svg{width:100%;height:auto;display:block}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
 #disImg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .sub{font-size:12px;font-weight:bold;color:var(--muted);margin:10px 0 6px}
-@media (max-width:700px){#zs .ts{font-size:20px}}
+@media (max-width:700px){#zs .ts,#naCh .ts{font-size:20px}}
 </style>
 </head>
 <body>
@@ -180,13 +180,30 @@ svg{width:100%;height:auto;display:block}
 </div></section>
 
 <section class="pane" id="p-ctl">
+<div class="card"><h2>Turno</h2><div class="fm">
+<div><label>Fecha</label><input id="tFecha" type="text" placeholder="dd/mm/aaaa"></div>
+<div><label>Turno</label><select id="tTurno"><option value="D">Día</option><option value="N">Noche</option></select></div>
+<div><label>Máquina</label><input id="tMaq" type="text" value="DE710-11"></div>
+<div><label>Retorno de agua</label><input id="tRet" type="text" value="-"></div>
+</div><div id="alertas"></div></div>
 <div class="card"><h2>Control de tandas <span><button class="q" data-proc="pr-control">? Cómo llevarlo</button> <button class="q" data-proc="pr-tremie">? Tremie</button></span></h2>
 <div class="hint">Una fila por tanda. Litros = jarras × volumen de la jarra (o escribe los litros). El techo antes se copia de la última medición. Lo esperado sale de las tuberías de la pestaña 1 a esa profundidad. El material se propone según el tramo del diseño.</div>
-<div class="scroll"><table class="tbl-c"><thead><tr><th>Fecha / hora</th><th>Material</th><th>Jarras</th><th>Litros</th><th>Techo antes (m)</th><th>Techo después (m)</th><th>Tremie a (m)</th><th>L/m real</th><th>L/m esperado</th><th>Estado</th><th>Obs.</th><th></th></tr></thead><tbody id="ctlb"></tbody></table></div>
+<div class="scroll"><table class="tbl-c"><thead><tr><th>Fecha y turno</th><th>Material</th><th>Jarras</th><th>Litros</th><th>Techo antes (m)</th><th>Techo después (m)</th><th>Tremie a (m)</th><th>L/m real</th><th>L/m esperado</th><th>Estado</th><th>Obs.</th><th></th></tr></thead><tbody id="ctlb"></tbody></table></div>
 <div class="btns"><button class="btn sm" id="cAdd">+ Tanda</button><button class="btn" id="cDemo">Cargar ejemplo A4149</button><button class="btn" id="cClr">Borrar tandas</button><button class="btn" id="cCsv">Exportar CSV</button><button class="btn" id="cCopy">Copiar resumen</button></div>
 <div class="note" id="cMsg"></div>
 </div>
 <div class="card"><h2>Resumen</h2><div id="cSum"></div></div>
+<div class="card"><h2>Nivel de agua por turno <button class="q" data-proc="pr-nivel">? Cuándo medir</button></h2>
+<div class="hint">Mide siempre desde el mismo punto y anota cuál. Fondo = fondo interior del PVC medido con la sonda.</div>
+<div class="fm" style="margin:6px 0"><div class="full"><label>Punto de referencia</label><select id="naRef"><option>Terreno (mbnt)</option><option>Tope del PVC</option></select><div class="hint" id="naRefH"></div></div></div>
+<div class="scroll"><table class="tbl-c"><thead><tr><th>Fecha</th><th>Turno</th><th>Pz</th><th>NA inicial (m)</th><th>NA final (m)</th><th>Fondo Pz (m)</th><th>Obs.</th><th></th></tr></thead><tbody id="nab"></tbody></table></div>
+<div class="btns"><button class="btn sm" id="naAdd">+ Turno</button><button class="btn" id="naDemo">Cargar niveles de A4149</button></div>
+<svg id="naCh" viewBox="0 0 700 260" role="img" aria-label="Nivel de agua por turno" style="margin-top:10px;max-width:760px"></svg>
+<div class="note" id="naNote"></div></div>
+<div class="card"><h2>Resumen de turno (WhatsApp)</h2>
+<div class="fm"><div class="full"><label>Comentarios extra (uno por línea)</label><textarea id="tExtra" rows="3" style="width:100%;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)" placeholder="Restricción de pase por O6, trabajos en carretera."></textarea></div></div>
+<pre id="wsp" style="white-space:pre-wrap;font:13px/1.45 Arial,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px"></pre>
+<div class="btns"><button class="btn pri" id="wspCopy">Copiar resumen de turno</button></div><div class="note" id="wspMsg"></div></div>
 <div class="card"><h2>Antes de cualquier parada</h2><ol style="margin:0;padding-left:20px;font-size:13px"><li>Termina la tanda y mide el techo.</li><li>Lava el tremie con agua y comprueba que está libre (cinta lastrada).</li><li>Si la parada es por tormenta y no hay tiempo: anota qué material quedó dentro y revísalo antes de seguir.</li><li>Al reanudar: mide nivel, techo y altura del tubo antes de echar.</li></ol></div>
 </section>
 
@@ -206,7 +223,7 @@ svg{width:100%;height:auto;display:block}
 <section class="pane" id="p-proc"><div class="card proc" id="proc">
 <h2>Procedimiento de instalación · resumen de campo</h2>
 <p class="note">Manda el diseño del sondaje y el PETS del proyecto. Esto es una guía personal. <a href="#" data-back="1">← Volver</a></p>
-<div class="toc"><a href="#pr-zonas">Zonas del pozo</a><a href="#pr-pasos">Pasos de instalación</a><a href="#pr-diseno">Cargar el diseño</a><a href="#pr-tuberias">Tuberías</a><a href="#pr-grava">Elegir la grava</a><a href="#pr-bent">Bentonita</a><a href="#pr-tremie">Tremie</a><a href="#pr-casing">Casing</a><a href="#pr-cant">Litros por metro</a><a href="#pr-control">Control de tandas</a><a href="#pr-problemas">Problemas frecuentes</a><a href="#pr-check">Lista de chequeo</a><a href="#pr-a4149">Lecciones de A4149</a></div>
+<div class="toc"><a href="#pr-zonas">Zonas del pozo</a><a href="#pr-pasos">Pasos de instalación</a><a href="#pr-diseno">Cargar el diseño</a><a href="#pr-tuberias">Tuberías</a><a href="#pr-grava">Elegir la grava</a><a href="#pr-bent">Bentonita</a><a href="#pr-tremie">Tremie</a><a href="#pr-casing">Casing</a><a href="#pr-cant">Litros por metro</a><a href="#pr-control">Control de tandas</a><a href="#pr-nivel">Nivel de agua</a><a href="#pr-conductividad">Conductividad de la grava</a><a href="#pr-problemas">Problemas frecuentes</a><a href="#pr-check">Lista de chequeo</a><a href="#pr-a4149">Lecciones de A4149</a></div>
 
 <h3 id="pr-zonas">Zonas del pozo</h3>
 <svg class="fig" viewBox="0 0 700 466" role="img" aria-label="Perfil típico del piezómetro Casagrande" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="13"><rect width="100%" height="100%" fill="#ffffff" rx="10"/><defs><pattern id="fpgv" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#EF9F27" fill-opacity=".55"/><circle cx="3" cy="3" r="1.8" fill="#854F0B"/><circle cx="8" cy="7" r="1.8" fill="#854F0B"/></pattern><pattern id="fpbt" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#8C6A3F"/><circle cx="5" cy="5" r="2.4" fill="#5b4428"/></pattern><marker id="fpar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d1d1f"/></marker></defs><text x="20" y="28" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">Perfil típico del piezómetro Casagrande</text><text x="20" y="46" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">No a escala · espesores según diseño del sondaje</text><rect x="110" y="96" width="200" height="350" fill="#EFE6D2"/><line x1="90" y1="96" x2="330" y2="96" stroke="#1d1d1f" stroke-width="1.5"/><text x="84" y="100" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="end">Superficie</text><rect x="160" y="96" width="100" height="24" fill="#5F5E5A" fill-opacity="1"/><rect x="160" y="120" width="100" height="130" fill="#B4B2A9" fill-opacity="0.8"/><rect x="160" y="250" width="100" height="60" fill="url(#fpbt)" fill-opacity="1"/><rect x="160" y="310" width="100" height="136" fill="url(#fpgv)" fill-opacity="1"/><line x1="160" y1="96" x2="160" y2="446" stroke="#1d1d1f"/><line x1="260" y1="96" x2="260" y2="446" stroke="#1d1d1f"/><rect x="184" y="56" width="52" height="40" rx="3" fill="none" stroke="#1d1d1f" stroke-width="1.5"/><rect x="200" y="62" width="20" height="290" fill="#fff" stroke="#1d1d1f"/><rect x="200" y="352" width="20" height="72" fill="#fff" stroke="#1d1d1f"/><line x1="203" y1="364" x2="217" y2="364" stroke="#1d1d1f"/><line x1="203" y1="376" x2="217" y2="376" stroke="#1d1d1f"/><line x1="203" y1="388" x2="217" y2="388" stroke="#1d1d1f"/><line x1="203" y1="400" x2="217" y2="400" stroke="#1d1d1f"/><line x1="203" y1="412" x2="217" y2="412" stroke="#1d1d1f"/><path d="M200 424L210 438L220 424" fill="#fff" stroke="#1d1d1f"/><line x1="202" y1="190" x2="218" y2="190" stroke="#185FA5" stroke-width="2.5"/><path d="M262 76L358 72" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="76" font-size="13" font-weight="400" fill="#1d1d1f" text-anchor="start">Protector, tapa con candado y respiradero</text><path d="M262 108L358 104" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="108" font-size="13" font-weight="400" fill="#1d1d1f" text-anchor="start">Dado de concreto</text><path d="M262 170L358 168" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="172" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="start">Relleno: grout cemento–bentonita o grava</text><text x="364" y="188" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">según diseño</text><path d="M262 190L358 210" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="214" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="start">Nivel de agua dentro del PVC</text><text x="364" y="230" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">con sonda desde un punto fijo</text><path d="M262 280L358 274" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="278" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="start">Sello de bentonita</text><text x="364" y="294" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">~1.5 m (PR-GS-008) · mín. 2 m (PETS NTSF)</text><path d="M262 330L358 326" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="330" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="start">Grava 2–4 o 3–5 mm</text><text x="364" y="346" font-size="11.5" font-weight="400" fill="#5F5E5A" text-anchor="start">3–5 m sobre el ranurado (PR-GS-008)</text><path d="M262 388L358 384" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="388" font-size="13" font-weight="400" fill="#1d1d1f" text-anchor="start">Tubo ranurado = zona de respuesta</text><path d="M262 432L358 428" fill="none" stroke="#5F5E5A" stroke-dasharray="3 3" stroke-width=".8"/><text x="364" y="432" font-size="13" font-weight="400" fill="#1d1d1f" text-anchor="start">Punta o tapón + cama de grava</text></svg>
@@ -245,6 +262,10 @@ svg{width:100%;height:auto;display:block}
 <h3 id="pr-control">Control de tandas</h3>
 <ul><li>Por cada tanda: litros, techo antes y después, posición del tremie.</li><li>Compara los L/m reales con los esperados. Si te alejas más de ±20 % (en PQ con 2": menos de 7 o más de 11 L/m), para y mide.</li><li><b>L/m alto</b> (sube menos): cavidad, sobreperforación, material que se va por fracturas.</li><li><b>L/m bajo</b> (sube más): puente en el anular, tubo movido o error de medición.</li><li>Al inicio y al final del turno: nivel de agua, fondo interior, techo, altura del tubo y posición del casing.</li></ul>
 
+<h3 id="pr-nivel">Cuándo medir el nivel de agua</h3>
+<ul><li><b>Al inicio y al final de cada turno</b>, antes de echar y después de la última tanda: nivel de agua, fondo interior del PVC, techo del material y altura del PVC sobre el terreno.</li><li><b>Antes y después de cada cambio de material</b>: al terminar un filtro y al terminar un sello (después de la hidratación).</li><li><b>Antes de bajar otro PVC</b> (Piez II) y después de bajarlo, en los dos tubos.</li><li><b>Después de cualquier parada larga</b> (tormenta, evacuación) y antes de reanudar.</li><li>Si echas agua (pozo seco, lavar el tremie), anota los litros y la hora: sube el nivel por un rato y no es el nivel real.</li><li>Mientras el sello no esté puesto, el nivel dentro del PVC mezcla todo el pozo. Recién con el sello hidratado el nivel corresponde a la zona del ranurado.</li><li><b>Después de terminar</b>: lecturas frecuentes al inicio (cada 30–60 min el primer día), luego diarias hasta que dos o tres lecturas seguidas cambien menos de 2 cm. Después del desarrollo, igual.</li><li>Siempre desde el mismo punto: terreno (mbnt) o tope del PVC. Si es desde el tope, resta el stick up (0.70 m en A4149) y anota cuál usaste.</li></ul>
+<h3 id="pr-conductividad">¿Hay que medir la conductividad de la grava?</h3>
+<ul><li><b>La permeabilidad de la grava no se mide en campo.</b> Una grava limpia de 2–4 o 3–5 mm tiene una K del orden de 1 a 10 cm/s, miles de veces más que la roca (en A4149, 10⁻⁷ a 10⁻⁴ cm/s). El filtro no controla la respuesta del piezómetro.</li><li>Lo que sí se controla de la grava: <b>que sea la granulometría pedida</b> (certificado o tamizado), lavada, sin finos ni arcilla, y el lote.</li><li>Lo que verifica que el piezómetro funciona es la <b>prueba de respuesta</b> al final: echar o sacar un volumen conocido de agua en el PVC (slug) y medir cómo vuelve el nivel. Si vuelve muy lento comparado con la K de la zona, puede haber finos en el filtro o el sello metido en el ranurado.</li><li>Si te refieres a la <b>conductividad eléctrica</b> del agua: se mide con el multiparámetro durante el desarrollo o el muestreo (junto con pH y turbidez) para ver que el agua se estabiliza. No es una propiedad de la grava.</li></ul>
 <h3 id="pr-problemas">Problemas frecuentes</h3>
 <div class="scroll"><table><tr><th>Hallazgo</th><th>Causa posible</th><th>Acción</th></tr>
 <tr><td>Techo sube menos de lo esperado</td><td>Cavidad, sobreperforación, fracturas</td><td>Medir de nuevo; si sigue, informar antes de continuar</td></tr>
@@ -286,7 +307,7 @@ $('tTipo').innerHTML=opts(TREM,'Tremie 1"');
 /* ---------- estado ---------- */
 const EJ={codigo:'A4149',fondo:'150',inc:'65',stick:'',dHole:'122.6',
  perf:[{t:'Casing PW / PWT',b:'9',od:'139.7',id:'127',c:'144',r:true}],
- piez:[{n:'Piez I',t:'PVC 2"',b:'149.5',od:'60.3',id:'52.5',ran:'137.5-149.5'}],
+ piez:[{n:'Piez I',t:'PVC 2"',b:'149.5',od:'60.3',id:'52.5',ran:'137.5-149.5',ins:true}],
  met:'tremie',tTipo:'Tremie 1"',tB:'128',tOD:'33.4',tID:'26.6',
  zon:[{a:'0',b:'1',m:'concreto'},{a:'1',b:'130',m:'relleno'},{a:'130',b:'135',m:'bent'},{a:'135',b:'150',m:'filtro'}]};
 let perf=JSON.parse(JSON.stringify(EJ.perf)),piez=JSON.parse(JSON.stringify(EJ.piez)),zon=JSON.parse(JSON.stringify(EJ.zon)),disImg='';
@@ -297,7 +318,7 @@ function renderPerf(){$('perfL').innerHTML=perf.map((p,i)=>`<div class="row" dat
 <div class="s4 chk"><input type="checkbox" data-f="r"${p.r?' checked':''}> Se retira durante la instalación</div></div>`).join('')||'<div class="hint">Sin tuberías: se instala en pozo abierto.</div>';}
 function renderPiez(){$('piezL').innerHTML=piez.map((p,i)=>`<div class="row" data-i="${i}"><div><label>Nombre</label><input type="text" data-f="n" value="${esc(p.n)}"></div><div class="s2"><label>Tubo</label><select data-f="t">${opts(PVC,p.t)}</select></div><button class="btn sm" data-del="${i}">×</button>
 <div><label>Fondo del tubo (m)</label><input type="number" inputmode="decimal" step="0.01" data-f="b" value="${p.b}"></div><div><label>Ext. (mm)</label><input type="number" inputmode="decimal" step="0.1" data-f="od" value="${p.od}"></div><div><label>Int. (mm)</label><input type="number" inputmode="decimal" step="0.1" data-f="id" value="${p.id}"></div><div></div>
-<div class="s4"><label>Ranurado (m)</label><input type="text" data-f="ran" value="${esc(p.ran)}" placeholder="251-269"></div></div>`).join('');}
+<div class="s4"><label>Ranurado (m)</label><input type="text" data-f="ran" value="${esc(p.ran)}" placeholder="251-269"></div><div class="s4 chk"><input type="checkbox" data-f="ins"${p.ins!==false?' checked':''}> Ya instalado (desmarca si se baja después)</div></div>`).join('');}
 function renderZon(){$('zonL').innerHTML=zon.map((z,i)=>`<tr data-i="${i}"><td><input type="number" inputmode="decimal" step="0.01" data-f="a" value="${z.a}"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="b" value="${z.b}"></td><td><select data-f="m">${Object.entries(MATS).map(([k,v])=>`<option value="${k}"${z.m===k?' selected':''}>${v[0]}</option>`).join('')}</select></td><td><button class="btn sm" data-del="${i}">×</button></td></tr>`).join('');}
 function bindList(boxId,arr,cat,rer){const box=$(boxId);
  const h=e=>{const r=e.target.closest('[data-i]'),f=e.target.dataset.f;if(!r||!f)return;const L=arr(),i=+r.dataset.i;
@@ -308,7 +329,7 @@ function bindList(boxId,arr,cat,rer){const box=$(boxId);
  box.addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;arr().splice(+d,1);rer();save();calc();});}
 bindList('perfL',()=>perf,PERF,renderPerf);bindList('piezL',()=>piez,PVC,renderPiez);bindList('zonL',()=>zon,null,renderZon);
 $('perfAdd').addEventListener('click',()=>{perf.push({t:'Barras HQ',b:val('fondo')?String(val('fondo')):'',od:'88.9',id:'77.8',c:'96',r:true});renderPerf();save();calc();});
-$('piezAdd').addEventListener('click',()=>{piez.push({n:'Piez '+['I','II','III','IV'][Math.min(piez.length,3)],t:'PVC 2"',b:'',od:'60.3',id:'52.5',ran:''});renderPiez();save();calc();});
+$('piezAdd').addEventListener('click',()=>{piez.push({n:'Piez '+['I','II','III','IV'][Math.min(piez.length,3)],t:'PVC 2"',b:'',od:'60.3',id:'52.5',ran:'',ins:false});renderPiez();save();calc();});
 $('zonAdd').addEventListener('click',()=>{const l=zon[zon.length-1];zon.push({a:l?l.b:'0',b:'',m:'bent'});renderZon();save();calc();});
 $('tTipo').addEventListener('change',()=>{const it=TREM.find(x=>x[0]===$('tTipo').value);if(it&&it[1]!==''){$('tOD').value=it[1];$('tID').value=it[2];}save();calc();});
 $('met').addEventListener('change',()=>{$('tremBox').style.display=$('met').value==='tremie'?'':'none';save();calc();});
@@ -318,7 +339,7 @@ function parseRan(s){return String(s||'').split(/[;\/]/).map(x=>x.split(/[-–a]
 function geom(){const g={fondo:val('fondo'),dHole:val('dHole'),inc:val('inc'),err:''};
  g.perf=perf.map(p=>({t:p.t,b:num(p.b),od:num(p.od),id:num(p.id),c:num(p.c),r:!!p.r})).filter(p=>p.b&&p.id);
  g.perf.forEach(p=>{if(!p.c)p.c=p.od||p.id;});
- g.piez=piez.map(p=>({n:p.n||'PVC',t:p.t,b:num(p.b),od:num(p.od),id:num(p.id),ran:parseRan(p.ran)})).filter(p=>p.b&&p.od);
+ g.piez=piez.map(p=>({n:p.n||'PVC',t:p.t,b:num(p.b),od:num(p.od),id:num(p.id),ran:parseRan(p.ran),ins:p.ins!==false})).filter(p=>p.b&&p.od);
  g.trem=$('met').value==='tremie'&&val('tB')&&val('tOD')?{t:$('tTipo').value,b:val('tB'),od:val('tOD'),id:val('tID')}:null;
  g.oth=[...g.piez.map(p=>({k:'pvc',...p})),...(g.trem?[{k:'tremie',...g.trem}]:[])];
  g.zon=zon.map(z=>({a:num(z.a),b:num(z.b),m:z.m})).filter(z=>z.a!==null&&z.b!==null&&z.b>z.a).sort((x,y)=>x.a-y.a);
@@ -405,7 +426,7 @@ function draw(g){G.innerHTML='';const yG=230,fondo=g.fondo,step=fondo<50?5:fondo
 /* ---------- control de tandas ---------- */
 const MAT=['Filtro de grava','Relleno de grava','Bentonita pellets','Bentonita chips','Grout cemento–bentonita','Agua'];
 let rows=[];
-function renderCtl(){$('ctlb').innerHTML=rows.map((r,i)=>`<tr data-i="${i}"><td class="w"><input type="text" data-f="h" value="${esc(r.h)}" placeholder="dd/mm hh:mm"></td><td><select data-f="m">${MAT.map(m=>`<option${r.m===m?' selected':''}>${m}</option>`).join('')}</select></td><td><input type="number" inputmode="decimal" data-f="j" value="${esc(r.j)}"></td><td><input type="number" inputmode="decimal" data-f="l" value="${esc(r.l)}"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="a" value="${esc(r.a)}"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="d" value="${esc(r.d)}" placeholder="no medido"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="t" value="${esc(r.t)}"></td><td class="num lr"></td><td class="num le"></td><td class="st"></td><td><input type="text" data-f="o" value="${esc(r.o)}"></td><td><button class="btn sm" data-del="${i}">×</button></td></tr>`).join('');calcCtl();}
+function renderCtl(){$('ctlb').innerHTML=rows.map((r,i)=>`<tr data-i="${i}"><td class="w"><input type="text" data-f="h" value="${esc(r.h)}" placeholder="04/12 D"></td><td><select data-f="m">${MAT.map(m=>`<option${r.m===m?' selected':''}>${m}</option>`).join('')}</select></td><td><input type="number" inputmode="decimal" data-f="j" value="${esc(r.j)}"></td><td><input type="number" inputmode="decimal" data-f="l" value="${esc(r.l)}"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="a" value="${esc(r.a)}"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="d" value="${esc(r.d)}" placeholder="no medido"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="t" value="${esc(r.t)}"></td><td class="num lr"></td><td class="num le"></td><td class="st"></td><td><input type="text" data-f="o" value="${esc(r.o)}"></td><td><button class="btn sm" data-del="${i}">×</button></td></tr>`).join('');calcCtl();}
 function litros(r){const l=num(r.l),j=num(r.j),J=val('jarra')||1;return l!==null?l:(j!==null?j*J:NaN);}
 function techoAntes(i){const a=num(rows[i].a);if(a!==null)return{v:a,auto:false};for(let k=i-1;k>=0;k--){const d=num(rows[k].d);if(d!==null)return{v:d,auto:true};}return{v:null};}
 let ctlSum='';
@@ -419,10 +440,12 @@ function calcCtl(){const g=lastG;if(!g||g.err)return;const tot={};let pend=0;
    else{const h=an.v-d;if(h<=0)st='<span class="tag no">techo no subió</span>';else{const re=(L+pend)/h;lr=f1(re);pend=0;const df=(re-e)/e*100;
      st=Math.abs(df)<=20?`<span class="tag ok">OK ${df>0?'+':''}${f0(df)} %</span>`:`<span class="tag no">${df>0?'+':''}${f0(df)} % ${df>0?'sube menos: cavidad o pérdida':'sube más: puente o tubo movido'}</span>`;}}
    const zt=zonAt(an.v-0.01,g);if(zt&&!r.m)r.m=MATS[zt.m][0];}
+  if(t!==null&&d!==null&&d-t<1.5)st+=' <span class="tag no">'+(d-t<=0?'tremie enterrado':'subir tremie')+'</span>';
   tr.querySelector('.lr').textContent=lr;tr.querySelector('.le').textContent=le;tr.querySelector('.st').innerHTML=st;});
  let last=null;for(let i=rows.length-1;i>=0;i--){const d=num(rows[i].d);if(d!==null){last=d;break;}}
  const J=val('jarra')||1,zl=last!==null?zonAt(last-0.01,g):null;
  $('cSum').innerHTML=(rows.length?`<table><tr><td>Techo actual medido</td><td class="num" colspan="2"><b>${last!==null?f2(last)+' m':'—'}</b></td></tr>`+(zl?`<tr><td>Según el diseño toca</td><td class="num" colspan="2"><b>${MATS[zl.m][0]}</b> hasta ${f2(zl.a)} m (faltan ${f2(last-zl.a)} m ≈ ${f0(integ(zl.a,last,g,true))} L)</td></tr>`:'')+Object.entries(tot).map(([m,l])=>`<tr><td>${m}</td><td class="num">${f0(l)} L</td><td class="num">${f1(l/J)} jarras</td></tr>`).join('')+'</table>':'<div class="note">Sin tandas todavía.</div>')+(pend>0?'<div class="warnbox">Hay '+f0(pend)+' L sin medir al final: mide el techo antes de seguir.</div>':'');
+ alertas(g,last);wsp(g,last);
  ctlSum=`Sondaje ${$('codigo').value} · control de tandas\n`+rows.map(r=>[r.h,r.m,f1(litros(r))+' L',(r.a||'')+'→'+(r.d||'no medido'),r.o].join(' · ')).join('\n')+`\nTecho actual: ${last!==null?f2(last):'—'} m`;}
 $('ctlb').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;rows[+tr.dataset.i][f]=e.target.value;save();calcCtl();});
 $('ctlb').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;rows.splice(+d,1);renderCtl();save();});
@@ -433,12 +456,75 @@ $('cClr').addEventListener('click',()=>{if(rows.length&&!confirm('¿Borrar todas
 $('cDemo').addEventListener('click',()=>{if(rows.length&&!confirm('Se reemplazarán las tandas por el ejemplo de A4149. ¿Continuar?'))return;
  rows=[['24/11 D','Filtro de grava',15,'150','149.20','Cama / fondo'],['25/11 D','Filtro de grava',10,'','146.80','Reacomodo del piezómetro'],['26/11 D','Filtro de grava',50,'','140.40',''],['26/11 N','Filtro de grava',20,'','138.20',''],['29/11 N','Filtro de grava',35,'','135.00',''],
  ['30/11 D','Bentonita pellets',6,'','134.60',''],['01/12 D','Bentonita pellets',11,'','133.70',''],['01/12 N','Bentonita pellets',18,'','131.40',''],['02/12 D','Bentonita pellets',10,'','130.60','Tremie tapado 15:00'],['02/12 D','Bentonita pellets',3,'','','Evacuación, no se midió'],
- ['02/12 N','Bentonita pellets',3,'130.30','130.00','Tremie tapado al inicio'],['02/12 N','Relleno de grava',75,'','121.10','Relleno 3–5 mm']].map(a=>({h:a[0],m:a[1],j:'',l:String(a[2]),a:a[3],d:a[4],t:'',o:a[5]}));renderCtl();save();});
+ ['02/12 N','Bentonita pellets',3,'130.30','130.00','Tremie tapado al inicio'],['02/12 N','Relleno de grava',75,'','121.10','Relleno 3–5 mm'],['03/12 D','Relleno de grava',108,'','110.00','Tremie descargado a 105 m'],['04/12 D','Bentonita pellets',18,'','107.60','']].map(a=>({h:a[0],m:a[1],j:'',l:String(a[2]),a:a[3],d:a[4],t:/^0[34]\/12/.test(a[0])?'105':'',o:a[5]}));renderCtl();save();});
 $('cCsv').addEventListener('click',()=>{const rs=[['fecha_hora','material','jarras','litros','techo_antes_m','techo_despues_m','tremie_m','obs']].concat(rows.map(r=>[r.h,r.m,r.j,f1(litros(r)),r.a,r.d||'no medido',r.t,r.o]));
  const csv='﻿'+rs.map(r=>r.join(';')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=($('codigo').value||'sondaje')+'_tandas.csv';document.body.appendChild(a);a.click();a.remove();});
 $('cCopy').addEventListener('click',()=>{const ok=()=>$('cMsg').textContent='Resumen copiado.';const fb=()=>{const a=document.createElement('textarea');a.value=ctlSum;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){}a.remove();};
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(ctlSum).then(ok).catch(fb);else fb();});
 
+
+/* ---------- avisos ---------- */
+function tremPunta(){for(let i=rows.length-1;i>=0;i--){const t=num(rows[i].t);if(t!==null)return t;}return $('met').value==='tremie'?val('tB'):null;}
+function alertas(g,last){const A=[];const w=s=>A.push('<div class="warnbox">'+s+'</div>'),o=s=>A.push('<div class="okbox">'+s+'</div>');
+ const techo=last!==null?last:(g.zon.length?g.fondo:null);
+ if(techo===null){$('alertas').innerHTML='';return;}
+ const tp=tremPunta();
+ if(tp!==null&&$('met').value==='tremie'){const dz=techo-tp;
+  if(dz<=0)w('<b>Tremie enterrado:</b> punta a '+f2(tp)+' m y techo a '+f2(techo)+' m. No echar: levanta el tremie y comprueba que está libre.');
+  else if(dz<1.5)w('<b>Sube el tremie:</b> la punta está a '+f2(dz)+' m del techo ('+f2(tp)+' m). Déjala 1–2 m sobre el techo.');
+  else o('Tremie: punta a '+f2(tp)+' m, '+f2(dz)+' m sobre el techo. Súbelo cuando el techo llegue a '+f2(tp+1.5)+' m (≈ '+f0(integ(tp+1.5,techo,g,true))+' L más).');}
+ g.piez.filter(p=>!p.ins).forEach(p=>{const zf=zonAt(p.b-0.01,g),cama=g.zon.find(z=>p.b>z.a&&p.b<z.b);const dz=techo-p.b;
+  if(dz<=1.5)w('<b>Toca bajar '+esc(p.n)+'</b> ('+esc(p.t)+', fondo '+f2(p.b)+' m). Techo en '+f2(techo)+' m. Pasos: cama de filtro hasta '+f2(p.b)+' m si falta, retirar el tremie, bajar el PVC (mide el tally), volver a bajar el tremie y marcar "Ya instalado" en la pestaña 1.');
+  else if(dz<=8)o('Se acerca '+esc(p.n)+': fondo de diseño a '+f2(p.b)+' m, faltan '+f2(dz)+' m. Prepara y mide los tubos.');});
+ const zt=zonAt(techo-0.01,g);if(zt)o('Ahora toca <b>'+MATS[zt.m][0]+'</b> hasta '+f2(zt.a)+' m: faltan '+f2(techo-zt.a)+' m ≈ '+f0(integ(zt.a,techo,g,true))+' L ('+f0(integ(zt.a,techo,g,true)/(val('jarra')||1))+' jarras).');
+ $('alertas').innerHTML=A.join('');}
+/* ---------- niveles de agua ---------- */
+let na=[];
+function renderNA(){$('nab').innerHTML=na.map((r,i)=>`<tr data-i="${i}"><td><input type="text" data-f="f" value="${esc(r.f)}" placeholder="04/12"></td><td><select data-f="t"><option${r.t==='D'?' selected':''}>D</option><option${r.t==='N'?' selected':''}>N</option></select></td><td><input type="text" data-f="pz" value="${esc(r.pz||'Pz1')}" style="min-width:48px"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="i" value="${esc(r.i)}"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="e" value="${esc(r.e)}"></td><td><input type="number" inputmode="decimal" step="0.01" data-f="fo" value="${esc(r.fo)}"></td><td><input type="text" data-f="o" value="${esc(r.o)}"></td><td><button class="btn sm" data-del="${i}">×</button></td></tr>`).join('');drawNA();}
+$('nab').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;na[+tr.dataset.i][f]=e.target.value;save();drawNA();calcCtl();});
+$('nab').addEventListener('change',e=>{if(e.target.tagName==='SELECT'){const tr=e.target.closest('tr');na[+tr.dataset.i].t=e.target.value;save();drawNA();calcCtl();}});
+$('nab').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;na.splice(+d,1);renderNA();save();calcCtl();});
+$('naAdd').addEventListener('click',()=>{const f=$('tFecha').value.slice(0,5),l=na[na.length-1];na.push({f,t:$('tTurno').value,pz:l?l.pz:'Pz1',i:'',e:'',fo:l?l.fo:'',o:''});renderNA();save();calcCtl();});
+$('naDemo').addEventListener('click',()=>{if(na.length&&!confirm('Se reemplazarán los niveles por los de A4149. ¿Continuar?'))return;
+ na=[['02/12','D','41.90','','149.50',''],['02/12','N','45.70','47.45','150.00',''],['03/12','D','48.00','50.05','149.50',''],['03/12','N','','','','No se mide (restricción de pase)'],['04/12','D','53.80','54.85','149.50','']].map(a=>({f:a[0],t:a[1],pz:'Pz1',i:a[2],e:a[3],fo:a[4],o:a[5]}));renderNA();save();calcCtl();});
+function drawNA(){const S=$('naCh');S.innerHTML='';const pts=[];na.forEach((r,k)=>{[['i',0],['e',1]].forEach(([f,o])=>{const v=num(r[f]);if(v!==null)pts.push({x:k*2+o,v,l:r.f+' '+r.t+(o?' fin':' ini'),pz:r.pz||'Pz1'});});});
+ const ref=$('naRef').value,stk=val('stick');$('naRefH').textContent=ref.startsWith('Tope')?('Nivel bajo terreno = lectura − stick up'+(stk?' ('+stk+' m)':' (pon el stick up en la pestaña 1)')):'Lectura directa bajo el terreno.';
+ if(pts.length<2){tx(350,130,'Anota al menos 2 lecturas para ver la curva','middle',Q,S);$('naNote').textContent='';return;}
+ const L=60,Rr=670,T=20,B=210,xs=pts.map(p=>p.x),xmin=Math.min(...xs),xmax=Math.max(...xs),vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);const pd=Math.max(0.5,(hi-lo)*0.1);lo-=pd;hi+=pd;
+ const X=x=>L+(x-xmin)/Math.max(1,xmax-xmin)*(Rr-L),Y=v=>T+(v-lo)/(hi-lo)*(B-T);
+ el('line',{x1:L,x2:L,y1:T,y2:B,stroke:Q,'stroke-width':0.8},S);el('line',{x1:L,x2:Rr,y1:B,y2:B,stroke:Q,'stroke-width':0.8},S);
+ for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;el('line',{x1:L,x2:Rr,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':0.5},S);tx(L-6,Y(v),f1(v),'end',Q,S);}
+ tx(L,10,'m (nivel de agua, hacia abajo = más profundo)','start',Q,S);
+ const pzs=[...new Set(pts.map(p=>p.pz))],cols=[AZ,'#BA7517','#2e7d32'];
+ pzs.forEach((pz,j)=>{const P2=pts.filter(p=>p.pz===pz);el('polyline',{points:P2.map(p=>X(p.x)+','+Y(p.v)).join(' '),fill:'none',stroke:cols[j%3],'stroke-width':1.5},S);
+  P2.forEach(p=>{el('circle',{cx:X(p.x),cy:Y(p.v),r:3,fill:cols[j%3]},S);});if(pzs.length>1)tx(Rr-4,T+12+j*14,pz,'end',cols[j%3],S,true);});
+ const seen=new Set();pts.forEach(p=>{const d=p.l.split(' ').slice(0,2).join(' ');if(seen.has(d))return;seen.add(d);tx(X(p.x),B+16,d,'middle',Q,S);});
+ const p1=pts.filter(p=>p.pz===pzs[0]),dv=p1[p1.length-1].v-p1[0].v;
+ $('naNote').textContent=pzs[0]+': de '+f2(p1[0].v)+' a '+f2(p1[p1.length-1].v)+' m ('+(dv>0?'bajó ':'subió ')+f2(Math.abs(dv))+' m). '+(Math.abs(p1[p1.length-1].v-(p1[p1.length-2]||p1[0]).v)<0.05?'Última lectura casi igual a la anterior.':'Aún no se estabiliza.');}
+/* ---------- resumen de turno (WhatsApp) ---------- */
+let wspTxt='';
+function hoy(){const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear();}
+function enTurno(h,ff,tt){const m=String(h||'').match(/^\s*(\d{1,2})\/(\d{1,2})\s*([DN])?/i);if(!m)return false;const q=ff.match(/(\d{1,2})\/(\d{1,2})/);if(!q)return false;return +m[1]===+q[1]&&+m[2]===+q[2]&&(!m[3]||m[3].toUpperCase()===tt);}
+function wsp(g,last){const ff=$('tFecha').value||hoy(),tt=$('tTurno').value,cod=$('codigo').value,fd=ff.replace(/\//g,'-');
+ const line=({'75.7':'NQ','96':'HQ3','122.6':'PQ3','200':'Pozo 8"'})[String(g.dHole)]||'Pozo';
+ const nas=na.filter(r=>enTurno((r.f||'')+' '+r.t,ff,tt));
+ const L=['TAJO',(tt==='D'?'Estimados buenas noches,':'Estimados buenos días,'),'Reporte '+fd+' (T.'+(tt==='D'?'Día':'Noche')+')','Máquina '+$('tMaq').value,'Sondaje '+cod+' ('+f0(g.fondo)+'m)','','Niveles de agua:'];
+ if(nas.length)nas.forEach(r=>{L.push('NAi-'+(r.pz||'Pz1')+': '+(num(r.i)!==null?f2(num(r.i))+'m':'No se mide'));L.push('NAf-'+(r.pz||'Pz1')+': '+(num(r.e)!==null?f2(num(r.e))+'m':'No se mide'));});else L.push('NAi-Pz1: —','NAf-Pz1: —');
+ L.push('Retorno agua: '+($('tRet').value||'-'),'','Avance de perforación:',line+': finalizado - '+f0(g.fondo)+'m');
+ g.perf.forEach(c=>L.push(short(c.t).split('/').pop()+': finalizado - '+f2(c.b)+' m'));
+ L.push('','Comentarios');
+ ($('tExtra').value||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>L.push('* '+x.replace(/^\*\s*/,'')));
+ const tds=rows.map((r,i)=>({r,i})).filter(o=>enTurno(o.r.h,ff,tt));
+ tds.forEach(({r,i})=>{const Lt=litros(r),an=techoAntes(i),d=num(r.d);const mat=r.m.toLowerCase().replace('bentonita pellets','bentonita pellets ⅜"').replace('filtro de grava','grava filtro').replace('relleno de grava','grava de relleno');
+  L.push('* Se echa '+(isNaN(Lt)?'—':f0(Lt))+' litros de '+mat+(d!==null&&an.v!==null?' y se avanza de '+f2(an.v)+'m a '+f2(d)+'m.':' (techo no medido).')+(r.o?' '+r.o+'.':''));});
+ if(!tds.length)L.push('* Sin avance de instalación.');
+ const fo=nas.length?num(nas[nas.length-1].fo):null,zt=last!==null?g.zon.find(z=>last>z.a&&last<=z.b):null;
+ if(last!==null)L.push('* Al final de turno las prof. son: '+(fo!==null?'Pz: '+f2(fo)+'m, ':'')+(zt?MATS[zt.m][0].toLowerCase().replace('bentonita pellets','bentonita ⅜"'):'techo')+' '+f2(last)+'m.');
+ if(last!==null)L.push('* Avance inst. Pz. '+f2((g.fondo-last)/g.fondo*100)+'%');
+ wspTxt=L.join('\n');$('wsp').textContent=wspTxt;}
+$('wspCopy').addEventListener('click',()=>{const ok=()=>$('wspMsg').textContent='Resumen copiado: pégalo en WhatsApp y revísalo.';const fb=()=>{const a=document.createElement('textarea');a.value=wspTxt;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){}a.remove();};
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(wspTxt).then(ok).catch(fb);else fb();});
+['tFecha','tTurno','tMaq','tRet','tExtra','naRef'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{save();drawNA();calcCtl();})));
 /* ---------- zoom ---------- */
 function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTML='';const z=val('zProf'),L=val('zLit');
  if(z===null||L===null||L<=0){$('zRes').innerHTML='<div class="estado no">Ingresa profundidad y litros</div>';return;}
@@ -536,7 +622,7 @@ $('disFile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   if(!confirm('Se encontraron '+d.zon.length+' tramos y '+d.piez.length+' tubo(s) PVC. Se reemplazarán el diseño y la tubería de instalación. ¿Continuar?')){M.textContent='Cancelado.';return;}
   if(d.code)$('codigo').value=d.code;if(d.dip)$('inc').value=d.dip;if(d.stick!==null)$('stick').value=d.stick;$('fondo').value=d.fondo;
   zon=d.zon.map(z=>({a:String(z.a),b:String(z.b),m:z.m}));
-  piez=d.piez.map((p,i)=>{const pv=(i===0?d.pv:(d.pv2||d.pv))||PVC[3];return{n:'Piez '+['I','II','III','IV'][i],t:pv[0],b:String(p.b),od:String(pv[1]),id:String(pv[2]),ran:p.ran?p.ran[0]+'-'+p.ran[1]:''};});
+  piez=d.piez.map((p,i)=>{const pv=(i===0?d.pv:(d.pv2||d.pv))||PVC[3];return{n:'Piez '+['I','II','III','IV'][i],t:pv[0],b:String(p.b),od:String(pv[1]),id:String(pv[2]),ran:p.ran?p.ran[0]+'-'+p.ran[1]:'',ins:p.b===Math.max(...d.piez.map(q=>q.b))};});
   if(d.cas.length){const cs=d.cas.map(c=>{const it=PERF.find(x=>x[0].includes(c.t.replace(/T$/,'')+' /'))||PERF[2];return{t:it[0],b:String(c.b),od:String(it[1]),id:String(it[2]),c:String(it[3]),r:true};});perf=perf.filter(p=>!p.t.startsWith('Casing')).concat(cs);}
   disImg=d.img;showDis();renderPerf();renderPiez();renderZon();save();calc();
   M.innerHTML='<b>Diseño leído:</b> '+esc(d.code||'sin código')+(d.dip?' · inclinación '+d.dip+'°':'')+(d.cas.length?' · '+d.cas.map(c=>c.t+' '+c.b+' m').join(', '):'')+' · '+d.piez.length+' PVC'+(d.dia?' ('+[d.dia,d.dia2].slice(0,d.piez.length).map(x=>x+'"').join(' y ')+')':'')+' · '+d.zon.length+' tramos. '+(d.otras.length?'Otras marcas sin usar: '+d.otras.join(', ')+' m. ':'')+'<b>Revisa</b> el diámetro del pozo, las barras y el tremie: no vienen en el diseño.';
@@ -557,12 +643,12 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-proc]');if
 $('dSel').addEventListener('change',()=>{const v=$('dSel').value;if(v!=='x')$('dHole').value=v;});
 
 /* ---------- guardar ---------- */
-const IDS=['codigo','fondo','inc','stick','dSel','dHole','met','tTipo','tB','tOD','tID','jarra','perd','sacoG','sacoB','pellet','zProf','zLit'];
-function save(){try{const d={perf,piez,zon,rows,zTrem:$('zTrem').checked,tab:(document.querySelector('.pane.on')||{id:'p-cal'}).id.slice(2)};IDS.forEach(id=>d[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(d));try{localStorage.setItem(KEY+'_img',disImg);}catch(e){}}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;IDS.forEach(id=>{if(id in d)$(id).value=d[id];});['perf','piez','zon','rows'].forEach(k=>{if(Array.isArray(d[k]))({perf:()=>perf=d.perf,piez:()=>piez=d.piez,zon:()=>zon=d.zon,rows:()=>rows=d.rows})[k]();});
+const IDS=['codigo','fondo','inc','stick','dSel','dHole','met','tTipo','tB','tOD','tID','jarra','perd','sacoG','sacoB','pellet','zProf','zLit','tFecha','tTurno','tMaq','tRet','tExtra','naRef'];
+function save(){try{const d={perf,piez,zon,rows,na,zTrem:$('zTrem').checked,tab:(document.querySelector('.pane.on')||{id:'p-cal'}).id.slice(2)};IDS.forEach(id=>d[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(d));try{localStorage.setItem(KEY+'_img',disImg);}catch(e){}}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;IDS.forEach(id=>{if(id in d)$(id).value=d[id];});['perf','piez','zon','rows'].forEach(k=>{if(Array.isArray(d[k]))({perf:()=>perf=d.perf,piez:()=>piez=d.piez,zon:()=>zon=d.zon,rows:()=>rows=d.rows})[k]();});if(Array.isArray(d.na))na=d.na;
  if('zTrem' in d)$('zTrem').checked=!!d.zTrem;$('zRange').value=Math.min(40,num($('zLit').value)||1);disImg=localStorage.getItem(KEY+'_img')||'';if(d.tab)setTab(d.tab,true);}catch(e){}}
 document.querySelectorAll('#p-cal .s-form .fm input,#p-cal .s-form .fm select').forEach(i=>{if(['met','tTipo'].includes(i.id))return;['input','change'].forEach(ev=>i.addEventListener(ev,()=>{save();calc();}));});
-load();renderPerf();renderPiez();renderZon();$('tremBox').style.display=$('met').value==='tremie'?'':'none';showDis();calc();renderCtl();
+load();if(!$('tFecha').value){$('tFecha').value=hoy();const hh=new Date().getHours();$('tTurno').value=(hh>=7&&hh<19)?'D':'N';}renderNA();renderPerf();renderPiez();renderZon();$('tremBox').style.display=$('met').value==='tremie'?'':'none';showDis();calc();renderCtl();
 </script>
 <script src="pwa.js"></script>
 </body>
