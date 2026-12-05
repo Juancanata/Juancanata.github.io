@@ -261,7 +261,11 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <div class="full"><label style="font-size:13px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="zTrem" checked style="width:auto"> El tremie está en el anular</label></div>
 <div class="full"><div class="btns" style="margin-top:0"><button class="btn sm" data-l="j">1 jarra</button><button class="btn sm" data-l="5">5 L</button><button class="btn sm" data-l="10">10 L</button><button class="btn sm" data-l="g">1 saco grava</button><button class="btn sm" data-l="b">1 saco bentonita</button></div></div>
 </div></details></div>
-<div class="card" id="zRes"></div></div>
+<div class="card" id="zRes"></div>
+<div class="card"><h2>Después de medir: ¿cuánto subió de verdad?</h2><div class="fm">
+<div><label>1.ª lectura del techo (m)</label><input id="zMed1" type="number" inputmode="decimal" step="0.01"><div class="hint">A los minutos de espera indicados arriba</div></div>
+<div><label>2.ª lectura (m) <span class="hint">opcional</span></label><input id="zMed2" type="number" inputmode="decimal" step="0.01"><div class="hint">Pellets: al terminar la hidratación (30–60 min)</div></div>
+</div><div id="zMedR"></div></div></div>
 <div><div class="card"><h2>Corte y zoom de 1 m</h2><svg id="zs" viewBox="0 0 700 340" role="img" aria-label="Corte del anular y subida de la grava"></svg>
 <div class="note">Izquierda: corte del pozo a esa profundidad (lo naranja es el espacio que llena el material). Derecha: 1 m de pozo, cuánto sube el techo.</div></div>
 <div class="card"><h2>Cuánto sube 1 jarra según el espacio</h2><div id="zTab"></div></div></div>
@@ -577,7 +581,7 @@ $('cCopy').addEventListener('click',()=>{const ok=()=>$('cMsg').textContent='Res
 
 /* ---------- avisos ---------- */
 function tremInfo(){if(tremFuera)return null;for(let i=rows.length-1;i>=0;i--){const t=num(rows[i].t);if(t!==null)return{v:t,src:'turno '+((rows[i].h||'').trim()||'sin fecha')+(rows[i].rep?' (reporte cargado)':'')};}const v=$('met').value==='tremie'?val('tB'):null;return v===null?null:{v,src:'dato inicial (pestaña Datos)'};}
-let volverZoom=false,tremFuera=false,pqMig=false;
+let volverZoom=false,tremFuera=false,pqMig=false,zLast=null;
 function tremPunta(){if(tremFuera)return null;for(let i=rows.length-1;i>=0;i--){const t=num(rows[i].t);if(t!==null)return t;}return $('met').value==='tremie'?val('tB'):null;}
 function tubIdx(tb){if(!tb)return-1;let k=-1;if(tb.tipo)k=perf.findIndex(p=>p.r&&p.t.toUpperCase().includes(tb.tipo));if(k<0){const c=perf.map((p,i)=>({i,p})).filter(o=>o.p.r&&num(o.p.b)>0);if(c.length)k=c.reduce((a,b)=>(num(a.p.id)||1e9)<(num(b.p.id)||1e9)?a:b).i;}return k;}
 function setZap(i,v,src){const p=perf[i];if(!p)return;if(p.b0==null||p.b0==='')p.b0=p.b;p.b=String(v);p.src=src;}
@@ -678,6 +682,20 @@ $('wspCopy').addEventListener('click',()=>{const ok=()=>$('wspMsg').textContent=
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(wspTxt).then(ok).catch(fb);else fb();});
 ['tFecha','tTurno','tMaq','tRet','tExtra','naRef'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{save();drawNA();calcCtl();})));
 /* ---------- zoom ---------- */
+function calcMed(){const R=$('zMedR');if(!R)return;const q=zLast;if(!q){R.innerHTML='';return;}const m1=val('zMed1'),m2=val('zMed2'),J=val('jarra')||1;
+ if(m1===null){R.innerHTML='<div class="note">Cuando midas, escribe aquí el techo. La app compara con lo esperado (~'+f2(q.z-q.h)+' m).</div>';return;}
+ const sub=q.z-m1,pe=q.h,df=pe>0?(sub-pe)/pe*100:0,lr=sub>0?q.L/sub:null,cm=x=>Math.abs(x)>=1?f2(x)+' m':f0(x*100)+' cm';const H=[];
+ H.push('<table><tr><td>Esperado</td><td class="num">sube '+cm(pe)+' → ~'+f2(q.z-pe)+' m</td></tr><tr><td><b>Real</b></td><td class="num"><b>'+(sub>0?'sube '+cm(sub):sub<0?'¡bajó '+cm(-sub)+'!':'no subió')+'</b> → '+f2(m1)+' m</td></tr>'+(lr?'<tr><td>Litros por metro real</td><td class="num">'+f1(lr)+' L/m (esperado '+f1(q.lmE)+')</td></tr>':'')+'</table>');
+ if(sub<=0)H.push('<div class="warnbox"><b>El techo no subió.</b> Puede que el material siga cayendo o esté trabado arriba (puente, tremie tapado). Mide de nuevo en unos minutos y revisa que el tremie esté libre antes de echar más.</div>');
+ else if(Math.abs(df)<=20)H.push('<div class="okbox"><b>Bien:</b> '+(Math.abs(df)<1?'subió lo esperado':'subió '+f0(Math.abs(df))+' % '+(df>0?'más':'menos')+' de lo esperado')+' (dentro de ±20 %).</div>');
+ else if(df<0)H.push('<div class="warnbox"><b>Subió '+f0(-df)+' % menos de lo esperado.</b> Posible cavidad, sobreperforación o material que se va por fracturas. Mide otra vez para confirmar; si se repite, avisa antes de seguir.</div>');
+ else H.push('<div class="warnbox"><b>Subió '+f0(df)+' % más de lo esperado.</b> Puede ser un puente (el material quedó colgado más arriba) o que todavía no termina de bajar. Espera unos minutos y mide otra vez: si el techo baja, era material cayendo o un puente que se soltó.</div>');
+ const bent=q.m==='pellets'||q.m==='chips';
+ if(m2!==null){const d2=Math.round((m1-m2)*100)/100,c=f0(Math.abs(d2)*100);H.push(Math.abs(d2)<=0.03?'<div class="okbox">2.ª lectura: igual a la 1.ª ('+c+' cm de diferencia). '+(bent?'El sello está estable: ya puedes seguir.':'El techo ya está estable.')+'</div>':d2>0?'<div class="okbox">2.ª lectura: el techo <b>subió '+c+' cm</b>. '+(bent?'Es la bentonita hinchándose: normal.':'Raro en grava: revisa la medición.')+'</div>':-d2<=0.10?'<div class="okbox">2.ª lectura: el techo <b>bajó '+c+' cm</b> (se asentó un poco). '+(bent?'Normal: los pellets llenaron vacíos. Usa esta 2.ª lectura como techo.':'La grava se acomodó. Usa esta lectura como techo.')+'</div>':'<div class="warnbox">2.ª lectura: el techo <b>bajó '+c+' cm</b>. '+(bent?'Es mucho: los pellets se pueden estar yendo a una cavidad o fractura. Completa con más pellets hasta el techo de diseño del sello y vuelve a medir.':'La grava se acomodó o cayó un puente. Completa y vuelve a medir.')+'</div>');}
+ if(bent)H.push('<div class="sub">¿Se va a asentar o va a crecer?</div><ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.5"><li>Al hidratarse, los pellets llenan los vacíos entre ellos y se hinchan contra la pared. En el anular casi no tienen espacio: el techo normalmente se mantiene o cambia unos pocos cm (puede subir un poco o asentarse un poco).</li><li>Si baja más de ~10 cm, se están yendo a una cavidad o fractura: completa con más pellets.</li><li>Haz la 2.ª lectura al terminar la espera de hidratación, antes de echar el siguiente material.</li></ul><div class="warnbox"><b>¿Echar grava ahora?</b> No hasta que pase la hidratación (mín. 30–60 min, según la ficha). Si la grava cae sobre pellets sin hidratar, se hunde en ellos y se mezcla: el sello queda más delgado y puede no sellar. Después de hidratar, la grava encima casi no se asienta.</div>');
+ else if(q.m==='grava')H.push('<div class="note"><b>¿Se va a asentar?</b> La grava casi no se asienta: si dos lecturas seguidas dan lo mismo, ya está. Sí baja cuando levantas la tubería (ocupa el hueco que deja), así que mide después de cada levantada.</div>');
+ H.push('<div class="btns"><button class="btn pri" id="zReg">Registrar esta tanda en Control</button></div>');
+ R.innerHTML=H.join('');}
 function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTML='';const z=val('zProf'),L=val('zLit');
  if(z===null||L===null||L<=0){$('zRes').innerHTML='<div class="estado no">Ingresa profundidad y litros</div>';return;}
  const wt=$('zTrem').checked&&g.trem,tb=wt?Math.max(g.trem.b,z+0.01):-1;
@@ -710,6 +728,7 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
    else box='<div class="note">'+esc(short(x.t))+': '+(ovD>0?'el material quedará '+f2(ovD)+' m dentro de la zapata. Bien (máx. ~1.5 m).':'la zapata queda '+f2(-ovD)+' m sobre el techo final.')+'</div>';
    return[fila,box];});
   if(!perf.some(p=>p.r&&/PQ/i.test(p.t)&&num(p.b)>0))TU.push(['','<div class="note">¿La PQ sigue en el pozo? Agrégala para que la app la tome en cuenta: <button class="btn sm" data-addpq="1">+ Agregar barras PQ</button><br><span class="hint">Para otra tubería (HQ, HW…): Datos → Tuberías de perforación.</span></div>']);
+  zLast={z,h,L,m,lmE,zt,tp:tremPunta()};
   $('zRes').innerHTML='<h2>Si echas '+njt+' jarra'+(njt==='1'?'':'s')+' ('+f1(L)+' L) de '+NM+'</h2>'+
   '<div class="estado"><span class="big">sube ~'+cm(h)+'</span></div><table>'+
   '<tr><td>Techo ahora</td><td class="num">'+f2(z)+' m</td></tr>'+
@@ -740,6 +759,13 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
  const E=[['Pozo HQ abierto',96],['Barras PQ (ID)',101.6],['Casing HW (ID)',101.6],['Hueco HW ~118',118],['Pozo PQ/PQ3 abierto',122.6],['Casing PW (ID)',127],['Hueco PW ~144',144],['Casing SW (ID)',152.4],['Pozo 200 mm (8")',200]];
  $('zTab').innerHTML='<div class="scroll"><table><tr><th>Espacio</th><th class="num">L/m</th><th class="num">1 jarra sube</th><th class="num">Con tremie</th><th class="num">1 saco grava llena</th></tr>'+E.map(([n,D])=>{const lm=AR(D)-sumOD,lt=lm-AR(tOD),fit=D-odL,fitT=D-odL-tOD;
   return `<tr><td>${n}</td><td class="num">${fit>0?f1(lm):'—'}</td><td class="num">${fit>0?f0(J/lm*100)+' cm':'no entran'}</td><td class="num">${fitT>=6?f0(J/lt*100)+' cm':'no entra'}</td><td class="num">${fit>0?f1((val('sacoG')||33)/lm)+' m':'—'}</td></tr>`;}).join('')+`</table></div><div class="note">Con ${pz.length?pz.map(p=>p.t).join(' + '):'PVC 2"'} y ${g.trem?g.trem.t:'tremie 1"'}, jarra de ${J} L.</div>`;}
+{const f=calcZoom;calcZoom=function(){f();calcMed();};}
+['zMed1','zMed2'].forEach(id=>$(id).addEventListener('input',()=>{save();calcMed();}));
+$('zMedR').addEventListener('click',e=>{if(e.target.id!=='zReg')return;const q=zLast,m1=val('zMed1'),m2=val('zMed2');if(!q||m1===null)return;const J=val('jarra')||1;
+ const mat=q.m==='pellets'?'Bentonita pellets':q.m==='chips'?'Bentonita chips':(q.zt&&q.zt.m==='filtro'?'Filtro de grava':'Relleno de grava');const fin=m2!==null?m2:m1;
+ rows.push({h:$('tFecha').value.slice(0,5)+' '+$('tTurno').value,m:mat,j:f1(q.L/J).replace(/\.0$/,''),l:String(q.L),a:f2(q.z),d:f2(fin),t:q.tp!=null?String(q.tp):'',o:m2!==null?'2.ª lectura '+f2(m2)+' (1.ª '+f2(m1)+')':''});
+ $('zMed1').value='';$('zMed2').value='';$('zProf').value=f2(fin);renderCtl();save();calc();
+ $('zMedR').innerHTML='<div class="okbox">Tanda registrada en Control: '+f1(q.L)+' L de '+mat.toLowerCase()+', techo '+f2(q.z)+' → '+f2(fin)+' m. El techo ahora es '+f2(fin)+' m.</div>';});
 $('zRange').addEventListener('input',()=>{$('zLit').value=$('zRange').value;$('zJar').value=f1((val('zLit')||0)/(val('jarra')||1)).replace(/\.0$/,'');save();calcZoom();});
 ['zProf','zLit','zTrem','zMat'].forEach(id=>$(id).addEventListener(id==='zMat'?'change':'input',()=>{if(id==='zLit'){$('zRange').value=$('zLit').value;$('zJar').value=f1((val('zLit')||0)/(val('jarra')||1)).replace(/\.0$/,'');}save();calcZoom();}));
 $('zJar').addEventListener('input',()=>{const j=val('zJar');if(j===null)return;const L=j*(val('jarra')||1);$('zLit').value=L;$('zRange').value=Math.min(40,L);save();calcZoom();});
@@ -1004,7 +1030,7 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-proc]');if
 $('dSel').addEventListener('change',()=>{const v=$('dSel').value;if(v!=='x')$('dHole').value=v;});
 
 /* ---------- guardar ---------- */
-const IDS=['zMat','zJar','lBar','codigo','fondo','inc','stick','dSel','dHole','met','tTipo','tB','tOD','tID','jarra','perd','sacoG','sacoB','pellet','zProf','zLit','tFecha','tTurno','tMaq','tRet','tExtra','naRef','gvF','gvT','gvL','gvE','gvP','gvW','gvM','gvS','gvAc','gvAp','gvAt','gvAo'];
+const IDS=['zMed1','zMed2','zMat','zJar','lBar','codigo','fondo','inc','stick','dSel','dHole','met','tTipo','tB','tOD','tID','jarra','perd','sacoG','sacoB','pellet','zProf','zLit','tFecha','tTurno','tMaq','tRet','tExtra','naRef','gvF','gvT','gvL','gvE','gvP','gvW','gvM','gvS','gvAc','gvAp','gvAt','gvAo'];
 function save(){try{const d={pqMig,tremFuera,perf,piez,zon,rows,na,gv,reps,dis,disHid,locked,avTxt:$('avTxt').value,zTrem:$('zTrem').checked,tab:(document.querySelector('.pane.on')||{id:'p-cal'}).id.slice(2)};IDS.forEach(id=>d[id]=$(id).value);if(!curId)return;localStorage.setItem(pKey(curId),JSON.stringify(d));try{localStorage.setItem(iKey(curId),disImg);}catch(e){}
  const L=pList(),T=techoAct(),fo=val('fondo'),it={id:curId,code:$('codigo').value||'Sin código',upd:Date.now(),techo:T,av:T!==null&&fo?(fo-T)/fo*100:null,dis:!!dis,reps:reps.length};const k=L.findIndex(x=>x.id===curId);if(k>=0)L[k]=it;else L.push(it);localStorage.setItem(LK,JSON.stringify(L));}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(pKey(curId))||'null');if(!d)return;if(Array.isArray(d.reps))reps=d.reps;tremFuera=!!d.tremFuera;pqMig=!!d.pqMig;IDS.forEach(id=>{if(id in d)$(id).value=d[id];});['perf','piez','zon','rows'].forEach(k=>{if(Array.isArray(d[k]))({perf:()=>perf=d.perf,piez:()=>piez=d.piez,zon:()=>zon=d.zon,rows:()=>rows=d.rows})[k]();});if(Array.isArray(d.na))na=d.na;if(Array.isArray(d.gv))gv=d.gv;if(d.dis)dis=d.dis;disHid=!!d.disHid;locked=!!d.locked;if(d.avTxt)$('avTxt').value=d.avTxt;
