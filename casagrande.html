@@ -265,7 +265,8 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <div class="card"><h2>Después de medir: ¿cuánto subió de verdad?</h2><div class="fm">
 <div><label>1.ª lectura del techo (m)</label><input id="zMed1" type="number" inputmode="decimal" step="0.01"><div class="hint">A los minutos de espera indicados arriba</div></div>
 <div><label>2.ª lectura (m) <span class="hint">opcional</span></label><input id="zMed2" type="number" inputmode="decimal" step="0.01"><div class="hint">Pellets: al terminar la hidratación (30–60 min)</div></div>
-</div><div id="zMedR"></div></div></div>
+</div><div id="zMedR"></div></div>
+<div class="card"><h2>Historial del techo</h2><div class="hint">Las últimas tandas medidas. <b>Volver aquí</b> borra las tandas que vinieron después y deja el techo como estaba en ese momento.</div><div id="zHist"></div></div></div>
 <div><div class="card"><h2>Corte y zoom de 1 m</h2><svg id="zs" viewBox="0 0 700 340" role="img" aria-label="Corte del anular y subida de la grava"></svg>
 <div class="note">Izquierda: corte del pozo a esa profundidad (lo naranja es el espacio que llena el material). Derecha: 1 m de pozo, cuánto sube el techo.</div></div>
 <div class="card"><h2>Cuánto sube 1 jarra según el espacio</h2><div id="zTab"></div></div></div>
@@ -561,7 +562,7 @@ function calcCtl(){const g=lastG;if(!g||g.err)return;const tot={};let pend=0;
  let last=null;for(let i=rows.length-1;i>=0;i--){const d=num(rows[i].d);if(d!==null){last=d;break;}}
  const J=val('jarra')||1,zl=last!==null?zonAt(last-0.01,g):null;
  $('cSum').innerHTML=(rows.length?`<table><tr><td>Techo actual medido</td><td class="num" colspan="2"><b>${last!==null?f2(last)+' m':'—'}</b></td></tr>`+(zl?`<tr><td>Según el diseño toca</td><td class="num" colspan="2"><b>${MATS[zl.m][0]}</b> hasta ${f2(zl.a)} m (faltan ${f2(last-zl.a)} m ≈ ${f0(integ(zl.a,last,g,true))} L)</td></tr>`:'')+Object.entries(tot).map(([m,l])=>`<tr><td>${m}</td><td class="num">${f0(l)} L</td><td class="num">${f1(l/J)} jarras</td></tr>`).join('')+'</table>':'<div class="note">Sin tandas todavía.</div>')+(pend>0?'<div class="warnbox">Hay '+f0(pend)+' L sin medir al final: mide el techo antes de seguir.</div>':'');
- alertas(g,last);wsp(g,last);renderAvance(g,last);
+ alertas(g,last);wsp(g,last);renderAvance(g,last);renderHist();
  ctlSum=`Sondaje ${$('codigo').value} · control de tandas\n`+rows.map(r=>[r.h,r.m,f1(litros(r))+' L',(r.a||'')+'→'+(r.d||'no medido'),r.o].join(' · ')).join('\n')+`\nTecho actual: ${last!==null?f2(last):'—'} m`;}
 $('ctlb').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;rows[+tr.dataset.i][f]=e.target.value;save();calcCtl();});
 $('ctlb').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;rows.splice(+d,1);renderCtl();save();});
@@ -684,7 +685,14 @@ $('wspCopy').addEventListener('click',()=>{const ok=()=>$('wspMsg').textContent=
 /* ---------- zoom ---------- */
 /* cuánto sube el techo con L litros: integra metro a metro; el tremie solo ocupa espacio por encima de su punta */
 function subeCon(z,L,g,tb){let v=0,x=0;const st=0.005;while(x<z){const l=Lm(z-x-st/2,g,false,tb);if(l<=0){x+=st;continue;}if(v+l*st>=L)return x+(L-v)/l;v+=l*st;x+=st;}return x;}
-function calcMed(){const R=$('zMedR');if(!R)return;const q=zLast;if(!q){R.innerHTML=undoHTML();return;}const m1=val('zMed1'),m2=val('zMed2'),J=val('jarra')||1;
+function renderHist(){const B=$('zHist');if(!B)return;const L=rows.map((r,i)=>({r,i,d:num(r.d)})).filter(o=>o.d!==null);
+ if(!L.length){B.innerHTML='<div class="note">Todavía no hay tandas medidas.</div>';return;}
+ const ult=L[L.length-1].i;
+ B.innerHTML='<table>'+L.slice(-12).reverse().map(o=>{const r=o.r,a=num(r.a),Lt=litros(r);return'<tr><td>'+esc(r.h||'—')+'<br><span class="hint">'+esc(r.m||'')+(isNaN(Lt)?'':' · '+f1(Lt)+' L')+'</span></td><td class="num"><b>'+f2(o.d)+' m</b>'+(a!==null?'<br><span class="hint">desde '+f2(a)+'</span>':'')+'<br>'+(o.i===ult?'<span class="tag ok">actual</span>':'<button class="btn sm" data-histgo="'+o.i+'">Volver aquí</button>')+'</td></tr>';}).join('')+'</table>'+(L.length>12?'<div class="note">Para tandas más antiguas, ve a Control.</div>':'');}
+$('zHist').addEventListener('click',e=>{const k=e.target.dataset.histgo;if(k===undefined)return;const i=+k,r=rows[i];if(!r)return;const n=rows.length-1-i;
+ if(!confirm('¿Volver al techo de '+f2(num(r.d))+' m ('+(r.h||'')+')?\n\nSe borrarán las '+n+' tanda(s) registradas después. No se puede deshacer.'))return;
+ rows=rows.slice(0,i+1);zUndo=null;$('zProf').value=f2(num(r.d));$('zMed1').value='';$('zMed2').value='';renderCtl();save();calc();});
+function calcMed(){renderHist();const R=$('zMedR');if(!R)return;const q=zLast;if(!q){R.innerHTML=undoHTML();return;}const m1=val('zMed1'),m2=val('zMed2'),J=val('jarra')||1;
  if(m1===null){R.innerHTML=undoHTML()+'<div class="note">Cuando midas, escribe aquí el techo. La app compara con lo esperado (~'+f2(q.z-q.h)+' m).</div>';return;}
  const sub=q.z-m1,pe=q.h,df=pe>0?(sub-pe)/pe*100:0,lr=sub>0?q.L/sub:null,cm=x=>Math.abs(x)>=1?f2(x)+' m':f0(x*100)+' cm';const H=[];
  H.push('<table><tr><td>Esperado</td><td class="num">sube '+cm(pe)+' → ~'+f2(q.z-pe)+' m</td></tr><tr><td><b>Real</b></td><td class="num"><b>'+(sub>0?'sube '+cm(sub):sub<0?'¡bajó '+cm(-sub)+'!':'no subió')+'</b> → '+f2(m1)+' m</td></tr>'+(lr?'<tr><td>Litros por metro real</td><td class="num">'+f1(lr)+' L/m (esperado '+f1(q.lmE)+')</td></tr>':'')+'</table>');
