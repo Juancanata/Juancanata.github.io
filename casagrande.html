@@ -575,6 +575,8 @@ $('cCopy').addEventListener('click',()=>{const ok=()=>$('cMsg').textContent='Res
 
 
 /* ---------- avisos ---------- */
+function tremInfo(){for(let i=rows.length-1;i>=0;i--){const t=num(rows[i].t);if(t!==null)return{v:t,src:'turno '+((rows[i].h||'').trim()||'sin fecha')+(rows[i].rep?' (reporte cargado)':'')};}const v=$('met').value==='tremie'?val('tB'):null;return v===null?null:{v,src:'dato inicial (pestaña Datos)'};}
+let volverZoom=false;
 function tremPunta(){for(let i=rows.length-1;i>=0;i--){const t=num(rows[i].t);if(t!==null)return t;}return $('met').value==='tremie'?val('tB'):null;}
 function levantar(g,T){/* tuberías que se retiran: cuánto material hay dentro y cuánto levantar */
  const Lb=val('lBar')||3;return perf.map((p,i)=>({i,t:p.t,b:num(p.b),r:!!p.r})).filter(p=>p.r&&p.b>0&&T!==null).map(p=>{const ov=p.b-T;let est,txt;
@@ -686,10 +688,11 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
     'Debe quedar entre <b>'+f2(lo)+' y '+f2(hi)+' m</b>. Si sale más de '+f2(hi)+' m, subió poco: cavidad o pérdida. Si sale menos de '+f2(lo)+' m, subió mucho: puente o tubo movido. En los dos casos para y revisa.'];
   let TR='';const tp=$('met').value==='tremie'?tremPunta():null;
   if(tp!==null&&m!=='grout'){const lim=tp+1.5,okA=z-tp,okD=zf-tp,maxL=z>lim?integ(lim,z,g,false):0,maxJ=Math.floor(maxL/J+1e-6);
-   const fila='<tr><td><b>Punta del tremie</b> (último reporte)</td><td class="num"><b>'+f2(tp)+' m</b></td></tr>';
+   const ti=tremInfo(),fila='<tr><td><b>Punta del tremie</b><br><span class="hint">según '+esc(ti?ti.src:'—')+'</span></td><td class="num"><b>'+f2(tp)+' m</b><br><button class="btn sm" data-gotr="1">¿Está mal? Corregir</button></td></tr>';
    if(okA<=0)TR='<div class="warnbox"><b>¡Tremie enterrado!</b> La punta está a '+f2(tp)+' m y el techo a '+f2(z)+' m. <b>No eches nada</b>: sube el tremie a ~'+f2(z-1.5)+' m y comprueba que está libre. Si ya lo subieron, corrige la punta en Avance.</div>';
    else if(okD<1.5)TR='<div class="warnbox"><b>Primero sube el tremie.</b> Con '+njt+' jarra(s) el techo llegaría a ~'+f2(zf)+' m'+(okD<=0?', más arriba que la punta del tremie ('+f2(tp)+' m): el tremie quedaría <b>enterrado</b> '+f2(-okD)+' m en el material':', a solo '+f2(okD)+' m de la punta ('+f2(tp)+' m)')+'. '+(maxJ>=1?'Con el tremie donde está solo puedes echar <b>'+maxJ+' jarra(s)</b>. ':'')+'Súbelo a ~'+f2(zf-1.5)+' m (1–2 m sobre el techo final) antes de echar.</div>';
    else TR='<div class="okbox">Tremie bien: la punta ('+f2(tp)+' m) queda '+f2(okD)+' m sobre el techo final. Puedes echar hasta <b>'+maxJ+' jarras</b> antes de tener que subirlo.</div>';
+   if(okA>3)TR+='<div class="note">La punta está '+f2(okA)+' m sobre el techo; lo recomendado es 1–2 m. Si el reporte está bien, conviene bajarlo para que los pellets no caigan tanto trecho por el anular.</div>';
    TR=[fila,TR];}
   $('zRes').innerHTML='<h2>Si echas '+njt+' jarra'+(njt==='1'?'':'s')+' ('+f1(L)+' L) de '+NM+'</h2>'+
   '<div class="estado"><span class="big">sube ~'+cm(h)+'</span></div><table>'+
@@ -939,7 +942,8 @@ $('avClr').addEventListener('click',()=>{$('avTxt').value='';$('avPrev').innerHT
 $('avTxt').addEventListener('input',()=>save());
 $('avEst').addEventListener('click',e=>{if(e.target.id!=='avT0b')return;const v=num($('avT0').value);if(v===null)return;const g=lastG,z=g?zonAt(v-0.01,g):null;const h=$('tFecha').value.slice(0,5)+' '+$('tTurno').value;rows.push({h,m:z?MATS[z.m][0]:'Filtro de grava',j:'',l:'',a:'',d:String(v),t:'',o:'Techo ingresado a mano'});renderCtl();save();renderZon();calc();});
 $('avEst').addEventListener('change',e=>{const zi=e.target.dataset.zap;if(zi!==undefined){const v=num(e.target.value);if(v===null||!perf[+zi])return;perf[+zi].b=String(v);renderPerf();save();calc();return;}});
-$('avEst').addEventListener('change',e=>{if(e.target.id!=='avTr')return;const v=num(e.target.value);if(v===null)return;$('tB').value=v;const r=rows[rows.length-1];if(r)r.t=String(v);renderCtl();save();calc();});
+$('avEst').addEventListener('change',e=>{if(e.target.id!=='avTr')return;const v=num(e.target.value);if(v===null)return;$('tB').value=v;const r=rows[rows.length-1];if(r)r.t=String(v);renderCtl();save();calc();if(volverZoom){volverZoom=false;setTab('zoom');window.scrollTo(0,0);}});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-gotr]'))return;e.preventDefault();volverZoom=true;calcCtl();setTab('av');setTimeout(()=>{const i=$('avTr');if(!i){volverZoom=false;alert('Primero carga el avance o escribe el techo actual en Avance.');return;}i.scrollIntoView({behavior:'smooth',block:'center'});i.style.outline='3px solid #C62828';i.focus();i.select();},80);});
 
 /* ---------- estado y pasos ---------- */
 function renderAvance(g,T){const J=val('jarra')||1,SG=val('sacoG')||33,SB=val('sacoB')||21.5,pf=1+(val('perd')||0)/100;
@@ -948,7 +952,7 @@ function renderAvance(g,T){const J=val('jarra')||1,SG=val('sacoG')||33,SB=val('s
  const zt=zonAt(T-0.01,g),tp=tremPunta(),nl=na.length?na[na.length-1]:null;
  $('avEst').innerHTML='<div class="estado"><span class="big">'+f2(T)+' m</span> techo actual · avance '+f1((g.fondo-T)/g.fondo*100)+' %</div><table>'+
   (zt?'<tr><td>Tramo actual</td><td class="num">'+MATS[zt.m][0]+' ('+f2(zt.a)+'–'+f2(zt.b)+' m)</td></tr>':'')+
-  ($('met').value==='tremie'?'<tr><td>Punta del tremie</td><td class="num"><input id="avTr" type="number" inputmode="decimal" step="0.1" style="width:80px" value="'+(tp!==null?f2(tp):'')+'"> m'+(tp!==null?(T-tp>=0?' · '+f2(T-tp)+' m sobre el techo':' · <b>'+f2(tp-T)+' m bajo el techo</b>: ¿ya se subió? corrígelo aquí'):'')+'</td></tr>':'')+
+  ($('met').value==='tremie'?'<tr><td>Punta del tremie</td><td class="num"><input id="avTr" type="number" inputmode="decimal" step="0.1" style="width:80px" value="'+(tp!==null?f2(tp):'')+'"> m'+(tremInfo()?' <span class="hint">('+esc(tremInfo().src)+')</span>':'')+(volverZoom?' <span class="hint">· escribe la profundidad correcta y toca fuera: vuelves a Zoom</span>':'')+(tp!==null?(T-tp>=0?' · '+f2(T-tp)+' m sobre el techo':' · <b>'+f2(tp-T)+' m bajo el techo</b>: ¿ya se subió? corrígelo aquí'):'')+'</td></tr>':'')+
   levantar(g,T).map(x=>'<tr><td>Zapata de '+esc(short(x.t))+'</td><td class="num"><input data-zap="'+x.i+'" type="number" inputmode="decimal" step="0.1" style="width:80px" value="'+f2(x.b)+'"> m · '+(x.ov>=0?f2(x.ov)+' m de material dentro':f2(-x.ov)+' m sobre el techo')+(x.est==='sube'?' · <b>levantar ~'+f1(x.ov-0.5)+' m</b>':'')+'</td></tr>').join('')+
   (nl?'<tr><td>Último nivel ('+esc(nl.f)+' '+esc(nl.t)+')</td><td class="num">'+(num(nl.e)!==null?f2(num(nl.e)):num(nl.i)!==null?f2(num(nl.i)):'—')+' m</td></tr>':'')+
   '<tr><td>Falta llenar</td><td class="num">'+f0(integ(0,T,g,true))+' L hasta la superficie</td></tr></table>';
