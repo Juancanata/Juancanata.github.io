@@ -684,13 +684,20 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
     'Mide el techo con <b>cinta lastrada</b>'+(m==='grava'?'.':', no con la sonda.'),
     'Espera 1 min y mide otra vez. Si sale igual, esa es la lectura.',
     'Debe quedar entre <b>'+f2(lo)+' y '+f2(hi)+' m</b>. Si sale más de '+f2(hi)+' m, subió poco: cavidad o pérdida. Si sale menos de '+f2(lo)+' m, subió mucho: puente o tubo movido. En los dos casos para y revisa.'];
+  let TR='';const tp=$('met').value==='tremie'?tremPunta():null;
+  if(tp!==null&&m!=='grout'){const lim=tp+1.5,okA=z-tp,okD=zf-tp,maxL=z>lim?integ(lim,z,g,false):0,maxJ=Math.floor(maxL/J+1e-6);
+   const fila='<tr><td><b>Punta del tremie</b> (último reporte)</td><td class="num"><b>'+f2(tp)+' m</b></td></tr>';
+   if(okA<=0)TR='<div class="warnbox"><b>¡Tremie enterrado!</b> La punta está a '+f2(tp)+' m y el techo a '+f2(z)+' m. <b>No eches nada</b>: sube el tremie a ~'+f2(z-1.5)+' m y comprueba que está libre. Si ya lo subieron, corrige la punta en Avance.</div>';
+   else if(okD<1.5)TR='<div class="warnbox"><b>Primero sube el tremie.</b> Con '+njt+' jarra(s) el techo llegaría a ~'+f2(zf)+' m'+(okD<=0?', más arriba que la punta del tremie ('+f2(tp)+' m): el tremie quedaría <b>enterrado</b> '+f2(-okD)+' m en el material':', a solo '+f2(okD)+' m de la punta ('+f2(tp)+' m)')+'. '+(maxJ>=1?'Con el tremie donde está solo puedes echar <b>'+maxJ+' jarra(s)</b>. ':'')+'Súbelo a ~'+f2(zf-1.5)+' m (1–2 m sobre el techo final) antes de echar.</div>';
+   else TR='<div class="okbox">Tremie bien: la punta ('+f2(tp)+' m) queda '+f2(okD)+' m sobre el techo final. Puedes echar hasta <b>'+maxJ+' jarras</b> antes de tener que subirlo.</div>';
+   TR=[fila,TR];}
   $('zRes').innerHTML='<h2>Si echas '+njt+' jarra'+(njt==='1'?'':'s')+' ('+f1(L)+' L) de '+NM+'</h2>'+
   '<div class="estado"><span class="big">sube ~'+cm(h)+'</span></div><table>'+
   '<tr><td>Techo ahora</td><td class="num">'+f2(z)+' m</td></tr>'+
   '<tr><td><b>Techo después</b></td><td class="num"><b>~'+f2(zf)+' m</b></td></tr>'+
   (m!=='grout'?'<tr><td><b>Espera para medir</b></td><td class="num"><b>'+ESP+'</b></td></tr>':'')+
-  (cas?'<tr><td>Al levantar la tubería</td><td class="num">queda en ~'+f2(z-hF/100)+' m</td></tr>':'')+
-  '</table><div class="sub">Cómo medir</div><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.5">'+pasos.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+
+  (cas?'<tr><td>Al levantar la tubería</td><td class="num">queda en ~'+f2(z-hF/100)+' m</td></tr>':'')+(TR?TR[0]:'')+
+  '</table>'+(TR?TR[1]:(m!=='grout'&&$('met').value==='tremie'?'<div class="warnbox">No hay posición del tremie: anótala en Avance (Punta del tremie) para saber cuánto puedes echar sin enterrarlo.</div>':''))+'<div class="sub">Cómo medir</div><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.5">'+pasos.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+
   '<details class="grp" style="margin-top:10px"><summary>Detalle del cálculo</summary><table>'+
   '<tr><td>Espacio a esa profundidad</td><td class="num">'+sp.txt+'</td></tr>'+(zt?'<tr><td>Tramo del diseño</td><td class="num">'+MATS[zt.m][0]+'</td></tr>':'')+
   '<tr><td>Litros por metro</td><td class="num">'+f1(lmE)+' L/m</td></tr><tr><td>1 jarra ('+J+' L) sube</td><td class="num">'+f0(J/lmE*100)+' cm</td></tr></table>'+
