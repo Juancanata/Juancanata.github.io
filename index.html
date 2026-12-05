@@ -36,18 +36,17 @@ a.app span{font-size:13px;color:#555}
 <li>Prueba en modo avión antes de subir a campo.</li>
 </ol>
 </div>
-<div class="ver">Versión 20261205c</div>
+<div class="ver">Versión 20261205d</div>
 <script>
 (function(){
   var st=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
   if(st)document.getElementById('help').style.display='none';
   var e=document.getElementById('est');
   if(!('serviceWorker' in navigator)||!('caches' in window)){e.textContent='Este navegador no permite usar las apps sin internet. Usa Safari actualizado.';return;}
-  navigator.serviceWorker.ready.then(function(){return caches.keys();}).then(function(k){
-    if(k.some(function(x){return x==='apps-campo-20261205c';})){e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';}
-    else e.textContent='Guardando las apps… deja esta página abierta unos segundos.';
-  });
-  setTimeout(function(){caches.keys().then(function(k){if(k.indexOf('apps-campo-20261205c')>=0){e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';}});},4000);
+  function revisar(){caches.keys().then(function(k){var c=k.filter(function(x){return x.indexOf('apps-campo-')===0;});
+    if(c.length){var v=c[c.length-1].slice(11);e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';document.querySelector('.ver').textContent='Versión '+v;}
+    else e.textContent='Guardando las apps… deja esta página abierta unos segundos.';});}
+  navigator.serviceWorker.ready.then(revisar);setTimeout(revisar,3000);setTimeout(revisar,8000);
 })();
 </script>
 <script src="pwa.js"></script>

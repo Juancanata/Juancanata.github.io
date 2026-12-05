@@ -6,6 +6,9 @@
 
   // 1. Guardar las apps en el teléfono para usarlas sin internet
   if ('serviceWorker' in navigator) {
+    // Si se instaló una versión nueva, recargar una vez para mostrarla
+    var habiaSW = !!navigator.serviceWorker.controller, recargo = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (habiaSW && !recargo) { recargo = true; location.reload(); } });
     navigator.serviceWorker.register('sw.js').then(function (reg) {
       reg.addEventListener('updatefound', function () {
         var nw = reg.installing;
