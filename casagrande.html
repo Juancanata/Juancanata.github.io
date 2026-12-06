@@ -559,10 +559,20 @@ function repJ(cat){const o=instStats()[cat];return o&&o.n>=2&&o.J>=10?o:null;}
 const CATZ={grava:'Grava (todas)',pellets:'Bentonita pellets',chips:'Bentonita chips'};
 function catDeFila(m){m=String(m||'').toLowerCase();return/chip/.test(m)?'Bentonita chips':/bentonit|pellet/.test(m)?'Bentonita pellets':/grava/.test(m)?'Grava (todas)':null;}
 function litros(r){const l=num(r.l),j=num(r.j);if(l!==null)return l;if(j===null)return NaN;let J=val('jarra')||1;if(r.jsrc==='rep'){const o=repJ(catDeFila(r.m));if(o)J=o.v;}return j*J;}
+function dkey(f){const m=String(f||'').match(/(\d{1,2})\/(\d{1,2})/);return m?(+m[2])*100+(+m[1]):null;}
+function cmpF(a,b){let x=dkey(a),y=dkey(b);if(x===null||y===null)return 0;if(x-y>600)x-=1200;if(y-x>600)y-=1200;return x-y;}
+function instAlertas(){const A={},add=(i,o)=>{(A[i]=A[i]||[]).push(o);};let prev=null;
+ inst.forEach((r,i)=>{const a=num(r.a),b=num(r.b);
+  if(r.rf&&r.f&&!r.okF&&cmpF(r.f,r.rf)>0)add(i,{t:'F',msg:'La fecha <b>'+esc(r.f)+'</b> es posterior a la del reporte (<b>'+esc(r.rf)+'</b>): no puede ser. Probablemente es '+esc(r.rf)+'.',fix:r.rf});
+  else if(prev&&prev.f&&r.f&&!r.okF&&cmpF(r.f,prev.f)<0)add(i,{t:'F',msg:'La fecha <b>'+esc(r.f)+'</b> es anterior a la del tramo de abajo (<b>'+esc(prev.f)+'</b>), que se echó antes.',fix:prev.f});
+  if(prev&&a!==null&&num(prev.b)!==null&&!r.okC&&Math.abs(num(prev.b)-a)>0.02){const d=num(prev.b)-a;add(i,{t:'C',msg:'Empieza en <b>'+f2(a)+' m</b> pero el tramo anterior terminó en <b>'+f2(num(prev.b))+' m</b>: '+(d>0?'hay un hueco de '+f2(d)+' m sin registrar.':'se cruzan '+f2(-d)+' m.')});}
+  if(a!==null&&b!==null&&a<=b&&!r.okC)add(i,{t:'C',msg:'"Desde" ('+f2(a)+') debe ser más profundo que "Hasta" ('+f2(b)+').'});
+  prev=r;});return A;}
 function renderInst(){const T=$('instT'),R=$('instR');if(!T)return;const g=lastG,Jd=val('jarra')||1;
  if(!inst.length){T.innerHTML='<div class="note">Todavía no hay datos. Carga un reporte Word con <b>Cargar Word (.docx)</b>.</div>';R.innerHTML='<div class="note">Aparece cuando haya tramos en el resumen.</div>';renderZJT();return;}
- T.innerHTML='<div class="scroll"><table class="tbl-c"><thead><tr><th>Turno</th><th>Desde</th><th>Hasta</th><th>Material</th><th>Jarras</th><th class="num">Jarras/m</th><th class="num">Teórico (L)</th><th class="num">L por jarra</th><th>Usar</th><th></th></tr></thead><tbody>'+
-  inst.map((r,i)=>{const a=num(r.a),b=num(r.b),J=num(r.J),V=instTeo(r,g),m=a!==null&&b!==null?a-b:null;return'<tr data-i="'+i+'"'+(r.use?'':' style="opacity:.5"')+'><td class="w">'+esc((r.f||'')+' '+(r.t||''))+(r.ed?' <span class="tag nm">editada</span>':'')+(r.obs?'<br><span class="hint">'+esc(r.obs.replace(/^Gasto:\s*/i,'').slice(0,45))+'</span>':'')+'</td>'+
+ const AL=instAlertas(),nAL=Object.keys(AL).length;
+ T.innerHTML=(nAL?'<div class="warnbox" style="color:var(--danger);margin-bottom:6px"><b>⚠ '+nAL+' fila(s) con alertas.</b> Están marcadas en rojo: corrígelas o marca que están bien.'+(()=>{const F=Object.entries(AL).filter(([i,a])=>a.some(x=>x.t==='F'&&x.fix));return F.length>1?' <button class="btn sm" id="afixAll">Corregir las '+F.length+' fechas</button>':'';})()+'<ul style="margin:6px 0 0;padding-left:18px">'+Object.entries(AL).map(([i,al])=>{const r=inst[+i];return al.map(x=>'<li style="margin-bottom:6px"><b>'+esc((r.f||'')+' '+(r.t||''))+'</b> ('+f2(num(r.a))+' → '+f2(num(r.b))+' m): '+x.msg+'<br>'+(x.fix?'<button class="btn sm" data-afix="'+i+'" data-v="'+esc(x.fix)+'">Cambiar a '+esc(x.fix)+'</button> ':'')+'<button class="btn sm" data-aok="'+i+'" data-t="'+x.t+'">Está bien</button></li>').join('');}).join('')+'</ul></div>':'')+'<div class="scroll"><table class="tbl-c"><thead><tr><th>Turno</th><th>Desde</th><th>Hasta</th><th>Material</th><th>Jarras</th><th class="num">Jarras/m</th><th class="num">Teórico (L)</th><th class="num">L por jarra</th><th>Usar</th><th></th></tr></thead><tbody>'+
+  inst.map((r,i)=>{const a=num(r.a),b=num(r.b),J=num(r.J),V=instTeo(r,g),m=a!==null&&b!==null?a-b:null;const al=AL[i];return'<tr data-i="'+i+'" style="'+(r.use?'':'opacity:.5;')+(al?'background:rgba(198,40,40,.18)':'')+'"><td class="w">'+(al&&al.some(x=>x.t==='F')?'<b style="color:var(--danger)">'+esc(r.f||'')+'</b> '+esc(r.t||''):esc((r.f||'')+' '+(r.t||'')))+((r.okF||r.okC)?' <span class="tag ok">revisada</span>':'')+(r.ed?' <span class="tag nm">editada</span>':'')+(r.obs?'<br><span class="hint">'+esc(r.obs.replace(/^Gasto:\s*/i,'').slice(0,45))+'</span>':'')+'</td>'+
    '<td><input type="number" inputmode="decimal" step="0.01" data-g="a" value="'+esc(r.a)+'"></td><td><input type="number" inputmode="decimal" step="0.01" data-g="b" value="'+esc(r.b)+'"></td>'+
    '<td><select data-g="cat">'+CATS.map(c=>'<option'+(c===r.cat?' selected':'')+'>'+c+'</option>').join('')+'</select></td>'+
    '<td><input type="number" inputmode="decimal" step="1" data-g="J" value="'+esc(r.J)+'"></td>'+
@@ -578,6 +588,11 @@ function renderZJT(){const B=$('zJT');if(!B)return;const S=instStats(),Jd=val('j
  '<tr><td>Pestaña Datos</td><td class="num">'+Jd+' L</td><td class="num">—</td></tr></table>';}
 $('instT').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.g;if(!tr||!f)return;const r=inst[+tr.dataset.i];r[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(f!=='use')r.ed=true;save();clearTimeout(window._instT);window._instT=setTimeout(()=>{renderInst();calcZoom();},600);});
 $('instT').addEventListener('change',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.g;if(!tr||!f)return;const r=inst[+tr.dataset.i];r[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(f!=='use')r.ed=true;save();renderInst();calcZoom();});
+$('instT').addEventListener('click',e=>{if(e.target.id==='afixAll'){let n=0;for(let k=0;k<20;k++){const AL=instAlertas(),E=Object.entries(AL).find(([i,a])=>a.some(x=>x.t==='F'&&x.fix));if(!E)break;const i=+E[0],x=E[1].find(x=>x.t==='F'&&x.fix),r=inst[i],old=r.f;r.f=x.fix;r.ed=true;rows.forEach(q=>{if(/^Tabla de instalación/.test(q.o||'')&&(q.h||'').startsWith(old)&&Math.abs((num(q.d)??-1)-num(r.b))<0.05)q.h=x.fix+' '+(r.t||'');});n++;}renderCtl();save();renderInst();return;}
+ const fx=e.target.dataset.afix,ok=e.target.dataset.aok;
+ if(fx!==undefined){const r=inst[+fx],nf=e.target.dataset.v,old=r.f;r.f=nf;r.ed=true;r.okF=false;
+  rows.forEach(x=>{if(/^Tabla de instalación/.test(x.o||'')&&(x.h||'').startsWith(old)&&Math.abs((num(x.d)??-1)-num(r.b))<0.05)x.h=nf+' '+(r.t||'');});renderCtl();save();renderInst();return;}
+ if(ok!==undefined){const r=inst[+ok];if(e.target.dataset.t==='F')r.okF=true;else r.okC=true;save();renderInst();return;}});
 $('instT').addEventListener('click',e=>{const d=e.target.dataset.idel;if(d===undefined)return;if(!confirm('¿Quitar este tramo del resumen?'))return;inst.splice(+d,1);save();renderInst();calcZoom();});
 $('instAdd').addEventListener('click',()=>{inst.push({k:'m'+Date.now(),f:$('tFecha').value.slice(0,5),t:$('tTurno').value,a:'',b:'',cat:'Grava 3–5 mm',J:'',obs:'',use:true,ed:true,src:'a mano'});save();renderInst();});
 $('instClr').addEventListener('click',()=>{if(!inst.length||!confirm('¿Borrar toda la tabla de resumen de instalación?'))return;inst=[];save();renderInst();calcZoom();});
@@ -701,7 +716,7 @@ function wsp(g,last){const ff=$('tFecha').value||hoy(),tt=$('tTurno').value,cod=
  const L=['TAJO',(tt==='D'?'Estimados buenas noches,':'Estimados buenos días,'),'Reporte '+fd+' (T.'+(tt==='D'?'Día':'Noche')+')','Máquina '+$('tMaq').value,'Sondaje '+cod+' ('+f0(g.fondo)+'m)','','Niveles de agua:'];
  if(nas.length)nas.forEach(r=>{L.push('NAi-'+(r.pz||'Pz1')+': '+(num(r.i)!==null?f2(num(r.i))+'m':'No se mide'));L.push('NAf-'+(r.pz||'Pz1')+': '+(num(r.e)!==null?f2(num(r.e))+'m':'No se mide'));});else L.push('NAi-Pz1: —','NAf-Pz1: —');
  L.push('Retorno agua: '+($('tRet').value||'-'),'','Avance de perforación:',line+': finalizado - '+f0(g.fondo)+'m');
- g.perf.forEach(c=>L.push(short(c.t).split('/').pop()+': finalizado - '+f2(c.b0||c.b)+' m'));
+ g.perf.filter(c=>!/^Barras/.test(c.t)).forEach(c=>L.push(short(c.t).split('/').pop()+': finalizado - '+f2(c.b0||c.b)+' m'));
  L.push('','Comentarios');
  ($('tExtra').value||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>L.push('* '+x.replace(/^\*\s*/,'')));
  const tds=rows.map((r,i)=>({r,i})).filter(o=>enTurno(o.r.h,ff,tt));
@@ -989,13 +1004,13 @@ function leerTablaInst(xml){let doc;try{doc=new DOMParser().parseFromString(xml,
    const cat=catOf(mat);if(nums.length>=2&&cat&&vol!==null&&nums[0]!==nums[1])out.push({f:lf.slice(0,5),t:lt,a:Math.max(nums[0],nums[1]),b:Math.min(nums[0],nums[1]),cat,mat,J:vol,obs});});
   if(out.length)return out;}
  return[];}
-function mergeInst(L,src){let nv=0,ac=0,ig=0;L.forEach(r=>{const k=r.f+'|'+r.t+'|'+f2(r.a)+'|'+f2(r.b);const i=inst.findIndex(x=>x.k===k);
-  const it={k,f:r.f,t:r.t,a:String(r.a),b:String(r.b),cat:r.cat,J:String(r.J),obs:r.obs||'',use:!/reacomodo/i.test(r.obs||''),ed:false,src};
-  if(i<0){inst.push(it);nv++;}else if(inst[i].ed)ig++;else{it.use=inst[i].use;inst[i]=it;ac++;}});
+function mergeInst(L,src,rf){let nv=0,ac=0,ig=0;L.forEach(r=>{const k=r.f+'|'+r.t+'|'+f2(r.a)+'|'+f2(r.b);const i=inst.findIndex(x=>x.k===k);
+  const it={k,f:r.f,t:r.t,a:String(r.a),b:String(r.b),cat:r.cat,J:String(r.J),obs:r.obs||'',use:!/reacomodo/i.test(r.obs||''),ed:false,src,rf:rf||''};
+  if(i<0){inst.push(it);nv++;}else if(inst[i].ed){if(rf&&!inst[i].rf)inst[i].rf=rf;ig++;}else{it.use=inst[i].use;it.okF=inst[i].okF;it.okC=inst[i].okC;inst[i]=it;ac++;}});
  inst.sort((x,y)=>(num(y.a)||0)-(num(x.a)||0));return{nv,ac,ig};}
 $('avDoc').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const xml=await docxXml(f);$('avTxt').value=xmlTexto(xml);avSrc='Word: '+f.name;const T=leerTablaInst(xml);avInst=T;let msg='';
-  if(T.length){const r=mergeInst(T,f.name);msg='<div class="okbox">Tabla de instalación leída: '+T.length+' tramo(s) · '+r.nv+' nuevo(s), '+r.ac+' actualizado(s)'+(r.ig?', '+r.ig+' sin tocar porque los corregiste a mano':'')+'. Mira <b>Resumen de instalación</b> abajo.</div>';}
+  if(T.length){const fm=(f.name.match(/(\d{1,2})[-_.](\d{1,2})[-_.](\d{4})/)||xmlTexto(xml).match(/(\d{1,2})[-\/](\d{1,2})[-\/](20\d{2})/)),rf=fm?pad2(fm[1])+'/'+pad2(fm[2]):'';const r=mergeInst(T,f.name,rf);const nA=Object.keys(instAlertas()).length;msg='<div class="okbox">Tabla de instalación leída: '+T.length+' tramo(s) · '+r.nv+' nuevo(s), '+r.ac+' actualizado(s)'+(r.ig?', '+r.ig+' sin tocar porque los corregiste a mano':'')+'. Mira <b>Resumen de instalación</b> abajo.</div>'+(nA?'<div class="warnbox" style="color:var(--danger)"><b>⚠ '+nA+' fila(s) con alertas</b> en el Resumen de instalación (fechas o tramos que no cuadran). Revísalas abajo.</div>':'');}
   save();$('avRead').click();if(msg)$('avPrev').insertAdjacentHTML('afterbegin',msg);renderInst();}catch(err){$('avPrev').innerHTML='<div class="warnbox">No se pudo leer el Word: '+esc(err.message)+'.</div>';}});
 let avSrc='',avInst=null;
 
@@ -1046,9 +1061,10 @@ function leerAvance(t,g){const R={fecha:null,turno:null,tandas:[],na:{},fo:null,
   if(/se\s+h?ech|se\s+vaci|se\s+coloc/i.test(line)&&!/prof\.?\s*son/i.test(line)){
    const l=line.match(/([\d.,]+)\s*(litros?|lts?\.?|l)\b/i),j=line.match(/([\d.,]+)\s*jarras?/i),av=line.match(/de\s*([\d.,]+)\s*m?\s*(?:a|hasta)\s*([\d.,]+)\s*m/i);
    const d=av?num(av[2]):null,a=av?num(av[1]):null;const m=matDe(line,a!==null?a:d,g);
-   if(l||j)R.tandas.push({l:l?String(num(l[1])):'',j:j?String(num(j[1])):'',a:a!==null?String(a):'',d:d!==null?String(d):'',m:m||'Filtro de grava',o:line.replace(/^\s*\*\s*/,'').trim().slice(0,90),t:curT});}});
+   if(l||j)R.tandas.push({l:l?String(num(l[1])):'',j:j?String(num(j[1])):'',a:a!==null?String(a):'',d:d!==null?String(d):'',m:m||'Filtro de grava',o:line.replace(/^\s*\*\s*/,'').trim().slice(0,90),t:curT});}
+  else{const av=line.match(/avanz\w*\s+de\s*([\d.,]+)\s*m?\s*(?:a|hasta)\s*([\d.,]+)\s*m/i);if(av&&!/perfora/i.test(line)){const a=num(av[1]),d=num(av[2]);if(a!==null&&d!==null&&a>d)R.tandas.push({l:'',j:'',a:String(a),d:String(d),m:matDe(line,a,g)||'Relleno de grava',o:line.replace(/^\s*\*\s*/,'').trim().slice(0,90)+' (litros no indicados)',t:curT});}}});
  const fl=t.match(/prof(?:\.|undidades)\s*(?:son|finales)\s*:?([^\n]*)/i)||t.match(/final\s+de\s+turno[^\n]*/i);
- t.split(/\n/).forEach(line=>{if(/finalizad/i.test(line))return;if(/(sac|retir|extra)\w*\s+(la\s+)?(tuber[ií]a\s+)?(de\s+)?tremie/i.test(line))R.tremOut=true;const m=line.match(/(?:tuber[ií]a|barras?|casing|zapata)(?!\s*(?:de\s+)?tremie)\s*(PQ|HQ|NQ|PW|HW|NW|SW)?[^\n\d]{0,30}?(\d+(?:[.,]\d+)?)\s*m\b/i)||line.match(/\b(PQ|HQ|NQ|PW|HW|NW|SW)\b\s*(?:a|en)\s*(\d+(?:[.,]\d+)?)\s*m\b/i);if(m)R.tub={tipo:(m[1]||'').toUpperCase(),v:num(m[2])};});
+ t.split(/\n/).forEach(line=>{if(/finalizad/i.test(line))return;if(/(sac|retir|extra)\w*\s+(la\s+)?(tuber[ií]a\s+)?(de\s+)?tremie|tremie\s+(est[aá]\s+)?fuera/i.test(line))R.tremOut=true;const m=line.match(/(?:tuber[ií]a|barras?|casing|zapata)(?!\s*(?:de\s+)?tremie)\s*(PQ|HQ|NQ|PW|HW|NW|SW)?[^\n\d]{0,30}?(\d+(?:[.,]\d+)?)\s*m\b/i)||line.match(/\b(PQ|HQ|NQ|PW|HW|NW|SW)\b\s*(?:a|en)\s*(\d+(?:[.,]\d+)?)\s*m\b/i);if(m)R.tub={tipo:(m[1]||'').toUpperCase(),v:num(m[2])};});
  if(fl){const s2=(fl[1]!==undefined?fl[1]:fl[0]).replace(/(tuber[ií]a|barras?|casing|zapata|tremie)[^,;\n]*/gi,'');const pf=s2.match(/Pz\s*\d*\s*:?\s*([\d.,]+)\s*m/i);if(pf)R.fo=num(pf[1]);
   const ps=[...s2.replace(/Pz\s*\d*\s*:?\s*[\d.,]+\s*m/ig,'').matchAll(/([\d]+[.,]\d+)\s*m/g)].map(m=>num(m[1]));if(ps.length)R.techo=ps[ps.length-1];}
  {const tr=t.match(/tremie[^\n\d]{0,40}?([\d]+(?:[.,]\d+)?)\s*m\b/i);R.trem=tr?num(tr[1]):null;}
@@ -1062,7 +1078,7 @@ $('avRead').addEventListener('click',()=>{const t=$('avTxt').value.trim();save()
  $('avPrev').innerHTML='<table><tr><td>Turno</td><td class="num">'+(R.fecha?esc(R.fecha):'sin fecha')+(R.turno?' · '+(R.turno==='D'?'Día':'Noche'):'')+'</td></tr>'+
   nas.map(([pz,o])=>'<tr><td>Nivel '+esc(pz)+'</td><td class="num">'+(o.i?f2(+o.i)+' m':'—')+' → '+(o.e?f2(+o.e)+' m':'—')+'</td></tr>').join('')+
   (R.naT||[]).map(x=>'<tr><td>Nivel '+esc(x.pz)+' '+(x.k==='i'?'inicial':'final')+(x.t?' <span class="hint">(turno '+(x.t==='D'?'día':'noche')+')</span>':'')+'</td><td class="num">'+(x.v?f2(+x.v)+' m':'no se mide')+'</td></tr>').join('')+
-  R.tandas.map(x=>'<tr><td>'+esc(x.m)+(x.t?' <span class="hint">(turno '+(x.t==='D'?'día':'noche')+')</span>':'')+'</td><td class="num">'+(x.l?x.l+' L':x.j+' jarras')+(x.d?' · '+(x.a||'?')+' → '+x.d+' m':' · techo no medido')+'</td></tr>').join('')+
+  R.tandas.map(x=>'<tr><td>'+esc(x.m)+(x.t?' <span class="hint">(turno '+(x.t==='D'?'día':'noche')+')</span>':'')+'</td><td class="num">'+(x.l?x.l+' L':x.j?x.j+' jarras':'litros no indicados')+(x.d?' · '+(x.a||'?')+' → '+x.d+' m':' · techo no medido')+'</td></tr>').join('')+
   (R.trem!==null?'<tr><td>Tremie</td><td class="num">'+f2(R.trem)+' m</td></tr>':(R.tremOut?'<tr><td>Tremie</td><td class="num">retirado del pozo</td></tr>':''))+(R.tub?'<tr><td>Tubería'+(R.tub.tipo?' '+R.tub.tipo:'')+'</td><td class="num">zapata a '+f2(R.tub.v)+' m'+(tubIdx(R.tub)<0?' <span class="tag nm">se agregará</span>':'')+'</td></tr>':'')+(R.fo!==null?'<tr><td>Fondo Pz</td><td class="num">'+f2(R.fo)+' m</td></tr>':'')+
   '<tr><td><b>Techo al final</b></td><td class="num"><b>'+(R.techo!==null?f2(R.techo)+' m':'no se encontró')+'</b></td></tr></table>'+
   (!R.fecha||!R.turno?'<div class="warnbox">Falta '+(!R.fecha?'la fecha':'')+(!R.fecha&&!R.turno?' y ':'')+(!R.turno?'el turno':'')+' en el texto: se usará el turno anterior al de la pestaña Control.</div>':'')+
@@ -1073,6 +1089,7 @@ $('avPrev').addEventListener('click',e=>{if(e.target.id!=='avApply'||!avData)ret
  if(!f||!t){const p=turnoAnterior();f=f||p.f;t=t||p.t;}const h=f.slice(0,5)+' '+t;let nT=0,nN=0;const prev={f:$('tFecha').value,t:$('tTurno').value,tB:$('tB').value};
  R.tandas.forEach(x=>{const hx=x.t?f.slice(0,5)+' '+x.t:h;if(rows.some(r=>{const rl=num(r.l)??(num(r.j)!==null?num(r.j)*(val('jarra')||1):null),rd=num(r.d),ra=num(r.a);return rl!==null&&Math.abs(rl-(num(x.l)??-1))<0.01&&rd!==null&&Math.abs(rd-(num(x.d)??-99))<0.01&&(ra===null||!x.a||Math.abs(ra-num(x.a))<0.01);}))return;rows.push({h:hx,m:x.m,j:x.j,l:x.l,a:x.a,d:x.d,t:'',o:x.o,rep:h});nT++;});
  let nI=0;{const T0=techoAct();if(avInst&&avInst.length&&T0!==null){const MN={'Grava 2–4 mm':'Relleno de grava','Grava 3–5 mm':'Relleno de grava','Grava (otra)':'Relleno de grava','Bentonita pellets':'Bentonita pellets','Bentonita chips':'Bentonita chips'};
+  avInst.forEach(x=>{const r=rows.find(r=>Math.abs((num(r.d)??-99)-x.b)<0.05&&num(r.a)!==null&&Math.abs(num(r.a)-x.a)<0.05&&num(r.l)===null&&num(r.j)===null);if(r){r.l=String(x.J);r.o=(r.o||'').replace(' (litros no indicados)','')+' · litros de la tabla de instalación';nI++;}});
   avInst.filter(x=>x.b<T0-0.02&&!rows.some(r=>Math.abs((num(r.d)??-99)-x.b)<0.05&&(num(r.a)===null||Math.abs(num(r.a)-x.a)<0.05))).sort((p,q)=>q.a-p.a).forEach(x=>{const z=lastG?zonAt(x.b+0.01,lastG):null,mn=/^Grava/.test(x.cat)&&z&&z.m==='filtro'?'Filtro de grava':MN[x.cat];
    rows.push({h:(x.f||f.slice(0,5))+' '+(x.t||t),m:mn,j:'',l:String(x.J),a:String(x.a),d:String(x.b),t:'',o:'Tabla de instalación: '+(x.obs||x.mat).slice(0,70),rep:h});nT++;nI++;});}}
  if(R.techo!==null&&!(nI&&techoAct()!==null&&R.techo>techoAct())){const last=techoAct();if(last===null||Math.abs(last-R.techo)>0.005){rows.push({h,m:(()=>{const z=lastG?zonAt(R.techo-0.01,lastG):null;return z?MATS[z.m][0]:'Filtro de grava';})(),j:'',l:'',a:'',d:String(R.techo),t:'',o:'Techo reportado',rep:h});nT++;}}
