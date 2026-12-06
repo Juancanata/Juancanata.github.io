@@ -259,7 +259,7 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <div class="full"><label>1. Techo ahora (m)</label><input id="zProf" type="number" inputmode="decimal" step="0.01" value="121.1"><div class="btns" style="margin-top:6px"><button class="btn sm" id="zTA" style="flex:1">Usar último medido</button><button class="btn sm" id="zVH" style="flex:1">Ver historial</button></div></div>
 <div><label>2. Jarras que vas a echar</label><input id="zJar" type="number" inputmode="decimal" step="1" value="1"><div class="hint" id="zJarH"></div></div>
 <div><label>3. Material</label><select id="zMat"><option value="auto">Según el diseño</option><option value="grava">Grava</option><option value="pellets">Pellets de bentonita</option><option value="chips">Chips de bentonita</option></select></div>
-<div class="full"><div class="hint" id="zJVh"></div></div>
+<div class="full"><label>4. Litros de la jarra</label><select id="zJV"><option value="dat">Estándar de Datos</option><option value="rep">Promedio de lo ya echado</option><option value="otro">Otro valor</option></select><input id="zJVo" type="number" inputmode="decimal" step="0.05" placeholder="Litros de la jarra, ej. 1.2" style="margin-top:6px;display:none"><div class="hint" id="zJVh"></div></div>
 </div>
 <details class="grp" style="margin-top:10px"><summary>Más opciones</summary><div class="fm">
 <div><label>Litros que echas</label><input id="zLit" type="number" inputmode="decimal" step="0.5" value="1"><div class="hint">Jarras × volumen de la jarra (pestaña Datos)</div></div>
@@ -558,7 +558,7 @@ function instStats(){const g=lastG,S={};const add=(k,r,V,J)=>{const o=S[k]=S[k]|
 function repJ(cat){const o=instStats()[cat];return o&&o.n>=2&&o.J>=10?o:null;}
 const CATZ={grava:'Grava (todas)',pellets:'Bentonita pellets',chips:'Bentonita chips'};
 function catDeFila(m){m=String(m||'').toLowerCase();return/chip/.test(m)?'Bentonita chips':/bentonit|pellet/.test(m)?'Bentonita pellets':/grava/.test(m)?'Grava (todas)':null;}
-function litros(r){const l=num(r.l),j=num(r.j);if(l!==null)return l;if(j===null)return NaN;let J=val('jarra')||1;if(r.jsrc==='rep'){const o=repJ(catDeFila(r.m));if(o)J=o.v;}return j*J;}
+function litros(r){const l=num(r.l),j=num(r.j);if(l!==null)return l;if(j===null)return NaN;let J=num(r.jv);if(J===null){J=val('jarra')||1;if(r.jsrc==='rep'){const o=repJ(catDeFila(r.m));if(o)J=o.v;}}return j*J;}
 function dkey(f){const m=String(f||'').match(/(\d{1,2})\/(\d{1,2})/);return m?(+m[2])*100+(+m[1]):null;}
 function cmpF(a,b){let x=dkey(a),y=dkey(b);if(x===null||y===null)return 0;if(x-y>600)x-=1200;if(y-x>600)y-=1200;return x-y;}
 function instAlertas(){const A={},add=(i,o)=>{(A[i]=A[i]||[]).push(o);};let prev=null;
@@ -616,7 +616,7 @@ function calcCtl(){const g=lastG;if(!g||g.err)return;const tot={};let pend=0;
  alertas(g,last);wsp(g,last);renderAvance(g,last);renderHist();renderInst();
  if(last!==null&&(zSyncT===null||Math.abs(last-zSyncT)>0.001)){zSyncT=last;$('zProf').value=f2(last);$('zMed1').value='';$('zMed2').value='';zJarAuto=true;$('zMat').value='auto';save();if(typeof calcZoom==='function'&&lastG)setTimeout(calcZoom,0);}
  ctlSum=`Sondaje ${$('codigo').value} · control de tandas\n`+rows.map(r=>[r.h,r.m,f1(litros(r))+' L',(r.a||'')+'→'+(r.d||'no medido'),r.o].join(' · ')).join('\n')+`\nTecho actual: ${last!==null?f2(last):'—'} m`;}
-$('ctlb').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;rows[+tr.dataset.i][f]=e.target.value;save();calcCtl();});
+$('ctlb').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;rows[+tr.dataset.i][f]=e.target.value;if(f==='j'&&!rows[+tr.dataset.i].jv)rows[+tr.dataset.i].jv=String(val('jarra')||1);save();calcCtl();});
 $('ctlb').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;rows.splice(+d,1);renderCtl();save();});
 $('cAdd').addEventListener('click',()=>{const l=rows[rows.length-1],g=lastG;let m=l?l.m:MAT[0];
  if(g&&!g.err){let last=null;for(let i=rows.length-1;i>=0;i--){const d=num(rows[i].d);if(d!==null){last=d;break;}}if(last===null&&g.zon.length)last=g.fondo;const zt=last!==null?zonAt(last-0.01,g):null;if(zt)m=MATS[zt.m][0];}
@@ -761,13 +761,15 @@ function calcMed(){renderHist();const R=$('zMedR');if(!R)return;const q=zLast;if
 function volEntre(top,z,g,tb){let V=0;const st=0.01;for(let x=top;x<z-1e-9;x+=st){const h=Math.min(st,z-x);V+=Lm(x+h/2,g,false,tb)*h;}return V;}
 function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTML='';const z=val('zProf');
  const ztM=z!==null?zonAt(z-0.01,g):null,mzM=$('zMat').value,mM=mzM!=='auto'?mzM:(ztM?({filtro:'grava',relleno:'grava',bent:'pellets',chips:'chips',grout:'grout'})[ztM.m]:'grava');
- const Jd=val('jarra')||1,oR=CATZ[mM]?repJ(CATZ[mM]):null,Jz=oR?Math.round(oR.v*100)/100:Jd;zJE=Jz;
+ const Jd=val('jarra')||1,oR=CATZ[mM]?repJ(CATZ[mM]):null,jv=$('zJV').value,Jo=val('zJVo');
+ const Jz=jv==='rep'&&oR?Math.round(oR.v*100)/100:jv==='otro'&&Jo>0?Jo:Jd;zJE=Jz;
+ {const o=$('zJV').options;o[0].textContent='Estándar de Datos ('+Jd+' L)';o[1].textContent='Promedio de lo ya echado'+(oR?' ('+f2(oR.v)+' L, ±'+f0(oR.marg*100)+' %)':' (sin datos aún)');o[2].textContent='Otro valor'+(jv==='otro'&&Jo>0?' ('+Jo+' L)':'');$('zJVo').style.display=jv==='otro'?'':'none';}
  const tpz=tremPunta(),wt=$('zTrem').checked&&g.trem,tb=wt?(tpz!==null?tpz:g.trem.b):-1;
  $('zMat').options[0].textContent='Según el diseño'+(ztM?' ('+MATS[ztM.m][0].toLowerCase()+')':'');
  let autoN=null;if(z!==null&&ztM&&ztM.a<z){autoN=Math.max(1,Math.ceil(volEntre(ztM.a,z,g,tb)/Jz-0.05));if(zJarAuto&&val('zJar')!==autoN)$('zJar').value=autoN;}
  $('zJarH').innerHTML=autoN!==null?(zJarAuto?'Lo que falta para completar el tramo de '+MATS[ztM.m][0].toLowerCase()+' hasta '+f2(ztM.a)+' m.':'Para completar el tramo hasta '+f2(ztM.a)+' m faltan ~'+autoN+'. <button class="btn sm" id="zJarA">Usar '+autoN+'</button>'):'';
  const nJ=val('zJar');
- $('zJVh').innerHTML=oR?'1 jarra de '+CATZ[mM].toLowerCase()+' = <b>'+f2(oR.v)+' L</b>: promedio de lo que ya se echó ('+oR.n+' tandas, margen ±'+f0(oR.marg*100)+' %). Teórica: '+Jd+' L (Datos).':'Todavía no hay tandas suficientes de este material en los reportes: se usa la jarra teórica de Datos ('+Jd+' L).';
+ $('zJVh').innerHTML='Se calcula con <b>'+f2(Jz)+' L</b> por jarra'+(jv==='rep'&&!oR?' (todavía no hay tandas suficientes de este material: se usa el estándar)':'')+'. Estándar (Datos): '+Jd+' L'+(oR?' · Promedio de lo ya echado: '+f2(oR.v)+' L, margen ±'+f0(oR.marg*100)+' % ('+oR.n+' tandas)':'')+'. Cambiarlo aquí no toca las tandas ya registradas.';
  /* las jarras mandan: si cambia el volumen de la jarra en Datos, los litros se recalculan */
  if(nJ!==null){const Lc=Math.round(nJ*Jz*100)/100;if(val('zLit')!==Lc){$('zLit').value=Lc;$('zRange').value=Math.min(40,Lc);}}
  const L=val('zLit');
@@ -802,10 +804,10 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
    return[fila,box];});
   if(!perf.some(p=>p.r&&/PQ/i.test(p.t)&&num(p.b)>0))TU.push(['','<div class="note">¿La PQ sigue en el pozo? Agrégala para que la app la tome en cuenta: <button class="btn sm" data-addpq="1">+ Agregar barras PQ</button><br><span class="hint">Para otra tubería (HQ, HW…): Datos → Tuberías de perforación.</span></div>']);
   zLast={z,h,L,m,lmE,zt,tp:tremPunta()};
-  $('zRes').innerHTML='<h2>Si echas '+njt+' jarra'+(njt==='1'?'':'s')+' ('+f1(L)+' L'+(oR?', jarra de '+f2(Jz)+' L según reportes':'')+') de '+NM+'</h2>'+
+  $('zRes').innerHTML='<h2>Si echas '+njt+' jarra'+(njt==='1'?'':'s')+' ('+f1(L)+' L'+', jarra de '+f2(Jz)+' L '+(jv==='rep'&&oR?'(promedio echado)':jv==='otro'&&Jo>0?'(valor puesto)':'(estándar)')+') de '+NM+'</h2>'+
   '<div class="estado"><span class="big">sube ~'+cm(h)+'</span></div><table>'+
   '<tr><td>Techo ahora</td><td class="num">'+f2(z)+' m</td></tr>'+
-  '<tr><td><b>Techo después</b></td><td class="num"><b>~'+f2(zf)+' m</b><br><span class="hint">rango '+f2(lo)+'–'+f2(hi)+' m (±'+f0(tol*100)+' %)</span></td></tr>'+(oR&&Math.abs(Jz-Jd)>0.005?(()=>{const hT=subeCon(z,nj*Jd,g,tb);return'<tr><td>Teórico (jarra de '+Jd+' L)</td><td class="num">sube '+cm(hT)+' → '+f2(z-hT)+' m</td></tr>';})():'')+
+  '<tr><td><b>Techo después</b></td><td class="num"><b>~'+f2(zf)+' m</b><br><span class="hint">rango '+f2(lo)+'–'+f2(hi)+' m (±'+f0(tol*100)+' %)</span></td></tr>'+(Math.abs(Jz-Jd)>0.005?(()=>{const hT=subeCon(z,nj*Jd,g,tb);return'<tr><td>Con jarra estándar ('+Jd+' L)</td><td class="num">sube '+cm(hT)+' → '+f2(z-hT)+' m</td></tr>';})():'')+(oR&&Math.abs(Jz-oR.v)>0.005?(()=>{const hR=subeCon(z,nj*oR.v,g,tb);return'<tr><td>Con el promedio echado ('+f2(oR.v)+' L)</td><td class="num">sube '+cm(hR)+' → '+f2(z-hR)+' m</td></tr>';})():'')+
   (m!=='grout'?'<tr><td><b>Espera para medir</b></td><td class="num"><b>'+ESP+'</b></td></tr>':'')+
   (cas?'<tr><td>Al levantar la tubería</td><td class="num">queda en ~'+f2(z-hF/100)+' m</td></tr>':'')+(TR?TR[0]:'')+TU.map(x=>x[0]).join('')+
   '</table>'+TU.map(x=>x[1]).join('')+(TR?TR[1]:(m!=='grout'&&$('met').value==='tremie'&&!tremFuera?'<div class="warnbox">No hay posición del tremie: anótala en Avance (Punta del tremie) para saber cuánto puedes echar sin enterrarlo.</div>':''))+'<div class="sub">Cómo medir</div><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.5">'+pasos.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+
@@ -837,7 +839,7 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
 $('zMedR').addEventListener('click',e=>{if(e.target.id!=='zReg')return;const q=zLast,m1=val('zMed1'),m2=val('zMed2');if(!q||m1===null)return;const J=val('jarra')||1;
  const mat=q.m==='pellets'?'Bentonita pellets':q.m==='chips'?'Bentonita chips':(q.zt&&q.zt.m==='filtro'?'Filtro de grava':'Relleno de grava');const fin=m2!==null?m2:m1;
  const zid='z'+Date.now();zUndo={zid,prof:f2(q.z),m1:$('zMed1').value,m2:$('zMed2').value,txt:f1(q.L)+' L de '+mat.toLowerCase()+', '+f2(q.z)+' → '+f2(fin)+' m'};
- rows.push({zid,jsrc:zJE!==(val('jarra')||1)?'rep':'dat',h:$('tFecha').value.slice(0,5)+' '+$('tTurno').value,m:mat,j:String(Math.round(q.L/(zJE||J)*100)/100),l:'',a:f2(q.z),d:f2(fin),t:q.tp!=null?String(q.tp):'',o:m2!==null?'2.ª lectura '+f2(m2)+' (1.ª '+f2(m1)+')':''});
+ rows.push({zid,jv:String(zJE||val('jarra')||1),h:$('tFecha').value.slice(0,5)+' '+$('tTurno').value,m:mat,j:String(Math.round(q.L/(zJE||J)*100)/100),l:'',a:f2(q.z),d:f2(fin),t:q.tp!=null?String(q.tp):'',o:m2!==null?'2.ª lectura '+f2(m2)+' (1.ª '+f2(m1)+')':''});
  $('zMed1').value='';$('zMed2').value='';$('zProf').value=f2(fin);zSyncT=techoAct();renderCtl();save();calc();
  save();calcMed();});
 function undoHTML(){return zUndo&&rows.some(r=>r.zid===zUndo.zid)?'<div class="okbox">Última tanda registrada: '+esc(zUndo.txt)+'.<div class="btns"><button class="btn sm" id="zUndo">↶ Deshacer (volver atrás)</button><button class="btn sm" data-tabgo="ctl">Ver en Control</button></div></div>':'';}
@@ -849,6 +851,7 @@ $('zRange').addEventListener('input',()=>{zJarAuto=false;$('zLit').value=$('zRan
 
 $('zJar').addEventListener('input',()=>{zJarAuto=false;const j=val('zJar');if(j===null)return;const L=j*(zJE||val('jarra')||1);$('zLit').value=L;$('zRange').value=Math.min(40,L);save();calcZoom();});
 $('zVH').addEventListener('click',()=>{const c=$('zHistC');c.scrollIntoView({behavior:'smooth',block:'start'});c.style.outline='2px solid var(--accent)';setTimeout(()=>c.style.outline='',1500);});
+$('zJV').addEventListener('change',()=>{save();calcZoom();});$('zJVo').addEventListener('input',()=>{save();calcZoom();});
 document.addEventListener('click',e=>{if(e.target.id!=='zJarA')return;zJarAuto=true;save();calcZoom();});
 $('zTA').addEventListener('click',()=>{const T=techoAct();if(T===null){alert('Todavía no hay techo medido en Control o Avance.');return;}$('zProf').value=f2(T);save();calcZoom();});
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{zJarAuto=false;const m={j:zJE||val('jarra')||1,g:val('sacoG')||33,b:val('sacoB')||21.5}[b.dataset.l]||+b.dataset.l;$('zLit').value=m;$('zRange').value=Math.min(40,m);$('zJar').value=f1(m/(zJE||val('jarra')||1)).replace(/\.0$/,'');save();calcZoom();}));
@@ -1157,7 +1160,7 @@ $('dSel').addEventListener('change',()=>{const v=$('dSel').value;if(v!=='x')$('d
 $('dHole').addEventListener('input',()=>{const v=String(val('dHole'));$('dSel').value=[...$('dSel').options].some(o=>o.value===v)?v:'x';});
 
 /* ---------- guardar ---------- */
-const IDS=['zMed1','zMed2','zJar','lBar','codigo','fondo','inc','stick','dSel','dHole','met','tTipo','tB','tOD','tID','jarra','perd','sacoG','sacoB','pellet','zProf','zLit','tFecha','tTurno','tMaq','tRet','tExtra','naRef','gvF','gvT','gvL','gvE','gvP','gvW','gvM','gvS','gvAc','gvAp','gvAt','gvAo'];
+const IDS=['zJV','zJVo','zMed1','zMed2','zJar','lBar','codigo','fondo','inc','stick','dSel','dHole','met','tTipo','tB','tOD','tID','jarra','perd','sacoG','sacoB','pellet','zProf','zLit','tFecha','tTurno','tMaq','tRet','tExtra','naRef','gvF','gvT','gvL','gvE','gvP','gvW','gvM','gvS','gvAc','gvAp','gvAt','gvAo'];
 function save(){try{const d={zJarAuto,zSyncT,inst,zUndo,pqMig,tremFuera,perf,piez,zon,rows,na,gv,reps,dis,disHid,locked,avTxt:$('avTxt').value,zTrem:$('zTrem').checked,tab:(document.querySelector('.pane.on')||{id:'p-cal'}).id.slice(2)};IDS.forEach(id=>d[id]=$(id).value);if(!curId)return;localStorage.setItem(pKey(curId),JSON.stringify(d));try{localStorage.setItem(iKey(curId),disImg);}catch(e){}
  const L=pList(),T=techoAct(),fo=val('fondo'),it={id:curId,code:$('codigo').value||'Sin código',upd:Date.now(),techo:T,av:T!==null&&fo?(fo-T)/fo*100:null,dis:!!dis,reps:reps.length};const k=L.findIndex(x=>x.id===curId);if(k>=0)L[k]=it;else L.push(it);localStorage.setItem(LK,JSON.stringify(L));}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(pKey(curId))||'null');if(!d)return;if(Array.isArray(d.reps))reps=d.reps;tremFuera=!!d.tremFuera;pqMig=!!d.pqMig;zUndo=d.zUndo||null;zSyncT=d.zSyncT??null;zJarAuto=d.zJarAuto!==false;if(Array.isArray(d.inst))inst=d.inst;IDS.forEach(id=>{if(id in d)$(id).value=d[id];});['perf','piez','zon','rows'].forEach(k=>{if(Array.isArray(d[k]))({perf:()=>perf=d.perf,piez:()=>piez=d.piez,zon:()=>zon=d.zon,rows:()=>rows=d.rows})[k]();});if(Array.isArray(d.na))na=d.na;if(Array.isArray(d.gv))gv=d.gv;if(d.dis)dis=d.dis;disHid=!!d.disHid;locked=!!d.locked;if(d.avTxt)$('avTxt').value=d.avTxt;
@@ -1165,7 +1168,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(pKey(curId))||'null'
 document.querySelectorAll('#p-dat .fm input,#p-dat .fm select,#p-cal .s-form .fm input,#p-cal .s-form .fm select').forEach(i=>{if(['met','tTipo'].includes(i.id))return;['input','change'].forEach(ev=>i.addEventListener(ev,()=>{save();calc();}));});
 (async()=>{await migrar();if(!curId||!pList().some(x=>x.id===curId)){curId=null;document.body.classList.add('home');renderHome();return;}
 document.body.classList.remove('home');$('pName').textContent=(pList().find(x=>x.id===curId)||{}).code||'';
-load();if(!pqMig&&/A4149/i.test($('codigo').value)){if(!perf.some(p=>/PQ/i.test(p.t))){const it=PERF.find(x=>x[0]==='Barras PQ');perf.push({t:it[0],b:'80',b0:'80',od:String(it[1]),id:String(it[2]),c:String(it[3]),r:true,src:'agregada 05/12 (zapata a 80 m)'});}pqMig=true;save();}if(!$('tFecha').value){$('tFecha').value=hoy();const hh=new Date().getHours();$('tTurno').value=(hh>=7&&hh<19)?'D':'N';}renderNA();renderGV();renderPerf();renderPiez();renderZon();$('tremBox').style.display=$('met').value==='tremie'?'':'none';showDis();calc();renderCtl();renderReps();})();
+load();rows.forEach(r=>{if(num(r.j)!==null&&num(r.l)===null&&!r.jv){let J=val('jarra')||1;if(r.jsrc==='rep'){const o=null;}r.jv=String(J);}});if(!pqMig&&/A4149/i.test($('codigo').value)){if(!perf.some(p=>/PQ/i.test(p.t))){const it=PERF.find(x=>x[0]==='Barras PQ');perf.push({t:it[0],b:'80',b0:'80',od:String(it[1]),id:String(it[2]),c:String(it[3]),r:true,src:'agregada 05/12 (zapata a 80 m)'});}pqMig=true;save();}if(!$('tFecha').value){$('tFecha').value=hoy();const hh=new Date().getHours();$('tTurno').value=(hh>=7&&hh<19)?'D':'N';}renderNA();renderGV();renderPerf();renderPiez();renderZon();$('tremBox').style.display=$('met').value==='tremie'?'':'none';showDis();calc();renderCtl();renderReps();})();
 </script>
 <script src="pwa.js"></script>
 </body>
