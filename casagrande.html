@@ -507,7 +507,7 @@ function calc(){const g=geom();lastG=g;const H=$('resHead');
   else wr('<b>Tremie justo para los pellets</b>: su diámetro interior ('+g.trem.id+' mm) es solo '+f1(r)+' veces el pellet ('+pe+' mm). Se puede tapar: echa pocos pellets a la vez con agua, o usa un tremie más ancho o pellets más chicos.');}
  C.push('<div class="note">Los valores recomendados vienen de los procedimientos de instalación. <button class="q" data-proc="pr-criterios">? De dónde salen</button> Si el diseño aprobado dice otra cosa, manda el diseño.</div>');
  $('checks').innerHTML=C.join('');
- renderLock(g);draw(g);calcCtl();calcZoom();}
+ renderLock(g);draw(g);calcCtl();calcZoom();drawNA();}
 
 /* ---------- esquema ---------- */
 function draw(g){G.innerHTML='';const yG=230,fondo=g.fondo,step=fondo<50?5:fondo<200?10:20,dMax=Math.ceil(fondo/step)*step;
@@ -777,7 +777,7 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
 $('zMedR').addEventListener('click',e=>{if(e.target.id!=='zReg')return;const q=zLast,m1=val('zMed1'),m2=val('zMed2');if(!q||m1===null)return;const J=val('jarra')||1;
  const mat=q.m==='pellets'?'Bentonita pellets':q.m==='chips'?'Bentonita chips':(q.zt&&q.zt.m==='filtro'?'Filtro de grava':'Relleno de grava');const fin=m2!==null?m2:m1;
  const zid='z'+Date.now();zUndo={zid,prof:f2(q.z),m1:$('zMed1').value,m2:$('zMed2').value,txt:f1(q.L)+' L de '+mat.toLowerCase()+', '+f2(q.z)+' → '+f2(fin)+' m'};
- rows.push({zid,h:$('tFecha').value.slice(0,5)+' '+$('tTurno').value,m:mat,j:f1(q.L/J).replace(/\.0$/,''),l:String(q.L),a:f2(q.z),d:f2(fin),t:q.tp!=null?String(q.tp):'',o:m2!==null?'2.ª lectura '+f2(m2)+' (1.ª '+f2(m1)+')':''});
+ rows.push({zid,h:$('tFecha').value.slice(0,5)+' '+$('tTurno').value,m:mat,j:String(Math.round(q.L/J*100)/100),l:'',a:f2(q.z),d:f2(fin),t:q.tp!=null?String(q.tp):'',o:m2!==null?'2.ª lectura '+f2(m2)+' (1.ª '+f2(m1)+')':''});
  $('zMed1').value='';$('zMed2').value='';$('zProf').value=f2(fin);renderCtl();save();calc();
  save();calcMed();});
 function undoHTML(){return zUndo&&rows.some(r=>r.zid===zUndo.zid)?'<div class="okbox">Última tanda registrada: '+esc(zUndo.txt)+'.<div class="btns"><button class="btn sm" id="zUndo">↶ Deshacer (volver atrás)</button><button class="btn sm" data-tabgo="ctl">Ver en Control</button></div></div>':'';}
@@ -1047,6 +1047,7 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-proc]');if
  if(e.target.closest('[data-zoomgo]')){e.preventDefault();const T=techoAct();if(T!==null){$('zProf').value=f2(T);save();calcZoom();}setTab('zoom');window.scrollTo(0,0);}
  const a=e.target.closest('.toc a');if(a){e.preventDefault();const t=$(a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});}});
 $('dSel').addEventListener('change',()=>{const v=$('dSel').value;if(v!=='x')$('dHole').value=v;});
+$('dHole').addEventListener('input',()=>{const v=String(val('dHole'));$('dSel').value=[...$('dSel').options].some(o=>o.value===v)?v:'x';});
 
 /* ---------- guardar ---------- */
 const IDS=['zMed1','zMed2','zMat','zJar','lBar','codigo','fondo','inc','stick','dSel','dHole','met','tTipo','tB','tOD','tID','jarra','perd','sacoG','sacoB','pellet','zProf','zLit','tFecha','tTurno','tMaq','tRet','tExtra','naRef','gvF','gvT','gvL','gvE','gvP','gvW','gvM','gvS','gvAc','gvAp','gvAt','gvAo'];
