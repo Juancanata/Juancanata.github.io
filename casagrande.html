@@ -274,9 +274,9 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <div><label>2.ª lectura (m) <span class="hint">opcional</span></label><input id="zMed2" type="number" inputmode="decimal" step="0.01"><div class="hint">Pellets: al terminar la hidratación (30–60 min)</div></div>
 </div><div id="zMedR"></div></div>
 <div class="card" id="zHistC"><h2>Historial del techo</h2><div class="hint">Las últimas tandas medidas. <b>Volver aquí</b> borra las tandas que vinieron después y deja el techo como estaba en ese momento.</div><div id="zHist"></div></div></div>
-<div><div class="card"><h2>Corte y zoom de 1 m</h2><svg id="zs" viewBox="0 0 700 390" role="img" aria-label="Corte del anular y subida de la grava"></svg>
-<div class="note">Izquierda: corte del pozo a esa profundidad (lo naranja es el espacio que llena el material). Derecha: 1 m de pozo, cuánto sube el techo.</div></div>
-<div class="card"><h2>Cuánto sube 1 jarra según el espacio</h2><div id="zTab"></div></div></div>
+<div><div class="card"><h2>Corte y perfil a escala</h2><svg id="zs" viewBox="0 0 700 390" role="img" aria-label="Corte del anular y subida de la grava"></svg>
+<div class="note">Izquierda: corte del pozo a la profundidad del techo (lo naranja es el espacio que llena el material). Derecha: perfil a escala alrededor del techo: lo que ya está abajo, lo que vas a echar (resaltado) y lo que viene arriba según el diseño. Lo punteado es lo que todavía no está (PVC por bajar).</div></div>
+<div class="card"><h2>Cuánto sube 1 jarra de aquí hacia arriba</h2><div id="zTab"></div></div></div>
 </div></section>
 <section class="pane" id="p-proc"><div class="card proc" id="proc">
 <h2>Procedimiento de instalación · resumen de campo</h2>
@@ -804,13 +804,14 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
    return[fila,box];});
   if(!perf.some(p=>p.r&&/PQ/i.test(p.t)&&num(p.b)>0))TU.push(['','<div class="note">¿La PQ sigue en el pozo? Agrégala para que la app la tome en cuenta: <button class="btn sm" data-addpq="1">+ Agregar barras PQ</button><br><span class="hint">Para otra tubería (HQ, HW…): Datos → Tuberías de perforación.</span></div>']);
   zLast={z,h,L,m,lmE,zt,tp:tremPunta()};
+  const ALR=(TR?TR[1]:(m!=='grout'&&$('met').value==='tremie'&&!tremFuera?'<div class="warnbox">No hay posición del tremie: anótala en Avance (Punta del tremie) para saber cuánto puedes echar sin enterrarlo.</div>':''))+TU.map(x=>/warnbox/.test(x[1])?x[1]:'').join('');
   $('zRes').innerHTML='<h2>Si echas '+njt+' jarra'+(njt==='1'?'':'s')+' ('+f1(L)+' L'+', jarra de '+f2(Jz)+' L '+(jv==='rep'&&oR?'(promedio echado)':jv==='otro'&&Jo>0?'(valor puesto)':'(estándar)')+') de '+NM+'</h2>'+
-  '<div class="estado"><span class="big">sube ~'+cm(h)+'</span></div><table>'+
+  ALR+'<div class="estado"><span class="big">sube ~'+cm(h)+'</span></div><table>'+
   '<tr><td>Techo ahora</td><td class="num">'+f2(z)+' m</td></tr>'+
   '<tr><td><b>Techo después</b></td><td class="num"><b>~'+f2(zf)+' m</b><br><span class="hint">rango '+f2(lo)+'–'+f2(hi)+' m (±'+f0(tol*100)+' %)</span></td></tr>'+(Math.abs(Jz-Jd)>0.005?(()=>{const hT=subeCon(z,nj*Jd,g,tb);return'<tr><td>Con jarra estándar ('+Jd+' L)</td><td class="num">sube '+cm(hT)+' → '+f2(z-hT)+' m</td></tr>';})():'')+(oR&&Math.abs(Jz-oR.v)>0.005?(()=>{const hR=subeCon(z,nj*oR.v,g,tb);return'<tr><td>Con el promedio echado ('+f2(oR.v)+' L)</td><td class="num">sube '+cm(hR)+' → '+f2(z-hR)+' m</td></tr>';})():'')+
   (m!=='grout'?'<tr><td><b>Espera para medir</b></td><td class="num"><b>'+ESP+'</b></td></tr>':'')+
   (cas?'<tr><td>Al levantar la tubería</td><td class="num">queda en ~'+f2(z-hF/100)+' m</td></tr>':'')+(TR?TR[0]:'')+TU.map(x=>x[0]).join('')+
-  '</table>'+TU.map(x=>x[1]).join('')+(TR?TR[1]:(m!=='grout'&&$('met').value==='tremie'&&!tremFuera?'<div class="warnbox">No hay posición del tremie: anótala en Avance (Punta del tremie) para saber cuánto puedes echar sin enterrarlo.</div>':''))+'<div class="sub">Cómo medir</div><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.5">'+pasos.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+
+  '</table>'+TU.map(x=>/warnbox/.test(x[1])?'':x[1]).join('')+'<div class="sub">Cómo medir</div><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.5">'+pasos.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+
   '<details class="grp" style="margin-top:10px"><summary>Detalle del cálculo</summary><table>'+
   '<tr><td>Espacio a esa profundidad</td><td class="num">'+sp.txt+'</td></tr>'+(zt?'<tr><td>Tramo del diseño</td><td class="num">'+MATS[zt.m][0]+'</td></tr>':'')+
   '<tr><td>Litros por metro</td><td class="num">'+f1(lmE)+' L/m</td></tr><tr><td>1 jarra ('+J+' L) sube</td><td class="num">'+f0(J/lmE*100)+' cm</td></tr></table>'+
@@ -823,17 +824,45 @@ function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTM
  pz.forEach(p=>{const r=p.od/2*s;el('circle',{cx:x0+r,cy,r,fill:'var(--card)',stroke:P,'stroke-width':1.2},S);tx(x0+r,cy,p.n.replace('Piez ',''),'middle',Q,S);x0+=2*r;});
  if(wt&&z<tb){const rt=g.trem.od/2*s,ry=cy+sp.D/2*s-rt-2;el('circle',{cx,cy:ry,r:rt,fill:'var(--card)',stroke:TR,'stroke-width':1.5},S);tx(cx,ry,'T','middle',TR,S);}
  tx(cx,cy+R+22,sp.txt,'middle',P,S);if(wt&&z>=tb){const y0=cy+R+(cas?58:44);tx(cx,y0,'Sin tremie aquí','middle',TR,S);tx(cx,y0+20,'(punta más arriba, a '+f2(tb)+' m)','middle',TR,S);}if(cas)tx(cx,cy+R+38,'Gris punteado: hueco al retirar la tubería','middle',Q,S);
- const y0=50,y1=290,px=(y1-y0)/100,cols=cas?[['Tubería puesta',hE,sp.D],['Tubería retirada',hF,spF.D]]:[['Pozo abierto',hE,sp.D]];
- tx(500,24,'Zoom: 1 m de pozo','middle',P,S,true);
- el('line',{x1:330,x2:330,y1:y0,y2:y1,stroke:Q,'stroke-width':0.8},S);for(let c=0;c<=100;c+=10){el('line',{x1:325,x2:330,y1:y1-c*px,y2:y1-c*px,stroke:Q,'stroke-width':0.8},S);if(c%20===0)tx(320,y1-c*px,c+' cm','end',Q,S);}
- cols.forEach((c,i)=>{const x=360+i*165,w=c[2]>sp.D?96:80,h=Math.min(c[1],100)*px;el('rect',{x,y:y0,width:w,height:y1-y0,fill:'var(--line)','fill-opacity':0.35,stroke:Q,'stroke-width':0.6},S);
-  el('rect',{x,y:y1-h,width:w,height:h,fill:'url(#gvz)'},S);el('rect',{x:x+w/2-8,y:y0,width:16,height:y1-y0,fill:'var(--card)',stroke:P,'stroke-width':0.8},S);
-  el('line',{x1:x+w+6,x2:x+w+6,y1:y1,y2:y1-h,stroke:'#C62828','stroke-width':1.5},S);tx(x+w+10,Math.max(y0+8,y1-h),(c[1]>100?'>100':'+'+f0(c[1]))+' cm',null,'#C62828',S,true);tx(x+w/2,y1+18,c[0],'middle',P,S);});
- const d=document.createElementNS(NS,'defs');d.innerHTML='<pattern id="gvz" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#EF9F27" fill-opacity=".6"/><circle cx="2.5" cy="2.5" r="1.4" fill="#854F0B"/><circle cx="6.5" cy="6" r="1.4" fill="#854F0B"/></pattern>';S.prepend(d);
- const sumOD=pz.length?pz.reduce((a,p)=>a+AR(p.od),0):AR(60.3),odL=pz.length?pz.reduce((a,p)=>a+p.od,0):60.3,tOD=g.trem?g.trem.od:33.4;
- const E=[['Pozo HQ abierto',96],['Barras PQ (ID)',101.6],['Casing HW (ID)',101.6],['Hueco HW ~118',118],['Pozo PQ/PQ3 abierto',122.6],['Casing PW (ID)',127],['Hueco PW ~144',144],['Casing SW (ID)',152.4],['Pozo 200 mm (8")',200]];
- $('zTab').innerHTML='<div class="scroll"><table><tr><th>Espacio</th><th class="num">L/m</th><th class="num">1 jarra sube</th><th class="num">Con tremie</th><th class="num">1 saco grava llena</th></tr>'+E.map(([n,D])=>{const lm=AR(D)-sumOD,lt=lm-AR(tOD),fit=D-odL,fitT=D-odL-tOD;
-  return `<tr><td>${n}</td><td class="num">${fit>0?f1(lm):'—'}</td><td class="num">${fit>0?f0(J/lm*100)+' cm':'no entran'}</td><td class="num">${fitT>=6?f0(J/lt*100)+' cm':'no entra'}</td><td class="num">${fit>0?f1((val('sacoG')||33)/lm)+' m':'—'}</td></tr>`;}).join('')+`</table></div><div class="note">Con ${pz.length?pz.map(p=>p.t).join(' + '):'PVC 2"'} y ${g.trem?g.trem.t:'tremie 1"'}, jarra de ${J} L.</div>`;}
+ /* ---- perfil a escala alrededor del techo ---- */
+ {const oTol=oR?Math.max(0.10,Math.min(0.4,oR.marg)):0.20,cmZ=x=>x>=1?f2(x)+' m':f0(x*100)+' cm',FZ=k=>({filtro:'url(#zgv)',relleno:'url(#zgv2)',bent:'url(#zbt)',chips:'url(#zbt)',grout:'#B4B2A9',concreto:'#5F5E5A',otro:'#D3D1C7'})[k]||'#D3D1C7',X0=360,X1=470,XC=(X0+X1)/2,Y0=44,Y1=340,hh=hE/100,zf2=Math.max(0,z-hh),mg=Math.min(5,Math.max(0.5,hh*1.2)),top=Math.max(0,zf2-mg),bot=Math.min(g.fondo,z+mg),ky=(Y1-Y0)/Math.max(0.1,bot-top),Y=d=>Y0+(d-top)*ky;
+  const ztx=zonAt(z-0.01,g),mk={grava:ztx&&ztx.m==='filtro'?'filtro':'relleno',pellets:'bent',chips:'chips',grout:'grout'}[(()=>{const mz=$('zMat').value;return mz!=='auto'?mz:(ztx?({filtro:'grava',relleno:'grava',bent:'pellets',chips:'chips',grout:'grout'})[ztx.m]:'grava');})()]||'relleno';
+  tx(530,22,'Perfil a escala: '+f2(top)+'–'+f2(bot)+' m','middle',P,S,true);
+  el('rect',{x:X0,y:Y0,width:X1-X0,height:Y1-Y0,fill:'#85B7EB','fill-opacity':0.12,stroke:Q,'stroke-width':0.8},S);
+  /* lo que ya está (según el diseño) */
+  g.zon.forEach(q=>{const a=Math.max(q.a,z),b=Math.min(q.b,bot);if(b>a)el('rect',{x:X0,y:Y(a),width:X1-X0,height:(b-a)*ky,fill:FZ(q.m),'fill-opacity':0.6},S);});
+  /* lo que vas a echar */
+  el('rect',{x:X0,y:Y(zf2),width:X1-X0,height:Math.max(1,(z-zf2)*ky),fill:FZ(mk)},S);el('rect',{x:X0,y:Y(zf2),width:X1-X0,height:Math.max(1,(z-zf2)*ky),fill:'none',stroke:'#C62828','stroke-width':2},S);
+  /* rango esperado */
+  {const lo2=Math.max(top,z-hh*(1+oTol)),hi2=Math.min(z,z-hh*(1-oTol));el('rect',{x:X0-6,y:Y(lo2),width:4,height:Math.max(1,(hi2-lo2)*ky),fill:'#C62828','fill-opacity':0.5},S);}
+  /* tuberías de perforación (PQ, casing) */
+  g.perf.forEach(c=>{if(c.b>top){const yb=Y(Math.min(c.b,bot));[X0+5,X1-5].forEach(x=>el('line',{x1:x,x2:x,y1:Y0,y2:yb,stroke:'#5F5E5A','stroke-width':4},S));if(c.b<bot){el('line',{x1:X0,x2:X0+10,y1:yb,y2:yb,stroke:'#5F5E5A','stroke-width':4},S);el('line',{x1:X1-10,x2:X1,y1:yb,y2:yb,stroke:'#5F5E5A','stroke-width':4},S);}}});
+  /* PVC */
+  g.piez.forEach((p,k)=>{if(p.b<=top-0.001&&p.ins)return;const xc=XC+(k?22:-6),w=k?12:16;
+   if(p.b>top){el('rect',{x:xc-w/2,y:Y0,width:w,height:Math.max(1,Y(Math.min(p.b,bot))-Y0),fill:'var(--card)',stroke:P,'stroke-width':1,'stroke-dasharray':p.ins?'':'4 3','fill-opacity':p.ins?1:0.4,'stroke-opacity':p.ins?1:0.6},S);
+    p.ran.forEach(r=>{for(let d=Math.max(r[0],top);d<=Math.min(r[1],bot);d+=Math.max(0.1,(bot-top)/40))el('line',{x1:xc-w/2,x2:xc+w/2,y1:Y(d),y2:Y(d),stroke:P,'stroke-width':0.6,'stroke-opacity':p.ins?1:0.5},S);});}});
+  /* tremie */
+  if(wt&&tb>top)el('rect',{x:X0+12,y:Y0,width:7,height:Math.max(1,Y(Math.min(tb,bot))-Y0),fill:'none',stroke:TR,'stroke-width':1.5},S);
+  /* eje de profundidades */
+  const span=bot-top,st=span<=1.2?0.1:span<=3?0.25:1,lb=span<=1.2?0.2:span<=3?0.5:span<=8?1:span<=16?2:5;el('line',{x1:X0-12,x2:X0-12,y1:Y0,y2:Y1,stroke:Q,'stroke-width':0.6},S);
+  for(let d=Math.ceil(top/st)*st;d<=bot+1e-6;d+=st){el('line',{x1:X0-16,x2:X0-12,y1:Y(d),y2:Y(d),stroke:Q,'stroke-width':0.6},S);if(Math.abs(d/lb-Math.round(d/lb))<1e-6)tx(X0-20,Y(d),(lb<1?f1(d):f0(d)),'end',Q,S);}
+  /* etiquetas a la derecha */
+  const LB=[];const lab=(d,t,c,b)=>LB.push({y:Y(d),t,c,b});
+  lab(z,'techo '+f2(z),'#C62828',true);lab(zf2,'→ ~'+f2(zf2)+' (+'+cmZ(hh)+')','#2e7d32',true);
+  g.zon.forEach(q=>{[q.a,q.b].forEach(d=>{if(d>top+0.02&&d<bot-0.02&&Math.abs(d-z)>0.03){el('line',{x1:X0,x2:X1+6,y1:Y(d),y2:Y(d),stroke:Q,'stroke-dasharray':'4 3','stroke-width':0.8},S);}});if(q.a>top+0.02&&q.a<bot-0.02)lab(q.a,'fin '+({bent:'bentonita',chips:'chips',filtro:'filtro',relleno:'relleno',grout:'grout',concreto:'concreto'})[q.m]+' '+f2(q.a),Q,false);});
+  g.perf.forEach(c=>{if(c.b>top&&c.b<bot)lab(c.b,'zapata '+short(c.t).replace('Barras ','')+' '+f2(c.b),'#5F5E5A',false);});
+  g.piez.forEach(p=>{if(!p.ins&&p.b>top&&p.b<bot)lab(p.b,esc(p.n)+' (por bajar) '+f2(p.b),Q,false);});
+  if(wt&&tb>top&&tb<bot)lab(tb,'punta tremie '+f2(tb),TR,false);
+  LB.sort((a,b)=>a.y-b.y);let pv=Y0-14;LB.forEach(L=>{L.y2=Math.max(L.y,pv+18);pv=L.y2;el('line',{x1:X1+2,x2:X1+14,y1:L.y,y2:L.y2,stroke:L.c,'stroke-width':0.6},S);tx(X1+16,L.y2,L.t,null,L.c,S,L.b);});
+  /* avisos de lo que está fuera de la ventana */
+  const up=[];g.piez.forEach(p=>{if(!p.ins&&p.b<=top&&top-p.b<15)up.push('↑ '+p.n+' (por bajar) a '+f2(p.b)+' m: faltan '+f2(zf2-p.b)+' m');});g.perf.forEach(c=>{if(c.b<=top&&top-c.b<10&&c.b>0)up.push('↑ zapata '+short(c.t).replace('Barras ','')+' a '+f2(c.b)+' m');});if(wt&&tb<=top)up.push('↑ punta del tremie a '+f2(tb)+' m');
+  up.slice(0,2).forEach((t,k)=>tx(X0-40,Y1+20+k*20,t,null,Q,S));
+  const d=document.createElementNS(NS,'defs');d.innerHTML='<pattern id="zgv" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#EF9F27" fill-opacity=".55"/><circle cx="2.5" cy="2.5" r="1.4" fill="#854F0B"/><circle cx="6.5" cy="6" r="1.4" fill="#854F0B"/></pattern><pattern id="zgv2" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#D3D1C7"/><circle cx="2.5" cy="2.5" r="1.2" fill="#5F5E5A"/><circle cx="6.5" cy="6" r="1.2" fill="#5F5E5A"/></pattern><pattern id="zbt" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#8C6A3F"/><circle cx="4" cy="4" r="2" fill="#5b4428"/></pattern>';S.prepend(d);}
+ /* ---- tabla: cuánto sube 1 jarra de aquí hacia arriba ---- */
+ {const bs=[...new Set([z,...g.perf.map(c=>c.b),...g.oth.map(p=>p.k==='tremie'?tb:p.b)].filter(d=>d!==null&&d>0&&d<=z))].sort((a,b)=>b-a);bs.push(0);const R=[];
+  for(let k=0;k<bs.length-1&&R.length<4;k++){const a=bs[k],b=bs[k+1];if(a-b<0.05)continue;const mid=(a+b)/2,lm=Lm(mid,g,false,tb),ts=g.oth.filter(p=>mid<(p.k==='tremie'?tb:p.b)).map(p=>p.k==='tremie'?'tremie':p.n);const t2=Dat(mid,g,false).txt+(ts.length?' + '+ts.join(' + '):''),pr=R[R.length-1];if(pr&&pr.t===t2&&Math.abs(pr.lm-lm)<0.01)pr.b=b;else R.push({a,b,t:t2,lm});}
+  $('zTab').innerHTML='<table><tr><th>De … a … (m)</th><th class="num">1 jarra sube</th><th class="num">Jarras por metro</th></tr>'+R.map(r=>'<tr><td>'+f1(r.a)+' → '+f1(r.b)+'<br><span class="hint">'+esc(r.t)+'</span></td><td class="num"><b>'+(r.lm>0?f0(J/r.lm*100)+' cm':'—')+'</b></td><td class="num">'+(r.lm>0?f1(r.lm/J):'—')+'</td></tr>').join('')+'</table><div class="note">Con la jarra de '+f2(J)+' L. Cambia cuando el material entra en la PQ o el casing (hay menos espacio, sube más rápido) o pasa la punta del tremie.</div>';}
+}
 {const f=calcZoom;calcZoom=function(){f();calcMed();};}
 ['zMed1','zMed2'].forEach(id=>$(id).addEventListener('input',()=>{save();calcMed();}));
 $('zMedR').addEventListener('click',e=>{if(e.target.id!=='zReg')return;const q=zLast,m1=val('zMed1'),m2=val('zMed2');if(!q||m1===null)return;const J=val('jarra')||1;
