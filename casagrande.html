@@ -993,10 +993,10 @@ function mergeInst(L,src){let nv=0,ac=0,ig=0;L.forEach(r=>{const k=r.f+'|'+r.t+'
   if(i<0){inst.push(it);nv++;}else if(inst[i].ed)ig++;else{it.use=inst[i].use;inst[i]=it;ac++;}});
  inst.sort((x,y)=>(num(y.a)||0)-(num(x.a)||0));return{nv,ac,ig};}
 $('avDoc').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const xml=await docxXml(f);$('avTxt').value=xmlTexto(xml);avSrc='Word: '+f.name;const T=leerTablaInst(xml);let msg='';
+ try{const xml=await docxXml(f);$('avTxt').value=xmlTexto(xml);avSrc='Word: '+f.name;const T=leerTablaInst(xml);avInst=T;let msg='';
   if(T.length){const r=mergeInst(T,f.name);msg='<div class="okbox">Tabla de instalación leída: '+T.length+' tramo(s) · '+r.nv+' nuevo(s), '+r.ac+' actualizado(s)'+(r.ig?', '+r.ig+' sin tocar porque los corregiste a mano':'')+'. Mira <b>Resumen de instalación</b> abajo.</div>';}
   save();$('avRead').click();if(msg)$('avPrev').insertAdjacentHTML('afterbegin',msg);renderInst();}catch(err){$('avPrev').innerHTML='<div class="warnbox">No se pudo leer el Word: '+esc(err.message)+'.</div>';}});
-let avSrc='';
+let avSrc='',avInst=null;
 
 /* ---------- confirmar pozo y tuberías ---------- */
 function setH(el,h){if(el._h!==h){el.innerHTML=h;el._h=h;}}
@@ -1070,17 +1070,20 @@ function turnoAnterior(){const f=$('tFecha').value||hoy(),t=$('tTurno').value,m=
  if(t==='N')return{f,t:'D'};const d=new Date(+m[3],+m[2]-1,+m[1]-1);return{f:pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear(),t:'N'};}
 $('avPrev').addEventListener('click',e=>{if(e.target.id!=='avApply'||!avData)return;const R=avData;let f=R.fecha,t=R.turno;
  if(!f||!t){const p=turnoAnterior();f=f||p.f;t=t||p.t;}const h=f.slice(0,5)+' '+t;let nT=0,nN=0;const prev={f:$('tFecha').value,t:$('tTurno').value,tB:$('tB').value};
- R.tandas.forEach(x=>{const hx=x.t?f.slice(0,5)+' '+x.t:h;if(rows.some(r=>String(r.l)===x.l&&String(r.d)===x.d&&(!x.a||String(r.a||'')===x.a||num(r.a)===num(x.a))))return;rows.push({h:hx,m:x.m,j:x.j,l:x.l,a:x.a,d:x.d,t:'',o:x.o,rep:h});nT++;});
- if(R.techo!==null){const last=techoAct();if(last===null||Math.abs(last-R.techo)>0.005){rows.push({h,m:(()=>{const z=lastG?zonAt(R.techo-0.01,lastG):null;return z?MATS[z.m][0]:'Filtro de grava';})(),j:'',l:'',a:'',d:String(R.techo),t:'',o:'Techo reportado',rep:h});nT++;}}
+ R.tandas.forEach(x=>{const hx=x.t?f.slice(0,5)+' '+x.t:h;if(rows.some(r=>{const rl=num(r.l)??(num(r.j)!==null?num(r.j)*(val('jarra')||1):null),rd=num(r.d),ra=num(r.a);return rl!==null&&Math.abs(rl-(num(x.l)??-1))<0.01&&rd!==null&&Math.abs(rd-(num(x.d)??-99))<0.01&&(ra===null||!x.a||Math.abs(ra-num(x.a))<0.01);}))return;rows.push({h:hx,m:x.m,j:x.j,l:x.l,a:x.a,d:x.d,t:'',o:x.o,rep:h});nT++;});
+ let nI=0;{const T0=techoAct();if(avInst&&avInst.length&&T0!==null){const MN={'Grava 2–4 mm':'Relleno de grava','Grava 3–5 mm':'Relleno de grava','Grava (otra)':'Relleno de grava','Bentonita pellets':'Bentonita pellets','Bentonita chips':'Bentonita chips'};
+  avInst.filter(x=>x.b<T0-0.02&&!rows.some(r=>Math.abs((num(r.d)??-99)-x.b)<0.05&&(num(r.a)===null||Math.abs(num(r.a)-x.a)<0.05))).sort((p,q)=>q.a-p.a).forEach(x=>{const z=lastG?zonAt(x.b+0.01,lastG):null,mn=/^Grava/.test(x.cat)&&z&&z.m==='filtro'?'Filtro de grava':MN[x.cat];
+   rows.push({h:(x.f||f.slice(0,5))+' '+(x.t||t),m:mn,j:'',l:String(x.J),a:String(x.a),d:String(x.b),t:'',o:'Tabla de instalación: '+(x.obs||x.mat).slice(0,70),rep:h});nT++;nI++;});}}
+ if(R.techo!==null&&!(nI&&techoAct()!==null&&R.techo>techoAct())){const last=techoAct();if(last===null||Math.abs(last-R.techo)>0.005){rows.push({h,m:(()=>{const z=lastG?zonAt(R.techo-0.01,lastG):null;return z?MATS[z.m][0]:'Filtro de grava';})(),j:'',l:'',a:'',d:String(R.techo),t:'',o:'Techo reportado',rep:h});nT++;}}
  Object.entries(R.na).forEach(([pz,o])=>{if(na.some(r=>r.f===f.slice(0,5)&&r.t===t&&(r.pz||'Pz1')===pz))return;na.push({f:f.slice(0,5),t,pz,i:o.i||'',e:o.e||'',fo:R.fo!==null?String(R.fo):'',o:'',rep:h});nN++;});
  {const G={};(R.naT||[]).forEach(x=>{const tt=x.t||t,k=tt+'|'+x.pz;(G[k]=G[k]||{t:tt,pz:x.pz})[x.k]=x.v;});Object.values(G).forEach(o=>{if(na.some(r=>r.f===f.slice(0,5)&&r.t===o.t&&(r.pz||'Pz1')===o.pz))return;if(!o.i&&!o.e)return;na.push({f:f.slice(0,5),t:o.t,pz:o.pz,i:o.i||'',e:o.e||'',fo:R.fo!==null?String(R.fo):'',o:'',rep:h});nN++;});}
  const m=f.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m){if(t==='D'){$('tFecha').value=f;$('tTurno').value='N';}else{const d=new Date(+m[3],+m[2]-1,+m[1]+1);$('tFecha').value=pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear();$('tTurno').value='D';}}
  if(R.trem!==null){$('tB').value=R.trem;tremFuera=false;const r=rows[rows.length-1];if(r&&!num(r.t))r.t=String(R.trem);}
  {const k=tubIdx(R.tub);if(k>=0){prev.perf={i:k,b:perf[k].b,src:perf[k].src||''};setZap(k,R.tub.v,'turno '+h+' (reporte)');renderPerf();}}
- {const k=reps.findIndex(r=>r.h===h);const it={h,n:nT+nN,techo:R.techo,src:avSrc||'WhatsApp',at:Date.now(),prev:k>=0&&reps[k].prev?reps[k].prev:prev};if(k>=0)reps[k]=it;else reps.push(it);avSrc='';}
- renderCtl();renderNA();save();calcCtl();renderReps();renderZon();calc();$('avPrev').innerHTML='<div class="okbox">Listo: '+nT+' fila(s) de control y '+nN+' nivel(es) agregados. Turno actual: '+esc($('tFecha').value)+' '+($('tTurno').value==='D'?'Día':'Noche')+'.</div>';avData=null;});
+ {const k=reps.findIndex(r=>r.h===h);const it={h,n:nT+nN,techo:techoAct()??R.techo,src:avSrc||'WhatsApp',at:Date.now(),prev:k>=0&&reps[k].prev?reps[k].prev:prev};if(k>=0)reps[k]=it;else reps.push(it);avSrc='';}
+ renderCtl();renderNA();save();calcCtl();renderReps();renderZon();calc();$('avPrev').innerHTML='<div class="okbox">Listo: '+nT+' fila(s) de control y '+nN+' nivel(es) agregados. Turno actual: '+esc($('tFecha').value)+' '+($('tTurno').value==='D'?'Día':'Noche')+'.</div>';avData=null;avInst=null;});
 $('avClr').addEventListener('click',()=>{$('avTxt').value='';$('avPrev').innerHTML='';avData=null;save();});
-$('avTxt').addEventListener('input',()=>save());
+$('avTxt').addEventListener('input',()=>{avInst=null;save();});
 $('avEst').addEventListener('click',e=>{if(e.target.id!=='avT0b')return;const v=num($('avT0').value);if(v===null)return;const g=lastG,z=g?zonAt(v-0.01,g):null;const h=$('tFecha').value.slice(0,5)+' '+$('tTurno').value;rows.push({h,m:z?MATS[z.m][0]:'Filtro de grava',j:'',l:'',a:'',d:String(v),t:'',o:'Techo ingresado a mano'});renderCtl();save();renderZon();calc();});
 $('avEst').addEventListener('change',e=>{const zi=e.target.dataset.zap;if(zi!==undefined){const v=num(e.target.value);if(v===null||!perf[+zi])return;setZap(+zi,v,'corregido a mano ('+$('tFecha').value.slice(0,5)+' '+$('tTurno').value+')');renderPerf();save();calc();if(volverZoom){volverZoom=false;setTab('zoom');window.scrollTo(0,0);}return;}});
 $('avEst').addEventListener('change',e=>{if(e.target.id!=='avTr')return;const v=num(e.target.value);if(v===null)return;$('tB').value=v;const r=rows[rows.length-1];if(r)r.t=String(v);renderCtl();save();calc();if(volverZoom){volverZoom=false;setTab('zoom');window.scrollTo(0,0);}});
