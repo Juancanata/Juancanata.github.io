@@ -706,7 +706,10 @@ function calcMed(){renderHist();const R=$('zMedR');if(!R)return;const q=zLast;if
  else if(q.m==='grava')H.push('<div class="note"><b>¿Se va a asentar?</b> La grava casi no se asienta: si dos lecturas seguidas dan lo mismo, ya está. Sí baja cuando levantas la tubería (ocupa el hueco que deja), así que mide después de cada levantada.</div>');
  H.push('<div class="btns"><button class="btn pri" id="zReg">Registrar esta tanda en Control</button></div>');
  R.innerHTML=H.join('');}
-function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTML='';const z=val('zProf'),L=val('zLit');
+function calcZoom(){const g=lastG;if(!g||g.err)return;const S=$('zs');S.innerHTML='';const z=val('zProf'),Jz=val('jarra')||1,nJ=val('zJar');
+ /* las jarras mandan: si cambia el volumen de la jarra en Datos, los litros se recalculan */
+ if(nJ!==null){const Lc=Math.round(nJ*Jz*100)/100;if(val('zLit')!==Lc){$('zLit').value=Lc;$('zRange').value=Math.min(40,Lc);}}
+ const L=val('zLit');
  if(z===null||L===null||L<=0){$('zRes').innerHTML='<div class="estado no">Ingresa profundidad y litros</div>';return;}
  const tpz=tremPunta(),wt=$('zTrem').checked&&g.trem,tb=wt?(tpz!==null?tpz:g.trem.b):-1;
  const sp=Dat(z,g,false),spF=Dat(z,g,true),hE=subeCon(z,L,g,tb)*100,lmE=L/(hE/100),lmF=Lm(z,g,true),cas=sp.D!==spF.D,hF=L/lmF*100,J=val('jarra')||1;
