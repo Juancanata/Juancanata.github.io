@@ -45,6 +45,8 @@ textarea{resize:vertical}
 .bar .btn{min-width:240px}
 #addSec{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:8;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .hide{display:none!important}
+.flashOnly #form>section:not(#flashCard),.flashOnly #genBox,.flashOnly #bGen,.flashOnly #addSec{display:none!important}
+.fo{display:none}.flashOnly .fo{display:block}
 .toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#2e7d32;color:#fff;padding:9px 16px;border-radius:8px;z-index:10;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #fTxt{font-family:Arial,Helvetica,sans-serif;font-size:15px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
@@ -75,6 +77,8 @@ textarea{resize:vertical}
 <label class="btn pri" style="display:block">Cargar reporte anterior (.docx)<input type="file" id="fDoc" accept=".docx" style="display:none"></label>
 <div class="btns"><button class="btn" id="bBlank" style="flex:1">Crear reporte nuevo (sin Word anterior)</button></div>
 <div class="hint">Usa el formato del reporte modelo con todos los cuadros vacíos. Quita los que no apliquen.</div>
+<label class="btn" style="display:block;margin-top:10px">Solo flash report (cargar el reporte de hoy)<input type="file" id="fFlash" accept=".docx" style="display:none"></label>
+<div class="hint">Lee el Word que ya llenaste y arma solo el resumen para WhatsApp de ese turno.</div>
 <div id="loadMsg" class="note">Todavía no hay reporte cargado.</div>
 </section>
 
@@ -162,6 +166,7 @@ textarea{resize:vertical}
 
 <section class="card" id="flashCard">
 <h2>Flash report para WhatsApp</h2>
+<div class="fo"><div class="ok" id="foInfo"></div><label>Profundidad programada (m)</label><input id="fProg" type="number" inputmode="decimal" step="0.01"></div>
 <div class="g2"><div><label>Primera línea</label><input id="fUbi" placeholder="Ej.: TAJO"></div><div><label>Máquina</label><input id="fMaq" placeholder="Ej.: DE710-11"></div></div>
 <div id="fFin"></div>
 <label>Texto del flash (se arma solo con lo que llenaste; puedes corregirlo)</label>
@@ -536,6 +541,10 @@ function fillFromDoc(){const t=target();if(!SRC||!t.date)return;
   HF.forEach(([id,re])=>{const c=hCell(T.head,re);$(id).value=c?txt(c).trim():'';});
   if(er){const s=txt(cellsOf(er).slice(-1)[0]).trim().split('/');$('elabD').value=(s[0]||'').trim();$('elabN').value=(s[1]||'').trim();}
   const st=lsGet();if(!$('elabD').value&&st.elabD)$('elabD').value=st.elabD;if(!$('elabN').value&&st.elabN)$('elabN').value=st.elabN;
+  if(SRC.flashOnly){const oc=obsCell(T.obs,own),m=oc&&txt(oc).match(/Avance de perforaci[oó]n\s*:\s*([\d.,]+)\s*%/i),
+      hv=[...document.querySelectorAll('[data-acc]')].filter(e=>e.dataset.acc%2==1).map((e,i)=>({v:parseFloat(e.value),g:SRC.acc?SRC.acc.groups[i]:null})).filter(x=>!isNaN(x.v)&&x.g&&/perf/i.test(x.g.cat||''));
+    if(m&&hv.length){const pc=parseFloat(m[1].replace(',','.')),hm=Math.max(...hv.map(x=>x.v));if(pc>0)$('prog').value=String(Math.round(hm/(pc/100)*10)/10);}
+    $('fProg').value=$('prog').value;flashEdited=false;}
   restoreDraft();renderGen();}
 
 function refresh(){const t=target();$('fname').textContent=fileBase()?fileBase()+'.docx':'—';
@@ -586,6 +595,8 @@ async function copyFlash(){updFlash();const s=$('fTxt').value;if(!s.trim())retur
   try{await navigator.clipboard.writeText(s);}catch(e){const ta=$('fTxt');ta.focus();ta.select();try{document.execCommand('copy');}catch(e2){}}
   toast('Flash report copiado. Pégalo en WhatsApp.');}
 $('fTxt').addEventListener('input',()=>{flashEdited=true;});
+['fUbi','fMaq'].forEach(id=>$(id).addEventListener('input',()=>{const st=lsGet();st[id]=$(id).value;lsSet(st);}));
+$('fProg').addEventListener('input',()=>{$('prog').value=$('fProg').value;refresh();});
 $('fRegen').addEventListener('click',()=>{if(flashEdited&&!confirm('Se perderán los cambios que hiciste a mano en el texto. ¿Volver a generar?'))return;flashEdited=false;updFlash();});
 $('fCopy').addEventListener('click',copyFlash);$('bFlash').addEventListener('click',copyFlash);
 if(navigator.share){$('fShare').classList.remove('hide');$('fShare').addEventListener('click',()=>{updFlash();navigator.share({text:$('fTxt').value}).catch(()=>{});});}
@@ -633,12 +644,12 @@ $('phBox').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!==undef
 /* borrador */
 const FIDS=['hProy','hArea','hCod','clima','elabD','elabN','seg','lito','naiV','naiH','naiP','nafV','nafH','nafP','ret','com'],FCHK=['naiNo','nafNo','retNo','vaciar'];
 function draftKey(){return 'draft:'+fileBase();}
-function saveDraft(){if(!SRC)return;const st=lsGet();st.prog=$('prog').value;st.elabD=$('elabD').value;st.elabN=$('elabN').value;
+function saveDraft(){if(!SRC||SRC.flashOnly)return;const st=lsGet();st.prog=$('prog').value;st.elabD=$('elabD').value;st.elabN=$('elabN').value;
   const d={};FIDS.forEach(k=>d[k]=$(k).value);FCHK.forEach(k=>d[k]=$(k).checked);d.acc=[...document.querySelectorAll('[data-acc]')].map(e=>e.value);d.tipos=[...document.querySelectorAll('[data-tipo]')].map(e=>e.value);d.acts=actRows;d.caps=photos.map(p=>p.cap);d.fin=[...document.querySelectorAll('[data-fin]')].map(e=>e.checked);st.fUbi=$('fUbi').value;st.fMaq=$('fMaq').value;
   d.gen={};Object.keys(GEN).forEach(k=>d.gen[k]=GEN[k].tables.map(s=>({rows:s.rows,del:s.del,hdr:s.hdr})));
   d.ops={added:[...SRC.added],removed:[...SRC.removed],tblOps:SRC.tblOps};
   st.drafts=st.drafts||{};st.drafts[draftKey()]=d;const ks=Object.keys(st.drafts);if(ks.length>6)delete st.drafts[ks[0]];lsSet(st);}
-function restoreDraft(){const st=lsGet(),d=st.drafts&&st.drafts[draftKey()];if(!d)return;
+function restoreDraft(){if(SRC.flashOnly)return;const st=lsGet(),d=st.drafts&&st.drafts[draftKey()];if(!d)return;
   FIDS.forEach(k=>{if(d[k]!==undefined&&!(k==='com'&&!String(d[k]).trim()))$(k).value=d[k];});FCHK.forEach(k=>{if(d[k]!==undefined)$(k).checked=d[k];});nmUpd();document.querySelectorAll('[data-acc]').forEach((e,i)=>{if(d.acc&&d.acc[i]!==undefined)e.value=d.acc[i];});document.querySelectorAll('[data-tipo]').forEach((e,i)=>{if(d.tipos&&d.tipos[i])e.value=d.tipos[i];});
   if(d.fin)document.querySelectorAll('[data-fin]').forEach((e,i)=>{e.checked=!!d.fin[i];});
   if(d.acts&&d.acts.some(a=>(a[2]||'').trim())){actRows=d.acts;renderActs();$('actHint').textContent='Se recuperaron las actividades que habías escrito para este reporte.';}
@@ -655,10 +666,12 @@ $('nuevo').addEventListener('change',()=>{fillFromDoc();});
 /* cargar */
 $('fDoc').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('loadMsg').textContent='Leyendo '+f.name+'…';
   try{await loadDoc(zipRead(await f.arrayBuffer()),f.name,false);}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo leer '+esc(f.name)+': '+esc(err.message)+'</div>';console.error(err);}});
+$('fFlash').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('loadMsg').textContent='Leyendo '+f.name+'…';
+  try{await loadDoc(zipRead(await f.arrayBuffer()),f.name,false,true);}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo leer '+esc(f.name)+': '+esc(err.message)+'</div>';console.error(err);}});
 $('bBlank').addEventListener('click',async()=>{if(!PLANT){alert('No se pudo cargar el formato modelo en este navegador.');return;}
   if(SRC&&!confirm('Se cerrará el reporte que tienes abierto y empezarás uno nuevo. ¿Continuar?'))return;
   try{await loadDoc(PLANT.list,'',true);}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo crear el reporte: '+esc(err.message)+'</div>';console.error(err);}});
-async function loadDoc(list,fname,blank){const f={name:fname};
+async function loadDoc(list,fname,blank,flashOnly){const f={name:fname};document.body.classList.toggle('flashOnly',!!flashOnly);
   {const de=list.find(x=>x.name==='word/document.xml');if(!de)throw new Error('No es un documento de Word');
     const docXml=td.decode(await entryBytes(de));X=XP(docXml);if(X.getElementsByTagName('parsererror').length)throw new Error('No se pudo leer el contenido');
     const T=findTables();if(!T.obs)throw new Error('El documento no tiene el formato del reporte diario (falta el cuadro de Observaciones)');
@@ -668,13 +681,19 @@ async function loadDoc(list,fname,blank){const f={name:fname};
     if(!meta.hole){const m=txt(T.head).match(/Reporte Diario\s+(\S+)/i);meta.hole=m?m[1]:'';}
     if(blank){const r=kids(T.obs,'tr')[1],h=r?txt(cellsOf(r)[0]).trim():'';if(h)meta.hole=h;}
     const titles={};parseSecs().forEach(s=>titles[s.k]=s.title);
-    SRC={list,file:f.name,meta,docXml,added:new Set(),removed:new Set(),tblOps:[],titles,blank};
+    SRC={list,file:f.name,meta,docXml,added:new Set(),removed:new Set(),tblOps:[],titles,blank,flashOnly:!!flashOnly};
     $('nuevo').checked=blank;
     const st=lsGet();$('prog').value=st.prog||'270';$('fUbi').value=st.fUbi||'TAJO';$('fMaq').value=st.fMaq||'';flashEdited=false;
     if(blank){const now=new Date(),h=now.getHours(),nd=new Date(now.getFullYear(),now.getMonth(),now.getDate());let tu='TD';if(h<7){tu='TN';nd.setDate(nd.getDate()-1);}else if(h>=19)tu='TN';
       $('nRep').value='';$('fecha').value=toISO(nd);$('turno').value=tu;$('hole').value='';
       $('loadMsg').innerHTML='<div class="ok">Reporte nuevo creado con el formato modelo.</div><div class="note">Escribe abajo el N°, la fecha, el turno y el código del sondaje. Los cuadros que no apliquen quítalos con "Quitar cuadro".</div>';
       $('form').classList.remove('hide');$('bar').classList.remove('hide');$('addSec').classList.remove('hide');fillFromDoc();$('nRep').focus();return;}
+    if(flashOnly){if(!meta.date)throw new Error('no se pudo leer la fecha del reporte (revisa el código del documento)');
+      $('nRep').value=meta.n;$('fecha').value=toISO(meta.date);$('turno').value=meta.turno;$('hole').value=meta.hole;
+      $('loadMsg').innerHTML='<div class="ok">Leído: <b>'+esc(f.name)+'</b></div>';
+      $('form').classList.remove('hide');$('bar').classList.remove('hide');$('addSec').classList.add('hide');fillFromDoc();
+      $('foInfo').textContent='Resumen del reporte '+meta.n+' · '+dmy(meta.date,'/')+' · turno '+(meta.turno==='TD'?'día':'noche')+' · '+meta.hole+'. Marca la tubería que terminó y copia.';
+      $('flashCard').scrollIntoView({block:'start'});return;}
     const nd=meta.date?new Date(meta.date):new Date();let n=meta.n,tu='TN';if(meta.turno==='TN'){nd.setDate(nd.getDate()+1);n=meta.n+1;tu='TD';}
     $('nRep').value=n;$('fecha').value=toISO(nd);$('turno').value=tu;$('hole').value=meta.hole;
     const unk=Object.keys(titles).filter(k=>isGen(k)&&!OPT.includes(baseK(k)));
