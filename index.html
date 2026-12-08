@@ -36,7 +36,8 @@ a.app span{font-size:13px;color:#555}
 <li>Prueba en modo avión antes de subir a campo.</li>
 </ol>
 </div>
-<div class="ver">Versión 20261205zc</div>
+<button type="button" id="bVer" style="display:block;width:100%;margin-top:4px;background:#fff;color:#16536b;border:1px solid #16536b;border-radius:10px;padding:11px;font:600 15px Arial,sans-serif">Buscar actualizaciones</button>
+<div class="ver" id="ver">Versión …</div>
 <script>
 (function(){
   var st=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
@@ -46,6 +47,9 @@ a.app span{font-size:13px;color:#555}
   function revisar(){caches.keys().then(function(k){var c=k.filter(function(x){return x.indexOf('apps-campo-')===0;});
     if(c.length){var v=c[c.length-1].slice(11);e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';document.querySelector('.ver').textContent='Versión '+v;}
     else e.textContent='Guardando las apps… deja esta página abierta unos segundos.';});}
+  document.getElementById('bVer').onclick=function(){if(window.pwaRevisarVersion)window.pwaRevisarVersion();};
+  function verTxt(){if(window.pwaVersionInstalada)window.pwaVersionInstalada().then(function(v){document.getElementById('ver').textContent='Versión '+(v||'no instalada aún');});}
+  navigator.serviceWorker.ready.then(function(){revisar();verTxt();});setTimeout(verTxt,1500);
   navigator.serviceWorker.ready.then(revisar);setTimeout(revisar,3000);setTimeout(revisar,8000);
 })();
 </script>

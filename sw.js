@@ -1,10 +1,11 @@
 /* Service worker: guarda todas las apps en el teléfono para usarlas sin internet */
-const VERSION = '20261208sf';
+const VERSION = '20261208va';
 const FILES = ["./", "fotos.html", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "casagrande.html", "lib/pdf.min.mjs", "lib/pdf.worker.min.mjs", "lugeon.html", "manifest.webmanifest", "pwa.js", "reporte.html", "sarta.html", "soplado.html", "index.html"];
 const CACHE = 'apps-campo-' + VERSION;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache:'reload' = bajar siempre la copia nueva del servidor, no una guardada por el navegador
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -15,11 +16,17 @@ self.addEventListener('activate', e => {
   );
 });
 
+// La app pregunta qué versión está guardada en el teléfono
+self.addEventListener('message', e => {
+  if (e.data && e.data.tipo === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage(VERSION);
+});
+
 // Primero lo guardado (funciona sin señal); si no está, se pide a internet.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
+  if (/\/sw\.js$/.test(url.pathname)) return; // para revisar la versión publicada
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(r => {
       if (r) return r;
