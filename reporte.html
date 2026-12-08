@@ -45,6 +45,8 @@ textarea{resize:vertical}
 .bar .btn{min-width:240px}
 #addSec{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:8;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .hide{display:none!important}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#2e7d32;color:#fff;padding:9px 16px;border-radius:8px;z-index:10;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#fTxt{font-family:Arial,Helvetica,sans-serif;font-size:15px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
 .ov .box{background:var(--card);border-radius:12px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:16px}
 .ov ul{padding-left:20px;margin:8px 0}.ov li{margin:6px 0;font-size:14px}
@@ -157,6 +159,16 @@ textarea{resize:vertical}
 <div class="btns"><button class="btn sm" id="phAdd">+ Agregar foto</button></div>
 <div class="hint">Las fotos se ajustan solas al tamaño del cuadro del reporte. Cada 2 fotos se agrega una fila nueva al cuadro.</div>
 </section>
+
+<section class="card" id="flashCard">
+<h2>Flash report para WhatsApp</h2>
+<div class="g2"><div><label>Primera línea</label><input id="fUbi" placeholder="Ej.: TAJO"></div><div><label>Máquina</label><input id="fMaq" placeholder="Ej.: DE710-11"></div></div>
+<div id="fFin"></div>
+<label>Texto del flash (se arma solo con lo que llenaste; puedes corregirlo)</label>
+<textarea id="fTxt" rows="16"></textarea>
+<div class="hint" id="fHint"></div>
+<div class="btns"><button class="btn pri" id="fCopy">Copiar flash report</button><button class="btn hide" id="fShare">Enviar por WhatsApp…</button><button class="btn" id="fRegen">Volver a generar</button></div>
+</section>
 </div>
 
 </main>
@@ -164,7 +176,8 @@ textarea{resize:vertical}
 <div class="btns"><button class="btn" id="revBack">Volver a corregir</button><button class="btn pri" id="revGo">Descargar igual</button></div></div></div>
 <div class="ov hide" id="addOv"><div class="box"><h2>Agregar campos</h2><div class="note">Cuadros del reporte modelo que no están en este reporte. Al agregarlos aparecen aquí y en el Word, en su lugar.</div><div id="addList"></div>
 <div class="btns"><button class="btn" id="addClose">Cerrar</button></div></div></div>
-<div class="bar hide" id="bar"><button class="btn pri" id="bGen">Descargar reporte (.docx)</button></div>
+<div class="bar hide" id="bar"><button class="btn pri" id="bGen">Descargar reporte (.docx)</button><button class="btn" id="bFlash">Copiar flash report</button></div>
+<div class="toast hide" id="toast"></div>
 
 <script>
 'use strict';
@@ -484,7 +497,7 @@ function accRowsFor(model,date,turno){const f=dmy(date,'/',true);return model.ro
 function prevRow(model,date,turno){const f=dmy(date,'/',true);const k=model.rows.findIndex(r=>r.fecha===f&&r.turno===turno);
   if(k>0)return model.rows[k-1];if(k===0)return null;return model.rows[model.rows.length-1];}
 
-function fillAcc(T,t){$('accCard').classList.toggle('hide',!T.acc);if(!T.acc){SRC.acc=null;$('accBox').innerHTML='';$('lito').value='';$('hAccBox').innerHTML='';return;}
+function fillAcc(T,t){$('accCard').classList.toggle('hide',!T.acc);if(!T.acc){SRC.acc=null;$('accBox').innerHTML='';$('lito').value='';$('hAccBox').innerHTML='';renderFin();return;}
   const am=accModel(T.acc);SRC.acc=am;
   const NU=$('nuevo').checked,r=NU?null:accRowsFor(am,t.date,t.turno==='TD'?'TD':'TN'),pv=NU?null:prevRow(am,t.date,t.turno);
   let h='';am.groups.forEach((g,i)=>{let d=r?r.vals[2*i]:'',hh=r?r.vals[2*i+1]:'';
@@ -493,7 +506,8 @@ function fillAcc(T,t){$('accCard').classList.toggle('hide',!T.acc);if(!T.acc){SR
     const tp=g.name.replace(/\s*\(m\)\s*$/i,'').trim(),cas=/casing|revest/i.test(g.cat||'');
     h+=`<div class="grp"><b style="font-size:13px">${esc(g.cat||'')}</b><div class="g2"><div><label>Tipo de ${cas?'casing':'tubería'}</label><input data-tipo="${i}" list="${cas?'dlCas':'dlPerf'}" value="${esc(tp)}" data-orig="${esc(tp)}" autocomplete="off"></div><div></div></div><div class="g2"><div><label>Desde</label><input data-acc="${2*i}" value="${esc(d)}" inputmode="decimal"></div><div><label>Hasta</label><input data-acc="${2*i+1}" value="${esc(hh)}" inputmode="decimal"></div></div></div>`;});
   $('accBox').innerHTML=h+'<div class="hint">Escribe "-" si no aplica. El tipo cambia el nombre de la columna en toda la tabla (ej.: si pasaste de PQ a HQ puedes poner "PQ/HQ").</div>';
-  $('lito').value=r?r.lito:'';histAcc(am,t);}
+  $('lito').value=r?r.lito:'';histAcc(am,t);renderFin();}
+function renderFin(){const a=SRC&&SRC.acc;$('fFin').innerHTML=a?'<label>Marca la tubería que ya terminó (en el flash sale "finalizado")</label>'+a.groups.map((g,i)=>`<label class="chk"><input type="checkbox" data-fin="${i}"> ${esc($$tipo(i)||g.name.replace(/\s*\(m\)\s*$/i,''))} finalizado</label>`).join(''):'';}
 
 function fillFromDoc(){const t=target();if(!SRC||!t.date)return;
   if(!SRC.opsInit){SRC.opsInit=1;const st=lsGet(),d=st.drafts&&st.drafts[draftKey()];
@@ -536,9 +550,46 @@ function refresh(){const t=target();$('fname').textContent=fileBase()?fileBase()
   $('modeMsg').innerHTML=m;$('vacBox').classList.toggle('hide',!(SRC&&newDayMode())||$('nuevo').checked);$('nuevoLbl').classList.toggle('hide',!!(SRC&&SRC.blank));$('nuevoHint').classList.toggle('hide',!$('nuevo').checked);
   const hs=[...document.querySelectorAll('[data-acc]')].filter(e=>e.dataset.acc%2==1).map((e,i)=>({v:parseFloat(e.value),g:SRC&&SRC.acc?SRC.acc.groups[i]:null})).filter(x=>!isNaN(x.v)&&x.g&&/perf/i.test(x.g.cat||''));
   const prog=parseFloat($('prog').value),hmax=hs.length?Math.max(...hs.map(x=>x.v)):NaN;
+  updFlash();
   $('avTxt').textContent=!isNaN(hmax)&&prog>0?'Avance de perforación: '+(hmax/prog*100).toFixed(2)+' % ('+hmax.toFixed(2)+' de '+prog.toFixed(2)+' m)':'';}
 function avance(){if(!SRC.acc)return'';const hs=[...document.querySelectorAll('[data-acc]')].filter(e=>e.dataset.acc%2==1).map((e,i)=>({v:parseFloat(e.value),g:SRC.acc.groups[i]})).filter(x=>!isNaN(x.v)&&x.g&&/perf/i.test(x.g.cat||''));
   const prog=parseFloat($('prog').value);return hs.length&&prog>0?(Math.max(...hs.map(x=>x.v))/prog*100).toFixed(2):'';}
+
+/* ================= Flash report (WhatsApp) ================= */
+let flashEdited=false;
+const fNum=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?String(v).trim():n.toFixed(2);};
+function flashText(){const t=target();if(!SRC||!t.date)return'';const L=[],h=new Date().getHours();
+  if($('fUbi').value.trim())L.push($('fUbi').value.trim());
+  L.push(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches');
+  L.push('Reporte '+dmy(t.date,'-',true));L.push(t.turno==='TD'?'Turno día':'Turno noche');
+  if($('fMaq').value.trim())L.push('Máquina '+$('fMaq').value.trim());
+  const prog=parseFloat($('prog').value);L.push('Sondaje '+(t.hole||'—')+(prog>0?' ('+(+prog.toFixed(2))+'m)':'')+'.');
+  const nv=(k,lab)=>{if($(k+'No').checked)return lab+': No se mide.';const v=$(k+'V').value.trim();if(!v)return lab+': -';
+    const hh=$(k+'H').value.trim(),p=$(k+'P').value.trim();return lab+': '+fNum(v)+' mbnt'+(hh?' @ '+hh+' h':'')+(p?' a la profundidad de '+fNum(p)+' m':'')+'.';};
+  L.push('','Niveles de agua:','* '+nv('nai','NAi'),'* '+nv('naf','NAf'));
+  if($('retNo').checked)L.push('* Retorno de agua: No se mide.');else if($('ret').value.trim())L.push('* Retorno de agua: '+$('ret').value.trim().replace(/%$/,'')+'%.');
+  if(SRC.acc){const it=[];SRC.acc.groups.forEach((g,i)=>{const e=document.querySelector('[data-acc="'+(2*i+1)+'"]'),hv=e?e.value.trim():'';if(!/^\d/.test(hv))return;
+      const fin=document.querySelector('[data-fin="'+i+'"]');it.push('* '+($$tipo(i)||g.name.replace(/\s*\(m\)\s*$/i,''))+': '+fNum(hv)+'m'+(fin&&fin.checked?' finalizado':'')+'.');});
+    if(it.length)L.push('','Avance de perforación:',...it);}
+  const ens=[],mue=[];Object.values(GEN).forEach(G=>{const b=baseK(G.k);if(!['geo','perm','sgs'].includes(b))return;G.tables.forEach(s=>{const c=s.M.cols,tp=cg(c,/^tipo/i),cod=cg(c,/c[oó]digo/i),d=cg(c,RE.d),hh=cg(c,RE.h);
+    s.rows.forEach(r=>{const v=g=>g===undefined?'':String(r.v[g]||'').trim(),name=v(tp)||v(cod);if(!name)return;
+      (b==='sgs'?mue:ens).push('* '+name+(v(d)&&v(hh)?': '+fNum(v(d))+' – '+fNum(v(hh))+' m':'')+'.');});});});
+  if(ens.length)L.push('','Ensayos:',...ens);
+  if(mue.length)L.push('','Muestras enviadas a SGS:',...mue);
+  const com=$('com').value.split('\n').map(x=>x.trim()).filter(Boolean),av=avance();if(av)com.push('Avance de perforación: '+av+'%.');
+  if(com.length)L.push('','Comentarios:',...com.map(x=>'* '+x));
+  return L.join('\n');}
+function updFlash(){if(!flashEdited)$('fTxt').value=flashText();
+  $('fHint').textContent=flashEdited?'Editaste el texto: ya no se actualiza solo. Toca "Volver a generar" para armarlo de nuevo con lo que llenaste.':'Se actualiza solo mientras llenas el reporte.';}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),2500);}
+async function copyFlash(){updFlash();const s=$('fTxt').value;if(!s.trim())return;
+  try{await navigator.clipboard.writeText(s);}catch(e){const ta=$('fTxt');ta.focus();ta.select();try{document.execCommand('copy');}catch(e2){}}
+  toast('Flash report copiado. Pégalo en WhatsApp.');}
+$('fTxt').addEventListener('input',()=>{flashEdited=true;});
+$('fRegen').addEventListener('click',()=>{if(flashEdited&&!confirm('Se perderán los cambios que hiciste a mano en el texto. ¿Volver a generar?'))return;flashEdited=false;updFlash();});
+$('fCopy').addEventListener('click',copyFlash);$('bFlash').addEventListener('click',copyFlash);
+if(navigator.share){$('fShare').classList.remove('hide');$('fShare').addEventListener('click',()=>{updFlash();navigator.share({text:$('fTxt').value}).catch(()=>{});});}
+$('fFin').addEventListener('change',()=>{refresh();saveDraft();});
 
 /* horas en 24 h */
 function fmtHora(v){v=String(v).trim();if(!v)return'';let m=v.match(/^(\d{1,2})[:.h ]?(\d{2})?$/);if(!m){const d=v.replace(/\D/g,'');if(d.length===3||d.length===4)m=[0,d.slice(0,-2),d.slice(-2)];else return v;}
@@ -583,12 +634,13 @@ $('phBox').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!==undef
 const FIDS=['hProy','hArea','hCod','clima','elabD','elabN','seg','lito','naiV','naiH','naiP','nafV','nafH','nafP','ret','com'],FCHK=['naiNo','nafNo','retNo','vaciar'];
 function draftKey(){return 'draft:'+fileBase();}
 function saveDraft(){if(!SRC)return;const st=lsGet();st.prog=$('prog').value;st.elabD=$('elabD').value;st.elabN=$('elabN').value;
-  const d={};FIDS.forEach(k=>d[k]=$(k).value);FCHK.forEach(k=>d[k]=$(k).checked);d.acc=[...document.querySelectorAll('[data-acc]')].map(e=>e.value);d.tipos=[...document.querySelectorAll('[data-tipo]')].map(e=>e.value);d.acts=actRows;d.caps=photos.map(p=>p.cap);
+  const d={};FIDS.forEach(k=>d[k]=$(k).value);FCHK.forEach(k=>d[k]=$(k).checked);d.acc=[...document.querySelectorAll('[data-acc]')].map(e=>e.value);d.tipos=[...document.querySelectorAll('[data-tipo]')].map(e=>e.value);d.acts=actRows;d.caps=photos.map(p=>p.cap);d.fin=[...document.querySelectorAll('[data-fin]')].map(e=>e.checked);st.fUbi=$('fUbi').value;st.fMaq=$('fMaq').value;
   d.gen={};Object.keys(GEN).forEach(k=>d.gen[k]=GEN[k].tables.map(s=>({rows:s.rows,del:s.del,hdr:s.hdr})));
   d.ops={added:[...SRC.added],removed:[...SRC.removed],tblOps:SRC.tblOps};
   st.drafts=st.drafts||{};st.drafts[draftKey()]=d;const ks=Object.keys(st.drafts);if(ks.length>6)delete st.drafts[ks[0]];lsSet(st);}
 function restoreDraft(){const st=lsGet(),d=st.drafts&&st.drafts[draftKey()];if(!d)return;
   FIDS.forEach(k=>{if(d[k]!==undefined&&!(k==='com'&&!String(d[k]).trim()))$(k).value=d[k];});FCHK.forEach(k=>{if(d[k]!==undefined)$(k).checked=d[k];});nmUpd();document.querySelectorAll('[data-acc]').forEach((e,i)=>{if(d.acc&&d.acc[i]!==undefined)e.value=d.acc[i];});document.querySelectorAll('[data-tipo]').forEach((e,i)=>{if(d.tipos&&d.tipos[i])e.value=d.tipos[i];});
+  if(d.fin)document.querySelectorAll('[data-fin]').forEach((e,i)=>{e.checked=!!d.fin[i];});
   if(d.acts&&d.acts.some(a=>(a[2]||'').trim())){actRows=d.acts;renderActs();$('actHint').textContent='Se recuperaron las actividades que habías escrito para este reporte.';}
   if(d.gen)Object.keys(d.gen).forEach(k=>{if(!GEN[k])return;d.gen[k].forEach((x,ti)=>{const s=GEN[k].tables[ti];if(!s||!x)return;if(x.rows)s.rows=x.rows;s.del=x.del||[];s.hdr=x.hdr||{};});});
   if(d.caps){while(photos.length<d.caps.length)photos.push({file:null,url:'',keep:false,had:false,cap:''});photos.forEach((p,i)=>{if(d.caps[i])p.cap=d.caps[i];});}renderPhotos();
@@ -618,7 +670,7 @@ async function loadDoc(list,fname,blank){const f={name:fname};
     const titles={};parseSecs().forEach(s=>titles[s.k]=s.title);
     SRC={list,file:f.name,meta,docXml,added:new Set(),removed:new Set(),tblOps:[],titles,blank};
     $('nuevo').checked=blank;
-    const st=lsGet();$('prog').value=st.prog||'270';
+    const st=lsGet();$('prog').value=st.prog||'270';$('fUbi').value=st.fUbi||'TAJO';$('fMaq').value=st.fMaq||'';flashEdited=false;
     if(blank){const now=new Date(),h=now.getHours(),nd=new Date(now.getFullYear(),now.getMonth(),now.getDate());let tu='TD';if(h<7){tu='TN';nd.setDate(nd.getDate()-1);}else if(h>=19)tu='TN';
       $('nRep').value='';$('fecha').value=toISO(nd);$('turno').value=tu;$('hole').value='';
       $('loadMsg').innerHTML='<div class="ok">Reporte nuevo creado con el formato modelo.</div><div class="note">Escribe abajo el N°, la fecha, el turno y el código del sondaje. Los cuadros que no apliquen quítalos con "Quitar cuadro".</div>';
