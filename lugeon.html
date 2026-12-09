@@ -1,46 +1,48 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>try{document.documentElement.dataset.tema=localStorage.getItem("tema")||"auto"}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ensayo Lugeon – Interpretación</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f4f6f8;color:#222;font-size:15px}
-header{background:#16536b;color:#fff;padding:12px 16px}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:var(--fg);font-size:15px}
+header{background:transparent;color:var(--fg);padding:14px 16px 0;max-width:980px;margin:auto}
 header h1{margin:0;font-size:19px}
 header p{margin:3px 0 0;font-size:13px;opacity:.85}
 main{max-width:980px;margin:auto;padding:12px}
-.box{background:#fff;border:1px solid #d7dde2;border-radius:6px;padding:12px;margin-bottom:12px}
-h2{font-size:17px;margin:0 0 8px;color:#16536b}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 8px;color:var(--fg)}
 h3{font-size:15px;margin:12px 0 6px}
-label.btn,button{display:inline-block;background:#16536b;color:#fff;border:0;border-radius:4px;padding:9px 14px;font-size:14px;cursor:pointer}
-button.sec{background:#e3ebef;color:#16536b}
+label.btn,button{display:inline-block;background:var(--btn);color:var(--btnTx);border:0;border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer}
+button.sec{background:var(--soft);color:var(--fg);border:1px solid var(--line)}
 input[type=file]{display:none}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{border:1px solid #d7dde2;padding:5px 6px;text-align:center}
-th{background:#eaf0f3}
+th,td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+th{background:var(--soft)}
 td.l,th.l{text-align:left}
-tr.sel td{background:#e6f4ea;font-weight:bold}
+tr.sel td{background:var(--okbg);font-weight:bold}
 .scroll{overflow-x:auto}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
-.res div{background:#eaf0f3;border-radius:5px;padding:8px}
-.res b{display:block;font-size:12px;color:#555;font-weight:normal}
-.res span{font-size:18px;font-weight:bold;color:#16536b}
+.res div{background:var(--soft);border-radius:5px;padding:8px}
+.res b{display:block;font-size:12px;color:var(--muted);font-weight:normal}
+.res span{font-size:20px;font-weight:bold;color:var(--fg)}
 .flow{font-size:18px;font-weight:bold}
-.note{background:#fff8e1;border-left:4px solid #e0a800;padding:6px 10px;margin:6px 0;font-size:13.5px}
-.err{background:#fdecea;border-left:4px solid #c62828;padding:6px 10px;margin:6px 0}
-.rule{background:#f1f7fa;border-left:4px solid #16536b;padding:6px 10px;margin:6px 0}
-.small{font-size:12.5px;color:#555}
+.note{background:var(--warnbg);color:var(--warn);border-left:4px solid var(--warn);padding:6px 10px;margin:6px 0;font-size:13.5px}
+.err{background:var(--badbg);color:var(--bad);border-left:4px solid var(--bad);padding:6px 10px;margin:6px 0}
+.rule{background:var(--soft);border-left:4px solid var(--naranja);padding:6px 10px;margin:6px 0}
+.small{font-size:12.5px;color:var(--muted)}
 .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
-.types div{border:1px solid #d7dde2;border-radius:5px;padding:4px;text-align:center;font-size:12.5px}
-.types div.best{border:2px solid #16536b;background:#eaf0f3}
-.types div.rec{outline:2px dashed #2e7d32;outline-offset:-4px}
+.types div{border:1px solid var(--line);border-radius:5px;padding:4px;text-align:center;font-size:12.5px}
+.types div.best{border:2px solid var(--naranja);background:var(--accbg)}
+.types div.rec{outline:2px dashed var(--ok);outline-offset:-4px}
 .qc td{text-align:left}
-.ok{color:#2e7d32;font-weight:bold}.rev{color:#c62828;font-weight:bold}
+.ok{color:var(--ok);font-weight:bold}.rev{color:var(--bad);font-weight:bold}
 svg text{font-family:Arial;font-size:11px}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16536b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="tema.css">
 </head>
 <body>
 <header>

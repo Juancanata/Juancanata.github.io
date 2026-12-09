@@ -1,0 +1,36 @@
+/* Apps de campo · tema Stantec: claro (S1, negro y naranja) y oscuro (S3, modo noche).
+   Se carga al final de cada app. El tema sale del menú ☰ (Automático / Claro / Oscuro). */
+@font-face{font-family:'Roboto';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/roboto-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/roboto-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:700 900;font-display:swap;src:url(fonts/roboto-latin-700-normal.woff2) format('woff2')}
+
+/* Colores de Stantec: naranja #ED6631, negro, blanco, Niebla #F2EFEC, Guijarro #E2DDDB, Fósil #C9C4BD */
+html:not([data-tema="oscuro"]){color-scheme:light;
+  --bg:#F2EFEC;--card:#FFFFFF;--fg:#000000;--muted:#55504B;--line:#E2DDDB;--soft:#F7F5F3;--inp:#FFFFFF;
+  --pri:#B84A1B;--accent:#B84A1B;--accbg:#FDE7DC;--naranja:#ED6631;--btn:#ED6631;--btnTx:#000000;
+  --ok:#1E6B34;--okbg:#E6F4EA;--warn:#7A4300;--warnbg:#FFF1D6;--danger:#B3261E;--bad:#B3261E;--badbg:#FDECEA;--sombra:0 1px 3px rgba(0,0,0,.07)}
+html[data-tema="oscuro"]{color-scheme:dark;
+  --bg:#000000;--card:#1C1A18;--fg:#F2EFEC;--muted:#C9C4BD;--line:#34302C;--soft:#24211F;--inp:#24211F;
+  --pri:#ED6631;--accent:#ED6631;--accbg:#3A1E10;--naranja:#ED6631;--btn:#ED6631;--btnTx:#000000;
+  --ok:#8FDDA6;--okbg:#12301C;--warn:#F5C26B;--warnbg:#33260E;--danger:#FF8A80;--bad:#FF8A80;--badbg:#3A1614;--sombra:none}
+@media (prefers-color-scheme:dark){html:not([data-tema="claro"]):not([data-tema="oscuro"]){color-scheme:dark;
+  --bg:#000000;--card:#1C1A18;--fg:#F2EFEC;--muted:#C9C4BD;--line:#34302C;--soft:#24211F;--inp:#24211F;
+  --pri:#ED6631;--accent:#ED6631;--accbg:#3A1E10;--naranja:#ED6631;--btn:#ED6631;--btnTx:#000000;
+  --ok:#8FDDA6;--okbg:#12301C;--warn:#F5C26B;--warnbg:#33260E;--danger:#FF8A80;--bad:#FF8A80;--badbg:#3A1614;--sombra:none}}
+
+/* Letra y fondo */
+body{font-family:'Roboto',Arial,Helvetica,sans-serif!important;background:var(--bg)!important;color:var(--fg)!important}
+button,input,select,textarea{font-family:inherit}
+h1{font-weight:700;letter-spacing:-.01em}
+
+/* Campos */
+html input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html select,html textarea{background:var(--inp);color:var(--fg);border-color:var(--line)}
+html input[type=checkbox],html input[type=radio]{accent-color:var(--naranja)}
+
+/* Tarjetas */
+.card,.box{background:var(--card)!important;border-color:var(--line)!important;border-radius:12px!important;box-shadow:var(--sombra)}
+
+/* Botón principal y pestaña activa: naranja Stantec con letra negra */
+.btn.pri,label.btn.pri,.tabs button.on{background:var(--btn)!important;border-color:var(--btn)!important;color:var(--btnTx)!important}
+.btn{border-radius:10px}
+.tabs button{border-radius:10px}

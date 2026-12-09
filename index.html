@@ -1,31 +1,42 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>try{document.documentElement.dataset.tema=localStorage.getItem("tema")||"auto"}catch(e){}</script>
 <meta charset="utf-8">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16536b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Apps de campo</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#1d1d1f;padding:calc(env(safe-area-inset-top) + 26px) 16px 24px}
-h1{font-size:22px;margin:4px 56px 2px 0;color:#16536b}
-.sub{font-size:13px;color:#666;margin-bottom:14px}
-a.app{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #d7dde2;border-radius:12px;padding:14px;margin-bottom:10px;text-decoration:none;color:inherit}
-a.app b{display:block;font-size:16px;color:#16536b}
-a.app span{font-size:13px;color:#555}
-.ico{width:44px;height:44px;border-radius:10px;background:#16536b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
-.est{font-size:13px;padding:8px 10px;border-radius:8px;margin:12px 0;background:#e3ebef;color:#16536b}
-.est.ok{background:#e8f5e9;color:#2e7d32}
-.help{font-size:13px;color:#444;background:#fff;border:1px solid #d7dde2;border-radius:12px;padding:12px}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg,#f4f6f8);color:var(--fg,#1d1d1f);padding:calc(env(safe-area-inset-top) + 26px) 16px 24px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:24px;margin:4px 56px 2px 0;color:var(--fg)}
+h1::after{content:"";display:block;width:44px;height:4px;background:var(--naranja,#ED6631);border-radius:2px;margin-top:6px}
+.sub{font-size:13px;color:var(--muted);margin:6px 0 16px}
+.apps{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:760px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.apps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+a.app{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:inherit;box-shadow:var(--sombra)}
+a.app:hover{border-color:var(--naranja)}
+a.app b{display:block;font-size:16px;color:var(--fg)}
+a.app span{font-size:13px;color:var(--muted)}
+.ico{width:44px;height:44px;border-radius:10px;background:var(--accbg);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.est{font-size:13px;padding:8px 10px;border-radius:8px;margin:12px 0;background:var(--soft);color:var(--fg)}
+.est.ok{background:var(--okbg);color:var(--ok)}
+.help{font-size:13px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.help b{color:var(--fg)}
 .help ol{padding-left:18px;margin:6px 0}
-.ver{font-size:11px;color:#888;margin-top:14px}
-@media (prefers-color-scheme:dark){body{background:#141416;color:#eee}a.app,.help{background:#1f1f22;border-color:#444}a.app span,.help{color:#bbb}.sub{color:#aaa}}
+.ver{font-size:11px;color:var(--muted);margin-top:14px}
 </style>
+<link rel="stylesheet" href="tema.css">
 </head>
 <body>
+<div class="wrap">
 <h1>Apps de campo</h1>
 <div class="sub">Funcionan sin internet una vez abiertas.</div>
+<div class="apps">
 <a class="app" href="reporte.html"><div class="ico">📝</div><div><b>Reporte diario</b><span>Llenar el reporte de perforación del turno (.docx)</span></div></a><a class="app" href="soplado.html"><div class="ico">💧</div><div><b>Nivel de agua tras el soplado</b><span>Soplado, recuperación, logueo y procedimiento</span></div></a><a class="app" href="sarta.html"><div class="ico">🔩</div><div><b>Calculadora de sarta</b><span>Tubos, pateros y sobrante</span></div></a><a class="app" href="lugeon.html"><div class="ico">📈</div><div><b>Ensayo Lugeon</b><span>Tipo de flujo, UL, K y Q desde el Excel</span></div></a><a class="app" href="casagrande.html"><div class="ico">📏</div><div><b>Piezómetro Casagrande</b><span>Diseño desde PDF, litros por metro, tandas, zoom y procedimiento</span></div></a><a class="app" href="fotos.html"><div class="ico">📷</div><div><b>Renombrar fotos de cajas</b><span>Nombre de cada foto con caja, desde y hasta</span></div></a>
+</div>
 <div class="est" id="est">Comprobando si las apps están guardadas en el teléfono…</div>
 <div class="help" id="help">
 <b>Instalar en el iPhone</b>
@@ -37,6 +48,7 @@ a.app span{font-size:13px;color:#555}
 </ol>
 </div>
 <div class="ver" id="ver">Versión …</div>
+</div>
 <script>
 (function(){
   var st=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;

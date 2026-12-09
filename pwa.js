@@ -3,6 +3,16 @@
   'use strict';
   var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // Tema Stantec: claro / oscuro / automático (sigue al celular)
+  var TEMAS = { auto: 'Automático', claro: 'Claro', oscuro: 'Oscuro' };
+  function temaAct() { try { return localStorage.getItem('tema') || 'auto'; } catch (e) { return 'auto'; } }
+  document.documentElement.dataset.tema = temaAct();
+  if (!document.querySelector('link[href="tema.css"]')) { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'tema.css'; document.head.appendChild(lk); }
+  function cambiarTema() {
+    var orden = ['auto', 'claro', 'oscuro'], t = orden[(orden.indexOf(temaAct()) + 1) % 3];
+    try { localStorage.setItem('tema', t); } catch (e) {}
+    document.documentElement.dataset.tema = t;
+  }
   // Para saber el alto de la barra de estado del iPhone (y no poner nada debajo, donde iOS difumina)
   var vp = document.querySelector('meta[name="viewport"]');
   if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
@@ -26,13 +36,16 @@
   // 2. Barra de arriba y menú ☰ (en la app instalada no hay barra del navegador)
   var esInicio = /\/(index\.html)?$/.test(location.pathname);
   // Opciones del menú (para agregar más: window.pwaMenu.push({t:'Texto', f:funcion}))
-  var MENU = window.pwaMenu = [{ t: '🔄  Buscar actualizaciones', f: function () { revisarVersion(); } }];
+  var MENU = window.pwaMenu = [
+    { t: '🔄  Buscar actualizaciones', f: function () { revisarVersion(); } },
+    { t: function () { return '🌓  Tema: ' + TEMAS[temaAct()]; }, f: function () { cambiarTema(); var b = document.getElementById('pwaMenuBtn'); if (b) abrirMenu(b); }, queda: true }
+  ];
   function botonMenu(enBarra) {
     var m = document.createElement('button');
     m.id = 'pwaMenuBtn'; m.type = 'button'; m.setAttribute('aria-label', 'Menú'); m.textContent = '☰';
     m.setAttribute('style', enBarra
       ? 'background:transparent;color:#fff;border:0;font:24px/1 Arial,sans-serif;padding:0 2px;cursor:pointer'
-      : 'position:fixed;top:calc(env(safe-area-inset-top) + 20px);right:12px;z-index:9000;background:#16536b;color:#fff;border:0;border-radius:8px;width:42px;height:38px;font:22px/1 Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer');
+      : 'position:fixed;top:calc(env(safe-area-inset-top) + 20px);right:12px;z-index:9000;background:#000;color:#fff;border:0;border-bottom:3px solid #ED6631;border-radius:8px;width:42px;height:38px;font:22px/1 Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer');
     m.onclick = function (e) { e.stopPropagation(); abrirMenu(m); };
     return m;
   }
@@ -41,14 +54,14 @@
     if (o) { o.remove(); return; }
     o = document.createElement('div'); o.id = 'pwaMenu';
     var r = btn.getBoundingClientRect();
-    o.setAttribute('style', 'position:fixed;top:' + Math.round(r.bottom + 6) + 'px;right:12px;z-index:10002;background:#fff;color:#1d1d1f;border-radius:10px;min-width:240px;box-shadow:0 4px 18px rgba(0,0,0,.3);overflow:hidden;font:15px Arial,sans-serif');
+    o.setAttribute('style', 'position:fixed;top:' + Math.round(r.bottom + 6) + 'px;right:12px;z-index:10002;background:var(--card,#fff);color:var(--fg,#000);border:1px solid var(--line,#E2DDDB);border-radius:12px;min-width:250px;box-shadow:0 6px 22px rgba(0,0,0,.35);overflow:hidden;font:15px Roboto,Arial,sans-serif');
     MENU.forEach(function (it) {
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = it.t;
-      b.setAttribute('style', 'display:block;width:100%;text-align:left;background:#fff;color:#16536b;border:0;border-bottom:1px solid #e3e7ea;padding:13px 14px;font:600 15px Arial,sans-serif;cursor:pointer');
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = typeof it.t === 'function' ? it.t() : it.t;
+      b.setAttribute('style', 'display:block;width:100%;text-align:left;background:transparent;color:var(--fg,#000);border:0;border-bottom:1px solid var(--line,#E2DDDB);padding:14px;font:500 15px Roboto,Arial,sans-serif;cursor:pointer');
       b.onclick = function () { o.remove(); it.f(); };
       o.appendChild(b);
     });
-    var v = document.createElement('div'); v.setAttribute('style', 'padding:9px 14px;font-size:12px;color:#777;background:#f6f7f8'); v.textContent = 'Versión …';
+    var v = document.createElement('div'); v.setAttribute('style', 'padding:9px 14px;font-size:12px;color:var(--muted,#55504B);background:var(--soft,#F7F5F3)'); v.textContent = 'Versión …';
     o.appendChild(v); document.body.appendChild(o);
     infoInstalada().then(function (i) { v.textContent = i.v ? 'Versión ' + i.v + (i.pub ? ' · ' + fmtF(i.pub) : '') : 'Versión no instalada aún'; });
     setTimeout(function () { document.addEventListener('click', function cerrar(e) { if (!o.contains(e.target)) { o.remove(); document.removeEventListener('click', cerrar); } }); }, 0);
@@ -58,7 +71,7 @@
     if (esInicio) { document.body.appendChild(botonMenu(false)); return; }
     var d = document.createElement('div');
     d.id = 'pwaHome';
-    d.setAttribute('style', 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:#16536b;color:#fff;font:600 14px Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 14px 10px');
+    d.setAttribute('style', 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:#000;color:#fff;border-bottom:3px solid #ED6631;font:500 15px Roboto,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 14px 10px');
     var a = document.createElement('a');
     a.href = './'; a.textContent = '‹ Apps de campo';
     a.setAttribute('style', 'color:#fff;text-decoration:none');
@@ -74,10 +87,10 @@
     if (v) v.remove();
     v = document.createElement('div');
     v.id = 'pwaAviso';
-    v.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:10000;background:#16536b;color:#fff;font:14px Arial,sans-serif;padding:12px;border-radius:10px;display:flex;gap:10px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.3)');
+    v.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:10000;background:#1C1A18;color:#F2EFEC;border-left:4px solid #ED6631;font:14px Roboto,Arial,sans-serif;padding:12px;border-radius:10px;display:flex;gap:10px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.3)');
     var s = document.createElement('span'); s.style.flex = '1'; s.textContent = texto;
     var b = document.createElement('button'); b.textContent = boton;
-    b.setAttribute('style', 'background:#fff;color:#16536b;border:0;border-radius:6px;padding:8px 12px;font:600 14px Arial,sans-serif');
+    b.setAttribute('style', 'background:#ED6631;color:#000;border:0;border-radius:8px;padding:8px 12px;font:700 14px Roboto,Arial,sans-serif');
     var x = document.createElement('button'); x.textContent = '×';
     x.setAttribute('style', 'background:transparent;color:#fff;border:0;font-size:20px;padding:0 4px');
     b.onclick = function () { v.remove(); accion(); };
@@ -116,8 +129,8 @@
   }
   function lineas(i, quien) {
     var s = quien + ': <b>' + (i.v || 'no instalada') + '</b>';
-    if (i.pub) s += '<br><span style="font-size:13px;color:#555">Publicada el ' + fmtF(i.pub) + '</span>';
-    if (i.inst) s += '<br><span style="font-size:13px;color:#555">Cargada en tu teléfono el ' + fmtF(i.inst) + '</span>';
+    if (i.pub) s += '<br><span style="font-size:13px;color:var(--muted,#55504B)">Publicada el ' + fmtF(i.pub) + '</span>';
+    if (i.inst) s += '<br><span style="font-size:13px;color:var(--muted,#55504B)">Cargada en tu teléfono el ' + fmtF(i.inst) + '</span>';
     return s;
   }
   function panel(html, botones, cerrarEn) {
@@ -126,12 +139,12 @@
     o = document.createElement('div'); o.id = 'pwaPanel';
     o.setAttribute('style', 'position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px');
     var b = document.createElement('div');
-    b.setAttribute('style', 'background:#fff;color:#1d1d1f;max-width:420px;width:100%;border-radius:12px;padding:16px;font:15px/1.45 Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)');
+    b.setAttribute('style', 'background:var(--card,#fff);color:var(--fg,#000);border:1px solid var(--line,#E2DDDB);max-width:420px;width:100%;border-radius:14px;padding:16px;font:15px/1.45 Roboto,Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35)');
     b.innerHTML = html;
     var f = document.createElement('div'); f.setAttribute('style', 'display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap');
     (botones || []).forEach(function (x, i) {
       var k = document.createElement('button'); k.type = 'button'; k.textContent = x[0];
-      k.setAttribute('style', 'border:1px solid #16536b;border-radius:7px;padding:8px 14px;font:600 14px Arial,sans-serif;' + (i === 0 ? 'background:#16536b;color:#fff' : 'background:#fff;color:#16536b'));
+      k.setAttribute('style', 'border-radius:10px;padding:9px 16px;font:700 14px Roboto,Arial,sans-serif;' + (i === 0 ? 'background:#ED6631;color:#000;border:1px solid #ED6631' : 'background:transparent;color:var(--fg,#000);border:1px solid var(--line,#C9C4BD)'));
       k.onclick = function () { o.remove(); if (x[1]) x[1](); };
       f.appendChild(k);
     });
@@ -157,14 +170,14 @@
       });
     }).catch(function () { location.reload(); });
   }
-  var AVISO_RECARGA = '<br><span style="font-size:13px;color:#555">Al actualizar, la app se recarga. Lo escrito en el reporte diario se guarda como borrador; las fotos elegidas hay que volver a elegirlas.</span>';
+  var AVISO_RECARGA = '<br><span style="font-size:13px;color:var(--muted,#55504B)">Al actualizar, la app se recarga. Lo escrito en el reporte diario se guarda como borrador; las fotos elegidas hay que volver a elegirlas.</span>';
   function revisarVersion() {
     panel('Revisando la versión…');
     Promise.all([infoInstalada(), infoPublicada().catch(function () { return null; })]).then(function (r) {
       var inst = r[0] || {}, pub = r[1];
       if (!pub) panel('<b>Sin señal</b><br>No se puede revisar ahora.<br><br>' + lineas(inst, 'En tu teléfono'), [['Cerrar']]);
-      else if (inst.v === pub.v) panel('<b style="color:#2e7d32">✓ Tienes la versión final.</b><br>No hay actualizaciones pendientes.<br><br>' + lineas({ v: inst.v, pub: inst.pub || pub.pub, inst: inst.inst }, 'Versión') + '<br><span style="font-size:12px;color:#888">Este aviso se cierra solo.</span>', [['Cerrar']], 5000);
-      else panel('<b style="color:#9a5b00">Hay una actualización pendiente.</b><br><br>' + lineas(inst, 'En tu teléfono') + '<br><br>' + lineas(pub, 'Nueva') + AVISO_RECARGA, [['Actualizar ahora', actualizar], ['Después']]);
+      else if (inst.v === pub.v) panel('<b style="color:var(--ok,#1E6B34)">✓ Tienes la versión final.</b><br>No hay actualizaciones pendientes.<br><br>' + lineas({ v: inst.v, pub: inst.pub || pub.pub, inst: inst.inst }, 'Versión') + '<br><span style="font-size:12px;color:var(--muted,#55504B)">Este aviso se cierra solo.</span>', [['Cerrar']], 5000);
+      else panel('<b style="color:var(--warn,#7A4300)">Hay una actualización pendiente.</b><br><br>' + lineas(inst, 'En tu teléfono') + '<br><br>' + lineas(pub, 'Nueva') + AVISO_RECARGA, [['Actualizar ahora', actualizar], ['Después']]);
     });
   }
   window.pwaRevisarVersion = revisarVersion;

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>try{document.documentElement.dataset.tema=localStorage.getItem("tema")||"auto"}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reporte diario de perforación</title>
@@ -23,7 +24,7 @@ textarea{resize:vertical}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px}
 .full{grid-column:1/-1}
-.btn{display:inline-block;font:inherit;font-size:15px;padding:9px 14px;border:1px solid var(--pri);border-radius:7px;background:#fff;color:var(--pri);cursor:pointer;text-align:center}
+.btn{display:inline-block;font:inherit;font-size:15px;padding:9px 14px;border:1px solid var(--pri);border-radius:7px;background:var(--card);color:var(--pri);cursor:pointer;text-align:center}
 .btn.pri{background:var(--pri);color:#fff}
 .btn.sm{padding:5px 10px;font-size:14px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -41,7 +42,7 @@ textarea{resize:vertical}
 .ph{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
 .ph img{width:120px;height:90px;object-fit:cover;border:1px solid var(--line);border-radius:6px;background:#eee}
 .ph .f{flex:1}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center}
 .bar .btn{min-width:240px}
 #addSec{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:8;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .pwaBar #addSec{top:calc(env(safe-area-inset-top,0px) + 66px)}
@@ -61,9 +62,10 @@ textarea{resize:vertical}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--fg);margin-top:8px}
 .chk input{width:20px;height:20px}
 @media (max-width:640px){header{padding-right:16px;padding-top:52px}.g3,.g4{grid-template-columns:1fr 1fr}.act{grid-template-columns:1fr 1fr 44px;border-top:1px solid var(--line);padding-top:6px}.act [data-k="2"]{grid-column:1/4;grid-row:2}.bar .btn{min-width:0;flex:1}}
-@media (prefers-color-scheme:dark){:root{--fg:#eee;--muted:#aaa;--line:#444;--card:#1f1f22;--bg:#141416;--warnbg:#3a2a10;--warn:#f0b25a;--okbg:#17321a;--ok:#7fd087}input,select,textarea{background:#2a2a2e;color:var(--fg)}.btn{background:#1f1f22}.btn.pri{background:var(--pri)}.bar{background:#1f1f22}}
+@media (prefers-color-scheme:dark){:root{--fg:#eee;--muted:#aaa;--line:#444;--card:#1f1f22;--bg:#141416;--warnbg:#3a2a10;--warn:#f0b25a;--okbg:#17321a;--ok:#7fd087}input,select,textarea{background:#2a2a2e;color:var(--fg)}.btn{background:var(--card)}.btn.pri{background:var(--pri)}.bar{background:var(--card)}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16536b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="tema.css">
 </head>
 <body>
 <button class="btn sm pri hide" id="addSec">+ Agregar campos</button>
