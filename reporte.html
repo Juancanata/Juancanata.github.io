@@ -591,7 +591,7 @@ function flashText(){const t=target();if(!SRC||!t.date)return'';const L=[],h=new
   if($('retNo').checked)L.push('* Retorno de agua: No se mide.');else if($('ret').value.trim())L.push('* Retorno de agua: '+$('ret').value.trim().replace(/%$/,'')+'%.');
   if(SRC.acc){const it=[];SRC.acc.groups.forEach((g,i)=>{const e=document.querySelector('[data-acc="'+(2*i+1)+'"]'),hv=e?e.value.trim():'';if(!/^\d/.test(hv))return;
       const de=document.querySelector('[data-acc="'+(2*i)+'"]'),dv=de?de.value.trim():'',av=/^\d/.test(dv)&&parseFloat(dv.replace(',','.'))!==parseFloat(hv.replace(',','.'));
-      const fin=document.querySelector('[data-fin="'+i+'"]');it.push('* '+($$tipo(i)||g.name.replace(/\s*\(m\)\s*$/i,''))+': '+(av?fNum(dv)+' a '+fNum(hv):'en '+fNum(hv))+'m'+(fin&&fin.checked?' finalizado':'')+'.');});
+      const fin=document.querySelector('[data-fin="'+i+'"]');it.push('* '+($$tipo(i)||g.name.replace(/\s*\(m\)\s*$/i,''))+': '+(av?fNum(dv)+' a '+fNum(hv):'EN '+fNum(hv))+'m'+(fin&&fin.checked?' finalizado':'')+'.');});
     if(it.length)L.push('','Avance de perforación:',...it);}
   const ens=[],mue=[];Object.values(GEN).forEach(G=>{const b=baseK(G.k);if(!['geo','perm','sgs'].includes(b))return;G.tables.forEach(s=>{const c=s.M.cols,tp=cg(c,/^tipo/i),cod=cg(c,/c[oó]digo/i),d=cg(c,RE.d),hh=cg(c,RE.h);
     s.rows.forEach(r=>{const v=g=>g===undefined?'':String(r.v[g]||'').trim(),name=v(tp)||v(cod);if(!name)return;
@@ -662,7 +662,7 @@ $('phBox').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!==undef
 const FIDS=['hProy','hArea','hCod','clima','elabD','elabN','seg','lito','naiV','naiH','naiP','nafV','nafH','nafP','ret','com'],FCHK=['naiNo','nafNo','retNo','vaciar'];
 function draftKey(){return 'draft:'+fileBase();}
 function saveDraft(){if(!SRC||SRC.flashOnly)return;const st=lsGet();st.prog=$('prog').value;st.elabD=$('elabD').value;st.elabN=$('elabN').value;st.fUbi=$('fUbi').value;st.fMaq=$('fMaq').value;
-  st.drafts=st.drafts||{};st.drafts[draftKey()]=draftData();const ks=Object.keys(st.drafts);if(ks.length>6)delete st.drafts[ks[0]];lsSet(st);}
+  st.drafts=st.drafts||{};st.drafts[draftKey()]=draftData();const ks=Object.keys(st.drafts);if(ks.length>6)delete st.drafts[ks[0]];lsSet(st);autoLocal();}
 function draftData(){const d={};FIDS.forEach(k=>d[k]=$(k).value);FCHK.forEach(k=>d[k]=$(k).checked);d.acc=[...document.querySelectorAll('[data-acc]')].map(e=>e.value);d.tipos=[...document.querySelectorAll('[data-tipo]')].map(e=>e.value);d.acts=actRows;d.caps=photos.map(p=>p.cap);d.none=photos.map(p=>!!p.none);d.fin=[...document.querySelectorAll('[data-fin]')].map(e=>e.checked);
   d.gen={};Object.keys(GEN).forEach(k=>d.gen[k]=GEN[k].tables.map(s=>({rows:s.rows,del:s.del,hdr:s.hdr})));
   d.ops={added:[...SRC.added],removed:[...SRC.removed],tblOps:SRC.tblOps};return d;}
@@ -724,18 +724,29 @@ async function listSaved(){let a=[];try{a=await idb('readonly',s=>s.getAll());}c
     nubeMsg='';drawSaved(show);
     for(const r of sube){try{await subirNube(n,r);}catch(e){console.error(e);nubeMsg='No se pudo subir a la nube: '+(e.message||e);drawSaved(show);}}
   }catch(e){console.error(e);nubeMsg='No se pudo revisar la nube: '+(e.message||e);drawSaved(a);}}
-$('bSave').addEventListener('click',async()=>{if(!SRC||SRC.flashOnly)return;if(!SRC.blank&&!SRC.raw){alert('No se encontró el Word cargado. Vuelve a cargarlo.');return;}
-  saveDraft();SRC.saveId=SRC.saveId||('g'+Date.now());
+/* "Seguir" en el inicio: el reporte que estás trabajando se guarda solo en este equipo */
+function marcarSeguir(id,name){try{localStorage.setItem('ultimoCalculo','reporte.html');localStorage.setItem('ultimoReporte',JSON.stringify({id,name}));}catch(e){}}
+function puedeGuardar(){return!!(SRC&&!SRC.flashOnly&&(SRC.blank||SRC.raw));}
+function armarRec(){SRC.saveId=SRC.saveId||('g'+Date.now());
   const rec={id:SRC.saveId,name:fileBase()||'Reporte sin N° ni fecha',at:Date.now(),file:SRC.file,blank:!!SRC.blank,raw:SRC.blank?null:SRC.raw,
     hdr:{nRep:$('nRep').value,fecha:$('fecha').value,turno:$('turno').value,hole:$('hole').value,nuevo:$('nuevo').checked,prog:$('prog').value},
-    draft:draftData(),photos:photos.map(p=>({file:p.file||null,keep:!!p.keep}))};
+    draft:draftData(),photos:photos.map(p=>({file:p.file||null,keep:!!p.keep}))};marcarSeguir(rec.id,rec.name);return rec;}
+let autoT=null;
+function autoLocal(){if(!puedeGuardar())return;clearTimeout(autoT);autoT=setTimeout(()=>{autoT=null;idb('readwrite',s=>s.put(armarRec())).then(()=>{if(!$('savedList').querySelector('[data-cont="'+CSS.escape(SRC.saveId)+'"]'))listSaved();}).catch(e=>console.error(e));},1500);}
+function autoYa(){if(autoT){clearTimeout(autoT);autoT=null;if(puedeGuardar())idb('readwrite',s=>s.put(armarRec())).catch(()=>{});}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoYa();});window.addEventListener('pagehide',autoYa);
+$('bSave').addEventListener('click',async()=>{if(!SRC||SRC.flashOnly)return;if(!SRC.blank&&!SRC.raw){alert('No se encontró el Word cargado. Vuelve a cargarlo.');return;}
+  saveDraft();clearTimeout(autoT);autoT=null;const rec=armarRec();
   try{await idb('readwrite',s=>s.put(rec));toast('Avance guardado');}catch(e){alert('No se pudo guardar: '+(e&&e.message||e));return;}
   const n=await nube();if(n){try{toast('Avance guardado · subiendo a la nube…');await subirNube(n,rec);toast('Avance guardado en este equipo y en la nube ☁️');}catch(e){console.error(e);toast('Guardado solo en este equipo (sin nube): '+(e.message||e));}}
   listSaved();});
 $('savedList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gdel!==undefined){const id=b.dataset.gdel;if(!confirm('¿Borrar este avance guardado? Se borra en todos tus equipos.'))return;await idb('readwrite',s=>s.delete(id));
+    try{const u=JSON.parse(localStorage.getItem('ultimoReporte')||'null');if(u&&u.id===id){localStorage.removeItem('ultimoReporte');if(localStorage.getItem('ultimoCalculo')==='reporte.html')localStorage.removeItem('ultimoCalculo');}}catch(e){}
+    if(SRC&&SRC.saveId===id)SRC.saveId=null;
     const n=await nube();if(n)try{await borrarNube(n,id);}catch(e){console.error(e);}listSaved();return;}
-  if(b.dataset.cont===undefined)return;const id=b.dataset.cont;let r=await idb('readonly',s=>s.get(id));const m=REM[id];
+  if(b.dataset.cont===undefined)return;abrirGuardado(b.dataset.cont,b);});
+async function abrirGuardado(id,b){let r=await idb('readonly',s=>s.get(id));const m=REM[id];b=b||{dataset:{}};
   if(m&&!m.del&&(!r||m.at>r.at)){const n=await nube();if(!n){alert('Para abrir un avance de otro equipo necesitas señal y haber entrado en Menú → Sincronizar entre equipos.');return;}
     b.disabled=true;b.textContent='Bajando…';try{r=await bajarNube(n,m);await idb('readwrite',s=>s.put(r));}catch(e){alert('No se pudo bajar el avance: '+(e.message||e));b.disabled=false;b.textContent='Continuar';return;}}
   if(!r)return;
@@ -749,9 +760,13 @@ $('savedList').addEventListener('click',async e=>{const b=e.target.closest('butt
     (r.photos||[]).forEach((x,i)=>{while(photos.length<=i)photos.push({file:null,url:'',keep:false,had:false,cap:''});const p=photos[i];if(x.file){p.file=x.file;p.url=URL.createObjectURL(x.file);}if(p.had)p.keep=!!x.keep;});
     renderPhotos();refresh();updSave();
     $('loadMsg').innerHTML='<div class="ok">Se abrió el avance guardado: <b>'+esc(r.name)+'</b> ('+fHora(r.at)+').</div>';
-    $('form').scrollIntoView({block:'start'});
-  }catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo abrir el avance guardado: '+esc(err.message)+'</div>';console.error(err);}});
+    marcarSeguir(r.id,r.name);$('form').scrollIntoView({block:'start'});
+  }catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo abrir el avance guardado: '+esc(err.message)+'</div>';console.error(err);}}
 listSaved();
+// abrir directo desde "Seguir" del inicio (reporte.html?seguir=ID)
+(async()=>{const id=new URLSearchParams(location.search).get('seguir');if(!id)return;history.replaceState(null,'',location.pathname);
+  for(let i=0;i<50&&!PLANT;i++)await new Promise(r=>setTimeout(r,100));
+  if(await idb('readonly',s=>s.get(id)))abrirGuardado(id);})();
 async function loadDoc(list,fname,blank,flashOnly){const f={name:fname};document.body.classList.toggle('flashOnly',!!flashOnly);
   {const de=list.find(x=>x.name==='word/document.xml');if(!de)throw new Error('No es un documento de Word');
     const docXml=td.decode(await entryBytes(de));X=XP(docXml);if(X.getElementsByTagName('parsererror').length)throw new Error('No se pudo leer el contenido');
