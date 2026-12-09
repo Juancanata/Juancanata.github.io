@@ -180,7 +180,9 @@
   var MENU = window.pwaMenu || (window.pwaMenu = []);
   MENU.splice(1, 0, { t: function () { return get('sync_on', false) ? '☁️  Sincronizado · ' + hace(estado.ult) : '☁️  Sincronizar entre equipos'; }, f: function () { get('sync_on', false) ? cuenta() : pantallaEntrar(); } });
 
-  window.campoSync = { sincronizar: sincronizar, marcarCambios: marcarCambios, _juntar: juntar };
+  // acceso directo a Firestore para datos grandes (p. ej. avances del reporte diario con su Word y fotos)
+  async function nube() { if (!get('sync_on', false) || !navigator.onLine) return null; await cargarLib(); return usuario ? { fb: fb, db: db, uid: usuario.uid } : null; }
+  window.campoSync = { sincronizar: sincronizar, marcarCambios: marcarCambios, nube: nube, _juntar: juntar };
 
   /* ---------- automático ---------- */
   if (!get('sync_on', false)) return;
