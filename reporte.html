@@ -322,7 +322,33 @@ function insertModel(k){const mn=modelNodes(k);if(!mn)return false;
 function blankTable(tb){const M=tModel(tb);M.rows.slice(1).forEach(r=>tb.removeChild(r.tr));if(M.rows[0])cellsOf(M.rows[0].tr).forEach(c=>setCell(c,''));
   M.trs.slice(M.fs).forEach(tr=>cellsOf(tr).forEach(c=>{if(isNum(txt(c)))setCell(c,'');}));}
 /* arma el documento con los cuadros agregados/quitados */
-function buildDoc(){X=XP(SRC.docXml);
+
+/* cuadros de fotos: uno por turno, con 2 recuadros por fila (si no hay 2.ª foto, un solo recuadro) */
+function gridOf(tb){const g=kids(tb,'tblGrid')[0];return g?kids(g,'gridCol').map(x=>+x.getAttributeNS(WNS,'w')||0):[];}
+function setTcW(c,w){let pr=kids(c,'tcPr')[0];if(!pr){pr=W('tcPr');c.insertBefore(pr,c.firstChild);}let tw=kids(pr,'tcW')[0];if(!tw){tw=W('tcW');pr.insertBefore(tw,pr.firstChild);}
+  tw.setAttributeNS(WNS,'w:w',String(Math.round(w)));tw.setAttributeNS(WNS,'w:type','dxa');return tw;}
+function tcWidth(c){const pr=kids(c,'tcPr')[0],tw=pr&&kids(pr,'tcW')[0];return tw?+tw.getAttributeNS(WNS,'w')||0:0;}
+function emptyCell(c){[...c.getElementsByTagNameNS(WNS,'drawing')].forEach(dw=>{const r=dw.parentNode;r.parentNode.removeChild(r);});const ps=kids(c,'p');if(ps[0])clearRuns(ps[0]);else c.appendChild(W('p'));ps.slice(1).forEach(x=>c.removeChild(x));}
+function splitRow(tr,tb){const cs=cellsOf(tr);if(cs.length!==1)return;const c=cs[0],pr=kids(c,'tcPr')[0],gs=pr&&kids(pr,'gridSpan')[0];if(!gs||gs.getAttributeNS(WNS,'val')!=='2')return;
+  const g=gridOf(tb),tot=tcWidth(c)||(g[0]+g[1]);pr.removeChild(gs);const w0=g.length>1?g[0]:tot/2,w1=g.length>1?g[1]:tot/2;setTcW(c,w0);
+  const c2=stripIds(c.cloneNode(true));emptyCell(c2);setTcW(c2,w1);tr.insertBefore(c2,c.nextSibling);}
+function mergeRow(tr){const cs=cellsOf(tr);if(cs.length!==2)return;const[a,b]=cs,tw=setTcW(a,tcWidth(a)+tcWidth(b)),pr=kids(a,'tcPr')[0];
+  kids(pr,'gridSpan').forEach(x=>pr.removeChild(x));const gs=W('gridSpan');gs.setAttributeNS(WNS,'w:val','2');pr.insertBefore(gs,tw.nextSibling);tr.removeChild(b);}
+function ensurePairs(tb,n){const trs=kids(tb,'tr');let pairs=Math.floor((trs.length-1)/2);
+  while(pairs<n){const a=stripIds(trs[1].cloneNode(true)),b=stripIds(trs[2].cloneNode(true));cellsOf(a).forEach(emptyCell);cellsOf(b).forEach(emptyCell);tb.appendChild(a);tb.appendChild(b);pairs++;}}
+function moveCell(src,dst){if(!src||!dst)return;kids(dst,'p').forEach(p=>dst.removeChild(p));kids(src,'p').forEach(p=>dst.appendChild(p));if(!kids(dst,'p').length)dst.appendChild(W('p'));}
+// Si el reporte trae día y noche en un mismo cuadro, se separa en dos cuadros como el modelo
+function fixPhotoTables(){const hdr=t=>txt(kids(t,'tr')[0]||t),comb=topTables().find(t=>/TURNO\s+D[IÍ]A/i.test(hdr(t))&&/TURNO\s+NOCHE/i.test(hdr(t)));
+  if(!comb||!PLANT)return;const mb=all(PLANT.doc,'body')[0],mt=kids(mb,'tbl'),md=mt.find(t=>/TURNO\s+D[IÍ]A/i.test(hdr(t))),mn=mt.find(t=>/TURNO\s+NOCHE/i.test(hdr(t)));if(!md||!mn)return;
+  const mk=m=>{const t=stripIds(X.importNode(m,true));const trs=kids(t,'tr');trs.slice(3).forEach(tr=>t.removeChild(tr));trs.slice(1,3).forEach(tr=>cellsOf(tr).forEach(emptyCell));return t;};
+  const tD=mk(md),tN=mk(mn),trs=kids(comb,'tr'),hc=cellsOf(trs[0]),col={d:hc.findIndex(c=>/D[IÍ]A/i.test(txt(c))),n:hc.findIndex(c=>/NOCHE/i.test(txt(c)))};
+  [['d',tD],['n',tN]].forEach(([k,tb])=>{if(col[k]<0)return;let j=0;
+    for(let r=1;r+1<trs.length;r+=2){const pc=cellsOf(trs[r])[col[k]],cc=cellsOf(trs[r+1])[col[k]];if(!pc)continue;
+      if(!pc.getElementsByTagNameNS(WNS,'drawing').length&&!(cc&&txt(cc).trim()))continue;
+      ensurePairs(tb,Math.floor(j/2)+1);const sl=photoSlots(tb)[j];moveCell(pc,sl.pc);moveCell(cc,sl.cc);j++;}
+    const tr=kids(tb,'tr');for(let r=1,q=0;r+1<tr.length;r+=2,q+=2)if(q<j&&q+1>=j){mergeRow(tr[r]);mergeRow(tr[r+1]);}});
+  const par=comb.parentNode;par.insertBefore(tD,comb);par.insertBefore(W('p'),comb);par.insertBefore(tN,comb);par.removeChild(comb);}
+function buildDoc(){X=XP(SRC.docXml);fixPhotoTables();
   parseSecs().forEach(s=>{if(SRC.removed.has(s.k))s.nodes.forEach(n=>n.parentNode.removeChild(n));});
   OPT.forEach(k=>{if(SRC.added.has(k)&&!parseSecs().some(s=>s.k===k))insertModel(k);});
   SRC.tblOps.forEach(op=>{const s=parseSecs().find(x=>x.k===op.k),tb=s&&s.tables[op.ti];if(!tb)return;
@@ -881,7 +907,7 @@ async function buildDocx(){const t=target();
   /* fotos */
   let rid=1000;const usedRid=new Set([...R.getElementsByTagNameNS(PNS,'Relationship')].map(r=>r.getAttribute('Id')));
   const newRid=()=>{while(usedRid.has('rId'+rid))rid++;usedRid.add('rId'+rid);return'rId'+rid;};
-  async function doPhotos(tb,data,base){if(!tb)return;let trs=kids(tb,'tr');const need=Math.max(1,Math.ceil(data.length/2));
+  async function doPhotos(tb,data,base){if(!tb)return;kids(tb,'tr').slice(1).forEach(tr=>splitRow(tr,tb));let trs=kids(tb,'tr');const lleno=[];const need=Math.max(1,Math.ceil(data.length/2));
     let pairs=Math.floor((trs.length-1)/2);
     while(pairs<need){const a=stripIds(trs[1].cloneNode(true)),b=stripIds(trs[2].cloneNode(true));
       [...a.getElementsByTagNameNS(WNS,'drawing')].forEach(dw=>{const r=dw.parentNode;r.parentNode.removeChild(r);});
@@ -901,7 +927,9 @@ async function buildDocx(){const t=target();
         const dp=drawing.getElementsByTagNameNS(WPNS,'docPr')[0];if(dp)dp.setAttribute('id',String(Math.floor(Math.random()*9e8)+1e8));}
       else if(dr&&!d.keep){const r=dr.parentNode;r.parentNode.removeChild(r);}
       const has=d.file||(dr&&d.keep),cap=(d.cap||'').trim(),p=sl[i].cc?kids(sl[i].cc,'p')[0]:null;
-      if(p)setParaRuns(p,has||cap?[['Foto ',SRC.capB],[(i+1)+': ',SRC.capB],[cap,SRC.capN]]:[]);}}
+      if(p)setParaRuns(p,has||cap?[['Foto ',SRC.capB],[(i+1)+': ',SRC.capB],[cap,SRC.capN]]:[]);lleno[i]=!!(has||cap);}
+    // fila con una sola foto: un solo recuadro ancho
+    const tr2=kids(tb,'tr');for(let r=1,j=0;r+1<tr2.length;r+=2,j+=2)if(lleno[j]&&!lleno[j+1]){mergeRow(tr2[r]);mergeRow(tr2[r+1]);}}
   await doPhotos(own==='TD'?T.fD:T.fN,photos,own==='TD'?'dia':'noche');
   if(clearOther)await doPhotos(own==='TD'?T.fN:T.fD,[],'x');
   /* armar el archivo */
