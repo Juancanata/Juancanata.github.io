@@ -807,11 +807,11 @@ async function loadDoc(list,fname,blank,flashOnly){const f={name:fname};document
     $('form').classList.remove('hide');$('bar').classList.remove('hide');$('addSec').classList.remove('hide');fillFromDoc();}}
 
 /* ================= Generar el nuevo .docx ================= */
-async function loadImg(file){let src=null,W=0,H=0,url=null;
-  if(window.createImageBitmap){try{src=await createImageBitmap(file,{imageOrientation:'from-image'});W=src.width;H=src.height;}catch(e){src=null;}}
-  if(!src){url=URL.createObjectURL(file);const img=new Image();
-    try{await new Promise((ok,ko)=>{img.onload=ok;img.onerror=()=>ko(new Error('No se pudo leer la foto'));img.src=url;});try{await img.decode();}catch(e){}}catch(e){URL.revokeObjectURL(url);throw e;}
-    src=img;W=img.naturalWidth;H=img.naturalHeight;}
+async function loadImg(file){let src=null,W=0,H=0,url=URL.createObjectURL(file);
+  try{const img=new Image();await new Promise((ok,ko)=>{img.onload=ok;img.onerror=()=>ko(new Error('No se pudo leer la foto'));img.src=url;});try{await img.decode();}catch(e){}
+    if(img.naturalWidth&&img.naturalHeight){src=img;W=img.naturalWidth;H=img.naturalHeight;}}catch(e){}
+  if(!src&&window.createImageBitmap){try{src=await createImageBitmap(file);W=src.width;H=src.height;}catch(e){src=null;}}
+  if(!src){URL.revokeObjectURL(url);url=null;throw new Error('No se pudo leer la foto');}
   if(!W||!H){if(url)URL.revokeObjectURL(url);throw new Error('No se pudo leer la foto');}
   const s=Math.min(1,1600/Math.max(W,H)),w=Math.round(W*s),h=Math.round(H*s);
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(src,0,0,w,h);if(url)URL.revokeObjectURL(url);if(src.close)src.close();
@@ -912,6 +912,10 @@ async function buildDocx(){const t=target();
   const out=[];for(const en of SRC.list){if(dropFiles.has(en.name))continue;
     if(en.name==='word/document.xml')out.push(await mkEntry(en.name,te.encode(xml),true));
     else if(en.name==='word/_rels/document.xml.rels')out.push(await mkEntry(en.name,te.encode(rx),true));
+    else if(en.name==='[Content_Types].xml'&&newFiles.length){let ct=td.decode(await entryBytes(en));
+      // sin este tipo, Word y el iPhone no muestran las fotos .jpeg si el reporte anterior no tenía ninguna
+      if(!/Extension="jpeg"/i.test(ct))ct=ct.replace(/(<Types[^>]*>)/,'$1<Default Extension="jpeg" ContentType="image/jpeg"/>');
+      out.push(await mkEntry(en.name,te.encode(ct),true));}
     else out.push(en);}
   for(const nf of newFiles)out.push(await mkEntry(nf.name,nf.bytes,false));
   return zipWrite(out);}
