@@ -590,7 +590,8 @@ function flashText(){const t=target();if(!SRC||!t.date)return'';const L=[],h=new
   L.push('','Niveles de agua:','* '+nv('nai','NAi'),'* '+nv('naf','NAf'));
   if($('retNo').checked)L.push('* Retorno de agua: No se mide.');else if($('ret').value.trim())L.push('* Retorno de agua: '+$('ret').value.trim().replace(/%$/,'')+'%.');
   if(SRC.acc){const it=[];SRC.acc.groups.forEach((g,i)=>{const e=document.querySelector('[data-acc="'+(2*i+1)+'"]'),hv=e?e.value.trim():'';if(!/^\d/.test(hv))return;
-      const fin=document.querySelector('[data-fin="'+i+'"]');it.push('* '+($$tipo(i)||g.name.replace(/\s*\(m\)\s*$/i,''))+': '+fNum(hv)+'m'+(fin&&fin.checked?' finalizado':'')+'.');});
+      const de=document.querySelector('[data-acc="'+(2*i)+'"]'),dv=de?de.value.trim():'',av=/^\d/.test(dv)&&parseFloat(dv.replace(',','.'))!==parseFloat(hv.replace(',','.'));
+      const fin=document.querySelector('[data-fin="'+i+'"]');it.push('* '+($$tipo(i)||g.name.replace(/\s*\(m\)\s*$/i,''))+': '+(av?fNum(dv)+' a '+fNum(hv):'en '+fNum(hv))+'m'+(fin&&fin.checked?' finalizado':'')+'.');});
     if(it.length)L.push('','Avance de perforación:',...it);}
   const ens=[],mue=[];Object.values(GEN).forEach(G=>{const b=baseK(G.k);if(!['geo','perm','sgs'].includes(b))return;G.tables.forEach(s=>{const c=s.M.cols,tp=cg(c,/^tipo/i),cod=cg(c,/c[oó]digo/i),d=cg(c,RE.d),hh=cg(c,RE.h);
     s.rows.forEach(r=>{const v=g=>g===undefined?'':String(r.v[g]||'').trim(),name=v(tp)||v(cod);if(!name)return;
