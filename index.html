@@ -8,33 +8,34 @@
 <title>Apps de campo</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg,#F2EFEC);color:var(--fg,#000);padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
-.hero{background:#000;color:#fff;border-bottom:4px solid #ED6631;padding:calc(env(safe-area-inset-top) + 34px) 0 22px}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg,#F2EFEC);color:var(--fg,#000);padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
+.hero{background:#000;color:#fff;border-bottom:4px solid #ED6631;padding:calc(env(safe-area-inset-top) + 26px) 0 16px}
 .hero .in{padding:0 16px}
 .hero .in,.wrap{max-width:1100px;margin:0 auto}
-.hero h1{margin:0;font-size:30px;font-weight:900;letter-spacing:-.01em}
-.hero p{margin:6px 0 0;font-size:14px;color:#C9C4BD}
-.wrap{padding:16px}
+.hero h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.hero p{margin:6px 0 0;font-size:13px;color:#C9C4BD}
+.wrap{padding:14px 16px}
 .tab{display:none}.tab.on{display:block}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tile{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:150px;text-decoration:none;color:inherit;box-shadow:var(--sombra)}
+.tile{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:128px;text-decoration:none;color:inherit;box-shadow:var(--sombra)}
 .tile:hover,.tile:active{border-color:var(--naranja)}
 .tile .ico{width:52px;height:52px;border-radius:14px;background:#ED6631;color:#000;display:flex;align-items:center;justify-content:center;flex:none}
 .tile b{font-size:16px;line-height:1.2;color:var(--fg)}
 .tile>span:last-child{font-size:12.5px;color:var(--muted);margin-top:-4px}
-.seguir{display:block;background:#1C1A18;color:#fff;border-radius:18px;border-bottom:4px solid #ED6631;padding:16px;margin-bottom:14px;text-decoration:none}
+.seguir{display:flex;gap:12px;align-items:center;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 8px;margin-bottom:12px;text-decoration:none;box-shadow:var(--sombra)}
 .seguir[hidden]{display:none}
-.seguir .lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;color:#ED6631}
-.seguir .row{display:flex;gap:14px;align-items:center;margin-top:10px}
-.seguir .ico{width:52px;height:52px;border-radius:14px;background:#ED6631;color:#000;display:flex;align-items:center;justify-content:center;flex:none}
-.seguir .tx{flex:1;min-width:0}.seguir b{display:block;font-size:18px}.seguir .tx span{display:block;font-size:13px;color:#C9C4BD;margin-top:2px}
-.seguir .abrir{background:#ED6631;color:#000;font-weight:700;font-size:14px;border-radius:10px;padding:10px 14px}
-.barra{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.barra button{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:9px 4px 10px;min-height:60px;font:500 12px Roboto,Arial,sans-serif;color:var(--muted);cursor:pointer}
-.barra button.on{color:var(--pri);font-weight:700}
-.barra button.on svg{stroke-width:2.2}
+.seguir .ico{width:36px;height:36px;border-radius:999px;background:#ED6631;color:#000;display:flex;align-items:center;justify-content:center;flex:none}
+.seguir .ico svg{width:20px;height:20px}
+.seguir .tx{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seguir .tx span{color:var(--muted)}
+.seguir .fl{color:var(--muted);flex:none;display:flex}
+.barra{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;max-width:520px;margin:0 auto;height:60px;display:flex;align-items:center;gap:2px;padding:0 6px;background:#000;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.barra button{flex:1;height:48px;display:flex;align-items:center;justify-content:center;gap:6px;background:none;border:0;border-radius:999px;padding:0 8px;font:500 13px Roboto,Arial,sans-serif;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.barra button.on{flex:1.4;background:#ED6631;color:#000;font-weight:700;font-size:14px}
+.barra button svg{flex:none;stroke-width:2}
+html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-shadow:none}
+@media (prefers-color-scheme:dark){html:not([data-tema="claro"]):not([data-tema="oscuro"]) .barra{background:#1C1A18;border:1px solid #34302C;box-shadow:none}}
 .est{font-size:13px;padding:8px 10px;border-radius:8px;margin:14px 0 0;background:var(--soft);color:var(--fg)}
 .est.ok{background:var(--okbg);color:var(--ok)}
 .ver{font-size:11px;color:var(--muted);margin-top:14px}
@@ -44,14 +45,8 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg,#F2EFEC
 <body>
 <header class="hero"><div class="in"><h1>Apps de campo</h1><p>Funcionan sin internet una vez abiertas.</p></div></header>
 <main class="wrap">
-<section class="tab" id="t-rep" aria-label="Reportes">
-<div class="grid">
-<a class="tile" href="reporte.html" data-app="reporte.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6M9 9h2"/></svg></span><b>Reporte diario</b><span>Reporte del turno (.docx) y flash para WhatsApp</span></a>
-<a class="tile" href="fotos.html" data-app="fotos.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>Renombrar fotos</b><span>Caja, desde y hasta</span></a>
-</div>
-</section>
 <section class="tab" id="t-cal" aria-label="Cálculos">
-<a class="seguir" id="seguir" href="#" hidden><span class="lbl">SEGUIR DONDE TE QUEDASTE</span><span class="row"><span class="ico" id="sIco"></span><span class="tx"><b id="sNom"></b><span>Último cálculo que abriste</span></span><span class="abrir">Abrir</span></span></a>
+<a class="seguir" id="seguir" href="#" hidden aria-label="Seguir donde te quedaste"><span class="ico" id="sIco"></span><span class="tx"><span>Seguir:</span> <b id="sNom"></b></span><span class="fl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
 <div class="grid">
 <a class="tile" href="soplado.html" data-app="soplado.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3.5 4.5-6 7.8-6 11a6 6 0 0 0 12 0c0-3.2-2.5-6.5-6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></svg></span><b>Nivel de agua</b><span>Soplado, recuperación y logueo</span></a>
 <a class="tile" href="sarta.html" data-app="sarta.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v20M15 2v20M6 6h12M6 12h12M6 18h12"/></svg></span><b>Calculadora de sarta</b><span>Tubos, pateros y sobrante</span></a>
@@ -59,12 +54,18 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg,#F2EFEC
 <a class="tile" href="casagrande.html" data-app="casagrande.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v20h-4z"/><path d="M10 15h4M10 17h4M10 19h4M5 6h3M16 6h3"/></svg></span><b>Piezómetro Casagrande</b><span>Litros por metro y tandas</span></a>
 </div>
 </section>
+<section class="tab" id="t-rep" aria-label="Reportes">
+<div class="grid">
+<a class="tile" href="reporte.html" data-app="reporte.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6M9 9h2"/></svg></span><b>Reporte diario</b><span>Reporte del turno (.docx) y flash para WhatsApp</span></a>
+<a class="tile" href="fotos.html" data-app="fotos.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>Renombrar fotos</b><span>Caja, desde y hasta</span></a>
+</div>
+</section>
 <div class="est" id="est">Comprobando si las apps están guardadas en el teléfono…</div>
 <div class="ver" id="ver">Versión …</div>
 </main>
 <nav class="barra" aria-label="Secciones">
+<button type="button" data-tab="cal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h2M16 15v3"/></svg><span>Cálculos</span></button>
 <button type="button" data-tab="rep"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6M9 9h2"/></svg><span>Reportes</span></button>
-<button type="button" data-tab="cal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M3 20V4"/><path d="M6 16l4-5 3 3 6-7"/></svg><span>Cálculos</span></button>
 <button type="button" id="pwaTabMenu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menú</span></button>
 </nav>
 <script>
@@ -74,7 +75,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg,#F2EFEC
     document.querySelectorAll('.barra [data-tab]').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-pressed',b.dataset.tab===t);});
     try{localStorage.setItem('inicioTab',t);}catch(e){}}
   document.querySelectorAll('.barra [data-tab]').forEach(function(b){b.onclick=function(){tab(b.dataset.tab);window.scrollTo(0,0);};});
-  var t0='rep';try{t0=localStorage.getItem('inicioTab')||'rep';}catch(e){}tab(t0);
+  var t0='cal';try{t0=localStorage.getItem('inicioTab')||'cal';}catch(e){}tab(t0);
   var u=null;try{u=localStorage.getItem('ultimoCalculo');}catch(e){}
   if(u&&NOM[u]){var g=document.getElementById('seguir');g.href=u;g.hidden=false;document.getElementById('sNom').textContent=NOM[u][0];
     var src=document.querySelector('.tile[data-app="'+u+'"] .ico');if(src)document.getElementById('sIco').innerHTML=src.innerHTML;}
