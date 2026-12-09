@@ -38,14 +38,20 @@
   // Opciones del menú (para agregar más: window.pwaMenu.push({t:'Texto', f:funcion}))
   var MENU = window.pwaMenu = [
     { t: '🔄  Buscar actualizaciones', f: function () { revisarVersion(); } },
-    { t: function () { return '🌓  Tema: ' + TEMAS[temaAct()]; }, f: function () { cambiarTema(); var b = document.getElementById('pwaMenuBtn'); if (b) abrirMenu(b); }, queda: true }
+    { t: '📲  Instalar en el iPhone', f: function () { panel('<b>Instalar en el iPhone</b><ol style="padding-left:20px;margin:8px 0">' +
+        '<li>Abre <b>juancanata.github.io</b> en <b>Safari</b>, con internet.</li>' +
+        '<li>Toca <b>Compartir</b> (cuadro con flecha) → <b>Agregar a pantalla de inicio</b>.</li>' +
+        '<li>Abre el ícono <b>Campo</b> y entra una vez a cada app.</li>' +
+        '<li>Prueba en modo avión antes de subir a campo.</li></ol>' +
+        (standalone ? '<span style="font-size:13px;color:var(--ok,#1E6B34)">✓ Ya la tienes instalada en este teléfono.</span>' : ''), [['Cerrar']]); } },
+    { t: function () { return '🌓  Tema: ' + TEMAS[temaAct()]; }, f: function () { cambiarTema(); var b = document.getElementById('pwaMenuBtn') || document.getElementById('pwaTabMenu'); if (b) abrirMenu(b); }, queda: true }
   ];
   function botonMenu(enBarra) {
     var m = document.createElement('button');
     m.id = 'pwaMenuBtn'; m.type = 'button'; m.setAttribute('aria-label', 'Menú'); m.textContent = '☰';
     m.setAttribute('style', enBarra
       ? 'background:transparent;color:#fff;border:0;font:24px/1 Arial,sans-serif;padding:0 2px;cursor:pointer'
-      : 'position:fixed;top:calc(env(safe-area-inset-top) + 20px);right:12px;z-index:9000;background:#000;color:#fff;border:0;border-bottom:3px solid #ED6631;border-radius:8px;width:42px;height:38px;font:22px/1 Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer');
+      : 'position:fixed;top:calc(env(safe-area-inset-top) + 20px);right:max(12px, calc((100vw - 1100px) / 2));z-index:9000;background:#000;color:#fff;border:0;border-bottom:3px solid #ED6631;border-radius:8px;width:42px;height:38px;font:22px/1 Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer');
     m.onclick = function (e) { e.stopPropagation(); abrirMenu(m); };
     return m;
   }
@@ -53,8 +59,8 @@
     var o = document.getElementById('pwaMenu');
     if (o) { o.remove(); return; }
     o = document.createElement('div'); o.id = 'pwaMenu';
-    var r = btn.getBoundingClientRect();
-    o.setAttribute('style', 'position:fixed;top:' + Math.round(r.bottom + 6) + 'px;right:12px;z-index:10002;background:var(--card,#fff);color:var(--fg,#000);border:1px solid var(--line,#E2DDDB);border-radius:12px;min-width:250px;box-shadow:0 6px 22px rgba(0,0,0,.35);overflow:hidden;font:15px Roboto,Arial,sans-serif');
+    var r = btn.getBoundingClientRect(), abajo = r.top > window.innerHeight / 2;
+    o.setAttribute('style', 'position:fixed;' + (abajo ? 'bottom:' + Math.round(window.innerHeight - r.top + 6) : 'top:' + Math.round(r.bottom + 6)) + 'px;right:' + Math.max(12, Math.round(window.innerWidth - r.right)) + 'px;z-index:10002;background:var(--card,#fff);color:var(--fg,#000);border:1px solid var(--line,#E2DDDB);border-radius:12px;min-width:250px;box-shadow:0 6px 22px rgba(0,0,0,.35);overflow:hidden;font:15px Roboto,Arial,sans-serif');
     MENU.forEach(function (it) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = typeof it.t === 'function' ? it.t() : it.t;
       b.setAttribute('style', 'display:block;width:100%;text-align:left;background:transparent;color:var(--fg,#000);border:0;border-bottom:1px solid var(--line,#E2DDDB);padding:14px;font:500 15px Roboto,Arial,sans-serif;cursor:pointer');
@@ -66,8 +72,12 @@
     infoInstalada().then(function (i) { v.textContent = i.v ? 'Versión ' + i.v + (i.pub ? ' · ' + fmtF(i.pub) : '') : 'Versión no instalada aún'; });
     setTimeout(function () { document.addEventListener('click', function cerrar(e) { if (!o.contains(e.target)) { o.remove(); document.removeEventListener('click', cerrar); } }); }, 0);
   }
+  // Último cálculo abierto (para "Seguir donde te quedaste" en el inicio)
+  try { var pag = location.pathname.split('/').pop(); if (/^(soplado|sarta|lugeon|casagrande)\.html$/.test(pag)) localStorage.setItem('ultimoCalculo', pag); } catch (e) {}
   function botonInicio() {
     if (document.getElementById('pwaMenuBtn')) return;
+    var tm = document.getElementById('pwaTabMenu');
+    if (tm) { tm.onclick = function (e) { e.stopPropagation(); abrirMenu(tm); }; return; }
     if (esInicio) { document.body.appendChild(botonMenu(false)); return; }
     var d = document.createElement('div');
     d.id = 'pwaHome';
