@@ -65,7 +65,7 @@
 
   /* 2. Bajar lo nuevo de la nube y subir lo nuevo de aquí */
   async function sincronizar(opt) {
-    opt = opt || {};
+    opt = opt || {}; var prog = opt.prog || function () {};
     if (ocupado) return { bajados: 0, subidos: 0 };
     if (!navigator.onLine) { estado.err = 'Sin señal'; return { bajados: 0, subidos: 0, sinSenal: true }; }
     ocupado = true;
@@ -74,8 +74,9 @@
       if (!usuario) throw new Error('Inicia sesión para sincronizar');
       marcarCambios();
       var meta = get('sync_meta', {}), bajados = 0, subidos = 0, col = fb.collection(db, 'usuarios', usuario.uid, 'datos'), remoto = {};
+      prog(5);
       if (!opt.soloSubir) {
-        var snap = await fb.getDocs(col);
+        var snap = await fb.getDocs(col); prog(40);
         snap.forEach(function (d) { var x = d.data(); if (x && x.k) remoto[x.k] = x; });
         Object.keys(remoto).forEach(function (k) {
           if (NO.test(k)) return;
@@ -100,7 +101,9 @@
         else { var v = ls.getItem(k); if (v === null) continue; if (v.length > MAX) { grandes.push(k); continue; } data = { k: k, v: v, t: m.t }; }
         await fb.setDoc(fb.doc(col, idDoc(k)), data);
         m.sube = false; delete m.nuevo; subidos++;
+        prog(40 + Math.round((i + 1) / subir.length * 58));
       }
+      prog(100);
       Object.keys(meta).forEach(function (k) { if (!subir.includes(k)) { meta[k].sube = false; delete meta[k].nuevo; } });
       put('sync_meta', meta);
       if (subidos) await avisarOtros();
@@ -120,6 +123,11 @@
     v = document.createElement('div'); v.id = 'syncAviso';
     v.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:10001;max-width:520px;margin:0 auto;background:#1C1A18;color:#F2EFEC;border-left:4px solid #ED6631;border-radius:10px;padding:12px 14px;font:14px Roboto,Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3)');
     v.textContent = txt; document.body.appendChild(v); setTimeout(function () { v.remove(); }, ms || 4000);
+  }
+  function avisoPct(txt, p) {
+    var v = document.getElementById('syncAviso');
+    if (!v || !v.querySelector('#syncPct')) { aviso(txt, 60000); v = document.getElementById('syncAviso'); v.innerHTML = '<span id="syncTx"></span> <b id="syncPct"></b><div style="height:6px;background:#3a3633;border-radius:99px;overflow:hidden;margin-top:8px"><div id="syncBar" style="height:100%;width:0;background:#ED6631;transition:width .2s"></div></div>'; }
+    v.querySelector('#syncTx').textContent = txt; v.querySelector('#syncPct').textContent = p + '%'; v.querySelector('#syncBar').style.width = p + '%';
   }
   function hoja(html) {
     var f = document.createElement('div'); f.id = 'syncHoja';
@@ -146,7 +154,7 @@
         await cargarLib(); var r = await fb.signInWithEmailAndPassword(auth, em, pw); usuario = r.user;
         put('sync_on', true); put('sync_email', em);
         b.textContent = 'Sincronizando…';
-        var res = await sincronizar();
+        var res = await sincronizar({ prog: function (p) { b.textContent = 'Sincronizando… ' + p + '%'; } });
         f.remove();
         aviso('Listo: ' + res.bajados + ' datos bajados, ' + res.subidos + ' subidos.');
         if (res.bajados) setTimeout(function () { location.reload(); }, 900);
@@ -162,8 +170,8 @@
     };
   }
   async function sincAhora() {
-    aviso('Sincronizando…', 20000);
-    try { var r = await sincronizar(); aviso(r.sinSenal ? 'Sin señal. Se sincroniza cuando vuelva.' : 'Listo: ' + r.bajados + ' bajados, ' + r.subidos + ' subidos.' + (estado.err ? ' ' + estado.err : ''), 5000); if (r.bajados) setTimeout(function () { location.reload(); }, 900); }
+    avisoPct('Sincronizando…', 0);
+    try { var r = await sincronizar({ prog: function (p) { avisoPct('Sincronizando…', p); } }); aviso(r.sinSenal ? 'Sin señal. Se sincroniza cuando vuelva.' : 'Listo: ' + r.bajados + ' bajados, ' + r.subidos + ' subidos.' + (estado.err ? ' ' + estado.err : ''), 5000); if (r.bajados) setTimeout(function () { location.reload(); }, 900); }
     catch (e) { aviso('No se pudo sincronizar: ' + estado.err, 6000); }
   }
   function cuenta() {

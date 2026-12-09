@@ -33,6 +33,13 @@
     }).catch(function () {});
   }
 
+  // Avance de la descarga de una versión nueva (lo manda sw.js)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+    var d = e.data; if (!d || d.tipo !== 'progreso') return;
+    var p = Math.round(d.hechos / d.total * 100), t = document.getElementById('pwaPct'), b = document.getElementById('pwaBarra');
+    if (t) t.textContent = p + '%'; if (b) b.style.width = p + '%';
+  });
+
   // 2. Barra de arriba y menú ☰ (en la app instalada no hay barra del navegador)
   var esInicio = /\/(index\.html)?$/.test(location.pathname);
   // Opciones del menú (para agregar más: window.pwaMenu.push({t:'Texto', f:funcion}))
@@ -168,7 +175,7 @@
     document.body.appendChild(v); setTimeout(function () { if (v.parentNode) v.remove(); }, 5000);
   }
   function actualizar() {
-    panel('<b>Descargando la versión nueva…</b><br>No cierres la app. Se recargará sola en unos segundos.');
+    panel('<b>Descargando la versión nueva… <span id="pwaPct">0%</span></b><br>No cierres la app. Se recargará sola al llegar al 100%.<div style="height:8px;background:var(--line,#E2DDDB);border-radius:99px;overflow:hidden;margin-top:10px"><div id="pwaBarra" style="height:100%;width:0;background:#ED6631;transition:width .2s"></div></div>');
     try { sessionStorage.setItem('pwaActualizado', '1'); } catch (e) {}
     if (!('serviceWorker' in navigator)) return location.reload();
     navigator.serviceWorker.getRegistration().then(function (reg) {
@@ -180,7 +187,7 @@
       });
     }).catch(function () { location.reload(); });
   }
-  var AVISO_RECARGA = '<br><span style="font-size:13px;color:var(--muted,#55504B)">Al actualizar, la app se recarga. Lo escrito en el reporte diario se guarda como borrador; las fotos elegidas hay que volver a elegirlas.</span>';
+  var AVISO_RECARGA = '<br><span style="font-size:13px;color:var(--muted,#55504B)">Al actualizar, la app se recarga. Lo que llevas en el reporte diario se guarda solo, también las fotos.</span>';
   function revisarVersion() {
     panel('Revisando la versión…');
     Promise.all([infoInstalada(), infoPublicada().catch(function () { return null; })]).then(function (r) {

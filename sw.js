@@ -1,13 +1,19 @@
 /* Service worker: guarda todas las apps en el teléfono para usarlas sin internet */
-const VERSION = '20261209py';
+const VERSION = '20261209od';
 const FILES = ["./", "fotos.html", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "casagrande.html", "lib/pdf.min.mjs", "lib/pdf.worker.min.mjs", "lugeon.html", "manifest.webmanifest", "pwa.js", "proyectos.js", "sync.js", "lib/firebase.js", "reporte.html", "sarta.html", "soplado.html", "index.html", "perm.html", "perm-motor.js", "plantillas/cht.xlsx", "plantillas/fht.xlsx", "tema.css", "fonts/roboto-latin-400-normal.woff2", "fonts/roboto-latin-500-normal.woff2", "fonts/roboto-latin-700-normal.woff2"];
-const PUBLICADA = '2026-12-09T18:32:19-05:00';
+const PUBLICADA = '2026-12-09T18:35:50-05:00';
 const CACHE = 'apps-campo-' + VERSION;
 
 self.addEventListener('install', e => {
   // cache:'reload' = bajar siempre la copia nueva del servidor, no una guardada por el navegador
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))
-    .then(() => c.put('__instalada', new Response(String(Date.now()))))).then(() => self.skipWaiting()));
+  // se baja archivo por archivo para mostrar el % en la app
+  const avisar = n => self.clients.matchAll({ includeUncontrolled: true, type: 'window' }).then(cs => cs.forEach(c => c.postMessage({ tipo: 'progreso', hechos: n, total: FILES.length }))).catch(() => {});
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    let n = 0; const cola = FILES.slice();
+    const trabajar = async () => { while (cola.length) { const f = cola.shift(); const r = await fetch(new Request(f, { cache: 'reload' })); if (!r.ok) throw new Error(f + ' ' + r.status); await c.put(f, r); n++; avisar(n); } };
+    await Promise.all([trabajar(), trabajar(), trabajar()]);
+    await c.put('__instalada', new Response(String(Date.now())));
+  }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

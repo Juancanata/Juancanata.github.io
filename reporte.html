@@ -603,7 +603,7 @@ function flashText(){const t=target();if(!SRC||!t.date)return'';const L=[],h=new
   return L.join('\n');}
 function updFlash(){if(!flashEdited)$('fTxt').value=flashText();
   $('fHint').textContent=flashEdited?'Editaste el texto: ya no se actualiza solo. Toca "Volver a generar" para armarlo de nuevo con lo que llenaste.':'Se actualiza solo mientras llenas el reporte.';}
-function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),2500);}
+function toast(m,ms){const e=$('toast');e.textContent=m;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),ms||2500);}
 async function copyFlash(){updFlash();const s=$('fTxt').value;if(!s.trim())return;
   try{await navigator.clipboard.writeText(s);}catch(e){const ta=$('fTxt');ta.focus();ta.select();try{document.execCommand('copy');}catch(e2){}}
   toast('Flash report copiado. Pégalo en WhatsApp.');}
@@ -707,10 +707,11 @@ async function nube(){if(!JSON.parse(localStorage.getItem('sync_on')||'false'))r
   try{return window.campoSync&&campoSync.nube?await campoSync.nube():null;}catch(e){console.error(e);return null;}}
 const PART=800000,colR=n=>n.fb.collection(n.db,'usuarios',n.uid,'reportes');
 async function recFoto(x){if(x&&x.bytes)return x.bytes;if(x&&x.file){try{return(await loadImg(x.file)).bytes.buffer;}catch(e){return null;}}return null;}
-async function subirNube(n,r){const ph=[];for(const p of r.photos||[]){const bt=await recFoto(p);ph.push(bt?b64(bt):null);}
+async function subirNube(n,r,prog){prog=prog||(()=>{});const ph=[],fs=r.photos||[];prog(2);
+  for(let i=0;i<fs.length;i++){const bt=await recFoto(fs[i]);ph.push(bt?b64(bt):null);prog(2+Math.round((i+1)/fs.length*18));}
   const blob=JSON.stringify({raw:r.raw?b64(r.raw):null,ph}),np=Math.max(1,Math.ceil(blob.length/PART));
-  for(let i=0;i<np;i++)await n.fb.setDoc(n.fb.doc(n.db,'usuarios',n.uid,'reportes',r.id,'partes',String(i)),{d:blob.slice(i*PART,(i+1)*PART),at:r.at});
-  await n.fb.setDoc(n.fb.doc(colR(n),r.id),{id:r.id,name:r.name,at:r.at,file:r.file||'',blank:!!r.blank,hdr:r.hdr,draft:JSON.stringify(r.draft),photos:(r.photos||[]).map(p=>({keep:!!p.keep})),np});}
+  for(let i=0;i<np;i++,prog(20+Math.round(i/(np+1)*80)))await n.fb.setDoc(n.fb.doc(n.db,'usuarios',n.uid,'reportes',r.id,'partes',String(i)),{d:blob.slice(i*PART,(i+1)*PART),at:r.at});
+  await n.fb.setDoc(n.fb.doc(colR(n),r.id),{id:r.id,name:r.name,at:r.at,file:r.file||'',blank:!!r.blank,hdr:r.hdr,draft:JSON.stringify(r.draft),photos:(r.photos||[]).map(p=>({keep:!!p.keep})),np});prog(100);}
 async function bajarNube(n,m){const sn=await n.fb.getDocs(n.fb.collection(n.db,'usuarios',n.uid,'reportes',m.id,'partes')),pt={};
   sn.forEach(d=>{const x=d.data();if(x&&x.at===m.at)pt[d.id]=x.d;});let blob='';for(let i=0;i<m.np;i++){if(pt[i]===undefined)throw new Error('falta una parte, vuelve a guardarlo en el otro equipo');blob+=pt[i];}
   const o=JSON.parse(blob);return{id:m.id,name:m.name,at:m.at,file:m.file,blank:m.blank,hdr:m.hdr,draft:JSON.parse(m.draft||'{}'),raw:o.raw?unb64(o.raw).buffer:null,
@@ -745,7 +746,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('bSave').addEventListener('click',async()=>{if(!SRC||SRC.flashOnly)return;if(!SRC.blank&&!SRC.raw){alert('No se encontró el Word cargado. Vuelve a cargarlo.');return;}
   saveDraft();clearTimeout(autoT);autoT=null;const rec=armarRec();
   try{await idb('readwrite',s=>s.put(rec));toast('Avance guardado');}catch(e){alert('No se pudo guardar: '+(e&&e.message||e));return;}
-  const n=await nube();if(n){try{toast('Avance guardado · subiendo a la nube…');await subirNube(n,rec);clearTimeout(nubeT);nubeT=null;if(campoSync.avisarOtros)await campoSync.avisarOtros();toast('Avance guardado en este equipo y en la nube ☁️');}catch(e){console.error(e);toast('Guardado solo en este equipo (sin nube): '+(e.message||e));}}
+  const n=await nube();if(n){try{toast('Avance guardado · subiendo a la nube… 0%',60000);await subirNube(n,rec,p=>toast('Avance guardado · subiendo a la nube… '+p+'%',60000));clearTimeout(nubeT);nubeT=null;if(campoSync.avisarOtros)await campoSync.avisarOtros();toast('Avance guardado en este equipo y en la nube ☁️');}catch(e){console.error(e);toast('Guardado solo en este equipo (sin nube): '+(e.message||e));}}
   listSaved();});
 $('savedList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gdel!==undefined){const id=b.dataset.gdel;if(!confirm('¿Borrar este avance guardado? Se borra en todos tus equipos.'))return;await idb('readwrite',s=>s.delete(id));
