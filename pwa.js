@@ -222,4 +222,6 @@
       }).catch(function () { clickOriginal.call(a); });
     };
   }
+  // Sincronización entre equipos (Firebase)
+  if (!window.campoSync) { var sy = document.createElement('script'); sy.src = 'sync.js'; document.head.appendChild(sy); }
 })();
