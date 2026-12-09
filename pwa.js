@@ -73,7 +73,7 @@
     setTimeout(function () { document.addEventListener('click', function cerrar(e) { if (!o.contains(e.target)) { o.remove(); document.removeEventListener('click', cerrar); } }); }, 0);
   }
   // Último cálculo abierto (para "Seguir donde te quedaste" en el inicio)
-  try { var pag = location.pathname.split('/').pop(); if (/^(soplado|sarta|lugeon|casagrande)\.html$/.test(pag)) localStorage.setItem('ultimoCalculo', pag); } catch (e) {}
+  try { var pag = location.pathname.split('/').pop(); if (/^(soplado|sarta|lugeon|casagrande|perm)\.html$/.test(pag)) localStorage.setItem('ultimoCalculo', pag); } catch (e) {}
   function botonInicio() {
     if (document.getElementById('pwaMenuBtn')) return;
     var tm = document.getElementById('pwaTabMenu');

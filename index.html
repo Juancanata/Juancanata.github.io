@@ -52,6 +52,7 @@ html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-
 <a class="tile" href="sarta.html" data-app="sarta.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v20M15 2v20M6 6h12M6 12h12M6 18h12"/></svg></span><b>Calculadora de sarta</b><span>Tubos, pateros y sobrante</span></a>
 <a class="tile" href="lugeon.html" data-app="lugeon.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M3 20V4"/><path d="M6 16l4-5 3 3 6-7"/></svg></span><b>Ensayo Lugeon</b><span>Flujo, UL, K y Q</span></a>
 <a class="tile" href="casagrande.html" data-app="casagrande.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v20h-4z"/><path d="M10 15h4M10 17h4M10 19h4M5 6h3M16 6h3"/></svg></span><b>Piezómetro Casagrande</b><span>Litros por metro y tandas</span></a>
+<a class="tile" href="perm.html" data-app="perm.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8M9 2v6l-4 9a3 3 0 0 0 2.7 4h8.6a3 3 0 0 0 2.7-4l-4-9V2"/><path d="M7 15h10"/></svg></span><b>Permeabilidad Lefranc</b><span>Carga constante y variable · Excel</span></a>
 </div>
 </section>
 <section class="tab" id="t-rep" aria-label="Reportes">
@@ -70,7 +71,7 @@ html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-
 </nav>
 <script>
 (function(){
-  var NOM={'soplado.html':['Nivel de agua tras el soplado','gota'],'sarta.html':['Calculadora de sarta','sarta'],'lugeon.html':['Ensayo Lugeon','lug'],'casagrande.html':['Piezómetro Casagrande','piez']};
+  var NOM={'soplado.html':['Nivel de agua tras el soplado','gota'],'sarta.html':['Calculadora de sarta','sarta'],'lugeon.html':['Ensayo Lugeon','lug'],'casagrande.html':['Piezómetro Casagrande','piez'],'perm.html':['Permeabilidad Lefranc','perm']};
   function tab(t){document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.id==='t-'+t);});
     document.querySelectorAll('.barra [data-tab]').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-pressed',b.dataset.tab===t);});
     try{localStorage.setItem('inicioTab',t);}catch(e){}}
