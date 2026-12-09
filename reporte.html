@@ -641,7 +641,7 @@ $('comBase').addEventListener('click',()=>{if(!SRC||!SRC.comBase||!SRC.comBase.l
   $('com').value=SRC.comBase.join('\n');saveDraft();});
 
 /* fotos */
-function renderPhotos(){$('phBox').innerHTML=photos.map((p,i)=>`<div class="row"><b style="font-size:13px">Foto ${i+1}</b><div class="ph"><img src="${p.url||''}" alt="" class="${p.url?'':'hide'}"><div class="f">
+function renderPhotos(){$('phBox').innerHTML=photos.map((p,i)=>`<div class="row"><b style="font-size:13px">Foto ${i+1}</b>${i<2?`<label class="chk"><input type="checkbox" data-none="${i}" ${p.none?'checked':''}> Sin foto ${i+1} (el cuadro queda vacío, sin foto ni texto)</label>`:''}<div class="ph${p.none?' hide':''}"><img src="${p.url||''}" alt="" class="${p.url?'':'hide'}"><div class="f">
   ${p.had&&!p.file?`<label class="chk"><input type="checkbox" data-keep="${i}" ${p.keep?'checked':''}> Mantener la foto que ya está en el reporte</label>`:''}
   <label class="btn sm" style="display:inline-block">${p.file?'Cambiar foto':'Elegir foto'}<input type="file" accept="image/*" data-ph="${i}" style="display:none"></label>
   ${p.file?`<button class="btn sm" data-rm="${i}">Quitar</button>`:''}
@@ -649,7 +649,8 @@ function renderPhotos(){$('phBox').innerHTML=photos.map((p,i)=>`<div class="row"
   <label>Descripción</label><input data-cap="${i}" value="${esc(p.cap)}" placeholder="Ej.: Medición del nivel de agua."></div></div></div>`).join('');}
 $('phAdd').addEventListener('click',()=>{photos.push({file:null,url:'',keep:false,had:false,cap:''});renderPhotos();saveDraft();});
 $('phBox').addEventListener('change',e=>{const i=e.target.dataset.ph;if(i!==undefined&&e.target.files[0]){const f=e.target.files[0];photos[i].file=f;photos[i].url=URL.createObjectURL(f);renderPhotos();}
-  const k=e.target.dataset.keep;if(k!==undefined){photos[k].keep=e.target.checked;}});
+  const k=e.target.dataset.keep;if(k!==undefined){photos[k].keep=e.target.checked;}
+  const n=e.target.dataset.none;if(n!==undefined){photos[n].none=e.target.checked;renderPhotos();refresh();saveDraft();}});
 $('phBox').addEventListener('input',e=>{const i=e.target.dataset.cap;if(i!==undefined){photos[i].cap=e.target.value;saveDraft();}});
 $('phBox').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!==undefined){photos[i].file=null;photos[i].url='';renderPhotos();}
   const sl=e.target.dataset.slot;if(sl!==undefined){photos.splice(+sl,1);renderPhotos();saveDraft();}});
@@ -659,7 +660,7 @@ const FIDS=['hProy','hArea','hCod','clima','elabD','elabN','seg','lito','naiV','
 function draftKey(){return 'draft:'+fileBase();}
 function saveDraft(){if(!SRC||SRC.flashOnly)return;const st=lsGet();st.prog=$('prog').value;st.elabD=$('elabD').value;st.elabN=$('elabN').value;st.fUbi=$('fUbi').value;st.fMaq=$('fMaq').value;
   st.drafts=st.drafts||{};st.drafts[draftKey()]=draftData();const ks=Object.keys(st.drafts);if(ks.length>6)delete st.drafts[ks[0]];lsSet(st);}
-function draftData(){const d={};FIDS.forEach(k=>d[k]=$(k).value);FCHK.forEach(k=>d[k]=$(k).checked);d.acc=[...document.querySelectorAll('[data-acc]')].map(e=>e.value);d.tipos=[...document.querySelectorAll('[data-tipo]')].map(e=>e.value);d.acts=actRows;d.caps=photos.map(p=>p.cap);d.fin=[...document.querySelectorAll('[data-fin]')].map(e=>e.checked);
+function draftData(){const d={};FIDS.forEach(k=>d[k]=$(k).value);FCHK.forEach(k=>d[k]=$(k).checked);d.acc=[...document.querySelectorAll('[data-acc]')].map(e=>e.value);d.tipos=[...document.querySelectorAll('[data-tipo]')].map(e=>e.value);d.acts=actRows;d.caps=photos.map(p=>p.cap);d.none=photos.map(p=>!!p.none);d.fin=[...document.querySelectorAll('[data-fin]')].map(e=>e.checked);
   d.gen={};Object.keys(GEN).forEach(k=>d.gen[k]=GEN[k].tables.map(s=>({rows:s.rows,del:s.del,hdr:s.hdr})));
   d.ops={added:[...SRC.added],removed:[...SRC.removed],tblOps:SRC.tblOps};return d;}
 function restoreDraft(){if(SRC.flashOnly)return;const st=lsGet(),d=st.drafts&&st.drafts[draftKey()];if(!d)return;
@@ -667,7 +668,8 @@ function restoreDraft(){if(SRC.flashOnly)return;const st=lsGet(),d=st.drafts&&st
   if(d.fin)document.querySelectorAll('[data-fin]').forEach((e,i)=>{e.checked=!!d.fin[i];});
   if(d.acts&&d.acts.some(a=>(a[2]||'').trim())){actRows=d.acts;renderActs();$('actHint').textContent='Se recuperaron las actividades que habías escrito para este reporte.';}
   if(d.gen)Object.keys(d.gen).forEach(k=>{if(!GEN[k])return;d.gen[k].forEach((x,ti)=>{const s=GEN[k].tables[ti];if(!s||!x)return;if(x.rows)s.rows=x.rows;s.del=x.del||[];s.hdr=x.hdr||{};});});
-  if(d.caps){while(photos.length<d.caps.length)photos.push({file:null,url:'',keep:false,had:false,cap:''});photos.forEach((p,i)=>{if(d.caps[i])p.cap=d.caps[i];});}renderPhotos();
+  if(d.caps){while(photos.length<d.caps.length)photos.push({file:null,url:'',keep:false,had:false,cap:''});photos.forEach((p,i)=>{if(d.caps[i])p.cap=d.caps[i];});}
+  if(d.none)photos.forEach((p,i)=>{p.none=!!d.none[i];});renderPhotos();
   $('loadMsg').innerHTML+='<div class="note">Se recuperó lo que habías escrito antes para este reporte (las fotos hay que elegirlas de nuevo).</div>';}
 document.addEventListener('input',e=>{if(e.target.closest('#form')){if(['nRep','fecha','turno','hole'].includes(e.target.id))return;refresh();saveDraft();}});
 ['nRep','fecha','turno','hole'].forEach(id=>$(id).addEventListener('change',()=>{
@@ -823,7 +825,7 @@ async function buildDocx(){const t=target();
       tb.appendChild(a);tb.appendChild(b);pairs++;}
     trs=kids(tb,'tr');while(pairs>need){tb.removeChild(trs[2*pairs]);tb.removeChild(trs[2*pairs-1]);pairs--;trs=kids(tb,'tr');}
     const sl=photoSlots(tb);
-    for(let i=0;i<sl.length;i++){const d=data[i]||{keep:false,cap:''},cell=sl[i].pc;if(!cell)continue;const dr=cell.getElementsByTagNameNS(WNS,'drawing')[0];
+    for(let i=0;i<sl.length;i++){const d0=data[i]||{keep:false,cap:''},d=d0.none?{keep:false,cap:''}:d0,cell=sl[i].pc;if(!cell)continue;const dr=cell.getElementsByTagNameNS(WNS,'drawing')[0];
       if(d.file){const im=await loadImg(d.file);const name='media/'+base+'_'+(i+1)+'_'+Date.now()%100000+'.jpeg';newFiles.push({name:'word/'+name,bytes:im.bytes});
         const id=newRid(),rel=R.createElementNS(PNS,'Relationship');rel.setAttribute('Id',id);rel.setAttribute('Type',RNS+'/image');rel.setAttribute('Target',name);R.documentElement.appendChild(rel);
         let drawing=dr;if(!drawing){if(!SRC.drawTpl)throw new Error('El reporte no tiene ninguna foto que sirva de modelo');const src=X.importNode(SRC.drawTpl,true),p=kids(cell,'p')[0],r=W('r');r.appendChild(src);p.appendChild(r);drawing=src;
@@ -891,8 +893,8 @@ function revisar(){const t=target(),W2=[],own=t.turno;
     if(!isNaN(p)&&!isNaN(v)&&v>p)W2.push(l+' ('+v+' mbnt) está por debajo de la profundidad del pozo en ese momento ('+p+' m).');
     if(!$(k+'H').value.trim())W2.push(l+': falta la hora.');});
   if(!$('seg').value.trim())W2.push('Falta la línea de seguridad de tu turno.');
-  if(!photos.some(p=>p.file||p.keep))W2.push('No hay fotos de tu turno.');
-  photos.forEach((p,i)=>{if((p.file||p.keep)&&!p.cap.trim())W2.push('Foto '+(i+1)+' sin descripción.');});
+  if(!photos.some(p=>!p.none&&(p.file||p.keep))&&!photos.some(p=>p.none))W2.push('No hay fotos de tu turno.');
+  photos.forEach((p,i)=>{if(!p.none&&(p.file||p.keep)&&!p.cap.trim())W2.push('Foto '+(i+1)+' sin descripción.');});
   // cuadros
   Object.values(GEN).forEach(G=>{const nm=secName(G.k,G.title);G.tables.forEach(st=>{const c=st.M.cols,d=cg(c,RE.d),h=cg(c,RE.h);
     st.rows.forEach((r,j)=>{const vals=st.M.cols.filter(x=>!x.role).map(x=>String(r.v[x.g]||'').trim());
