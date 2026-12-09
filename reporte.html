@@ -85,6 +85,13 @@ textarea{resize:vertical}
 <div id="loadMsg" class="note">Todavía no hay reporte cargado.</div>
 </section>
 
+<section class="card hide" id="saveCard">
+<h2>Guardar avance</h2>
+<div id="saveBox" class="hide"><button class="btn pri" id="bSave" style="display:block;width:100%">Guardar</button>
+<div class="hint">Guarda lo que llevas (también las fotos) en este equipo para completar el reporte después.</div></div>
+<div id="savedList"></div>
+</section>
+
 <div id="form" class="hide">
 <section class="card">
 <h2>2. Nuevo reporte</h2>
@@ -620,7 +627,10 @@ $('hAcc').addEventListener('change',()=>{$('hAccBox').classList.toggle('hide',!$
 /* actividades */
 function autoH(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
 function renderActs(){setTimeout(()=>$('actBox').querySelectorAll('textarea').forEach(autoH),0);$('actBox').innerHTML=actRows.map((a,i)=>`<div class="act" data-i="${i}"><input class="hora" inputmode="numeric" placeholder="inicio" data-k="0" value="${esc(a[0])}"><input class="hora" inputmode="numeric" placeholder="fin" data-k="1" value="${esc(a[1])}"><textarea data-k="2" rows="2" placeholder="Actividad">${esc(a[2])}</textarea><button class="btn sm" data-del="${i}">×</button></div>`).join('');}
-$('actBox').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')autoH(e.target);const r=e.target.closest('.act');if(!r)return;actRows[+r.dataset.i][+e.target.dataset.k]=e.target.value;saveDraft();});
+$('actBox').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')autoH(e.target);const r=e.target.closest('.act');if(!r)return;const i=+r.dataset.i,k=+e.target.dataset.k,v=e.target.value;actRows[i][k]=v;
+  // la hora de fin de una actividad es la de inicio de la siguiente (y al revés)
+  const j=k===1?i+1:k===0?i-1:-1,kj=k===1?0:1;if(j>=0&&j<actRows.length){actRows[j][kj]=v;const o=$('actBox').querySelector('.act[data-i="'+j+'"] [data-k="'+kj+'"]');if(o)o.value=v;}
+  saveDraft();});
 $('actBox').addEventListener('click',e=>{if(e.target.dataset.del===undefined)return;actRows.splice(+e.target.dataset.del,1);renderActs();saveDraft();});
 $('actAdd').addEventListener('click',()=>{const l=actRows[actRows.length-1];actRows.push([l&&l[1]?l[1]:'','','']);renderActs();const ins=$('actBox').querySelectorAll('.act');ins[ins.length-1].querySelector('[data-k="2"]').focus();saveDraft();});
 $('actBase').addEventListener('click',()=>{if(!SRC||!SRC.actBase||!SRC.actBase.length){alert('El reporte cargado no tiene actividades en este turno.');return;}
@@ -647,11 +657,11 @@ $('phBox').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!==undef
 /* borrador */
 const FIDS=['hProy','hArea','hCod','clima','elabD','elabN','seg','lito','naiV','naiH','naiP','nafV','nafH','nafP','ret','com'],FCHK=['naiNo','nafNo','retNo','vaciar'];
 function draftKey(){return 'draft:'+fileBase();}
-function saveDraft(){if(!SRC||SRC.flashOnly)return;const st=lsGet();st.prog=$('prog').value;st.elabD=$('elabD').value;st.elabN=$('elabN').value;
-  const d={};FIDS.forEach(k=>d[k]=$(k).value);FCHK.forEach(k=>d[k]=$(k).checked);d.acc=[...document.querySelectorAll('[data-acc]')].map(e=>e.value);d.tipos=[...document.querySelectorAll('[data-tipo]')].map(e=>e.value);d.acts=actRows;d.caps=photos.map(p=>p.cap);d.fin=[...document.querySelectorAll('[data-fin]')].map(e=>e.checked);st.fUbi=$('fUbi').value;st.fMaq=$('fMaq').value;
+function saveDraft(){if(!SRC||SRC.flashOnly)return;const st=lsGet();st.prog=$('prog').value;st.elabD=$('elabD').value;st.elabN=$('elabN').value;st.fUbi=$('fUbi').value;st.fMaq=$('fMaq').value;
+  st.drafts=st.drafts||{};st.drafts[draftKey()]=draftData();const ks=Object.keys(st.drafts);if(ks.length>6)delete st.drafts[ks[0]];lsSet(st);}
+function draftData(){const d={};FIDS.forEach(k=>d[k]=$(k).value);FCHK.forEach(k=>d[k]=$(k).checked);d.acc=[...document.querySelectorAll('[data-acc]')].map(e=>e.value);d.tipos=[...document.querySelectorAll('[data-tipo]')].map(e=>e.value);d.acts=actRows;d.caps=photos.map(p=>p.cap);d.fin=[...document.querySelectorAll('[data-fin]')].map(e=>e.checked);
   d.gen={};Object.keys(GEN).forEach(k=>d.gen[k]=GEN[k].tables.map(s=>({rows:s.rows,del:s.del,hdr:s.hdr})));
-  d.ops={added:[...SRC.added],removed:[...SRC.removed],tblOps:SRC.tblOps};
-  st.drafts=st.drafts||{};st.drafts[draftKey()]=d;const ks=Object.keys(st.drafts);if(ks.length>6)delete st.drafts[ks[0]];lsSet(st);}
+  d.ops={added:[...SRC.added],removed:[...SRC.removed],tblOps:SRC.tblOps};return d;}
 function restoreDraft(){if(SRC.flashOnly)return;const st=lsGet(),d=st.drafts&&st.drafts[draftKey()];if(!d)return;
   FIDS.forEach(k=>{if(d[k]!==undefined&&!(k==='com'&&!String(d[k]).trim()))$(k).value=d[k];});FCHK.forEach(k=>{if(d[k]!==undefined)$(k).checked=d[k];});nmUpd();document.querySelectorAll('[data-acc]').forEach((e,i)=>{if(d.acc&&d.acc[i]!==undefined)e.value=d.acc[i];});document.querySelectorAll('[data-tipo]').forEach((e,i)=>{if(d.tipos&&d.tipos[i])e.value=d.tipos[i];});
   if(d.fin)document.querySelectorAll('[data-fin]').forEach((e,i)=>{e.checked=!!d.fin[i];});
@@ -668,12 +678,43 @@ $('nuevo').addEventListener('change',()=>{fillFromDoc();});
 
 /* cargar */
 $('fDoc').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('loadMsg').textContent='Leyendo '+f.name+'…';
-  try{await loadDoc(zipRead(await f.arrayBuffer()),f.name,false);}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo leer '+esc(f.name)+': '+esc(err.message)+'</div>';console.error(err);}});
+  try{const buf=await f.arrayBuffer();await loadDoc(zipRead(buf),f.name,false);SRC.raw=buf;updSave();}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo leer '+esc(f.name)+': '+esc(err.message)+'</div>';console.error(err);}});
 $('fFlash').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('loadMsg').textContent='Leyendo '+f.name+'…';
-  try{await loadDoc(zipRead(await f.arrayBuffer()),f.name,false,true);}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo leer '+esc(f.name)+': '+esc(err.message)+'</div>';console.error(err);}});
+  try{await loadDoc(zipRead(await f.arrayBuffer()),f.name,false,true);updSave();}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo leer '+esc(f.name)+': '+esc(err.message)+'</div>';console.error(err);}});
 $('bBlank').addEventListener('click',async()=>{if(!PLANT){alert('No se pudo cargar el formato modelo en este navegador.');return;}
   if(SRC&&!confirm('Se cerrará el reporte que tienes abierto y empezarás uno nuevo. ¿Continuar?'))return;
-  try{await loadDoc(PLANT.list,'',true);}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo crear el reporte: '+esc(err.message)+'</div>';console.error(err);}});
+  try{await loadDoc(PLANT.list,'',true);updSave();}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo crear el reporte: '+esc(err.message)+'</div>';console.error(err);}});
+/* guardar avance en este equipo (IndexedDB) */
+let IDBP=null;
+function idb(mode,fn){IDBP=IDBP||new Promise((ok,ko)=>{const r=indexedDB.open('reporteDiario',1);r.onupgradeneeded=()=>r.result.createObjectStore('guardados',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});
+  return IDBP.then(db=>new Promise((ok,ko)=>{const tx=db.transaction('guardados',mode),q=fn(tx.objectStore('guardados'));tx.oncomplete=()=>ok(q.result);tx.onerror=()=>ko(tx.error);tx.onabort=()=>ko(tx.error);}));}
+const fHora=t=>{const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());};
+function updSave(){$('saveBox').classList.toggle('hide',!(SRC&&!SRC.flashOnly));listSaved();}
+async function listSaved(){let a=[];try{a=await idb('readonly',s=>s.getAll());}catch(e){console.error(e);}a.sort((x,y)=>y.at-x.at);
+  $('savedList').innerHTML=a.length?'<label>Reportes guardados</label>'+a.map(r=>'<div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>'+esc(r.name)+'</b><div class="note" style="margin-top:2px">Guardado el '+fHora(r.at)+'</div></div><button class="btn sm pri" data-cont="'+esc(r.id)+'">Continuar</button><button class="btn sm" data-gdel="'+esc(r.id)+'">Borrar</button></div>').join(''):'';
+  $('saveCard').classList.toggle('hide',!a.length&&!(SRC&&!SRC.flashOnly));}
+$('bSave').addEventListener('click',async()=>{if(!SRC||SRC.flashOnly)return;if(!SRC.blank&&!SRC.raw){alert('No se encontró el Word cargado. Vuelve a cargarlo.');return;}
+  saveDraft();SRC.saveId=SRC.saveId||('g'+Date.now());
+  const rec={id:SRC.saveId,name:fileBase()||'Reporte sin N° ni fecha',at:Date.now(),file:SRC.file,blank:!!SRC.blank,raw:SRC.blank?null:SRC.raw,
+    hdr:{nRep:$('nRep').value,fecha:$('fecha').value,turno:$('turno').value,hole:$('hole').value,nuevo:$('nuevo').checked,prog:$('prog').value},
+    draft:draftData(),photos:photos.map(p=>({file:p.file||null,keep:!!p.keep}))};
+  try{await idb('readwrite',s=>s.put(rec));toast('Avance guardado');listSaved();}catch(e){alert('No se pudo guardar: '+(e&&e.message||e));}});
+$('savedList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.gdel!==undefined){if(!confirm('¿Borrar este avance guardado?'))return;await idb('readwrite',s=>s.delete(b.dataset.gdel));listSaved();return;}
+  if(b.dataset.cont===undefined)return;const r=await idb('readonly',s=>s.get(b.dataset.cont));if(!r)return;
+  if(SRC&&!confirm('Se cerrará el reporte que tienes abierto y se abrirá el guardado. ¿Continuar?'))return;
+  if(r.blank&&!PLANT){alert('No se pudo cargar el formato modelo en este navegador.');return;}
+  try{await loadDoc(r.blank?PLANT.list:zipRead(r.raw),r.file||'',r.blank);
+    if(!r.blank)SRC.raw=r.raw;SRC.saveId=r.id;const h=r.hdr;
+    $('nRep').value=h.nRep;$('fecha').value=h.fecha;$('turno').value=h.turno;$('hole').value=h.hole;$('nuevo').checked=!!h.nuevo;if(h.prog)$('prog').value=h.prog;
+    const st=lsGet();st.drafts=st.drafts||{};st.drafts[draftKey()]=r.draft;lsSet(st);
+    SRC.opsInit=0;fillFromDoc();
+    (r.photos||[]).forEach((x,i)=>{while(photos.length<=i)photos.push({file:null,url:'',keep:false,had:false,cap:''});const p=photos[i];if(x.file){p.file=x.file;p.url=URL.createObjectURL(x.file);}if(p.had)p.keep=!!x.keep;});
+    renderPhotos();refresh();updSave();
+    $('loadMsg').innerHTML='<div class="ok">Se abrió el avance guardado: <b>'+esc(r.name)+'</b> ('+fHora(r.at)+').</div>';
+    $('form').scrollIntoView({block:'start'});
+  }catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo abrir el avance guardado: '+esc(err.message)+'</div>';console.error(err);}});
+listSaved();
 async function loadDoc(list,fname,blank,flashOnly){const f={name:fname};document.body.classList.toggle('flashOnly',!!flashOnly);
   {const de=list.find(x=>x.name==='word/document.xml');if(!de)throw new Error('No es un documento de Word');
     const docXml=td.decode(await entryBytes(de));X=XP(docXml);if(X.getElementsByTagName('parsererror').length)throw new Error('No se pudo leer el contenido');
