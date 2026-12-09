@@ -644,8 +644,8 @@ $('comBase').addEventListener('click',()=>{if(!SRC||!SRC.comBase||!SRC.comBase.l
   $('com').value=SRC.comBase.join('\n');saveDraft();});
 
 /* fotos */
-function setFoto(p,buf){p.bytes=buf;p.file=new Blob([buf],{type:'image/jpeg'});if(p.url)URL.revokeObjectURL(p.url);p.url=URL.createObjectURL(p.file);}
-function renderPhotos(){$('phBox').innerHTML=photos.map((p,i)=>`<div class="row"><b style="font-size:13px">Foto ${i+1}</b>${i<2?`<label class="chk"><input type="checkbox" data-none="${i}" ${p.none?'checked':''}> Sin foto ${i+1} (el cuadro queda vacío, sin foto ni texto)</label>`:''}<div class="ph${p.none?' hide':''}"><img src="${p.url||''}" alt="" class="${p.url?'':'hide'}"><div class="f">
+function setFoto(p,buf){p.lost=false;p.bytes=buf;p.file=new Blob([buf],{type:'image/jpeg'});if(p.url)URL.revokeObjectURL(p.url);p.url=URL.createObjectURL(p.file);}
+function renderPhotos(){$('phBox').innerHTML=photos.map((p,i)=>`<div class="row"><b style="font-size:13px">Foto ${i+1}</b>${i<2?`<label class="chk"><input type="checkbox" data-none="${i}" ${p.none?'checked':''}> Sin foto ${i+1} (el cuadro queda vacío, sin foto ni texto)</label>`:''}${p.lost&&!p.file&&!p.none?'<div class="warn">Esta foto no se pudo recuperar. Vuelve a elegirla.</div>':''}<div class="ph${p.none?' hide':''}"><img src="${p.url||''}" alt="" class="${p.url?'':'hide'}"><div class="f">
   ${p.had&&!p.file?`<label class="chk"><input type="checkbox" data-keep="${i}" ${p.keep?'checked':''}> Mantener la foto que ya está en el reporte</label>`:''}
   <label class="btn sm" style="display:inline-block">${p.file?'Cambiar foto':'Elegir foto'}<input type="file" accept="image/*" data-ph="${i}" style="display:none"></label>
   ${p.file?`<button class="btn sm" data-rm="${i}">Quitar</button>`:''}
@@ -765,7 +765,7 @@ async function abrirGuardado(id,b){let r=await idb('readonly',s=>s.get(id));cons
     const st=lsGet();st.drafts=st.drafts||{};st.drafts[draftKey()]=r.draft;lsSet(st);
     SRC.opsInit=0;fillFromDoc();
     let perdidas=0;for(let i=0;i<(r.photos||[]).length;i++){const x=r.photos[i];while(photos.length<=i)photos.push({file:null,url:'',keep:false,had:false,cap:''});const p=photos[i];
-      if(x.bytes||x.file){const bt=await recFoto(x);if(bt)setFoto(p,bt);else perdidas++;}if(p.had)p.keep=!!x.keep;}
+      if(x.bytes||x.file){const bt=await recFoto(x);if(bt)setFoto(p,bt);else{perdidas++;p.lost=true;}}if(p.had)p.keep=!!x.keep;}
     renderPhotos();refresh();updSave();
     $('loadMsg').innerHTML='<div class="ok">Se abrió el avance guardado: <b>'+esc(r.name)+'</b> ('+fHora(r.at)+').</div>'+(perdidas?'<div class="warn">'+perdidas+' foto(s) no se pudieron recuperar: vuelve a elegirlas.</div>':'');
     marcarSeguir(r.id,r.name);$('form').scrollIntoView({block:'start'});
@@ -806,11 +806,15 @@ async function loadDoc(list,fname,blank,flashOnly){const f={name:fname};document
     $('form').classList.remove('hide');$('bar').classList.remove('hide');$('addSec').classList.remove('hide');fillFromDoc();}}
 
 /* ================= Generar el nuevo .docx ================= */
-async function loadImg(file){const url=URL.createObjectURL(file);const img=new Image();
-  try{await new Promise((ok,ko)=>{img.onload=ok;img.onerror=()=>ko(new Error('No se pudo leer la foto'));img.src=url;});}catch(e){URL.revokeObjectURL(url);throw e;}
-  const s=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*s),h=Math.round(img.naturalHeight*s);
-  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
-  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));return{bytes:new Uint8Array(await b.arrayBuffer()),w,h};}
+async function loadImg(file){let src=null,W=0,H=0,url=null;
+  if(window.createImageBitmap){try{src=await createImageBitmap(file,{imageOrientation:'from-image'});W=src.width;H=src.height;}catch(e){src=null;}}
+  if(!src){url=URL.createObjectURL(file);const img=new Image();
+    try{await new Promise((ok,ko)=>{img.onload=ok;img.onerror=()=>ko(new Error('No se pudo leer la foto'));img.src=url;});try{await img.decode();}catch(e){}}catch(e){URL.revokeObjectURL(url);throw e;}
+    src=img;W=img.naturalWidth;H=img.naturalHeight;}
+  if(!W||!H){if(url)URL.revokeObjectURL(url);throw new Error('No se pudo leer la foto');}
+  const s=Math.min(1,1600/Math.max(W,H)),w=Math.round(W*s),h=Math.round(H*s);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(src,0,0,w,h);if(url)URL.revokeObjectURL(url);if(src.close)src.close();
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));if(!b||!b.size)throw new Error('No se pudo leer la foto');return{bytes:new Uint8Array(await b.arrayBuffer()),w,h};}
 function setShading(tc,fill){let pr=kids(tc,'tcPr')[0];if(!pr){pr=W('tcPr');tc.insertBefore(pr,tc.firstChild);}
   let sh=kids(pr,'shd')[0];if(!sh){if(!fill)return;sh=W('shd');sh.setAttributeNS(WNS,'w:val','clear');sh.setAttributeNS(WNS,'w:color','auto');
     const after=['noWrap','tcMar','textDirection','tcFitText','vAlign','hideMark'].map(t=>kids(pr,t)[0]).find(Boolean);pr.insertBefore(sh,after||null);}
@@ -953,6 +957,7 @@ function revisar(){const t=target(),W2=[],own=t.turno;
     if(!$(k+'H').value.trim())W2.push(l+': falta la hora.');});
   if(!$('seg').value.trim())W2.push('Falta la línea de seguridad de tu turno.');
   if(!photos.some(p=>!p.none&&(p.file||p.keep))&&!photos.some(p=>p.none))W2.push('No hay fotos de tu turno.');
+  photos.forEach((p,i)=>{if(!p.none&&!p.file&&!p.keep&&p.cap.trim())W2.push('<b>Foto '+(i+1)+': tiene descripción pero no tiene foto.</b> Elige la foto o marca "Sin foto".');});
   photos.forEach((p,i)=>{if(!p.none&&(p.file||p.keep)&&!p.cap.trim())W2.push('Foto '+(i+1)+' sin descripción.');});
   // cuadros
   Object.values(GEN).forEach(G=>{const nm=secName(G.k,G.title);G.tables.forEach(st=>{const c=st.M.cols,d=cg(c,RE.d),h=cg(c,RE.h);
