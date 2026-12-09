@@ -164,7 +164,41 @@
     v.querySelector('#prNo').onclick = marca;
   }
 
-  window.Proyectos = { lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, ofrecer: ofrecer, TUB_D: TUB_D, TUB_d: TUB_d };
+  /* Traer como proyectos los sondajes que ya existen en las apps (piezómetros de Casagrande, Soplado).
+     Cada código se trae una sola vez: si luego lo eliminas, no vuelve a aparecer. */
+  function tubDe(Dcm) { var x = n(Dcm); if (x === null) return ''; for (var k in TUB_D) if (Math.abs(TUB_D[k] - x) < 0.3) return k; return 'Otro'; }
+  function importar() {
+    var L = get('sondajes', []), ya = get('proy_importados', {}), nuevos = 0, cand = [];
+    get('casagrande_list', []).forEach(function (it) {
+      var d = get('casagrande_p_' + it.id, {}) || {}, c = String(d.codigo || it.code || '').trim().toUpperCase();
+      if (c) cand.push({ c: c, fondo: d.fondo, inc: d.inc, dHole: d.dHole, maq: d.tMaq, upd: it.upd });
+    });
+    var so = get('nivelAgua_v7', null);
+    if (so && so.codigo && String(so.codigo).trim().toUpperCase() !== 'DDH-001') cand.push({ c: String(so.codigo).trim().toUpperCase(), fondo: so.fondo, inc: so.inc, dHole: so.dHole });
+    var prev = L.length ? (datos(lista()[0].id) || {}) : {};
+    cand.forEach(function (x) {
+      if (ya[x.c]) return;
+      var ex = L.find(function (s) { return String(s.codigo).toUpperCase() === x.c; });
+      ya[x.c] = 1;
+      if (ex) {   // ya existe: completar solo lo que falte
+        var d0 = datos(ex.id) || {}, cambio = false;
+        if (!d0.prof && n(x.fondo) !== null) { d0.prof = String(x.fondo); cambio = true; }
+        if (!d0.maq && x.maq) { d0.maq = x.maq; cambio = true; }
+        if (cambio) put('sondaje_' + ex.id, d0);
+        return;
+      }
+      var Dcm = n(x.dHole) !== null ? (Math.round(n(x.dHole) * 10) / 100).toFixed(2) : '', id = uid();
+      put('sondaje_' + id, { codigo: x.c, ubic: '', maq: x.maq || '', prof: n(x.fondo) !== null ? String(x.fondo) : '', incl: n(x.inc) !== null ? String(Math.abs(n(x.inc))) : '90', azi: 'N.A.', norte: '', este: '', cota: '',
+        tubD: tubDe(Dcm), D: Dcm, tubd: '', d: '', contr: prev.contr || '', resp: prev.resp || '', ing: prev.ing || '', proy: prev.proy || '60502158', task: prev.task || '', nproy: prev.nproy || 'Investigaciones Hidrogeológicas - Geotécnicas', ok: false, importado: true });
+      L.push({ id: id, codigo: x.c, upd: x.upd || Date.now() }); nuevos++;
+    });
+    if (nuevos) put('sondajes', L);
+    put('proy_importados', ya);
+    return nuevos;
+  }
+  try { importar(); } catch (e) {}
+
+  window.Proyectos = { lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, ofrecer: ofrecer, importar: importar, TUB_D: TUB_D, TUB_d: TUB_d };
 
   // En las apps: botón en la barra de arriba y oferta de datos
   function iniciar() {
