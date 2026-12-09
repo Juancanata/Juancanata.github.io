@@ -1,11 +1,13 @@
 /* Service worker: guarda todas las apps en el teléfono para usarlas sin internet */
-const VERSION = '20261208va';
+const VERSION = '20261208py';
 const FILES = ["./", "fotos.html", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "casagrande.html", "lib/pdf.min.mjs", "lib/pdf.worker.min.mjs", "lugeon.html", "manifest.webmanifest", "pwa.js", "reporte.html", "sarta.html", "soplado.html", "index.html"];
+const PUBLICADA = '2026-12-08T20:24:15-05:00';
 const CACHE = 'apps-campo-' + VERSION;
 
 self.addEventListener('install', e => {
   // cache:'reload' = bajar siempre la copia nueva del servidor, no una guardada por el navegador
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))
+    .then(() => c.put('__instalada', new Response(String(Date.now()))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -18,7 +20,7 @@ self.addEventListener('activate', e => {
 
 // La app pregunta qué versión está guardada en el teléfono
 self.addEventListener('message', e => {
-  if (e.data && e.data.tipo === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage(VERSION);
+  if (e.data && e.data.tipo === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ v: VERSION, pub: PUBLICADA });
 });
 
 // Primero lo guardado (funciona sin señal); si no está, se pide a internet.

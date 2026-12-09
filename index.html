@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#1d1d1f;padding:calc(env(safe-area-inset-top) + 14px) 16px 24px}
-h1{font-size:22px;margin:4px 0 2px;color:#16536b}
+h1{font-size:22px;margin:4px 56px 2px 0;color:#16536b}
 .sub{font-size:13px;color:#666;margin-bottom:14px}
 a.app{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #d7dde2;border-radius:12px;padding:14px;margin-bottom:10px;text-decoration:none;color:inherit}
 a.app b{display:block;font-size:16px;color:#16536b}
@@ -36,7 +36,6 @@ a.app span{font-size:13px;color:#555}
 <li>Prueba en modo avión antes de subir a campo.</li>
 </ol>
 </div>
-<button type="button" id="bVer" style="display:block;width:100%;margin-top:4px;background:#fff;color:#16536b;border:1px solid #16536b;border-radius:10px;padding:11px;font:600 15px Arial,sans-serif">Buscar actualizaciones</button>
 <div class="ver" id="ver">Versión …</div>
 <script>
 (function(){
@@ -44,11 +43,11 @@ a.app span{font-size:13px;color:#555}
   if(st)document.getElementById('help').style.display='none';
   var e=document.getElementById('est');
   if(!('serviceWorker' in navigator)||!('caches' in window)){e.textContent='Este navegador no permite usar las apps sin internet. Usa Safari actualizado.';return;}
+  var listo=false;
   function revisar(){caches.keys().then(function(k){var c=k.filter(function(x){return x.indexOf('apps-campo-')===0;});
-    if(c.length){var v=c[c.length-1].slice(11);e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';document.querySelector('.ver').textContent='Versión '+v;}
+    if(c.length){if(listo)return;listo=true;e.className='est ok';e.textContent='✔ Listo: las apps están guardadas en el teléfono y funcionan sin internet.';setTimeout(function(){e.style.display='none';},5000);verTxt();}
     else e.textContent='Guardando las apps… deja esta página abierta unos segundos.';});}
-  document.getElementById('bVer').onclick=function(){if(window.pwaRevisarVersion)window.pwaRevisarVersion();};
-  function verTxt(){if(window.pwaVersionInstalada)window.pwaVersionInstalada().then(function(v){document.getElementById('ver').textContent='Versión '+(v||'no instalada aún');});}
+  function verTxt(){if(window.pwaInfoInstalada)window.pwaInfoInstalada().then(function(i){document.getElementById('ver').textContent=i.v?'Versión '+i.v+(i.pub?' · publicada el '+window.pwaFecha(i.pub):''):'Versión no instalada aún';});}
   navigator.serviceWorker.ready.then(function(){revisar();verTxt();});setTimeout(verTxt,1500);
   navigator.serviceWorker.ready.then(revisar);setTimeout(revisar,3000);setTimeout(revisar,8000);
 })();
