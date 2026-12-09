@@ -223,5 +223,6 @@
     };
   }
   // Sincronización entre equipos (Firebase)
+  if (!window.Proyectos) { var pj = document.createElement('script'); pj.src = 'proyectos.js'; document.head.appendChild(pj); }
   if (!window.campoSync) { var sy = document.createElement('script'); sy.src = 'sync.js'; document.head.appendChild(sy); }
 })();

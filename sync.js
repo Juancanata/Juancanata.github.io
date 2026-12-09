@@ -12,7 +12,7 @@
     appId: '1:805477773715:web:c7b639c194b5ff38673866'
   };
   // Lo que es solo de este equipo y no se sube
-  var NO = /^(tema|inicioTab|ultimoCalculo|perm_nav|perm_migrado|sync_.*|firebase.*|pwa.*)$/;
+  var NO = /^(tema|inicioTab|ultimoCalculo|perm_nav|perm_migrado|proyecto_activo|proy_ofrecido_.*|sync_.*|firebase.*|pwa.*)$/;
   var MAX = 900000; // Firestore acepta hasta ~1 MB por documento
   var ls = window.localStorage;
   function get(k, d) { try { var v = JSON.parse(ls.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }

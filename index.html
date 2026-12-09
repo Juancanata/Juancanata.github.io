@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg,#F2EFEC);color:var(--fg,#000);padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
 .hero{background:#000;color:#fff;border-bottom:4px solid #ED6631;padding:calc(env(safe-area-inset-top) + 26px) 0 16px}
-.hero .in{padding:0 16px}
+.hero .in{padding:0 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.hero .tit{min-width:0}
 .hero .in,.wrap{max-width:1100px;margin:0 auto}
 .hero h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
 .hero p{margin:6px 0 0;font-size:13px;color:#C9C4BD}
@@ -43,7 +43,7 @@ html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-
 <link rel="stylesheet" href="tema.css">
 </head>
 <body>
-<header class="hero"><div class="in"><h1>Apps de campo</h1><p>Funcionan sin internet una vez abiertas.</p></div></header>
+<header class="hero"><div class="in"><div class="tit"><h1>Apps de campo</h1><p id="heroSub">Funcionan sin internet una vez abiertas.</p></div><span id="prHueco"></span></div></header>
 <main class="wrap">
 <section class="tab" id="t-cal" aria-label="Cálculos">
 <a class="seguir" id="seguir" href="#" hidden aria-label="Seguir donde te quedaste"><span class="ico" id="sIco"></span><span class="tx"><span>Seguir:</span> <b id="sNom"></b></span><span class="fl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
@@ -92,6 +92,13 @@ html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-
   navigator.serviceWorker.ready.then(function(){revisar();verTxt();});setTimeout(verTxt,1500);
   navigator.serviceWorker.ready.then(revisar);setTimeout(revisar,3000);setTimeout(revisar,8000);
 })();
+</script>
+<script src="proyectos.js"></script>
+<script>
+(function(){var h=document.getElementById('prHueco');if(!window.Proyectos||!h)return;
+ var b=Proyectos.boton(true);b.onclick=function(){Proyectos.selector();};h.appendChild(b);
+ function sub(p){document.getElementById('heroSub').textContent=p?[p.ubic,p.maq,p.tubD?p.tubD+' '+(p.D||'')+' cm':''].filter(Boolean).join(' · ')||'Proyecto '+p.codigo:'Elige un proyecto arriba para no repetir datos.';}
+ sub(Proyectos.activo());Proyectos.alCambiar(sub);})();
 </script>
 <script src="pwa.js"></script>
 </body>

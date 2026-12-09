@@ -71,15 +71,15 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 
 <!-- ============ 1. LISTA DE SONDAJES ============ -->
 <section class="vista" id="v-lista">
-<div class="card"><h2>Nuevo sondaje</h2>
+<div class="card"><h2>Nuevo proyecto (sondaje)</h2>
 <div style="display:flex;gap:8px"><span class="inp" style="flex:1"><input id="nuevoCod" placeholder="Código del sondaje, p. ej. SGH-3C-22" autocapitalize="characters"></span>
 <button type="button" class="btn" style="width:auto;padding:0 18px;font-size:15px" id="crearSon">Crear</button></div></div>
-<div class="card" style="padding:0;border:0;background:none"><h2 style="margin:4px 2px 8px">Sondajes</h2><div id="listaSon" style="display:flex;flex-direction:column;gap:8px"></div></div>
+<div class="card" style="padding:0;border:0;background:none"><h2 style="margin:4px 2px 8px">Proyectos</h2><div id="listaSon" style="display:flex;flex-direction:column;gap:8px"></div></div>
 </section>
 
 <!-- ============ 2. SONDAJE ============ -->
 <section class="vista" id="v-son">
-<div class="miga"><a onclick="verLista()">‹ Sondajes</a></div>
+<div class="miga"><a onclick="verLista()">‹ Proyectos</a></div>
 <div class="res-son" id="sonRes"><div class="tx"><b id="sonResT"></b><span id="sonResS"></span></div><a onclick="abrirFormSon(true)">Ver / editar</a></div>
 
 <div id="sonForm" style="display:none;flex-direction:column;gap:10px">
@@ -123,7 +123,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 
 <!-- ============ 3. ENSAYO ============ -->
 <section class="vista" id="v-ens">
-<div class="miga"><a onclick="verLista()">‹ Sondajes</a><span>/</span><a onclick="verSon()" id="migaSon"></a></div>
+<div class="miga"><a onclick="verLista()">‹ Proyectos</a><span>/</span><a onclick="verSon()" id="migaSon"></a></div>
 <div class="res-son"><div class="tx"><b id="ensT"></b><span id="ensS"></span></div></div>
 <div class="tabs" id="tabs"><button type="button" data-p="datos">Datos</button><button type="button" data-p="lect">Lecturas</button><button type="button" data-p="res">Resultado</button></div>
 
@@ -222,7 +222,7 @@ function verLista(){SON=null;ENS=null;LS.set('perm_nav',{});
   var L=sonList().slice().sort(function(a,b){return b.upd-a.upd;}),h='';
   L.forEach(function(s){var E=ensList(s.id),d=sonGet(s.id);
     h+='<div class="item" data-son="'+s.id+'"><span class="ico">'+esc((s.codigo||'?').slice(0,3))+'</span><span class="tx"><b>'+esc(s.codigo)+'</b><span>'+esc([d.ubic,E.length+' ensayo'+(E.length===1?'':'s'),new Date(s.upd).toLocaleDateString('es-PE')].filter(Boolean).join(' · '))+'</span></span><button type="button" class="x" data-del="'+s.id+'" aria-label="Eliminar">🗑</button></div>';});
-  $('listaSon').innerHTML=h||'<div class="vacio">Aún no hay sondajes. Escribe el código arriba y toca «Crear».</div>';
+  $('listaSon').innerHTML=h||'<div class="vacio">Aún no hay proyectos. Escribe el código arriba y toca «Crear».</div>';
   vista('lista');}
 function crearSon(){var c=$('nuevoCod').value.trim().toUpperCase();if(!c){$('nuevoCod').focus();return;}
   var L=sonList();if(L.some(function(x){return x.codigo===c;})&&!confirm('Ya existe '+c+'. ¿Crear otro con el mismo código?'))return;
@@ -230,7 +230,7 @@ function crearSon(){var c=$('nuevoCod').value.trim().toUpperCase();if(!c){$('nue
   // lo que suele repetirse entre sondajes (personas y proyecto) se copia del último
   LS.set('sondaje_'+id,{codigo:c,ubic:'',contr:prev.contr||'',resp:prev.resp||'',ing:prev.ing||'',norte:'',este:'',cota:'',incl:'90',azi:'N.A.',proy:prev.proy||'60502158',task:prev.task||'',nproy:prev.nproy||'Investigaciones Hidrogeológicas - Geotécnicas',tubD:prev.tubD||'HQ',D:prev.tubD?prev.D:'9.61',tubd:prev.tubd||'',d:prev.d||'',ok:false});
   L.push({id:id,codigo:c,upd:Date.now()});LS.set('sondajes',L);$('nuevoCod').value='';abrirSon(id);}
-function abrirSon(id){SON=id;SD=sonGet(id);ENS=null;LS.set('perm_nav',{son:id});verSon();}
+function abrirSon(id){SON=id;SD=sonGet(id);ENS=null;LS.set('perm_nav',{son:id});LS.set('proyecto_activo',id);verSon();}
 function verSon(){ENS=null;LS.set('perm_nav',{son:SON});SD=sonGet(SON);resumenSon();abrirFormSon(!SD.ok);pintarEns();vista('son');}
 function resumenSon(){$('sonResT').textContent=[SD.codigo,SD.ubic,SD.tubD?(SD.tubD+' '+(SD.D||'')+' cm'):''].filter(Boolean).join(' · ');
   $('sonResS').textContent=[SD.contr,SD.resp,SD.ing,[SD.proy,SD.task].filter(Boolean).join('/')].filter(Boolean).join(' · ')||'Faltan los datos del sondaje';}
@@ -238,7 +238,7 @@ function opcionesTub(sel,tipo){var T=tipo==='D'?TUB_D:TUB_d,h='<option value="">
 function abrirFormSon(abrir){$('sonForm').style.display=abrir?'flex':'none';$('sonRes').style.display=abrir?'none':'flex';$('sonEns').style.display=abrir?'none':'flex';
   if(!abrir)return;$('sonFormAyuda').textContent=SD.ok?'Cambia lo que necesites. Se aplica a los ensayos que descargues desde ahora.':'Llena esto una sola vez. Todos los ensayos de este sondaje lo usan.';
   document.querySelectorAll('[data-s]').forEach(function(i){if(i.dataset.tub)opcionesTub(i,i.dataset.tub);var v=SD[i.dataset.s];i.value=v==null?'':v;});}
-function guardarSon(){if(!String(SD.codigo||'').trim()){alert('Falta el código del sondaje.');return;}SD.ok=true;LS.set('sondaje_'+SON,SD);tocarSon();resumenSon();abrirFormSon(false);pintarEns();window.scrollTo(0,0);}
+function guardarSon(){if(!String(SD.codigo||'').trim()){alert('Falta el código del sondaje.');return;}SD.ok=true;SD.upd=Date.now();LS.set('sondaje_'+SON,SD);tocarSon();resumenSon();abrirFormSon(false);pintarEns();window.scrollTo(0,0);}
 function pintarEns(){var L=ensList(SON).slice().sort(function(a,b){return (b.upd||0)-(a.upd||0);}),h='';
   L.forEach(function(e){h+='<div class="item" data-ens="'+e.id+'"><span class="ico">'+e.tipo.toUpperCase()+'</span><span class="tx"><b>'+e.tipo.toUpperCase()+'-'+esc(e.num)+' · '+(n(e.desde)!==null?n(e.desde).toFixed(2):'?')+' – '+(n(e.hasta)!==null?n(e.hasta).toFixed(2):'?')+' m</b><span>'+esc([fFecha(e.fecha),e.K?('K = '+cient(e.K)+' cm/s'):'sin resultado'].filter(Boolean).join(' · '))+'</span></span><button type="button" class="x" data-del="'+e.id+'" aria-label="Eliminar">🗑</button></div>';});
   $('listaEns').innerHTML=h||'<div class="vacio">Aún no hay ensayos. Toca «+ Nuevo CHT» o «+ Nuevo FHT».</div>';}
@@ -330,7 +330,7 @@ async function bajar(){
 $('crearSon').onclick=crearSon;
 $('nuevoCod').addEventListener('keydown',function(e){if(e.key==='Enter')crearSon();});
 $('listaSon').addEventListener('click',function(e){var d=e.target.closest('[data-del]');
-  if(d){e.stopPropagation();var s=sonList().find(function(x){return x.id===d.dataset.del;});if(!confirm('¿Eliminar el sondaje '+(s?s.codigo:'')+' con todos sus ensayos? No se puede deshacer.'))return;
+  if(d){e.stopPropagation();var s=sonList().find(function(x){return x.id===d.dataset.del;});if(!confirm('¿Eliminar el proyecto '+(s?s.codigo:'')+' con todos sus ensayos? No se puede deshacer.'))return;
     LS.del('sondaje_'+d.dataset.del);LS.del('perm_'+d.dataset.del);LS.set('sondajes',sonList().filter(function(x){return x.id!==d.dataset.del;}));verLista();return;}
   var it=e.target.closest('[data-son]');if(it)abrirSon(it.dataset.son);});
 $('listaEns').addEventListener('click',function(e){var d=e.target.closest('[data-del]');
@@ -346,7 +346,9 @@ $('tabla').addEventListener('input',function(e){var t=e.target;if(t.dataset.t!=n
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){irA(b.dataset.p);};});
 $('bajar').onclick=bajar;
 /* volver a donde estabas */
-(function(){var nv=LS.get('perm_nav',{});if(nv.son&&sonList().some(function(x){return x.id===nv.son;})){SON=nv.son;SD=sonGet(SON);
+(function(){var nv=LS.get('perm_nav',{}),act=LS.get('proyecto_activo',null);
+  if(act&&sonList().some(function(x){return x.id===act;})&&nv.son!==act){abrirSon(act);return;}
+  if(nv.son&&sonList().some(function(x){return x.id===nv.son;})){SON=nv.son;SD=sonGet(SON);
   if(nv.ens&&ensList(SON).some(function(e){return e.id===nv.ens;})){abrirEns(nv.ens,nv.pane||'datos');return;}verSon();return;}verLista();})();
 </script>
 <script src="pwa.js"></script>

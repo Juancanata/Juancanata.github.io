@@ -1,0 +1,183 @@
+/* Apps de campo · Proyectos (un proyecto = un sondaje).
+   Los datos generales se llenan una vez y todas las apps los usan.
+   Se guardan en 'sondajes' (lista) y 'sondaje_<id>' (datos); el elegido en este equipo, en 'proyecto_activo'. */
+(function () {
+  'use strict';
+  if (window.Proyectos) return;
+  var ls = window.localStorage;
+  function get(k, d) { try { var v = JSON.parse(ls.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function put(k, v) { try { ls.setItem(k, JSON.stringify(v)); } catch (e) { alert('No se pudo guardar (memoria del teléfono llena).'); } }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+  function n(v) { if (v == null || String(v).trim() === '') return null; var x = parseFloat(String(v).replace(',', '.')); return isNaN(x) ? null : x; }
+  var TUB_D = { BQ: 6.00, NQ: 7.57, HQ: 9.61, PQ: 12.26 }, TUB_d = { BQ: 4.60, NQ: 6.03, HQ: 7.78, PQ: 10.32, HWT: 10.16 };
+
+  function lista() { return get('sondajes', []).slice().sort(function (a, b) { return (b.upd || 0) - (a.upd || 0); }); }
+  function datos(id) { return get('sondaje_' + id, null); }
+  function activoId() { var id = get('proyecto_activo', null); return id && datos(id) ? id : null; }
+  function activo() { var id = activoId(); if (!id) return null; var d = datos(id); d.id = id; return d; }
+  function tocar(id, cod) { var L = get('sondajes', []), k = L.findIndex(function (x) { return x.id === id; }); if (k >= 0) { L[k].upd = Date.now(); if (cod) L[k].codigo = cod; put('sondajes', L); } }
+  var oyentes = [];
+  function elegir(id) { put('proyecto_activo', id); tocar(id); oyentes.forEach(function (f) { try { f(activo()); } catch (e) {} }); }
+
+  /* ---------- hojas (paneles que suben desde abajo) ---------- */
+  function hoja(html) {
+    var v = document.getElementById('prHoja'); if (v) v.remove();
+    var f = document.createElement('div'); f.id = 'prHoja';
+    f.setAttribute('style', 'position:fixed;inset:0;z-index:10003;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center');
+    f.innerHTML = '<div style="background:var(--bg,#F2EFEC);color:var(--fg,#000);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 18px);font:15px Roboto,Arial,sans-serif;box-sizing:border-box">' + html + '</div>';
+    f.addEventListener('click', function (e) { if (e.target === f) f.remove(); });
+    document.body.appendChild(f); return f;
+  }
+  var S = {
+    card: 'background:var(--card,#fff);border:1px solid var(--line,#E2DDDB);border-radius:14px;padding:12px;margin-bottom:10px',
+    h2: 'margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--pri,#B84A1B);text-transform:uppercase',
+    g: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px',
+    lab: 'display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted,#55504B);min-width:0',
+    inp: 'width:100%;box-sizing:border-box;border:1px solid var(--line,#E2DDDB);border-radius:8px;background:var(--inp,#fff);color:var(--fg,#000);font:16px Roboto,Arial,sans-serif;padding:9px 8px;outline:none',
+    btn: 'display:block;width:100%;border:0;border-radius:14px;padding:14px;font:700 16px Roboto,Arial,sans-serif;background:#ED6631;color:#000;cursor:pointer',
+    btn2: 'display:block;width:100%;border:1px solid var(--line,#E2DDDB);border-radius:12px;padding:12px;font:500 15px Roboto,Arial,sans-serif;background:var(--card,#fff);color:var(--fg,#000);cursor:pointer;margin-top:8px'
+  };
+  function campo(k, lbl, extra) { return '<label style="' + S.lab + (extra && extra.w ? ';grid-column:1/-1' : '') + '">' + lbl + '<input data-p="' + k + '" style="' + S.inp + '"' + (extra && extra.num ? ' inputmode="decimal"' : '') + (extra && extra.ph ? ' placeholder="' + extra.ph + '"' : '') + '></label>'; }
+  function selTub(k, T, lbl) { var o = '<option value="">—</option>'; Object.keys(T).forEach(function (t) { o += '<option>' + t + '</option>'; }); return '<label style="' + S.lab + '">' + lbl + '<select data-p="' + k + '" style="' + S.inp + '">' + o + '<option>Otro</option></select></label>'; }
+
+  /* Lista de proyectos */
+  function selector(alElegir) {
+    var act = activoId(), L = lista(), h = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><b style="font-size:19px">Proyectos</b><button type="button" id="prX" style="border:0;background:none;font-size:24px;color:var(--muted,#55504B);cursor:pointer">×</button></div>';
+    h += '<div style="' + S.card + '"><div style="' + S.h2 + '">Nuevo proyecto (sondaje)</div><div style="display:flex;gap:8px"><input id="prNuevo" placeholder="Código, p. ej. SGH-3C-22" autocapitalize="characters" style="' + S.inp + ';flex:1"><button type="button" id="prCrear" style="' + S.btn + ';width:auto;padding:0 18px;font-size:15px">Crear</button></div></div>';
+    if (!L.length) h += '<div style="text-align:center;color:var(--muted,#55504B);padding:16px;border:1px dashed var(--line,#E2DDDB);border-radius:14px">Aún no hay proyectos. Escribe el código del sondaje y toca «Crear».</div>';
+    L.forEach(function (s) {
+      var d = datos(s.id) || {}, on = s.id === act;
+      h += '<div data-pid="' + s.id + '" style="display:flex;align-items:center;gap:12px;background:var(--card,#fff);border:' + (on ? '2px solid #ED6631' : '1px solid var(--line,#E2DDDB)') + ';border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer">' +
+        '<span style="width:22px;height:22px;border-radius:999px;border:2px solid ' + (on ? '#ED6631' : 'var(--line,#C9C4BD)') + ';display:flex;align-items:center;justify-content:center;flex:none">' + (on ? '<span style="width:12px;height:12px;border-radius:999px;background:#ED6631"></span>' : '') + '</span>' +
+        '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">' + esc(s.codigo) + '</b><span style="font-size:12.5px;color:var(--muted,#55504B)">' + esc([d.ubic, d.maq, d.ok ? '' : 'faltan datos'].filter(Boolean).join(' · ')) + '</span></span>' +
+        '<button type="button" data-edit="' + s.id + '" style="border:0;background:none;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer;padding:6px">Editar</button></div>';
+    });
+    if (act) h += '<button type="button" id="prQuitar" style="' + S.btn2 + '">Trabajar sin proyecto</button>';
+    var f = hoja(h);
+    f.querySelector('#prX').onclick = function () { f.remove(); };
+    var crear = function () {
+      var c = f.querySelector('#prNuevo').value.trim().toUpperCase(); if (!c) { f.querySelector('#prNuevo').focus(); return; }
+      var L2 = get('sondajes', []), ex = L2.find(function (x) { return x.codigo === c; });
+      if (ex) { if (confirm('Ya existe ' + c + '. ¿Abrirlo?')) { f.remove(); elegir(ex.id); if (alElegir) alElegir(); } return; }
+      var id = uid(), prev = lista().length ? (datos(lista()[0].id) || {}) : {};
+      put('sondaje_' + id, { codigo: c, ubic: '', maq: prev.maq || '', prof: '', incl: '90', azi: 'N.A.', norte: '', este: '', cota: '', tubD: prev.tubD || 'HQ', D: prev.tubD ? prev.D : '9.61', tubd: prev.tubd || '', d: prev.d || '',
+        contr: prev.contr || '', resp: prev.resp || '', ing: prev.ing || '', proy: prev.proy || '60502158', task: prev.task || '', nproy: prev.nproy || 'Investigaciones Hidrogeológicas - Geotécnicas', ok: false });
+      L2.push({ id: id, codigo: c, upd: Date.now() }); put('sondajes', L2);
+      f.remove(); formulario(id, true, alElegir);
+    };
+    f.querySelector('#prCrear').onclick = crear;
+    f.querySelector('#prNuevo').addEventListener('keydown', function (e) { if (e.key === 'Enter') crear(); });
+    f.querySelectorAll('[data-pid]').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        var ed = e.target.closest('[data-edit]'); f.remove();
+        if (ed) { formulario(ed.dataset.edit, false, alElegir); return; }
+        var id = el.dataset.pid, d = datos(id);
+        if (d && !d.ok) { formulario(id, true, alElegir); return; }   // nuevo: primero los datos generales
+        elegir(id); if (alElegir) alElegir();
+      });
+    });
+    var q = f.querySelector('#prQuitar'); if (q) q.onclick = function () { put('proyecto_activo', null); f.remove(); oyentes.forEach(function (fn) { fn(null); }); if (alElegir) alElegir(); };
+  }
+
+  /* Datos generales del proyecto (una sola vez) */
+  function formulario(id, nuevo, alElegir) {
+    var d = datos(id) || {};
+    var h = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:19px">' + (nuevo ? 'Datos del proyecto' : 'Editar proyecto') + '</b><button type="button" id="prX" style="border:0;background:none;font-size:24px;color:var(--muted,#55504B);cursor:pointer">×</button></div>' +
+      '<p style="margin:0 0 10px;font-size:13px;color:var(--muted,#55504B)">Se llenan una sola vez. Los reportes y cálculos los toman de aquí; en cada uno igual puedes cambiarlos.</p>' +
+      '<div style="' + S.card + '"><div style="' + S.h2 + '">Sondaje</div><div style="' + S.g + '">' + campo('codigo', 'Código del sondaje') + campo('ubic', 'Ubicación / zona', { ph: 'TAJO, Valle C…' }) + campo('maq', 'Máquina', { ph: 'DE710-11' }) + campo('prof', 'Prof. programada (m)', { num: 1 }) + campo('incl', 'Inclinación (°)', { num: 1 }) + campo('azi', 'Azimut') + '</div></div>' +
+      '<div style="' + S.card + '"><div style="' + S.h2 + '">Tubería</div><div style="' + S.g + '">' + selTub('tubD', TUB_D, 'Perforación') + campo('D', 'D · diámetro del pozo (cm)', { num: 1 }) + selTub('tubd', TUB_d, 'Casing / donde se mide') + campo('d', 'd · diámetro interior (cm)', { num: 1 }) + '</div></div>' +
+      '<div style="' + S.card + '"><div style="' + S.h2 + '">Personas</div><div style="' + S.g + '">' + campo('contr', 'Contratista', { ph: 'Explomin' }) + campo('resp', 'Responsable del contratista') + campo('ing', 'Ingeniero de Stantec', { w: 1 }) + '</div></div>' +
+      '<div style="' + S.card + '"><div style="' + S.h2 + '">Coordenadas · WGS84 18L</div><div style="' + S.g + '">' + campo('norte', 'Norte (m)', { num: 1 }) + campo('este', 'Este (m)', { num: 1 }) + campo('cota', 'Cota (m)', { num: 1 }) + '</div></div>' +
+      '<div style="' + S.card + '"><div style="' + S.h2 + '">Proyecto Stantec</div><div style="' + S.g + '">' + campo('proy', 'N° de proyecto', { num: 1 }) + campo('task', 'Task', { num: 1 }) + campo('nproy', 'Nombre del proyecto', { w: 1 }) + '</div></div>' +
+      '<button type="button" id="prGuardar" style="' + S.btn + '">' + (nuevo ? 'Guardar y usar este proyecto' : 'Guardar') + '</button>' +
+      (nuevo ? '' : '<button type="button" id="prBorrar" style="' + S.btn2 + ';color:#B3261E">Eliminar proyecto</button>');
+    var f = hoja(h);
+    f.querySelectorAll('[data-p]').forEach(function (i) { var v = d[i.dataset.p]; i.value = v == null ? '' : v; });
+    f.addEventListener('change', function (e) {
+      var k = e.target.dataset.p; if (k !== 'tubD' && k !== 'tubd') return;
+      var T = k === 'tubD' ? TUB_D : TUB_d, v = T[e.target.value]; if (v != null) f.querySelector('[data-p="' + (k === 'tubD' ? 'D' : 'd') + '"]').value = v.toFixed(2);
+    });
+    f.querySelector('#prX').onclick = function () { f.remove(); };
+    f.querySelector('#prGuardar').onclick = function () {
+      f.querySelectorAll('[data-p]').forEach(function (i) { d[i.dataset.p] = i.value.trim(); });
+      d.codigo = (d.codigo || '').toUpperCase(); if (!d.codigo) { alert('Falta el código del sondaje.'); return; }
+      d.ok = true; d.upd = Date.now(); put('sondaje_' + id, d); tocar(id, d.codigo); f.remove();
+      if (nuevo || activoId() === id) { elegir(id); if (alElegir) alElegir(); } else selector(alElegir);
+    };
+    var b = f.querySelector('#prBorrar');
+    if (b) b.onclick = function () {
+      if (!confirm('¿Eliminar el proyecto ' + d.codigo + ' con sus ensayos de permeabilidad? No se puede deshacer.')) return;
+      try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); } catch (e) {}
+      put('sondajes', get('sondajes', []).filter(function (x) { return x.id !== id; }));
+      if (activoId() === null || get('proyecto_activo', null) === id) put('proyecto_activo', null);
+      f.remove(); selector(alElegir);
+    };
+  }
+
+  /* ---------- botón «Proyecto» ---------- */
+  function boton(oscuro) {
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'prBtn';
+    b.setAttribute('style', 'flex:none;height:auto;margin:0;display:inline-flex;align-items:center;gap:6px;max-width:52vw;border:1px solid ' + (oscuro ? '#34302C' : 'var(--line,#E2DDDB)') + ';background:' + (oscuro ? '#1C1A18' : 'var(--card,#fff)') + ';color:' + (oscuro ? '#fff' : 'var(--fg,#000)') + ';border-radius:999px;padding:6px 10px 6px 8px;font:500 13px Roboto,Arial,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden');
+    var pintar = function () { var a = activo(); b.innerHTML = '<svg width="16" height="16" style="width:16px;height:16px;flex:none;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="#ED6631" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span style="overflow:hidden;text-overflow:ellipsis">' + (a ? '<span style="opacity:.7">Proyecto: </span><b>' + esc(a.codigo) + '</b>' : 'Proyectos') + '</span><span style="opacity:.7">▾</span>'; };
+    pintar(); oyentes.push(pintar);
+    return b;
+  }
+
+  /* ---------- en cada app: ofrecer usar los datos del proyecto ---------- */
+  var pag = location.pathname.split('/').pop() || 'index.html';
+  var MAPAS = {
+    'soplado.html': { codigo: 'codigo', fondo: 'prof', inc: function (p) { var x = n(p.incl); return x === null ? null : -Math.abs(x); }, dSel: function (p) { var x = n(p.D), s = document.getElementById('dSel'); if (x === null || !s) return null; var mm = Math.round(x * 100) / 10, o = Array.prototype.find.call(s.options, function (op) { return Math.abs(parseFloat(op.value) - mm) < 0.6; }); return o ? o.value : 'x'; }, dHole: function (p) { var x = n(p.D); return x === null ? null : Math.round(x * 100) / 10; } },
+    'sarta.html': { fondo: 'prof', inc: function (p) { var x = n(p.incl); return x === null ? null : -Math.abs(x); } },
+    'casagrande.html': { fondo: 'prof', inc: function (p) { var x = n(p.incl); return x === null ? null : -Math.abs(x); }, dHole: function (p) { var x = n(p.D); return x === null ? null : Math.round(x * 100) / 10; } },
+    'reporte.html': { fUbi: 'ubic', fMaq: 'maq' }
+  };
+  function valoresPara(p, mapa) {
+    var out = [];
+    Object.keys(mapa).forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      var m = mapa[id], v = typeof m === 'function' ? m(p) : p[m];
+      if (v == null || String(v).trim() === '') return;
+      if (String(el.value).trim() !== String(v).trim() && !(n(el.value) !== null && n(v) !== null && Math.abs(n(el.value) - n(v)) < 1e-9)) out.push({ el: el, v: String(v) });
+    });
+    return out;
+  }
+  function ofrecer() {
+    var mapa = MAPAS[pag], p = activo(); if (!mapa || !p || !p.ok) return;
+    if (pag === 'casagrande.html') {
+      var cod = document.getElementById('codigo'), pn = document.getElementById('pNew');
+      if (pn && !pn.value && pn.offsetParent !== null) pn.value = p.codigo;           // lista de piezómetros: sugerir el código
+      if (!cod || cod.offsetParent === null || (cod.value.trim() && cod.value.trim().toUpperCase() !== p.codigo)) return;
+    }
+    var cambios = valoresPara(p, mapa), clave = 'proy_ofrecido_' + pag;
+    if (!cambios.length || get(clave, '') === p.id + '|' + (p.upd || '') + '|' + cambios.map(function (c) { return c.v; }).join(',')) return;
+    var v = document.createElement('div'); v.id = 'prOferta';
+    v.setAttribute('style', 'margin:10px auto 0;max-width:860px;width:calc(100% - 24px);box-sizing:border-box;background:var(--card,#fff);border:1px solid var(--line,#E2DDDB);border-left:6px solid #ED6631;border-radius:12px;padding:10px 12px;font:14px Roboto,Arial,sans-serif;color:var(--fg,#000);display:flex;gap:10px;align-items:center;flex-wrap:wrap');
+    v.innerHTML = '<span style="flex:1;min-width:180px">Proyecto <b>' + esc(p.codigo) + '</b>: ¿usar sus datos generales aquí? <span style="color:var(--muted,#55504B);font-size:12.5px">(' + cambios.map(function (c) { var pl = c.el.previousElementSibling, lab = pl && pl.tagName === 'LABEL' ? pl.textContent : c.el.id; return esc(lab.replace(/\s+/g, ' ').trim()) + ' → ' + esc(c.v); }).join(' · ') + ')</span></span>' +
+      '<button type="button" id="prUsar" style="border:0;border-radius:10px;background:#ED6631;color:#000;font:700 14px Roboto,Arial,sans-serif;padding:9px 12px;cursor:pointer">Usar</button><button type="button" id="prNo" style="border:1px solid var(--line,#E2DDDB);border-radius:10px;background:transparent;color:var(--fg,#000);font:500 14px Roboto,Arial,sans-serif;padding:9px 12px;cursor:pointer">Ahora no</button>';
+    var bar = document.getElementById('pwaHome'); if (bar && bar.nextSibling) bar.parentNode.insertBefore(v, bar.nextSibling); else document.body.insertBefore(v, document.body.firstChild);
+    var marca = function () { put(clave, p.id + '|' + (p.upd || '') + '|' + cambios.map(function (c) { return c.v; }).join(',')); v.remove(); };
+    v.querySelector('#prUsar').onclick = function () {
+      cambios.forEach(function (c) { c.el.value = c.v; ['input', 'change'].forEach(function (t) { c.el.dispatchEvent(new Event(t, { bubbles: true })); }); });
+      marca();
+    };
+    v.querySelector('#prNo').onclick = marca;
+  }
+
+  window.Proyectos = { lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, ofrecer: ofrecer, TUB_D: TUB_D, TUB_d: TUB_d };
+
+  // En las apps: botón en la barra de arriba y oferta de datos
+  function iniciar() {
+    if (pag !== 'index.html' && pag !== '') {
+      var bar = document.getElementById('pwaHome');
+      if (!bar) { if ((iniciar.n = (iniciar.n || 0) + 1) < 20) setTimeout(iniciar, 150); return; }
+      if (!document.getElementById('prBtn')) {
+        var b = boton(true); b.onclick = function () { selector(function () { location.reload(); }); };
+        var menu = bar.lastChild; var cont = document.createElement('div'); cont.setAttribute('style', 'display:flex;align-items:center;gap:8px;min-width:0');
+        bar.insertBefore(cont, menu); cont.appendChild(b); cont.appendChild(menu);
+      }
+      setTimeout(ofrecer, 400);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(iniciar, 0); }); else setTimeout(iniciar, 0);
+})();
