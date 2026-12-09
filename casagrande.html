@@ -1081,9 +1081,25 @@ function renderLock(g){document.querySelectorAll('[data-lock]').forEach(d=>d.sty
   g.piez.map(p=>'<tr><td>'+esc(p.n)+'</td><td style="white-space:normal;text-align:left">'+esc(p.t)+' · fondo '+f2(p.b)+' m'+(p.ran.length?' · ran. '+p.ran.map(r=>f2(r[0])+'–'+f2(r[1])).join(', '):'')+(p.ins?' · bajado ✓':' · por bajar')+'</td></tr>').join('')+
   '<tr><td>Se echa</td><td style="white-space:normal;text-align:left">'+esc(tr)+'</td></tr>'+
   '<tr><td>Jarra y sacos</td><td style="white-space:normal;text-align:left">jarra '+(val('jarra')||1)+' L · grava '+(val('sacoG')||33)+' L · bentonita '+(val('sacoB')||21.5)+' L · pérdidas '+(val('perd')||0)+' %</td></tr></table>'+
-  '<div class="btns"><button class="btn" id="lockOff">Ver / editar datos</button></div>');}
+  '<div class="btns"><button class="btn" id="lockOff">Ver / editar datos</button></div>'+
+  (datosCambiados?'<div class="warnbox" style="margin-top:10px"><b>Cambiaste datos generales.</b> Toca <b>Actualizar cálculos</b> para que todo use los datos nuevos.</div>':'')+
+  '<div class="btns"><button class="btn pri" id="recalc">↻ Actualizar cálculos</button></div>'+
+  '<div class="hint">Vuelve a calcular todo lo que usa estos datos: litros por metro, tramos, control de tandas, zoom, alertas, resumen de instalación, niveles y mensaje de WhatsApp.</div>');}
 $('lockBox2').addEventListener('click',e=>{if(e.target.id==='lockOn'){locked=true;save();calc();window.scrollTo(0,0);}});
-$('lockBox').addEventListener('click',e=>{if(e.target.id==='disPdf2')verPdf();
+/* datos generales cambiados → botón Actualizar cálculos */
+var datosCambiados=false;
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(!locked&&e.target.closest&&e.target.closest('[data-lock]'))datosCambiados=true;}));
+document.addEventListener('click',e=>{if(!locked&&e.target.closest&&e.target.closest('[data-lock] button'))datosCambiados=true;},true);
+function avisoOk(t){let v=$('recalcOk');if(v)v.remove();v=document.createElement('div');v.id='recalcOk';v.textContent=t;
+ v.setAttribute('style','position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:10000;background:#2e7d32;color:#fff;font:600 14px Arial,sans-serif;padding:12px 14px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.3);text-align:center');
+ document.body.appendChild(v);setTimeout(()=>{if(v.parentNode)v.remove();},4000);}
+function recalcAll(){const run=f=>{try{if(typeof f==='function')f();}catch(err){console.error(err);}};
+ run(renderPerf);run(renderPiez);run(renderZon);run(renderCtl);run(renderNA);run(typeof renderGV==='function'?renderGV:null);
+ run(calc);run(typeof calcGV==='function'?calcGV:null);run(typeof calcMed==='function'?calcMed:null);run(renderInst);run(typeof renderReps==='function'?renderReps:null);
+ if($('avPrev')&&$('avPrev').innerHTML.trim()&&$('avTxt').value.trim())run(()=>$('avRead').click());
+ datosCambiados=false;save();run(calc);avisoOk('✓ Cálculos actualizados con los datos generales.');}
+$('lockBox').addEventListener('click',e=>{if(e.target.id==='recalc'){recalcAll();return;}
+ if(e.target.id==='disPdf2')verPdf();
  if(e.target.id==='lockOff'){locked=false;save();calc();}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ins]');if(!b)return;const i=+b.dataset.ins;if(!piez[i])return;
  if(!confirm('¿Marcar '+(piez[i].n||'el piezómetro')+' como ya bajado?'))return;piez[i].ins=true;renderPiez();save();calc();});
