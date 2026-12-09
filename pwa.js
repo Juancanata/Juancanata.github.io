@@ -3,6 +3,9 @@
   'use strict';
   var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // Para saber el alto de la barra de estado del iPhone (y no poner nada debajo, donde iOS difumina)
+  var vp = document.querySelector('meta[name="viewport"]');
+  if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
 
   // 1. Guardar las apps en el teléfono para usarlas sin internet
   if ('serviceWorker' in navigator) {
@@ -29,7 +32,7 @@
     m.id = 'pwaMenuBtn'; m.type = 'button'; m.setAttribute('aria-label', 'Menú'); m.textContent = '☰';
     m.setAttribute('style', enBarra
       ? 'background:transparent;color:#fff;border:0;font:24px/1 Arial,sans-serif;padding:0 2px;cursor:pointer'
-      : 'position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:9000;background:#16536b;color:#fff;border:0;border-radius:8px;width:42px;height:38px;font:22px/1 Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer');
+      : 'position:fixed;top:calc(env(safe-area-inset-top) + 20px);right:12px;z-index:9000;background:#16536b;color:#fff;border:0;border-radius:8px;width:42px;height:38px;font:22px/1 Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer');
     m.onclick = function (e) { e.stopPropagation(); abrirMenu(m); };
     return m;
   }
@@ -55,7 +58,7 @@
     if (esInicio) { document.body.appendChild(botonMenu(false)); return; }
     var d = document.createElement('div');
     d.id = 'pwaHome';
-    d.setAttribute('style', 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:#16536b;color:#fff;font:600 14px Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 6px) 14px 6px');
+    d.setAttribute('style', 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:#16536b;color:#fff;font:600 14px Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 14px 10px');
     var a = document.createElement('a');
     a.href = './'; a.textContent = '‹ Apps de campo';
     a.setAttribute('style', 'color:#fff;text-decoration:none');
