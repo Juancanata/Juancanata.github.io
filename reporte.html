@@ -345,8 +345,7 @@ function fixPhotoTables(){const hdr=t=>txt(kids(t,'tr')[0]||t),comb=topTables().
   [['d',tD],['n',tN]].forEach(([k,tb])=>{if(col[k]<0)return;let j=0;
     for(let r=1;r+1<trs.length;r+=2){const pc=cellsOf(trs[r])[col[k]],cc=cellsOf(trs[r+1])[col[k]];if(!pc)continue;
       if(!pc.getElementsByTagNameNS(WNS,'drawing').length&&!(cc&&txt(cc).trim()))continue;
-      ensurePairs(tb,Math.floor(j/2)+1);const sl=photoSlots(tb)[j];moveCell(pc,sl.pc);moveCell(cc,sl.cc);j++;}
-    const tr=kids(tb,'tr');for(let r=1,q=0;r+1<tr.length;r+=2,q+=2)if(q<j&&q+1>=j){mergeRow(tr[r]);mergeRow(tr[r+1]);}});
+      ensurePairs(tb,Math.floor(j/2)+1);const sl=photoSlots(tb)[j];moveCell(pc,sl.pc);moveCell(cc,sl.cc);j++;}});
   const par=comb.parentNode;par.insertBefore(tD,comb);par.insertBefore(W('p'),comb);par.insertBefore(tN,comb);par.removeChild(comb);}
 function buildDoc(){X=XP(SRC.docXml);fixPhotoTables();
   parseSecs().forEach(s=>{if(SRC.removed.has(s.k))s.nodes.forEach(n=>n.parentNode.removeChild(n));});
@@ -932,6 +931,8 @@ async function buildDocx(){const t=target();
     const tr2=kids(tb,'tr');for(let r=1,j=0;r+1<tr2.length;r+=2,j+=2)if(lleno[j]&&!lleno[j+1]){mergeRow(tr2[r]);mergeRow(tr2[r+1]);}}
   await doPhotos(own==='TD'?T.fD:T.fN,photos,own==='TD'?'dia':'noche');
   if(clearOther)await doPhotos(own==='TD'?T.fN:T.fD,[],'x');
+  // el cuadro del otro turno queda siempre con sus dos recuadros (lo une o no el supervisor de ese turno)
+  else{const oth=own==='TD'?T.fN:T.fD;if(oth)kids(oth,'tr').slice(1).forEach(tr=>splitRow(tr,oth));}
   /* armar el archivo */
   let xml=new XMLSerializer().serializeToString(X);if(!/^<\?xml/.test(xml))xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+xml;
   const usedIds=new Set([...xml.matchAll(/r:(?:embed|id|link)="([^"]+)"/g)].map(m=>m[1]));const dropFiles=new Set();
