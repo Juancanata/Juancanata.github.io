@@ -103,6 +103,7 @@
       }
       Object.keys(meta).forEach(function (k) { if (!subir.includes(k)) { meta[k].sube = false; delete meta[k].nuevo; } });
       put('sync_meta', meta);
+      if (subidos) await avisarOtros();
       estado.ult = Date.now(); put('sync_ult', estado.ult);
       estado.err = grandes.length ? 'No se subió por ser muy grande: ' + grandes.join(', ') : '';
       return { bajados: bajados, subidos: subidos };
@@ -180,21 +181,57 @@
   var MENU = window.pwaMenu || (window.pwaMenu = []);
   MENU.splice(1, 0, { t: function () { return get('sync_on', false) ? '☁️  Sincronizado · ' + hace(estado.ult) : '☁️  Sincronizar entre equipos'; }, f: function () { get('sync_on', false) ? cuenta() : pantallaEntrar(); } });
 
+  /* Aviso a los otros equipos: un documento chico con la hora del último cambio */
+  function miEquipo() { var e = get('sync_eq', ''); if (!e) { e = Math.random().toString(36).slice(2, 10); put('sync_eq', e); } return e; }
+  async function avisarOtros() { try { await cargarLib(); if (!usuario) return; var t = Date.now(); await fb.setDoc(fb.doc(db, 'usuarios', usuario.uid, 'estado', 'ultimo'), { t: t, eq: miEquipo() }); put('sync_visto', t); } catch (e) {} }
+  var mirando = false;
+  async function vigilar() {
+    if (mirando || ocupado || !get('sync_on', false) || !navigator.onLine || document.visibilityState === 'hidden') return;
+    mirando = true;
+    try {
+      await cargarLib(); if (!usuario) return;
+      var x = null, snap = await fb.getDocs(fb.collection(db, 'usuarios', usuario.uid, 'estado'));
+      snap.forEach(function (d) { if (d.id === 'ultimo') x = d.data(); });
+      if (!x || !x.t || x.t <= get('sync_visto', 0)) return;
+      put('sync_visto', x.t);
+      if (x.eq === miEquipo()) return;
+      var r = await sincronizar();
+      window.dispatchEvent(new CustomEvent('campo-sync', { detail: r }));
+      if (r.bajados && !window.campoSyncNoRecargar) recargar();
+    } catch (e) {} finally { mirando = false; }
+  }
+  function editando() { var a = document.activeElement; return !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)); }
+  function recargar() {
+    if (!editando()) { aviso('Llegaron cambios de otro equipo. Actualizando…', 2000); setTimeout(function () { location.reload(); }, 900); return; }
+    var v = document.getElementById('syncAviso'); if (v) v.remove();
+    v = document.createElement('div'); v.id = 'syncAviso';
+    v.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:10001;max-width:520px;margin:0 auto;background:#1C1A18;color:#F2EFEC;border-left:4px solid #ED6631;border-radius:10px;padding:10px 12px;font:14px Roboto,Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center');
+    v.innerHTML = '<span style="flex:1">Llegaron cambios de otro equipo.</span><button type="button" style="border:0;border-radius:8px;padding:8px 12px;font:700 14px Roboto,Arial,sans-serif;background:#ED6631;color:#000">Ver cambios</button>';
+    v.querySelector('button').onclick = function () { location.reload(); };
+    document.body.appendChild(v);
+  }
+
   // acceso directo a Firestore para datos grandes (p. ej. avances del reporte diario con su Word y fotos)
   async function nube() { if (!get('sync_on', false) || !navigator.onLine) return null; await cargarLib(); return usuario ? { fb: fb, db: db, uid: usuario.uid } : null; }
-  window.campoSync = { sincronizar: sincronizar, marcarCambios: marcarCambios, nube: nube, _juntar: juntar };
+  window.campoSync = { sincronizar: sincronizar, marcarCambios: marcarCambios, nube: nube, avisarOtros: avisarOtros, vigilar: vigilar, _juntar: juntar };
 
   /* ---------- automático ---------- */
   if (!get('sync_on', false)) return;
   // al abrir: bajar y subir; si llegó algo nuevo, recargar una vez para mostrarlo
   setTimeout(function () {
     sincronizar().then(function (r) {
-      if (r.bajados && !sessionStorage.getItem('syncRecargo')) { sessionStorage.setItem('syncRecargo', '1'); aviso('Llegaron datos de otro equipo. Actualizando…', 2000); setTimeout(function () { location.reload(); }, 800); }
+      window.dispatchEvent(new CustomEvent('campo-sync', { detail: r }));
+      if (r.bajados && !window.campoSyncNoRecargar && !sessionStorage.getItem('syncRecargo')) { sessionStorage.setItem('syncRecargo', '1'); aviso('Llegaron datos de otro equipo. Actualizando…', 2000); setTimeout(function () { location.reload(); }, 800); }
       else sessionStorage.removeItem('syncRecargo');
     }).catch(function () {});
   }, 600);
-  // mientras trabajas: subir lo que cambió
-  setInterval(function () { if (marcarCambios()) sincronizar({ soloSubir: true }).catch(function () {}); }, 30000);
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && marcarCambios()) sincronizar({ soloSubir: true }).catch(function () {}); });
+  // mientras trabajas: subir lo que cambió (sin tocar el botón)
+  setInterval(function () { if (marcarCambios()) sincronizar({ soloSubir: true }).catch(function () {}); }, 10000);
+  // y revisar si otro equipo cambió algo
+  setInterval(vigilar, 15000); setTimeout(vigilar, 5000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { if (marcarCambios()) sincronizar({ soloSubir: true }).catch(function () {}); }
+    else setTimeout(vigilar, 500);
+  });
   window.addEventListener('online', function () { if (marcarCambios()) sincronizar({ soloSubir: true }).catch(function () {}); });
 })();
