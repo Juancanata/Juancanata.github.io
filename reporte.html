@@ -46,6 +46,8 @@ textarea{resize:vertical}
 .bar .btn{min-width:240px}
 #addSec{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:8;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .pwaBar #addSec{top:calc(env(safe-area-inset-top,0px) + 66px)}
+#bSave{position:fixed;top:calc(env(safe-area-inset-top,0px) + 48px);right:12px;z-index:8;box-shadow:0 2px 6px rgba(0,0,0,.2);min-width:0}
+.pwaBar #bSave{top:calc(env(safe-area-inset-top,0px) + 106px)}
 .hide{display:none!important}
 .flashOnly #form>section:not(#flashCard),.flashOnly #genBox,.flashOnly #bGen,.flashOnly #addSec{display:none!important}
 .fo{display:none}.flashOnly .fo{display:block}
@@ -69,6 +71,7 @@ textarea{resize:vertical}
 </head>
 <body>
 <button class="btn sm pri hide" id="addSec">+ Agregar campos</button>
+<button class="btn sm pri hide" id="bSave">Guardar</button>
 <header>
 <h1>Reporte diario de perforación</h1>
 <div class="sub">Carga el reporte del turno anterior (.docx), llena solo tu turno y descarga el nuevo reporte con el mismo formato. Funciona sin internet.</div>
@@ -87,8 +90,7 @@ textarea{resize:vertical}
 
 <section class="card hide" id="saveCard">
 <h2>Guardar avance</h2>
-<div id="saveBox" class="hide"><button class="btn pri" id="bSave" style="display:block;width:100%">Guardar</button>
-<div class="hint">Guarda lo que llevas (también las fotos) en este equipo para completar el reporte después.</div></div>
+<div id="saveBox" class="hide"><div class="hint">Toca el botón "Guardar" (arriba a la derecha) para guardar lo que llevas, también las fotos, en este equipo y completar el reporte después.</div></div>
 <div id="savedList"></div>
 </section>
 
@@ -691,7 +693,7 @@ let IDBP=null;
 function idb(mode,fn){IDBP=IDBP||new Promise((ok,ko)=>{const r=indexedDB.open('reporteDiario',1);r.onupgradeneeded=()=>r.result.createObjectStore('guardados',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});
   return IDBP.then(db=>new Promise((ok,ko)=>{const tx=db.transaction('guardados',mode),q=fn(tx.objectStore('guardados'));tx.oncomplete=()=>ok(q.result);tx.onerror=()=>ko(tx.error);tx.onabort=()=>ko(tx.error);}));}
 const fHora=t=>{const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());};
-function updSave(){$('saveBox').classList.toggle('hide',!(SRC&&!SRC.flashOnly));listSaved();}
+function updSave(){const on=!!(SRC&&!SRC.flashOnly);$('saveBox').classList.toggle('hide',!on);$('bSave').classList.toggle('hide',!on);listSaved();}
 async function listSaved(){let a=[];try{a=await idb('readonly',s=>s.getAll());}catch(e){console.error(e);}a.sort((x,y)=>y.at-x.at);
   $('savedList').innerHTML=a.length?'<label>Reportes guardados</label>'+a.map(r=>'<div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>'+esc(r.name)+'</b><div class="note" style="margin-top:2px">Guardado el '+fHora(r.at)+'</div></div><button class="btn sm pri" data-cont="'+esc(r.id)+'">Continuar</button><button class="btn sm" data-gdel="'+esc(r.id)+'">Borrar</button></div>').join(''):'';
   $('saveCard').classList.toggle('hide',!a.length&&!(SRC&&!SRC.flashOnly));}
