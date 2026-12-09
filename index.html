@@ -45,8 +45,8 @@ html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-
 <body>
 <header class="hero"><div class="in"><div class="tit"><h1>Apps de campo</h1><p id="heroSub">Funcionan sin internet una vez abiertas.</p></div><span id="prHueco"></span></div></header>
 <main class="wrap">
-<a class="seguir" id="seguir" href="#" hidden aria-label="Seguir donde te quedaste"><span class="ico" id="sIco"></span><span class="tx"><span>Seguir:</span> <b id="sNom"></b></span><span class="fl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
 <section class="tab" id="t-cal" aria-label="Cálculos">
+<a class="seguir" id="seguir" href="#" hidden aria-label="Seguir donde te quedaste"><span class="ico" id="sIco"></span><span class="tx"><span>Seguir:</span> <b id="sNom"></b></span><span class="fl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
 
 <div class="grid">
 <a class="tile" href="soplado.html" data-app="soplado.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3.5 4.5-6 7.8-6 11a6 6 0 0 0 12 0c0-3.2-2.5-6.5-6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></svg></span><b>Nivel de agua</b><span>Soplado, recuperación y logueo</span></a>
@@ -57,6 +57,7 @@ html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-
 </div>
 </section>
 <section class="tab" id="t-rep" aria-label="Reportes">
+<a class="seguir" id="seguirRep" href="#" hidden aria-label="Seguir el reporte que estabas llenando"><span class="ico" id="sIcoR"></span><span class="tx"><span>Seguir:</span> <b id="sNomR"></b></span><span class="fl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
 <div class="grid">
 <a class="tile" href="reporte.html" data-app="reporte.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6M9 9h2"/></svg></span><b>Reporte diario</b><span>Reporte del turno (.docx) y flash para WhatsApp</span></a>
 <a class="tile" href="fotos.html" data-app="fotos.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>Renombrar fotos</b><span>Caja, desde y hasta</span></a>
@@ -72,15 +73,17 @@ html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-
 </nav>
 <script>
 (function(){
-  var NOM={'soplado.html':['Nivel de agua tras el soplado','gota'],'sarta.html':['Calculadora de sarta','sarta'],'lugeon.html':['Ensayo Lugeon','lug'],'casagrande.html':['Piezómetro Casagrande','piez'],'perm.html':['Permeabilidad Lefranc','perm'],'reporte.html':['Reporte diario','rep']};
+  var NOM={'soplado.html':['Nivel de agua tras el soplado','gota'],'sarta.html':['Calculadora de sarta','sarta'],'lugeon.html':['Ensayo Lugeon','lug'],'casagrande.html':['Piezómetro Casagrande','piez'],'perm.html':['Permeabilidad Lefranc','perm']};
   function tab(t){document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.id==='t-'+t);});
     document.querySelectorAll('.barra [data-tab]').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-pressed',b.dataset.tab===t);});
     try{localStorage.setItem('inicioTab',t);}catch(e){}}
   document.querySelectorAll('.barra [data-tab]').forEach(function(b){b.onclick=function(){tab(b.dataset.tab);window.scrollTo(0,0);};});
   var t0='cal';try{t0=localStorage.getItem('inicioTab')||'cal';}catch(e){}tab(t0);
   var u=null;try{u=localStorage.getItem('ultimoCalculo');}catch(e){}
-  var ur=null;if(u==='reporte.html'){try{ur=JSON.parse(localStorage.getItem('ultimoReporte')||'null');}catch(e){}if(!ur||!ur.id)u=null;}
-  if(u&&NOM[u]){var g=document.getElementById('seguir');g.href=ur?'reporte.html?seguir='+encodeURIComponent(ur.id):u;g.hidden=false;document.getElementById('sNom').textContent=ur?'Reporte '+ur.name:NOM[u][0];
+  var ur=null;try{ur=JSON.parse(localStorage.getItem('ultimoReporte')||'null');}catch(e){}
+  if(ur&&ur.id){var gr=document.getElementById('seguirRep');gr.href='reporte.html?seguir='+encodeURIComponent(ur.id);gr.hidden=false;document.getElementById('sNomR').textContent=ur.name;
+    var sr=document.querySelector('.tile[data-app="reporte.html"] .ico');if(sr)document.getElementById('sIcoR').innerHTML=sr.innerHTML;}
+  if(u&&NOM[u]){var g=document.getElementById('seguir');g.href=u;g.hidden=false;document.getElementById('sNom').textContent=NOM[u][0];
     var src=document.querySelector('.tile[data-app="'+u+'"] .ico');if(src)document.getElementById('sIco').innerHTML=src.innerHTML;}
   var st=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
   

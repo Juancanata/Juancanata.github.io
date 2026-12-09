@@ -644,6 +644,7 @@ $('comBase').addEventListener('click',()=>{if(!SRC||!SRC.comBase||!SRC.comBase.l
   $('com').value=SRC.comBase.join('\n');saveDraft();});
 
 /* fotos */
+function setFoto(p,buf){p.bytes=buf;p.file=new Blob([buf],{type:'image/jpeg'});if(p.url)URL.revokeObjectURL(p.url);p.url=URL.createObjectURL(p.file);}
 function renderPhotos(){$('phBox').innerHTML=photos.map((p,i)=>`<div class="row"><b style="font-size:13px">Foto ${i+1}</b>${i<2?`<label class="chk"><input type="checkbox" data-none="${i}" ${p.none?'checked':''}> Sin foto ${i+1} (el cuadro queda vacío, sin foto ni texto)</label>`:''}<div class="ph${p.none?' hide':''}"><img src="${p.url||''}" alt="" class="${p.url?'':'hide'}"><div class="f">
   ${p.had&&!p.file?`<label class="chk"><input type="checkbox" data-keep="${i}" ${p.keep?'checked':''}> Mantener la foto que ya está en el reporte</label>`:''}
   <label class="btn sm" style="display:inline-block">${p.file?'Cambiar foto':'Elegir foto'}<input type="file" accept="image/*" data-ph="${i}" style="display:none"></label>
@@ -651,11 +652,12 @@ function renderPhotos(){$('phBox').innerHTML=photos.map((p,i)=>`<div class="row"
   ${i>=2?`<button class="btn sm" data-slot="${i}">Eliminar esta casilla</button>`:''}
   <label>Descripción</label><input data-cap="${i}" value="${esc(p.cap)}" placeholder="Ej.: Medición del nivel de agua."></div></div></div>`).join('');}
 $('phAdd').addEventListener('click',()=>{photos.push({file:null,url:'',keep:false,had:false,cap:''});renderPhotos();saveDraft();});
-$('phBox').addEventListener('change',e=>{const i=e.target.dataset.ph;if(i!==undefined&&e.target.files[0]){const f=e.target.files[0];photos[i].file=f;photos[i].url=URL.createObjectURL(f);renderPhotos();}
+$('phBox').addEventListener('change',async e=>{const i=e.target.dataset.ph;if(i!==undefined&&e.target.files[0]){const f=e.target.files[0];
+    try{const im=await loadImg(f);setFoto(photos[i],im.bytes.buffer);}catch(err){alert('No se pudo leer esa foto. Prueba con otra o tómala de nuevo.');return;}renderPhotos();saveDraft();}
   const k=e.target.dataset.keep;if(k!==undefined){photos[k].keep=e.target.checked;}
   const n=e.target.dataset.none;if(n!==undefined){photos[n].none=e.target.checked;renderPhotos();refresh();saveDraft();}});
 $('phBox').addEventListener('input',e=>{const i=e.target.dataset.cap;if(i!==undefined){photos[i].cap=e.target.value;saveDraft();}});
-$('phBox').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!==undefined){photos[i].file=null;photos[i].url='';renderPhotos();}
+$('phBox').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!==undefined){photos[i].file=null;photos[i].bytes=null;photos[i].url='';renderPhotos();saveDraft();}
   const sl=e.target.dataset.slot;if(sl!==undefined){photos.splice(+sl,1);renderPhotos();saveDraft();}});
 
 /* borrador */
@@ -704,14 +706,15 @@ async function nube(){if(!JSON.parse(localStorage.getItem('sync_on')||'false'))r
   for(let i=0;i<50&&!(window.campoSync&&campoSync.nube);i++)await new Promise(r=>setTimeout(r,100));
   try{return window.campoSync&&campoSync.nube?await campoSync.nube():null;}catch(e){console.error(e);return null;}}
 const PART=800000,colR=n=>n.fb.collection(n.db,'usuarios',n.uid,'reportes');
-async function subirNube(n,r){const ph=[];for(const p of r.photos||[])ph.push(p.file?b64((await loadImg(p.file)).bytes):null);
+async function recFoto(x){if(x&&x.bytes)return x.bytes;if(x&&x.file){try{return(await loadImg(x.file)).bytes.buffer;}catch(e){return null;}}return null;}
+async function subirNube(n,r){const ph=[];for(const p of r.photos||[]){const bt=await recFoto(p);ph.push(bt?b64(bt):null);}
   const blob=JSON.stringify({raw:r.raw?b64(r.raw):null,ph}),np=Math.max(1,Math.ceil(blob.length/PART));
   for(let i=0;i<np;i++)await n.fb.setDoc(n.fb.doc(n.db,'usuarios',n.uid,'reportes',r.id,'partes',String(i)),{d:blob.slice(i*PART,(i+1)*PART),at:r.at});
   await n.fb.setDoc(n.fb.doc(colR(n),r.id),{id:r.id,name:r.name,at:r.at,file:r.file||'',blank:!!r.blank,hdr:r.hdr,draft:JSON.stringify(r.draft),photos:(r.photos||[]).map(p=>({keep:!!p.keep})),np});}
 async function bajarNube(n,m){const sn=await n.fb.getDocs(n.fb.collection(n.db,'usuarios',n.uid,'reportes',m.id,'partes')),pt={};
   sn.forEach(d=>{const x=d.data();if(x&&x.at===m.at)pt[d.id]=x.d;});let blob='';for(let i=0;i<m.np;i++){if(pt[i]===undefined)throw new Error('falta una parte, vuelve a guardarlo en el otro equipo');blob+=pt[i];}
   const o=JSON.parse(blob);return{id:m.id,name:m.name,at:m.at,file:m.file,blank:m.blank,hdr:m.hdr,draft:JSON.parse(m.draft||'{}'),raw:o.raw?unb64(o.raw).buffer:null,
-    photos:(m.photos||[]).map((p,i)=>({keep:p.keep,file:o.ph&&o.ph[i]?new Blob([unb64(o.ph[i])],{type:'image/jpeg'}):null}))};}
+    photos:(m.photos||[]).map((p,i)=>({keep:p.keep,bytes:o.ph&&o.ph[i]?unb64(o.ph[i]).buffer:null}))};}
 async function borrarNube(n,id){await n.fb.setDoc(n.fb.doc(colR(n),id),{id,del:true,at:Date.now()});}
 function drawSaved(a){a.sort((x,y)=>y.at-x.at);
   $('savedList').innerHTML=(a.length?'<label>Reportes guardados</label>'+a.map(r=>'<div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>'+esc(r.name)+'</b><div class="note" style="margin-top:2px">Guardado el '+fHora(r.at)+(r.nube?' · en otro equipo ☁️':'')+'</div></div><button class="btn sm pri" data-cont="'+esc(r.id)+'">Continuar</button><button class="btn sm" data-gdel="'+esc(r.id)+'">Borrar</button></div>').join(''):'')+(nubeMsg?'<div class="note">'+esc(nubeMsg)+'</div>':'');
@@ -726,12 +729,12 @@ async function listSaved(){let a=[];try{a=await idb('readonly',s=>s.getAll());}c
     for(const r of sube){try{await subirNube(n,r);if(campoSync.avisarOtros)await campoSync.avisarOtros();}catch(e){console.error(e);nubeMsg='No se pudo subir a la nube: '+(e.message||e);drawSaved(show);}}
   }catch(e){console.error(e);nubeMsg='No se pudo revisar la nube: '+(e.message||e);drawSaved(a);}}
 /* "Seguir" en el inicio: el reporte que estás trabajando se guarda solo en este equipo */
-function marcarSeguir(id,name){try{localStorage.setItem('ultimoCalculo','reporte.html');localStorage.setItem('ultimoReporte',JSON.stringify({id,name}));}catch(e){}}
+function marcarSeguir(id,name){try{localStorage.setItem('ultimoReporte',JSON.stringify({id,name}));}catch(e){}}
 function puedeGuardar(){return!!(SRC&&!SRC.flashOnly&&(SRC.blank||SRC.raw));}
 function armarRec(){SRC.saveId=SRC.saveId||('g'+Date.now());
   const rec={id:SRC.saveId,name:fileBase()||'Reporte sin N° ni fecha',at:Date.now(),file:SRC.file,blank:!!SRC.blank,raw:SRC.blank?null:SRC.raw,
     hdr:{nRep:$('nRep').value,fecha:$('fecha').value,turno:$('turno').value,hole:$('hole').value,nuevo:$('nuevo').checked,prog:$('prog').value},
-    draft:draftData(),photos:photos.map(p=>({file:p.file||null,keep:!!p.keep}))};marcarSeguir(rec.id,rec.name);return rec;}
+    draft:draftData(),photos:photos.map(p=>({bytes:p.file&&p.bytes||null,keep:!!p.keep}))};marcarSeguir(rec.id,rec.name);return rec;}
 let autoT=null,nubeT=null,subiendo=false;
 function autoLocal(){if(!puedeGuardar())return;clearTimeout(autoT);autoT=setTimeout(()=>{autoT=null;idb('readwrite',s=>s.put(armarRec())).then(()=>{if(!$('savedList').querySelector('[data-cont="'+CSS.escape(SRC.saveId)+'"]'))listSaved();autoNube();}).catch(e=>console.error(e));},1500);}
 // sube el avance a la nube solo, unos segundos después del último cambio
@@ -746,7 +749,7 @@ $('bSave').addEventListener('click',async()=>{if(!SRC||SRC.flashOnly)return;if(!
   listSaved();});
 $('savedList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gdel!==undefined){const id=b.dataset.gdel;if(!confirm('¿Borrar este avance guardado? Se borra en todos tus equipos.'))return;await idb('readwrite',s=>s.delete(id));
-    try{const u=JSON.parse(localStorage.getItem('ultimoReporte')||'null');if(u&&u.id===id){localStorage.removeItem('ultimoReporte');if(localStorage.getItem('ultimoCalculo')==='reporte.html')localStorage.removeItem('ultimoCalculo');}}catch(e){}
+    try{const u=JSON.parse(localStorage.getItem('ultimoReporte')||'null');if(u&&u.id===id)localStorage.removeItem('ultimoReporte');}catch(e){}
     if(SRC&&SRC.saveId===id)SRC.saveId=null;
     const n=await nube();if(n)try{await borrarNube(n,id);if(campoSync.avisarOtros)await campoSync.avisarOtros();}catch(e){console.error(e);}listSaved();return;}
   if(b.dataset.cont===undefined)return;abrirGuardado(b.dataset.cont,b);});
@@ -761,9 +764,10 @@ async function abrirGuardado(id,b){let r=await idb('readonly',s=>s.get(id));cons
     $('nRep').value=h.nRep;$('fecha').value=h.fecha;$('turno').value=h.turno;$('hole').value=h.hole;$('nuevo').checked=!!h.nuevo;if(h.prog)$('prog').value=h.prog;
     const st=lsGet();st.drafts=st.drafts||{};st.drafts[draftKey()]=r.draft;lsSet(st);
     SRC.opsInit=0;fillFromDoc();
-    (r.photos||[]).forEach((x,i)=>{while(photos.length<=i)photos.push({file:null,url:'',keep:false,had:false,cap:''});const p=photos[i];if(x.file){p.file=x.file;p.url=URL.createObjectURL(x.file);}if(p.had)p.keep=!!x.keep;});
+    let perdidas=0;for(let i=0;i<(r.photos||[]).length;i++){const x=r.photos[i];while(photos.length<=i)photos.push({file:null,url:'',keep:false,had:false,cap:''});const p=photos[i];
+      if(x.bytes||x.file){const bt=await recFoto(x);if(bt)setFoto(p,bt);else perdidas++;}if(p.had)p.keep=!!x.keep;}
     renderPhotos();refresh();updSave();
-    $('loadMsg').innerHTML='<div class="ok">Se abrió el avance guardado: <b>'+esc(r.name)+'</b> ('+fHora(r.at)+').</div>';
+    $('loadMsg').innerHTML='<div class="ok">Se abrió el avance guardado: <b>'+esc(r.name)+'</b> ('+fHora(r.at)+').</div>'+(perdidas?'<div class="warn">'+perdidas+' foto(s) no se pudieron recuperar: vuelve a elegirlas.</div>':'');
     marcarSeguir(r.id,r.name);$('form').scrollIntoView({block:'start'});
   }catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo abrir el avance guardado: '+esc(err.message)+'</div>';console.error(err);}}
 listSaved();
@@ -802,7 +806,8 @@ async function loadDoc(list,fname,blank,flashOnly){const f={name:fname};document
     $('form').classList.remove('hide');$('bar').classList.remove('hide');$('addSec').classList.remove('hide');fillFromDoc();}}
 
 /* ================= Generar el nuevo .docx ================= */
-async function loadImg(file){const url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
+async function loadImg(file){const url=URL.createObjectURL(file);const img=new Image();
+  try{await new Promise((ok,ko)=>{img.onload=ok;img.onerror=()=>ko(new Error('No se pudo leer la foto'));img.src=url;});}catch(e){URL.revokeObjectURL(url);throw e;}
   const s=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*s),h=Math.round(img.naturalHeight*s);
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));return{bytes:new Uint8Array(await b.arrayBuffer()),w,h};}
@@ -880,7 +885,7 @@ async function buildDocx(){const t=target();
     trs=kids(tb,'tr');while(pairs>need){tb.removeChild(trs[2*pairs]);tb.removeChild(trs[2*pairs-1]);pairs--;trs=kids(tb,'tr');}
     const sl=photoSlots(tb);
     for(let i=0;i<sl.length;i++){const d0=data[i]||{keep:false,cap:''},d=d0.none?{keep:false,cap:''}:d0,cell=sl[i].pc;if(!cell)continue;const dr=cell.getElementsByTagNameNS(WNS,'drawing')[0];
-      if(d.file){const im=await loadImg(d.file);const name='media/'+base+'_'+(i+1)+'_'+Date.now()%100000+'.jpeg';newFiles.push({name:'word/'+name,bytes:im.bytes});
+      if(d.file){let im;try{im=await loadImg(d.file);}catch(e){throw new Error('no se pudo leer la Foto '+(i+1)+'. Quítala y vuelve a elegirla');}const name='media/'+base+'_'+(i+1)+'_'+Date.now()%100000+'.jpeg';newFiles.push({name:'word/'+name,bytes:im.bytes});
         const id=newRid(),rel=R.createElementNS(PNS,'Relationship');rel.setAttribute('Id',id);rel.setAttribute('Type',RNS+'/image');rel.setAttribute('Target',name);R.documentElement.appendChild(rel);
         let drawing=dr;if(!drawing){if(!SRC.drawTpl)throw new Error('El reporte no tiene ninguna foto que sirva de modelo');const src=X.importNode(SRC.drawTpl,true),p=kids(cell,'p')[0],r=W('r');r.appendChild(src);p.appendChild(r);drawing=src;
           [...src.getElementsByTagName('*')].concat([src]).forEach(n=>{['anchorId','editId'].forEach(a=>{[...n.attributes].filter(x=>x.localName===a).forEach(x=>n.removeAttributeNode(x));});});}
