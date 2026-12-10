@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>try{document.documentElement.dataset.tema=localStorage.getItem("tema")||"auto"}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cambio de guardia</title>
+<style>
+:root{--fg:#1d1d1f;--muted:#666;--line:#d6d6d6;--card:#fff;--bg:#f5f6f8;--pri:#1a5fa5}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--fg);font-size:15px}
+main{max-width:900px;margin:0 auto;padding:8px 16px 100px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--fg)}
+textarea{resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.btn{display:inline-block;font:inherit;font-size:15px;padding:9px 14px;border:1px solid var(--pri);border-radius:7px;background:var(--card);color:var(--pri);cursor:pointer;text-align:center}
+.btn.pri{background:var(--pri);color:#fff}.btn.sm{padding:5px 10px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}.note{font-size:13px;color:var(--muted);margin-top:8px}
+.hide{display:none!important}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:52px}.seg button.on{background:var(--pri);color:#fff}
+.row{border:1px solid var(--line);border-radius:8px;padding:6px 10px 10px;margin-top:8px;position:relative}
+.row .x{position:absolute;right:8px;top:6px}
+.row h3{font-size:13px;margin:4px 40px 0 0;color:var(--muted)}
+.item{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.item:first-of-type{border-top:0}
+.item .tx{flex:1;min-width:0}.item .tx span{display:block;font-size:12.5px;color:var(--muted)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:10px;justify-content:center;z-index:5}
+.bar .btn{min-width:240px}
+.firma{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:6px}
+.firma img{height:44px;max-width:120px;object-fit:contain;background:#fff;border-radius:4px}
+.firma b{flex:1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px;z-index:60}
+.ov .box{background:var(--card);border-radius:12px;padding:16px;width:100%;max-width:520px}
+#lienzo{width:100%;height:180px;background:#fff;border:1px dashed var(--line);border-radius:8px;touch-action:none;display:block}
+@media (max-width:640px){.g3{grid-template-columns:1fr 1fr}.bar .btn{min-width:0;flex:1}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="tema.css">
+</head>
+<body>
+<main>
+
+<section class="card" id="lista">
+<h2>Relevos guardados</h2>
+<button class="btn pri" id="bNuevo" style="display:block;width:100%">+ Nuevo relevo</button>
+<div class="hint">Se llena con los datos del sondaje, del reporte diario y del último relevo. Revisa y corrige lo que cambió.</div>
+<div id="items"></div>
+</section>
+
+<div id="form" class="hide">
+<div class="btns" style="margin:0 0 10px"><button class="btn sm" id="bVolver">‹ Relevos</button></div>
+
+<section class="card">
+<h2>Datos del relevo</h2>
+<div class="g3">
+<div><label>Fecha</label><input id="fecha" type="date"></div>
+<div><label>Hora del relevo</label><input id="hora" placeholder="6:00 pm"></div>
+<div><label>N° de trabajadores</label><input id="trab" inputmode="numeric"></div>
+</div>
+<label>Turno que se entrega</label><div class="seg" id="turno"><button class="btn sm" data-v="D">Día</button><button class="btn sm" data-v="N">Noche</button></div>
+<label>Guardia</label><div class="seg" id="guardia"><button class="btn sm" data-v="A">A</button><button class="btn sm" data-v="B">B</button><button class="btn sm" data-v="C">C</button><button class="btn sm" data-v="D">D</button></div>
+<label>Responsabilidad y área específica</label><input id="area" placeholder="Ej.: SH-TF-P17">
+<div class="g2">
+<div><label>Supervisor saliente</label><input id="sal"></div>
+<div><label>Supervisor entrante</label><input id="ent"></div>
+</div>
+<div class="btns"><button class="btn sm" id="bCambiar">⇄ Intercambiar saliente y entrante</button></div>
+</section>
+
+<section class="card"><h2>1. Eventos de seguridad</h2><div class="hint">LP = Lesión personal · DP = Daño a la propiedad · CA = Casi accidente. Si no hubo, deja "-".</div><div id="s_eventos"></div></section>
+<section class="card"><h2>2. Trabajos asociados a riesgos críticos</h2><div id="s_criticos"></div></section>
+<section class="card"><h2>3. Gestión de actos / condiciones en la operación</h2><div id="s_actos"></div></section>
+<section class="card"><h2>4. Enfoque operativo</h2>
+<label>Voladura</label><textarea id="vol" rows="2"></textarea>
+<h2 style="margin-top:14px">Equipos</h2><div class="hint">Estado: O = Operativo · I = Inoperativo · SB = Stand by · Material: M = Mineral · D = Desmonte</div><div id="s_equipos"></div></section>
+<section class="card"><h2>5. Entrega y aceptación (firmas)</h2>
+<div class="g2">
+<div><label>Firma del saliente</label><select id="fS"></select></div>
+<div><label>Firma del entrante</label><select id="fE"></select></div>
+</div>
+<div class="hint">Las firmas se guardan una vez con el nombre de cada supervisor y se eligen aquí.</div>
+<h2 style="margin-top:14px">Firmas guardadas</h2>
+<div id="firmas"></div>
+<div class="btns"><button class="btn sm" id="bFirma">+ Agregar firma</button></div>
+</section>
+</div>
+
+</main>
+<div class="bar hide" id="bar"><button class="btn pri" id="bGen">Descargar Excel</button></div>
+
+<div class="ov hide" id="ovF"><div class="box">
+<h2>Agregar firma</h2>
+<label>Nombre del supervisor</label><input id="fNom" placeholder="Ej.: Juan Rivera">
+<label>Firma con el dedo</label><canvas id="lienzo"></canvas>
+<div class="btns"><button class="btn sm" id="fLimpiar">Borrar trazo</button><label class="btn sm" style="margin:0;color:var(--pri)">O subir imagen<input type="file" id="fImg" accept="image/*" style="display:none"></label></div>
+<div class="btns"><button class="btn" id="fCancel">Cancelar</button><button class="btn pri" id="fOk">Guardar firma</button></div>
+</div></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+function lsGet(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){alert('No se pudo guardar en el teléfono (memoria llena).');}}
+
+/* ---------- datos ---------- */
+// Cuadros del formato y cuántas filas tiene cada uno en el Excel
+const SEC={
+  eventos:{max:2,tit:'Evento',cols:[['cl','Clasificación','sel',[['-','-'],['LP','LP'],['DP','DP'],['CA','CA']]],['eq','Equipo / persona involucrada'],['de','Descripción','ta'],['ac','Acciones de contención / mitigación','ta']],nuevo:()=>({cl:'-',eq:'-',de:'-',ac:'-'})},
+  criticos:{max:5,tit:'Trabajo',cols:[['de','Descripción del trabajo'],['ri','Riesgo crítico'],['co','Aplicación de controles críticos','ta'],['ar','Área'],['re','Responsable'],['es','Estado','seg',[['C','Corregido'],['P','Pendiente']]]],nuevo:r=>({de:'Supervisión de perforaciones',ri:'',co:'',ar:r.area||'',re:r.sal||'',es:'C'})},
+  actos:{max:5,tit:'Trabajo',cols:[['tr','Trabajo'],['ri','Riesgos identificados'],['ac','Acto / condición subestándar'],['co','Controles implementados','ta'],['re','Responsable'],['es','Estado','seg',[['C','Corregido'],['P','Pendiente']]]],nuevo:r=>({tr:'Supervisión de perforaciones',ri:'',ac:'',co:'',re:r.sal||'',es:'C'})},
+  equipos:{max:10,tit:'Equipo',cols:[['eq','Equipo'],['es','Estado','seg',[['O','O'],['I','I'],['SB','SB']]],['ma','Material','seg',[['M','M'],['D','D']]],['pr','Prioridad'],['pl','Plataforma'],['co','Comentarios','ta']],nuevo:r=>({eq:'',es:'O',ma:'',pr:'-',pl:r.area||'',co:''})}
+};
+// Lo que traía tu formato, para el primer relevo
+const BASE={
+  criticos:[['Tormenta eléctrica','Uso de detector de tormenta, radio y refugio.'],['Liberación de energía','Inspección de equipos'],['Atropello de personal','Implementación de barreras físicas'],['Caída de rocas','Reportarlo y alejarse del talud']],
+  actos:[['Caídas al mismo nivel','Golpes','Plataforma nivelada'],['Manipulación de testigos','Golpes, atrapamientos','Uso de EPP específico'],['Radiación solar','Insolación','Uso de protector solar'],['Posiciones disergonómicas','Lumbalgia','Pausas activas, postura correcta']]
+};
+let R=null; // relevo abierto
+const lista=()=>lsGet('relevos',[]);
+function guardar(){if(!R)return;R.upd=Date.now();const L=lista(),k=L.findIndex(x=>x.id===R.id);if(k>=0)L[k]=R;else L.push(R);
+  L.sort((a,b)=>(b.upd||0)-(a.upd||0));while(L.length>40)L.pop();lsSet('relevos',L);}
+function hoyISO(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function dmy(iso,sep){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso||'');return m?m[3]+sep+m[2]+sep+m[1].slice(2):'';}
+
+function nuevoRelevo(){
+  const L=lista(),pr=window.Proyectos&&Proyectos.activo?Proyectos.activo():null,rep=lsGet('reporteDiario_v1',{}),ur=lsGet('ultimoReporte',null);
+  let area=(pr&&pr.codigo)||'';if(!area&&ur&&ur.name){const m=/_STN_(.+)_\d\d-\d\d-\d{4}_T[DN]$/.exec(ur.name);if(m)area=m[1];}
+  const last=L.find(x=>x.area===area)||L[0]||null;if(!area&&last)area=last.area;
+  const h=new Date().getHours(),turno=h<12?'N':'D';
+  const nomD=rep.elabD||'',nomN=rep.elabN||'';
+  let sal=turno==='D'?nomD:nomN,ent=turno==='D'?nomN:nomD;
+  if(!sal&&last)sal=last.sal;if(!ent&&last)ent=last.ent;
+  const r={id:'r'+Date.now(),upd:Date.now(),fecha:hoyISO(),hora:turno==='D'?'6:00 pm':'6:00 am',trab:last?last.trab:'2',turno,guardia:last?last.guardia:'',area,sal,ent,
+    eventos:[SEC.eventos.nuevo()],vol:last?last.vol:'No aplica',fS:'',fE:''};
+  const cop=(k,f)=>last&&last[k]&&last[k].length?last[k].map(x=>Object.assign({},x,f?f(x):{})):null;
+  const resp=x=>({re:x.re&&last&&x.re===last.sal?sal:(x.re||sal)});
+  r.criticos=cop('criticos',x=>Object.assign(resp(x),{ar:area||x.ar}))||BASE.criticos.map(([ri,co])=>Object.assign(SEC.criticos.nuevo(r),{ri,co}));
+  r.actos=cop('actos',resp)||BASE.actos.map(([ri,ac,co])=>Object.assign(SEC.actos.nuevo(r),{ri,ac,co}));
+  const maq=(pr&&pr.maq)||rep.fMaq||'';
+  r.equipos=cop('equipos',x=>({pl:area||x.pl}))||[Object.assign(SEC.equipos.nuevo(r),{eq:maq||'AKD 02',co:'Equipo de perforación operativo.'})];
+  r.fS=firmaDe(sal);r.fE=firmaDe(ent);
+  return r;}
+
+/* ---------- pantalla ---------- */
+function verLista(){$('lista').classList.remove('hide');$('form').classList.add('hide');$('bar').classList.add('hide');R=null;pintarLista();window.scrollTo(0,0);}
+function pintarLista(){const L=lista();
+  $('items').innerHTML=L.length?L.map(r=>`<div class="item"><div class="tx"><b>${esc(r.area||'Sin área')} · ${esc(dmy(r.fecha,'/'))} · ${r.turno==='N'?'Noche':'Día'}</b><span>${esc(r.sal||'—')} → ${esc(r.ent||'—')}</span></div><button class="btn sm pri" data-abrir="${esc(r.id)}">Abrir</button><button class="btn sm" data-borrar="${esc(r.id)}">×</button></div>`).join(''):'<div class="note">Todavía no hay relevos.</div>';}
+$('items').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.abrir){abrirRelevo(lista().find(x=>x.id===b.dataset.abrir));}
+  if(b.dataset.borrar&&confirm('¿Borrar este relevo? Se borra en todos tus equipos.')){lsSet('relevos',lista().filter(x=>x.id!==b.dataset.borrar));pintarLista();}});
+$('bNuevo').addEventListener('click',()=>{const r=nuevoRelevo();abrirRelevo(r);guardar();});
+function abrirRelevo(r){if(!r)return;R=JSON.parse(JSON.stringify(r));
+  $('lista').classList.add('hide');$('form').classList.remove('hide');$('bar').classList.remove('hide');
+  ['fecha','hora','trab','area','sal','ent','vol'].forEach(k=>$(k).value=R[k]||'');
+  segSel('turno',R.turno);segSel('guardia',R.guardia);
+  Object.keys(SEC).forEach(pintarSec);pintarFirmas();
+  if(!(history.state&&history.state.rel))history.pushState({rel:1},'');window.scrollTo(0,0);}
+$('bVolver').addEventListener('click',()=>{if(history.state&&history.state.rel)history.back();else verLista();});
+window.addEventListener('popstate',()=>{if(R)verLista();});
+['fecha','hora','trab','area','sal','ent','vol'].forEach(k=>$(k).addEventListener('input',()=>{if(!R)return;R[k]=$(k).value;guardar();}));
+['sal','ent'].forEach(k=>$(k).addEventListener('change',()=>{if(!R)return;const f=firmaDe(R[k]);if(f){R[k==='sal'?'fS':'fE']=f;pintarFirmas();guardar();}}));
+function segSel(id,v){$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
+['turno','guardia'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!R)return;R[id]=R[id]===b.dataset.v&&id==='guardia'?'':b.dataset.v;
+  if(id==='turno')$('hora').value=R.hora=R.turno==='D'?'6:00 pm':'6:00 am';segSel(id,R[id]);guardar();}));
+$('bCambiar').addEventListener('click',()=>{if(!R)return;[R.sal,R.ent]=[R.ent,R.sal];[R.fS,R.fE]=[R.fE,R.fS];$('sal').value=R.sal;$('ent').value=R.ent;pintarFirmas();guardar();});
+
+// cuadros con filas
+function pintarSec(k){const S=SEC[k],F=R[k]||(R[k]=[]);
+  $('s_'+k).innerHTML=F.map((f,i)=>`<div class="row" data-k="${k}" data-i="${i}"><h3>${S.tit} ${i+1}</h3><button class="btn sm x" data-del="${i}" title="Quitar">×</button>`+
+    S.cols.map(([c,lab,tp,op])=>{const v=f[c]??'';
+      if(tp==='sel')return`<label>${lab}</label><select data-c="${c}">${op.map(([o,t])=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
+      if(tp==='seg')return`<label>${lab}</label><div class="seg" data-c="${c}">${op.map(([o,t])=>`<button class="btn sm${o===v?' on':''}" data-v="${esc(o)}">${esc(t)}</button>`).join('')}</div>`;
+      if(tp==='ta')return`<label>${lab}</label><textarea data-c="${c}" rows="2">${esc(v)}</textarea>`;
+      return`<label>${lab}</label><input data-c="${c}" value="${esc(v)}">`;}).join('')+'</div>').join('')+
+    (F.length<S.max?`<div class="btns"><button class="btn sm" data-add="${k}">+ Agregar ${S.tit.toLowerCase()}</button></div>`:`<div class="hint">El formato tiene ${S.max} filas para este cuadro.</div>`);}
+document.addEventListener('input',e=>{const r=e.target.closest('.row');if(!r||!R||!e.target.dataset.c)return;R[r.dataset.k][+r.dataset.i][e.target.dataset.c]=e.target.value;guardar();});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!R)return;const r=b.closest('.row');
+  if(b.dataset.add){const k=b.dataset.add;R[k].push(SEC[k].nuevo(R));pintarSec(k);guardar();return;}
+  if(r&&b.dataset.del!==undefined){R[r.dataset.k].splice(+b.dataset.del,1);pintarSec(r.dataset.k);guardar();return;}
+  const sg=b.closest('.seg[data-c]');if(r&&sg){const f=R[r.dataset.k][+r.dataset.i],c=sg.dataset.c;f[c]=f[c]===b.dataset.v?'':b.dataset.v;
+    sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===f[c]));guardar();}});
+
+/* ---------- firmas ---------- */
+const firmas=()=>lsGet('firmas',[]);
+function firmaDe(nombre){const n=String(nombre||'').trim().toLowerCase();if(!n)return'';const F=firmas();
+  const f=F.find(x=>x.nombre.toLowerCase()===n)||F.find(x=>n.includes(x.nombre.toLowerCase())||x.nombre.toLowerCase().includes(n));return f?f.id:'';}
+function pintarFirmas(){const F=firmas(),op='<option value="">Sin firma</option>'+F.map(f=>`<option value="${esc(f.id)}">${esc(f.nombre)}</option>`).join('');
+  $('fS').innerHTML=op;$('fE').innerHTML=op;if(R){$('fS').value=R.fS||'';$('fE').value=R.fE||'';}
+  $('firmas').innerHTML=F.length?F.map(f=>`<div class="firma"><img src="${f.img}" alt=""><b>${esc(f.nombre)}</b><button class="btn sm" data-fdel="${esc(f.id)}">×</button></div>`).join(''):'<div class="note">Todavía no hay firmas guardadas.</div>';}
+$('fS').addEventListener('change',()=>{R.fS=$('fS').value;guardar();});$('fE').addEventListener('change',()=>{R.fE=$('fE').value;guardar();});
+$('firmas').addEventListener('click',e=>{const b=e.target.closest('[data-fdel]');if(!b)return;if(!confirm('¿Borrar esta firma?'))return;lsSet('firmas',firmas().filter(f=>f.id!==b.dataset.fdel));pintarFirmas();});
+// dibujar la firma
+const cv=$('lienzo');let ctx=null,trazo=false,hay=false,subida=null;
+function prepLienzo(){const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;ctx=cv.getContext('2d');ctx.scale(k,k);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0b2a6b';hay=false;subida=null;}
+const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+cv.addEventListener('pointerdown',e=>{trazo=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y);});
+cv.addEventListener('pointermove',e=>{if(!trazo)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke();hay=true;});
+cv.addEventListener('pointerup',()=>{trazo=false;});
+$('bFirma').addEventListener('click',()=>{$('ovF').classList.remove('hide');$('fNom').value=R&&R.sal&&!firmaDe(R.sal)?R.sal:'';prepLienzo();});
+$('fCancel').addEventListener('click',()=>$('ovF').classList.add('hide'));
+$('fLimpiar').addEventListener('click',prepLienzo);
+$('fImg').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const url=URL.createObjectURL(f),img=new Image();
+  try{await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src=url;});}catch(err){alert('No se pudo leer esa imagen.');return;}
+  prepLienzo();const r=cv.getBoundingClientRect(),s=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
+  ctx.drawImage(img,(r.width-img.naturalWidth*s)/2,(r.height-img.naturalHeight*s)/2,img.naturalWidth*s,img.naturalHeight*s);URL.revokeObjectURL(url);hay=true;subida=true;});
+// recorta el espacio en blanco y la guarda como PNG transparente
+function recortar(){const w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,a=d[i+3],claro=d[i]>235&&d[i+1]>235&&d[i+2]>235;if(a>20&&!claro){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+  if(x1<0)return null;const m=6;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w-1,x1+m);y1=Math.min(h-1,y1+m);
+  const c=document.createElement('canvas'),s=Math.min(1,500/(x1-x0+1));c.width=Math.round((x1-x0+1)*s);c.height=Math.round((y1-y0+1)*s);
+  const g=c.getContext('2d');g.drawImage(cv,x0,y0,x1-x0+1,y1-y0+1,0,0,c.width,c.height);
+  if(subida){const id=g.getImageData(0,0,c.width,c.height),p=id.data;for(let i=0;i<p.length;i+=4)if(p[i]>225&&p[i+1]>225&&p[i+2]>225)p[i+3]=0;g.putImageData(id,0,0);}
+  return c.toDataURL('image/png');}
+$('fOk').addEventListener('click',()=>{const n=$('fNom').value.trim();if(!n){alert('Escribe el nombre del supervisor.');return;}if(!hay){alert('Firma en el recuadro o sube una imagen.');return;}
+  const img=recortar();if(!img){alert('No se ve la firma. Vuelve a intentarlo.');return;}
+  const F=firmas().filter(f=>f.nombre.toLowerCase()!==n.toLowerCase()),f={id:'f'+Date.now(),nombre:n,img,upd:Date.now()};F.push(f);lsSet('firmas',F);
+  if(R){if(!R.fS&&firmaDe(R.sal)===f.id)R.fS=f.id;if(!R.fE&&firmaDe(R.ent)===f.id)R.fE=f.id;guardar();}
+  $('ovF').classList.add('hide');pintarFirmas();});
+
+/* ---------- Excel ---------- */
+const te=new TextEncoder(),td=new TextDecoder();
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+async function streamBytes(u,ts){const s=new Blob([u]).stream().pipeThrough(ts);return new Uint8Array(await new Response(s).arrayBuffer());}
+function zipRead(buf){const u=new Uint8Array(buf),dv=new DataView(u.buffer);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break;}
+  if(e<0)throw new Error('Plantilla dañada');const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const L=[];
+  for(let k=0;k<n;k++){const m=dv.getUint16(p+10,true),crc=dv.getUint32(p+16,true),cs=dv.getUint32(p+20,true),us=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=td.decode(u.subarray(p+46,p+46+nl)),st=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true);L.push({name,m,crc,cs,us,data:u.slice(st,st+cs)});p+=46+nl+xl+cl;}return L;}
+async function entryBytes(en){if(en.m===0)return en.data;return streamBytes(en.data,new DecompressionStream('deflate-raw'));}
+async function mkEntry(name,bytes){const crc=crc32(bytes),d=await streamBytes(bytes,new CompressionStream('deflate-raw'));return{name,m:8,crc,cs:d.length,us:bytes.length,data:d};}
+function zipWrite(list){const now=new Date(),dt=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate(),tm=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);const parts=[],cent=[];let off=0;
+  list.forEach(e=>{const nb=te.encode(e.name),h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,e.m,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);
+    h.setUint32(14,e.crc,true);h.setUint32(18,e.cs,true);h.setUint32(22,e.us,true);h.setUint16(26,nb.length,true);parts.push(new Uint8Array(h.buffer),nb,e.data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,e.m,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);
+    c.setUint32(16,e.crc,true);c.setUint32(20,e.cs,true);c.setUint32(24,e.us,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);cent.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+e.data.length;});
+  const cs=cent.reduce((a,b)=>a+b.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,list.length,true);z.setUint16(10,list.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+  return new Blob(parts.concat(cent,[new Uint8Array(z.buffer)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+
+const SNS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+async function armarExcel(r){
+  const buf=await (await fetch('plantillas/relevo.xlsx')).arrayBuffer(),L=zipRead(buf),get=async n=>td.decode(await entryBytes(L.find(e=>e.name===n)));
+  const X=new DOMParser().parseFromString(await get('xl/worksheets/sheet1.xml'),'application/xml'),ST=new DOMParser().parseFromString(await get('xl/styles.xml'),'application/xml');
+  const fonts=[...ST.getElementsByTagNameNS(SNS,'fonts')[0].getElementsByTagNameNS(SNS,'font')],xfs=[...ST.getElementsByTagNameNS(SNS,'cellXfs')[0].getElementsByTagNameNS(SNS,'xf')];
+  const celdas={};[...X.getElementsByTagNameNS(SNS,'c')].forEach(c=>celdas[c.getAttribute('r')]=c);
+  const E=(t,a)=>{const n=X.createElementNS(SNS,t);if(a)for(const k in a)n.setAttribute(k,a[k]);return n;};
+  function celda(ref){if(celdas[ref])return celdas[ref];const rn=+ref.replace(/\D/g,''),row=[...X.getElementsByTagNameNS(SNS,'row')].find(x=>+x.getAttribute('r')===rn);
+    const c=E('c',{r:ref});const col=s=>s.replace(/\d/g,'').split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0);
+    const sig=[...row.getElementsByTagNameNS(SNS,'c')].find(x=>col(x.getAttribute('r'))>col(ref));row.insertBefore(c,sig||null);return celdas[ref]=c;}
+  function limpiar(c){c.removeAttribute('t');while(c.firstChild)c.removeChild(c.firstChild);c.setAttribute('t','inlineStr');}
+  function rPr(c,verde){const xf=xfs[+(c.getAttribute('s')||0)],f=fonts[+(xf&&xf.getAttribute('fontId')||0)],p=E('rPr');
+    if(f)[...f.children].forEach(ch=>{if(verde&&(ch.localName==='color'||ch.localName==='b'))return;const n=E(ch.localName==='name'?'rFont':ch.localName);[...ch.attributes].forEach(a=>n.setAttribute(a.name,a.value));p.appendChild(n);});
+    if(verde){p.insertBefore(E('b'),p.firstChild);p.appendChild(E('color',{rgb:'FF00A651'}));}return p;}
+  function txt(ref,v){const c=celda(ref);limpiar(c);const is=E('is'),t=E('t');t.setAttribute('xml:space','preserve');t.textContent=v==null?'':String(v);is.appendChild(t);c.appendChild(is);}
+  // casillas: "□ A   □ B"; la elegida lleva un ✔ verde en lugar del cuadro
+  function opc(ref,pre,ops,sel,sep){const c=celda(ref);limpiar(c);const is=E('is');
+    const run=(s,verde)=>{const r=E('r');r.appendChild(rPr(c,verde));const t=E('t');t.setAttribute('xml:space','preserve');t.textContent=s;r.appendChild(t);is.appendChild(r);};
+    let buf=pre;ops.forEach(([v,t],i)=>{if(v===sel){if(buf)run(buf,false);run('✔',true);buf=' '+t;}else buf+='□ '+t;if(i<ops.length-1)buf+=sep;});if(buf)run(buf,false);c.appendChild(is);}
+  txt('L5','Fecha:  '+dmy(r.fecha,'/'));txt('O5','Hora relevo:  '+(r.hora||''));txt('S5','N° Trabajadores: '+(r.trab||''));
+  txt('A6','Supervisor entrante: '+(r.ent||''));txt('L6','Responsabilidad y área específica:  '+(r.area||''));txt('A7','Supervisor saliente: '+(r.sal||''));
+  opc('L7','Guardia:   ',[['A','A'],['B','B'],['C','C'],['D','D']],r.guardia,'   ');opc('R7','Turno:   ',[['D','Día'],['N','Noche']],r.turno,'   ');
+  const CP=[['C','Corregido'],['P','Pendiente']];
+  [12,13].forEach((f,i)=>{const e=r.eventos[i]||{};txt('A'+f,e.cl||'');txt('D'+f,e.eq||'');txt('G'+f,e.de||'');txt('N'+f,e.ac||'');});
+  [17,18,19,20,21].forEach((f,i)=>{const e=r.criticos[i];txt('A'+f,e?e.de:'');txt('F'+f,e?e.ri:'');txt('I'+f,e?e.co:'');txt('N'+f,e?e.ar:'');txt('P'+f,e?e.re:'');opc('S'+f,'',CP,e?e.es:'','   ');});
+  [24,25,26,27,28].forEach((f,i)=>{const e=r.actos[i];txt('A'+f,e?e.tr:'');txt('D'+f,e?e.ri:'');txt('G'+f,e?e.ac:'');txt('L'+f,e?e.co:'');txt('P'+f,e?e.re:'');opc('S'+f,'',CP,e?e.es:'','   ');});
+  txt('A31',r.vol||'');
+  for(let i=0;i<10;i++){const f=36+i,e=r.equipos[i];txt('A'+f,e?e.eq:'');opc('C'+f,'',[['O','O'],['I','I'],['SB','SB']],e?e.es:'','    ');opc('F'+f,'',[['M','M'],['D','D']],e?e.ma:'','   ');
+    txt('G'+f,e?e.pr:'');txt('I'+f,e?e.pl:'');txt('K'+f,e?e.co:'');}
+  // firmas: imagen centrada en su recuadro (fila 48)
+  let dw=await get('xl/drawings/drawing1.xml'),dr=await get('xl/drawings/_rels/drawing1.xml.rels');const nuevos=[];
+  const anchos=[];const cols=[...X.getElementsByTagNameNS(SNS,'col')];for(let i=1;i<=22;i++){const c=cols.find(x=>+x.getAttribute('min')<=i&&+x.getAttribute('max')>=i),w=c?+c.getAttribute('width'):8.43;anchos.push(Math.trunc(((256*w+Math.trunc(128/7))/256)*7));}
+  const F=firmas(),ponFirma=async(fid,c0,c1,n)=>{const f=F.find(x=>x.id===fid);if(!f)return;
+    const img=new Image();await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src=f.img;});
+    let h=60,w=Math.round(img.naturalWidth*h/img.naturalHeight);if(w>200){w=200;h=Math.round(img.naturalHeight*w/img.naturalWidth);}
+    let x0=0;for(let i=0;i<c0;i++)x0+=anchos[i];let ancho=0;for(let i=c0;i<=c1;i++)ancho+=anchos[i];let x=x0+(ancho-w)/2,col=0;while(col<21&&x>=anchos[col]){x-=anchos[col];col++;}
+    const fila=73,yo=Math.max(0,(fila-h)/2),rid='rIdFirma'+n,nm='media/firma'+n+'.png';
+    nuevos.push({name:'xl/'+nm,bytes:Uint8Array.from(atob(f.img.split(',')[1]),ch=>ch.charCodeAt(0))});
+    dr=dr.replace('</Relationships>',`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../${nm}"/></Relationships>`);
+    const cx=w*9525,cy=h*9525;
+    dw=dw.replace('</xdr:wsDr>',`<xdr:oneCellAnchor><xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>${Math.round(x*9525)}</xdr:colOff><xdr:row>47</xdr:row><xdr:rowOff>${Math.round(yo*9525)}</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${100+n}" name="Firma ${n}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>`);};
+  await ponFirma(r.fS,0,10,1);await ponFirma(r.fE,11,21,2);
+  let sx=new XMLSerializer().serializeToString(X);if(!/^<\?xml/.test(sx))sx='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+sx;
+  const out=[];for(const e of L){
+    if(e.name==='xl/worksheets/sheet1.xml')out.push(await mkEntry(e.name,te.encode(sx)));
+    else if(e.name==='xl/drawings/drawing1.xml')out.push(await mkEntry(e.name,te.encode(dw)));
+    else if(e.name==='xl/drawings/_rels/drawing1.xml.rels')out.push(await mkEntry(e.name,te.encode(dr)));
+    else out.push(e);}
+  for(const n of nuevos)out.push(await mkEntry(n.name,n.bytes));
+  return zipWrite(out);}
+function nombreArchivo(r){return'Formato_Cambio_Turno_STANTEC_'+String(r.area||'relevo').replace(/[^\w.-]+/g,'-')+'_'+dmy(r.fecha,'-')+'_'+(r.turno==='N'?'N':'D')+'.xlsx';}
+$('bGen').addEventListener('click',async()=>{if(!R)return;const falta=[];if(!R.fecha)falta.push('la fecha');if(!R.sal)falta.push('el supervisor saliente');if(!R.ent)falta.push('el supervisor entrante');if(!R.area)falta.push('el área');
+  if(falta.length&&!confirm('Falta '+falta.join(', ')+'. ¿Descargar igual?'))return;
+  const b=$('bGen');b.disabled=true;b.textContent='Generando…';
+  try{const blob=await armarExcel(R),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombreArchivo(R);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+  catch(err){alert('No se pudo generar el Excel: '+err.message);console.error(err);}
+  b.disabled=false;b.textContent='Descargar Excel';});
+
+// si llegan cambios de otro equipo, refrescar la lista sin cerrar el relevo abierto
+window.campoSyncNoRecargar=true;
+window.addEventListener('campo-sync',()=>{if(R){pintarFirmas();}else pintarLista();});
+pintarLista();
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>

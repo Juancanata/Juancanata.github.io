@@ -1020,7 +1020,7 @@ async function generar(){const t=target();if(!t.date||!t.n||!t.hole){alert('Comp
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
     const st=lsGet();st.prog=$('prog').value;st.elabD=$('elabD').value;st.elabN=$('elabN').value;lsSet(st);}
   catch(err){alert('No se pudo generar el reporte: '+err.message);console.error(err);}
-  $('bGen').disabled=false;$('bGen').textContent='Descargar reporte (.docx)';}
+  $('bGen').disabled=false;$('bGen').textContent='Descargar Word';}
 function minutos(h){const m=String(h||'').match(/^(\d{1,2}):(\d{2})$/);return m?(+m[1])*60+(+m[2]):null;}
 function revisar(){const t=target(),W2=[],own=t.turno;
   // actividades
