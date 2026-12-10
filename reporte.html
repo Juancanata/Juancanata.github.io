@@ -92,8 +92,6 @@ textarea{resize:vertical}
 <label class="btn pri" style="display:block">Cargar reporte anterior (.docx)<input type="file" id="fDoc" accept=".docx" style="display:none"></label>
 <div class="btns"><button class="btn" id="bBlank" style="flex:1">Crear reporte nuevo (sin Word anterior)</button></div>
 <div class="hint">Usa el formato del reporte modelo con todos los cuadros vacíos. Quita los que no apliquen.</div>
-<label class="btn" style="display:block;margin-top:10px">Solo flash report (cargar el reporte de hoy)<input type="file" id="fFlash" accept=".docx" style="display:none"></label>
-<div class="hint">Lee el Word que ya llenaste y arma solo el resumen para WhatsApp de ese turno.</div>
 <div id="loadMsg" class="note">Todavía no hay reporte cargado.</div>
 </section>
 
@@ -744,8 +742,6 @@ $('nuevo').addEventListener('change',()=>{fillFromDoc();});
 /* cargar */
 $('fDoc').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('loadMsg').textContent='Leyendo '+f.name+'…';
   try{const buf=await f.arrayBuffer();await loadDoc(zipRead(buf),f.name,false);SRC.raw=buf;updSave();ocultarInicio();}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo leer '+esc(f.name)+': '+esc(err.message)+'</div>';console.error(err);}});
-$('fFlash').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('loadMsg').textContent='Leyendo '+f.name+'…';
-  try{await loadDoc(zipRead(await f.arrayBuffer()),f.name,false,true);updSave();ocultarInicio();}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo leer '+esc(f.name)+': '+esc(err.message)+'</div>';console.error(err);}});
 $('bBlank').addEventListener('click',async()=>{if(!PLANT){alert('No se pudo cargar el formato modelo en este navegador.');return;}
   if(SRC&&!confirm('Se cerrará el reporte que tienes abierto y empezarás uno nuevo. ¿Continuar?'))return;
   try{await loadDoc(PLANT.list,'',true);updSave();ocultarInicio();}catch(err){$('loadMsg').innerHTML='<div class="warn">No se pudo crear el reporte: '+esc(err.message)+'</div>';console.error(err);}});
