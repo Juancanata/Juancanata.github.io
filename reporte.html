@@ -41,6 +41,11 @@ textarea{resize:vertical}
 .act{display:grid;grid-template-columns:92px 92px 1fr auto;gap:6px;align-items:center;margin-top:6px}.act .ab{display:flex;gap:4px}.act .ab .btn{min-width:38px;padding:5px 8px}
 .act input{padding:7px 6px}.act textarea{padding:6px 8px;font-size:15px}
 .grp{border-left:3px solid var(--pri);padding-left:10px;margin-top:8px}
+.cmpTxt{display:none;flex:1;font-size:14px;line-height:1.4;min-width:0}.cmpTxt b{font-weight:600}
+.act.cmp{grid-template-columns:1fr auto!important;border-top:1px solid var(--line);padding-top:6px}.act.cmp>input,.act.cmp>textarea{display:none}.act.cmp .cmpTxt{display:block;grid-column:auto!important;grid-row:auto!important}
+.act [data-edit]{display:none}.act.cmp [data-edit]{display:inline-block}.act.cmp [data-ins],.act.cmp [data-del]{display:none}
+.grp .cmpRow{display:none;align-items:center;gap:8px}.grp.cmp .cmpRow{display:flex}.grp.cmp .cmpTxt{display:block}.grp.cmp>*:not(.cmpRow){display:none}
+#fFin{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:8px}#fFin .chk{margin-top:0}#fFin>span{font-size:13px;color:var(--muted)}
 .tb{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 .ph{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
 .ph img{width:120px;height:90px;object-fit:cover;border:1px solid var(--line);border-radius:6px;background:#eee}
@@ -186,10 +191,9 @@ textarea{resize:vertical}
 <div class="fo"><div class="ok" id="foInfo"></div><label>Profundidad programada (m)</label><input id="fProg" type="number" inputmode="decimal" step="0.01"></div>
 <div class="g2"><div><label>Primera línea</label><input id="fUbi" placeholder="Ej.: TAJO"></div><div><label>Máquina</label><input id="fMaq" placeholder="Ej.: DE710-11"></div></div>
 <div id="fFin"></div>
-<label>Texto del flash (se arma solo con lo que llenaste; puedes corregirlo)</label>
+<label>Texto del flash (se arma solo con lo que llenaste)</label>
 <textarea id="fTxt" rows="16"></textarea>
 <div class="hint" id="fHint"></div>
-<div class="btns"><button class="btn pri" id="fCopy">Copiar flash report</button><button class="btn hide" id="fShare">Enviar por WhatsApp…</button><button class="btn" id="fRegen">Volver a generar</button></div>
 </section>
 </div>
 
@@ -198,7 +202,7 @@ textarea{resize:vertical}
 <div class="btns"><button class="btn" id="revBack">Volver a corregir</button><button class="btn pri" id="revGo">Descargar igual</button></div></div></div>
 <div class="ov hide" id="addOv"><div class="box"><h2>Agregar campos</h2><div class="note">Cuadros del reporte modelo que no están en este reporte. Al agregarlos aparecen aquí y en el Word, en su lugar.</div><div id="addList"></div>
 <div class="btns"><button class="btn" id="addClose">Cerrar</button></div></div></div>
-<div class="bar hide" id="bar"><button class="btn pri" id="bGen">Descargar reporte (.docx)</button><button class="btn" id="bFlash">Copiar flash report</button></div>
+<div class="bar hide" id="bar"><button class="btn pri" id="bGen">Descargar Word</button><button class="btn" id="bFlash">Copiar flash</button><button class="btn" id="bWa">Enviar WhatsApp</button></div>
 <div class="toast hide" id="toast"></div>
 
 <script>
@@ -551,10 +555,18 @@ function fillAcc(T,t){$('accCard').classList.toggle('hide',!T.acc);if(!T.acc){SR
     if(SRC.blank){d='';hh='';}
     else if(!r&&pv){const ph=pv.vals[2*i+1];d=/^[\d.]+$/.test(ph)&&g.cat&&/perf/i.test(g.cat)?ph:'-';hh=/^[\d.]+$/.test(ph)&&/perf/i.test(g.cat||'')?'':'-';}
     const tp=g.name.replace(/\s*\(m\)\s*$/i,'').trim(),cas=/casing|revest/i.test(g.cat||'');
-    h+=`<div class="grp"><b style="font-size:13px">${esc(g.cat||'')}</b><div class="g2"><div><label>Tipo de ${cas?'casing':'tubería'}</label><input data-tipo="${i}" list="${cas?'dlCas':'dlPerf'}" value="${esc(tp)}" data-orig="${esc(tp)}" autocomplete="off"></div><div></div></div><div class="g2"><div><label>Desde</label><input data-acc="${2*i}" value="${esc(d)}" inputmode="decimal"></div><div><label>Hasta</label><input data-acc="${2*i+1}" value="${esc(hh)}" inputmode="decimal"></div></div></div>`;});
+    h+=`<div class="grp" data-gi="${i}"><div class="cmpRow"><div class="cmpTxt"></div><button class="btn sm" data-gedit="${i}" title="Editar">✎</button></div><b style="font-size:13px">${esc(g.cat||'')}</b><div class="g2"><div><label>Tipo de ${cas?'casing':'tubería'}</label><input data-tipo="${i}" list="${cas?'dlCas':'dlPerf'}" value="${esc(tp)}" data-orig="${esc(tp)}" autocomplete="off"></div><div></div></div><div class="g2"><div><label>Desde</label><input data-acc="${2*i}" value="${esc(d)}" inputmode="decimal"></div><div><label>Hasta</label><input data-acc="${2*i+1}" value="${esc(hh)}" inputmode="decimal"></div></div></div>`;});
   $('accBox').innerHTML=h+'<div class="hint">Escribe "-" si no aplica. El tipo cambia el nombre de la columna en toda la tabla (ej.: si pasaste de PQ a HQ puedes poner "PQ/HQ").</div>';
-  $('lito').value=r?r.lito:'';histAcc(am,t);renderFin();}
-function renderFin(){const a=SRC&&SRC.acc;$('fFin').innerHTML=a?'<label>Marca la tubería que ya terminó (en el flash sale "finalizado")</label>'+a.groups.map((g,i)=>`<label class="chk"><input type="checkbox" data-fin="${i}"> ${esc($$tipo(i)||g.name.replace(/\s*\(m\)\s*$/i,''))} finalizado</label>`).join(''):'';}
+  $('lito').value=r?r.lito:'';histAcc(am,t);renderFin();ACCED.clear();accTxt();}
+const ACCED=new Set();
+function accTxt(){$('accBox').querySelectorAll('.grp').forEach(g=>{const i=+g.dataset.gi,tp=(g.querySelector('[data-tipo]')||{}).value||'',d=(g.querySelector('[data-acc="'+(2*i)+'"]')||{}).value||'',h=(g.querySelector('[data-acc="'+(2*i+1)+'"]')||{}).value||'';
+  const cat=(SRC&&SRC.acc&&SRC.acc.groups[i]&&SRC.acc.groups[i].cat)||'',lleno=!!(tp.trim()&&d.trim()&&h.trim());
+  g.querySelector('.cmpTxt').innerHTML=(cat?esc(cat)+' · ':'')+'<b>'+esc(tp)+':</b> '+(d.trim()==='-'&&h.trim()==='-'?'-':esc(d)+' a '+esc(h)+' m');
+  g.classList.toggle('cmp',lleno&&!ACCED.has(i));});}
+$('accBox').addEventListener('click',e=>{const b=e.target.closest('[data-gedit]');if(!b)return;const i=+b.dataset.gedit;ACCED.add(i);accTxt();const f=$('accBox').querySelector('[data-acc="'+(2*i+1)+'"]');if(f)f.focus();});
+$('accBox').addEventListener('input',e=>{const g=e.target.closest('.grp');if(g){ACCED.add(+g.dataset.gi);accTxt();}});
+$('accBox').addEventListener('focusout',e=>{const g=e.target.closest('.grp');if(!g)return;setTimeout(()=>{if(!g.isConnected||g.contains(document.activeElement))return;ACCED.delete(+g.dataset.gi);accTxt();},350);});
+function renderFin(){const a=SRC&&SRC.acc;$('fFin').innerHTML=a?'<span>Finalizado:</span>'+a.groups.map((g,i)=>`<label class="chk"><input type="checkbox" data-fin="${i}"> ${esc($$tipo(i)||g.name.replace(/\s*\(m\)\s*$/i,''))}</label>`).join(''):'';}
 
 function fillFromDoc(){const t=target();if(!SRC||!t.date)return;
   if(!SRC.opsInit){SRC.opsInit=1;const st=lsGet(),d=st.drafts&&st.drafts[draftKey()];
@@ -601,6 +613,8 @@ function refresh(){const t=target();$('fname').textContent=fileBase()?fileBase()
   $('modeMsg').innerHTML=m;$('vacBox').classList.toggle('hide',!(SRC&&newDayMode())||$('nuevo').checked);$('nuevoLbl').classList.toggle('hide',!!(SRC&&SRC.blank));$('nuevoHint').classList.toggle('hide',!$('nuevo').checked);
   const hs=[...document.querySelectorAll('[data-acc]')].filter(e=>e.dataset.acc%2==1).map((e,i)=>({v:parseFloat(e.value),g:SRC&&SRC.acc?SRC.acc.groups[i]:null})).filter(x=>!isNaN(x.v)&&x.g&&/perf/i.test(x.g.cat||''));
   const prog=parseFloat($('prog').value),hmax=hs.length?Math.max(...hs.map(x=>x.v)):NaN;
+  $('fFin').classList.toggle('hide',!(!isNaN(hmax)&&prog>0&&hmax/prog>=1));
+  if($('accBox').querySelector('.grp'))accTxt();
   updFlash();
   $('avTxt').textContent=!isNaN(hmax)&&prog>0?'Avance de perforación: '+(hmax/prog*100).toFixed(2)+' % ('+hmax.toFixed(2)+' de '+prog.toFixed(2)+' m)':'';}
 function avance(){if(!SRC.acc)return'';const hs=[...document.querySelectorAll('[data-acc]')].filter(e=>e.dataset.acc%2==1).map((e,i)=>({v:parseFloat(e.value),g:SRC.acc.groups[i]})).filter(x=>!isNaN(x.v)&&x.g&&/perf/i.test(x.g.cat||''));
@@ -621,7 +635,7 @@ function flashText(){const t=target();if(!SRC||!t.date)return'';const L=[],h=new
   if($('retNo').checked)L.push('* Retorno de agua: No se mide.');else if($('ret').value.trim())L.push('* Retorno de agua: '+$('ret').value.trim().replace(/%$/,'')+'%.');
   if(SRC.acc){const it=[];SRC.acc.groups.forEach((g,i)=>{const e=document.querySelector('[data-acc="'+(2*i+1)+'"]'),hv=e?e.value.trim():'';if(!/^\d/.test(hv))return;
       const de=document.querySelector('[data-acc="'+(2*i)+'"]'),dv=de?de.value.trim():'',av=/^\d/.test(dv)&&parseFloat(dv.replace(',','.'))!==parseFloat(hv.replace(',','.'));
-      const fin=document.querySelector('[data-fin="'+i+'"]');it.push('* '+($$tipo(i)||g.name.replace(/\s*\(m\)\s*$/i,''))+': '+(av?fNum(dv)+' a '+fNum(hv):'EN '+fNum(hv))+'m'+(fin&&fin.checked?' finalizado':'')+'.');});
+      const fin=document.querySelector('[data-fin="'+i+'"]');it.push('* '+($$tipo(i)||g.name.replace(/\s*\(m\)\s*$/i,''))+': '+(av?fNum(dv)+' a '+fNum(hv):'EN '+fNum(hv))+'m'+(fin&&fin.checked&&!$('fFin').classList.contains('hide')?' finalizado':'')+'.');});
     if(it.length)L.push('','Avance de perforación:',...it);}
   const ens=[],mue=[];Object.values(GEN).forEach(G=>{const b=baseK(G.k);if(!['geo','perm','sgs'].includes(b))return;G.tables.forEach(s=>{const c=s.M.cols,tp=cg(c,/^tipo/i),cod=cg(c,/c[oó]digo/i),d=cg(c,RE.d),hh=cg(c,RE.h);
     s.rows.forEach(r=>{const v=g=>g===undefined?'':String(r.v[g]||'').trim(),name=v(tp)||v(cod);if(!name)return;
@@ -631,18 +645,17 @@ function flashText(){const t=target();if(!SRC||!t.date)return'';const L=[],h=new
   const com=$('com').value.split('\n').map(x=>x.trim()).filter(Boolean),av=avance();if(av)com.push('Avance de perforación: '+av+'%.');
   if(com.length)L.push('','Comentarios:',...com.map(x=>'* '+x));
   return L.join('\n');}
-function updFlash(){if(!flashEdited)$('fTxt').value=flashText();
-  $('fHint').textContent=flashEdited?'Editaste el texto: ya no se actualiza solo. Toca "Volver a generar" para armarlo de nuevo con lo que llenaste.':'Se actualiza solo mientras llenas el reporte.';}
+function updFlash(){$('fTxt').value=flashText();$('fHint').textContent='Se actualiza solo con cada cambio del reporte.';}
 function toast(m,ms){const e=$('toast');e.textContent=m;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),ms||2500);}
-async function copyFlash(){updFlash();const s=$('fTxt').value;if(!s.trim())return;
+async function copyFlash(){const s=$('fTxt').value;if(!s.trim())return;
   try{await navigator.clipboard.writeText(s);}catch(e){const ta=$('fTxt');ta.focus();ta.select();try{document.execCommand('copy');}catch(e2){}}
   toast('Flash report copiado. Pégalo en WhatsApp.');}
-$('fTxt').addEventListener('input',()=>{flashEdited=true;});
+
 ['fUbi','fMaq'].forEach(id=>$(id).addEventListener('input',()=>{const st=lsGet();st[id]=$(id).value;lsSet(st);}));
 $('fProg').addEventListener('input',()=>{$('prog').value=$('fProg').value;refresh();});
-$('fRegen').addEventListener('click',()=>{if(flashEdited&&!confirm('Se perderán los cambios que hiciste a mano en el texto. ¿Volver a generar?'))return;flashEdited=false;updFlash();});
-$('fCopy').addEventListener('click',copyFlash);$('bFlash').addEventListener('click',copyFlash);
-if(navigator.share){$('fShare').classList.remove('hide');$('fShare').addEventListener('click',()=>{updFlash();navigator.share({text:$('fTxt').value}).catch(()=>{});});}
+$('bFlash').addEventListener('click',copyFlash);
+$('bWa').addEventListener('click',()=>{const t=$('fTxt').value;if(!t.trim())return;const movil=/iP(hone|ad|od)|Android/.test(navigator.userAgent);
+  const u=(movil?'whatsapp://send?text=':'https://wa.me/?text=')+encodeURIComponent(t);if(movil)location.href=u;else window.open(u,'_blank');});
 $('fFin').addEventListener('change',()=>{refresh();saveDraft();});
 
 /* horas en 24 h */
@@ -659,19 +672,27 @@ function histAcc(am,t){const f=dmy(t.date,'/',true);const g=am.groups;
 $('hAcc').addEventListener('change',()=>{$('hAccBox').classList.toggle('hide',!$('hAcc').checked);});
 /* actividades */
 function autoH(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
-function renderActs(){setTimeout(()=>$('actBox').querySelectorAll('textarea').forEach(autoH),0);$('actBox').innerHTML=actRows.map((a,i)=>`<div class="act" data-i="${i}"><input class="hora" inputmode="numeric" placeholder="inicio" data-k="0" value="${esc(a[0])}"><input class="hora" inputmode="numeric" placeholder="fin" data-k="1" value="${esc(a[1])}"><textarea data-k="2" rows="2" placeholder="Actividad">${esc(a[2])}</textarea><div class="ab"><button class="btn sm" data-ins="${i}" title="Agregar una actividad debajo">+</button><button class="btn sm" data-del="${i}" title="Borrar">×</button></div></div>`).join('');}
+const ACTED=new WeakSet();
+const actLleno=a=>!!(a&&a[0]&&a[1]&&String(a[2]||'').trim());
+function actTxt(){$('actBox').querySelectorAll('.act').forEach(r=>{const a=actRows[+r.dataset.i];if(!a)return;r.querySelector('.cmpTxt').innerHTML='<b>'+esc(a[0])+'–'+esc(a[1])+'</b> '+esc(a[2]);
+  r.classList.toggle('cmp',actLleno(a)&&!ACTED.has(a));});}
+function renderActs(){setTimeout(()=>{$('actBox').querySelectorAll('textarea').forEach(autoH);actTxt();},0);$('actBox').innerHTML=actRows.map((a,i)=>`<div class="act" data-i="${i}"><input class="hora" inputmode="numeric" placeholder="inicio" data-k="0" value="${esc(a[0])}"><input class="hora" inputmode="numeric" placeholder="fin" data-k="1" value="${esc(a[1])}"><textarea data-k="2" rows="2" placeholder="Actividad">${esc(a[2])}</textarea><div class="cmpTxt"></div><div class="ab"><button class="btn sm" data-edit="${i}" title="Editar">✎</button><button class="btn sm" data-ins="${i}" title="Agregar una actividad debajo">+</button><button class="btn sm" data-del="${i}" title="Borrar">×</button></div></div>`).join('');}
 $('actBox').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')autoH(e.target);const r=e.target.closest('.act');if(!r)return;const i=+r.dataset.i,k=+e.target.dataset.k,v=e.target.value;actRows[i][k]=v;
   // la hora de fin de una actividad es la de inicio de la siguiente (y al revés)
   const j=k===1?i+1:k===0?i-1:-1,kj=k===1?0:1;if(j>=0&&j<actRows.length){actRows[j][kj]=v;const o=$('actBox').querySelector('.act[data-i="'+j+'"] [data-k="'+kj+'"]');if(o)o.value=v;}
-  saveDraft();});
+  if(k!==2)actTxt();saveDraft();});
+// al salir de una actividad completa, queda solo el texto con ✎
+$('actBox').addEventListener('focusout',e=>{const r=e.target.closest('.act');if(!r)return;setTimeout(()=>{if(!r.isConnected||r.contains(document.activeElement))return;
+  const a=actRows[+r.dataset.i];if(actLleno(a)){ACTED.delete(a);actTxt();}},350);});
 $('actBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ins!==undefined){const i=+b.dataset.ins,a=actRows[i];actRows.splice(i+1,0,[a[1]||'','','']);renderActs();
+  if(b.dataset.edit!==undefined){const r=b.closest('.act'),a=actRows[+b.dataset.edit];ACTED.add(a);actTxt();const t=r.querySelector('textarea');autoH(t);t.focus();return;}
+  if(b.dataset.ins!==undefined){const i=+b.dataset.ins,a=actRows[i];const nw=[a[1]||'','',''];ACTED.add(nw);actRows.splice(i+1,0,nw);renderActs();
     const r=$('actBox').querySelector('.act[data-i="'+(i+1)+'"]');if(r)r.querySelector('[data-k="1"]').focus();saveDraft();return;}
   if(b.dataset.del===undefined)return;const i=+b.dataset.del,d=actRows[i],prev=actRows[i-1],next=actRows[i+1];
   // reajuste: la siguiente empieza donde terminó la anterior; si era la primera o la última se conserva el inicio o el fin del turno
   if(prev&&next)next[0]=prev[1];else if(next)next[0]=d[0];else if(prev)prev[1]=d[1];
   actRows.splice(i,1);renderActs();saveDraft();});
-$('actAdd').addEventListener('click',()=>{const l=actRows[actRows.length-1];actRows.push([l&&l[1]?l[1]:'','','']);renderActs();const ins=$('actBox').querySelectorAll('.act');ins[ins.length-1].querySelector('[data-k="2"]').focus();saveDraft();});
+$('actAdd').addEventListener('click',()=>{const l=actRows[actRows.length-1],nw=[l&&l[1]?l[1]:'','',''];ACTED.add(nw);actRows.push(nw);renderActs();const ins=$('actBox').querySelectorAll('.act');ins[ins.length-1].querySelector('[data-k="2"]').focus();saveDraft();});
 $('actBase').addEventListener('click',()=>{if(!SRC||!SRC.actBase||!SRC.actBase.length){alert('El reporte cargado no tiene actividades en este turno.');return;}
   if(actRows.some(a=>a.join('').trim())&&!confirm('Se reemplazarán las actividades de abajo por las del reporte cargado. ¿Continuar?'))return;
   actRows=SRC.actBase.map(a=>a.slice());renderActs();saveDraft();});
@@ -858,7 +879,7 @@ async function loadDoc(list,fname,blank,flashOnly){const f={name:fname};document
     const titles={};parseSecs().forEach(s=>titles[s.k]=s.title);
     SRC={list,file:f.name,meta,docXml,added:new Set(),removed:new Set(),tblOps:[],titles,blank,flashOnly:!!flashOnly};
     $('nuevo').checked=blank;
-    const st=lsGet();$('prog').value=st.prog||'270';$('fUbi').value=st.fUbi||'TAJO';$('fMaq').value=st.fMaq||'';flashEdited=false;
+    const st=lsGet();$('prog').value=st.prog||'270';$('fUbi').value=st.fUbi!==undefined?st.fUbi:'TAJO';$('fMaq').value=st.fMaq||'';flashEdited=false;
     if(blank){const now=new Date(),h=now.getHours(),nd=new Date(now.getFullYear(),now.getMonth(),now.getDate());let tu='TD';if(h<7){tu='TN';nd.setDate(nd.getDate()-1);}else if(h>=19)tu='TN';
       $('nRep').value='';$('fecha').value=toISO(nd);$('turno').value=tu;$('hole').value='';
       $('loadMsg').innerHTML='<div class="ok">Reporte nuevo creado con el formato modelo.</div><div class="note">Escribe abajo el N°, la fecha, el turno y el código del sondaje. Los cuadros que no apliquen quítalos con "Quitar cuadro".</div>';
