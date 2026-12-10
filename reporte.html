@@ -54,6 +54,7 @@ textarea{resize:vertical}
 .bar .btn{min-width:240px}
 #addSec{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:8;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .pwaBar #addSec{top:calc(env(safe-area-inset-top,0px) + 66px)}
+#addSec.corto{min-width:44px;font-size:20px;line-height:1;padding:6px 12px}
 #bSave{position:fixed;top:calc(env(safe-area-inset-top,0px) + 48px);right:12px;z-index:8;box-shadow:0 2px 6px rgba(0,0,0,.2);min-width:0}
 .pwaBar #bSave{top:calc(env(safe-area-inset-top,0px) + 106px)}
 .hide{display:none!important}
@@ -78,7 +79,7 @@ textarea{resize:vertical}
 <link rel="stylesheet" href="tema.css">
 </head>
 <body>
-<button class="btn sm pri hide" id="addSec">+ Agregar campos</button>
+<button class="btn sm pri hide" id="addSec" aria-label="Agregar campos" title="Agregar campos">+ Agregar campos</button>
 <button class="btn sm pri hide" id="bSave">Guardar</button>
 <header>
 <h1>Reporte diario de perforación</h1>
@@ -781,7 +782,14 @@ new MutationObserver(ms=>{if(ms.some(m=>!(m.target.closest&&m.target.closest('.r
 decorar();
 
 /* al abrir un reporte se oculta "1. Reporte anterior"; con Atrás vuelve a aparecer */
-function ocultarInicio(){CERR.clear();document.querySelectorAll('#form section.cerrado').forEach(abrir);$('secAnt').classList.add('hide');$('saveCard').classList.add('hide');$('formMsg').innerHTML=$('loadMsg').innerHTML;
+/* "+ Agregar campos": texto completo 3 s al abrir el reporte o al volver arriba; si no, solo "+" */
+let addT=null;
+function addCorto(c){const b=$('addSec');b.classList.toggle('corto',c);b.textContent=c?'+':'+ Agregar campos';}
+function addLargo3(){clearTimeout(addT);addCorto(false);addT=setTimeout(()=>{addT=null;addCorto(true);},3000);}
+let arriba=true;window.addEventListener('scroll',()=>{const a=window.scrollY<40;if(a&&!arriba)addLargo3();else if(!a&&!addT)addCorto(true);arriba=a;},{passive:true});
+document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('#form')){clearTimeout(addT);addT=null;addCorto(true);}});
+const _addT=addLargo3;
+function ocultarInicio(){addLargo3();CERR.clear();document.querySelectorAll('#form section.cerrado').forEach(abrir);$('secAnt').classList.add('hide');$('saveCard').classList.add('hide');$('formMsg').innerHTML=$('loadMsg').innerHTML;
   if(!(history.state&&history.state.rep))history.pushState({rep:1},'');window.scrollTo(0,0);}
 function mostrarInicio(){$('secAnt').classList.remove('hide');$('formMsg').innerHTML='';listSaved();window.scrollTo(0,0);}
 window.addEventListener('popstate',()=>{if($('secAnt').classList.contains('hide'))mostrarInicio();});
