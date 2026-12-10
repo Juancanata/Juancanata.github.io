@@ -239,8 +239,10 @@
     var p = i.previousElementSibling; while (p && p.tagName !== 'LABEL') p = p.previousElementSibling; if (p) return p.textContent;
     var q = i.parentElement && i.parentElement.querySelector(':scope>label'); return (q && q.textContent) || i.getAttribute('aria-label') || i.placeholder || '';
   }
+  // en el reporte diario y el cambio de guardia solo va personal de Stantec; en los ensayos, todos
+  var SOLO_STANTEC = /^(reporte|relevo)\.html$/.test(pag);
   function listas() {
-    var P = personas(), grupos = { '': P };
+    var P = personas().filter(function (x) { return !SOLO_STANTEC || /stantec/i.test(x.emp || ''); }), grupos = { '': P };
     ROLES.forEach(function (r) { grupos[r] = P.filter(function (x) { return x.rol === r; }).concat(P.filter(function (x) { return x.rol !== r; })); });
     Object.keys(grupos).forEach(function (g) { var id = 'prG_' + (g || 'todos'), dl = document.getElementById(id);
       if (!dl) { dl = document.createElement('datalist'); dl.id = id; document.body.appendChild(dl); }
