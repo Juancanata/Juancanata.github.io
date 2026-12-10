@@ -17,6 +17,9 @@ main{max-width:900px;margin:0 auto;padding:8px 16px 90px}
 h2{font-size:16px;margin:0 0 10px}
 h3{font-size:14px;margin:12px 0 6px}
 .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.okBar{display:flex;justify-content:center;margin-top:12px}.okBar .btn{min-width:160px}
+.cerrado>*:not(h2):not(.sh):not(.resumen):not(.okBar){display:none!important}.cerrado .sh .btn{display:none}
+.resumen{font-size:13px;color:var(--muted);line-height:1.5;margin-top:6px;white-space:pre-line}.resumen b{color:var(--fg);font-weight:500}
 label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
 input,select,textarea{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--fg)}
 textarea{resize:vertical}
@@ -723,8 +726,35 @@ let IDBP=null;
 function idb(mode,fn){IDBP=IDBP||new Promise((ok,ko)=>{const r=indexedDB.open('reporteDiario',1);r.onupgradeneeded=()=>r.result.createObjectStore('guardados',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});
   return IDBP.then(db=>new Promise((ok,ko)=>{const tx=db.transaction('guardados',mode),q=fn(tx.objectStore('guardados'));tx.oncomplete=()=>ok(q.result);tx.onerror=()=>ko(tx.error);tx.onabort=()=>ko(tx.error);}));}
 const fHora=t=>{const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());};
+/* cada cuadro tiene OK: se cierra y muestra un resumen; con Editar se vuelve a abrir */
+const CERR=new Set();
+function secKey(sec){if(sec.dataset.sec)return'g:'+sec.dataset.sec;if(sec.id)return sec.id;const h=sec.querySelector('h2');return h?h.firstChild.textContent.trim():'';}
+function etiqueta(el){if(el.closest('label.chk'))return el.closest('label.chk').textContent.trim();
+  let n=el.previousElementSibling;while(n&&!/^(LABEL|H3)$/.test(n.tagName))n=n.previousElementSibling;if(n)return n.textContent.trim();
+  const d=el.parentElement,l=d&&d.querySelector(':scope>label');return l&&l!==el?l.textContent.trim():(el.placeholder||'');}
+function valor(el){if(el.type==='checkbox')return el.checked?'✓':'';if(el.tagName==='SELECT')return el.selectedIndex>=0?el.options[el.selectedIndex].text:'';return String(el.value||'').trim();}
+function resumen(sec){const L=[],hechos=new Set();
+  sec.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='file'||el.closest('.resumen,.okBar')||el.closest('.hide'))return;
+    const act=el.closest('.act');if(act){if(hechos.has(act))return;hechos.add(act);const v=[...act.querySelectorAll('input,textarea')].map(x=>x.value.trim());if(v.join(''))L.push(`<b>${esc(v[0])}–${esc(v[1])}</b> ${esc(v[2])}`);return;}
+    const row=el.closest('.row');if(row){if(hechos.has(row))return;hechos.add(row);
+      const t=row.querySelector('b'),it=[...row.querySelectorAll('input,select,textarea')].filter(x=>x.type!=='file').map(x=>{const v=valor(x);return v?(x.type==='checkbox'?etiqueta(x):etiqueta(x)+': '+v):'';}).filter(Boolean);
+      const img=row.querySelector('img:not(.hide)');if(t||it.length||img)L.push((t?'<b>'+esc(t.textContent)+'</b> ':'')+esc(it.join(' · '))+(img?' 📷':''));return;}
+    const v=valor(el);if(!v)return;L.push(el.type==='checkbox'?esc(etiqueta(el)):'<b>'+esc(etiqueta(el))+':</b> '+esc(v));});
+  return L.length?L.join('\n'):'(vacío)';}
+function cerrar(sec){let r=sec.querySelector(':scope>.resumen');if(!r){r=document.createElement('div');r.className='resumen';sec.insertBefore(r,sec.querySelector(':scope>.okBar'));}
+  r.innerHTML=resumen(sec);sec.classList.add('cerrado');sec.querySelector(':scope>.okBar button').textContent='✎ Editar';}
+function abrir(sec){sec.classList.remove('cerrado');const r=sec.querySelector(':scope>.resumen');if(r)r.remove();sec.querySelector(':scope>.okBar button').textContent='OK ✓';
+  sec.querySelectorAll('textarea').forEach(autoH);}
+function decorar(){document.querySelectorAll('#form section.card:not(#flashCard)').forEach(sec=>{
+  if(!sec.querySelector(':scope>.okBar')){const d=document.createElement('div');d.className='okBar';d.innerHTML='<button type="button" class="btn sm pri">OK ✓</button>';sec.appendChild(d);
+    d.firstChild.addEventListener('click',()=>{const k=secKey(sec);if(sec.classList.contains('cerrado')){CERR.delete(k);abrir(sec);sec.scrollIntoView({block:'start',behavior:'smooth'});}
+      else{CERR.add(k);cerrar(sec);const nx=sec.nextElementSibling;sec.scrollIntoView({block:'start',behavior:'smooth'});}});}
+  if(CERR.has(secKey(sec))&&!sec.classList.contains('cerrado'))cerrar(sec);});}
+new MutationObserver(ms=>{if(ms.some(m=>!(m.target.closest&&m.target.closest('.resumen,.okBar'))))decorar();}).observe($('form'),{childList:true,subtree:true});
+decorar();
+
 /* al abrir un reporte se oculta "1. Reporte anterior"; con Atrás vuelve a aparecer */
-function ocultarInicio(){$('secAnt').classList.add('hide');$('saveCard').classList.add('hide');$('formMsg').innerHTML=$('loadMsg').innerHTML;
+function ocultarInicio(){CERR.clear();document.querySelectorAll('#form section.cerrado').forEach(abrir);$('secAnt').classList.add('hide');$('saveCard').classList.add('hide');$('formMsg').innerHTML=$('loadMsg').innerHTML;
   if(!(history.state&&history.state.rep))history.pushState({rep:1},'');window.scrollTo(0,0);}
 function mostrarInicio(){$('secAnt').classList.remove('hide');$('formMsg').innerHTML='';listSaved();window.scrollTo(0,0);}
 window.addEventListener('popstate',()=>{if($('secAnt').classList.contains('hide'))mostrarInicio();});
