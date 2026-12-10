@@ -102,7 +102,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <div class="card"><h2>Coordenadas · WGS84 18L</h2><div class="g">
 <label class="f">Norte<span class="inp"><input data-s="norte" inputmode="decimal"><span>m</span></span></label>
 <label class="f">Este<span class="inp"><input data-s="este" inputmode="decimal"><span>m</span></span></label>
-<label class="f">Cota<span class="inp"><input data-s="cota" inputmode="decimal"><span>m</span></span></label>
+<label class="f">Cota<span class="inp"><input data-s="cota" inputmode="decimal" placeholder="-"><span>m</span></span></label>
 <label class="f">Inclinación (α)<span class="inp"><input data-s="incl" inputmode="decimal"><span>°</span></span></label>
 <label class="f">Azimut<span class="inp"><input data-s="azi"></span></label>
 </div></div>
@@ -281,7 +281,7 @@ function llenar(L){
   var m=MAPA[TIPO],F='FIELD FORM',fx=function(ref,v){PermMotor.fijar(L,F,ref,v);};
   var val=function(k){var v=dato(k);if(NUM.indexOf(k)>=0){var x=n(v);return x===null?(v&&String(v).trim()?String(v).trim():null):x;}return v&&String(v).trim()?String(v).trim():null;};
   Object.keys(MAPA.comun).forEach(function(k){fx(MAPA.comun[k],val(k));});
-  ['resp','cota','gw','z','d'].forEach(function(k){if(m[k])fx(m[k],val(k));});
+  ['resp','cota','gw','z','d'].forEach(function(k){if(m[k])fx(m[k],k==='cota'&&val(k)==null?'-':val(k));});
   fx(m.fecha,serieFecha(ENS.fecha));fx(m.hIni,serieHora(ENS.hIni));fx(m.hFin,serieHora(ENS.hFin));
   var li=partirLito(ENS.lito);fx(m.lito1,li[0]||null);fx(m.lito2,li[1]||null);
   var no=(ENS.notas||'').split(/\n/).map(function(x){return x.trim();}).filter(Boolean);

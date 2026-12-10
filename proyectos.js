@@ -87,13 +87,33 @@
       '<p style="margin:0 0 10px;font-size:13px;color:var(--muted,#55504B)">Se llenan una sola vez. Los reportes y cálculos los toman de aquí; en cada uno igual puedes cambiarlos.</p>' +
       '<div style="' + S.card + '"><div style="' + S.h2 + '">Sondaje</div><div style="' + S.g + '">' + campo('codigo', 'Código del sondaje') + campo('ubic', 'Ubicación / zona', { ph: 'TAJO, Valle C…' }) + campo('maq', 'Máquina', { ph: 'DE710-11' }) + campo('prof', 'Prof. programada (m)', { num: 1 }) + campo('incl', 'Inclinación (°)', { num: 1 }) + campo('azi', 'Azimut') + '</div></div>' +
       '<div style="' + S.card + '"><div style="' + S.h2 + '">Tubería</div><div style="' + S.g + '">' + selTub('tubD', TUB_D, 'Perforación') + campo('D', 'D · diámetro del pozo (cm)', { num: 1 }) + selTub('tubd', TUB_d, 'Casing / donde se mide') + campo('d', 'd · diámetro interior (cm)', { num: 1 }) + '</div></div>' +
-      '<div style="' + S.card + '"><div style="' + S.h2 + '">Personas</div><div style="' + S.g + '">' + campo('contr', 'Contratista', { ph: 'Explomin' }) + campo('resp', 'Responsable del contratista') + campo('ing', 'Ingeniero de Stantec', { w: 1 }) + '</div></div>' +
-      '<div style="' + S.card + '"><div style="' + S.h2 + '">Coordenadas · WGS84 18L</div><div style="' + S.g + '">' + campo('norte', 'Norte (m)', { num: 1 }) + campo('este', 'Este (m)', { num: 1 }) + campo('cota', 'Cota (m)', { num: 1 }) + '</div></div>' +
+      '<div style="' + S.card + '"><div style="' + S.h2 + '">Personas</div><div style="' + S.g + '">' + campo('contr', 'Contratista', { ph: 'Explomin' }) + campo('resp', 'Responsable del contratista') + campo('ing', 'Ingeniero de Stantec', { w: 1 }) + '</div>' +
+        '<div style="' + S.h2 + ';margin-top:14px">Equipo en campo</div><div style="font-size:12px;color:var(--muted,#55504B);margin:-4px 0 6px">Supervisores, perforistas y ayudantes. Saldrán para elegir en los ensayos y reportes.</div><div id="prGente"></div>' +
+        '<button type="button" id="prAddP" style="' + S.btn2 + ';margin-top:6px">+ Agregar persona</button></div>' +
+      '<div style="' + S.card + '"><div style="' + S.h2 + '">Coordenadas · WGS84 18L</div><div style="' + S.g + '">' + campo('norte', 'Norte (m)', { num: 1 }) + campo('este', 'Este (m)', { num: 1 }) + campo('cota', 'Cota (m)', { num: 1, ph: '- si no hay dato' }) + '</div></div>' +
       '<div style="' + S.card + '"><div style="' + S.h2 + '">Proyecto Stantec</div><div style="' + S.g + '">' + campo('proy', 'N° de proyecto', { num: 1 }) + campo('task', 'Task', { num: 1 }) + campo('nproy', 'Nombre del proyecto', { w: 1 }) + '</div></div>' +
       '<button type="button" id="prGuardar" style="' + S.btn + '">' + (nuevo ? 'Guardar y usar este proyecto' : 'Guardar') + '</button>' +
       (nuevo ? '' : '<button type="button" id="prBorrar" style="' + S.btn2 + ';color:#B3261E">Eliminar proyecto</button>');
     var f = hoja(h);
     f.querySelectorAll('[data-p]').forEach(function (i) { var v = d[i.dataset.p]; i.value = v == null ? '' : v; });
+    var gente = (d.gente || []).map(function (x) { return { nom: x.nom || '', rol: x.rol || 'Perforista', emp: x.emp || '' }; });
+    function pintarGente() {
+      var c = f.querySelector('#prGente');
+      c.innerHTML = gente.length ? gente.map(function (x, i) {
+        return '<div data-gi="' + i + '" style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line,#E2DDDB)">' +
+          '<input data-g="nom" placeholder="Nombre y apellido" style="' + S.inp + ';grid-column:1/3" value="' + esc(x.nom) + '">' +
+          '<button type="button" data-gx="' + i + '" style="border:1px solid var(--line,#E2DDDB);background:none;border-radius:8px;width:40px;font-size:18px;color:var(--fg,#000);cursor:pointer">×</button>' +
+          '<select data-g="rol" style="' + S.inp + '">' + ROLES.map(function (r) { return '<option' + (r === x.rol ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select>' +
+          '<input data-g="emp" placeholder="Empresa" style="' + S.inp + '" value="' + esc(x.emp) + '"></div>';
+      }).join('') : '<div style="font-size:13px;color:var(--muted,#55504B);margin-bottom:4px">Todavía no hay personas.</div>';
+    }
+    pintarGente();
+    f.addEventListener('input', function (e) { var r = e.target.closest('[data-gi]'); if (r && e.target.dataset.g) gente[+r.dataset.gi][e.target.dataset.g] = e.target.value; });
+    f.addEventListener('click', function (e) {
+      var x = e.target.closest('[data-gx]'); if (x) { gente.splice(+x.dataset.gx, 1); pintarGente(); return; }
+      if (e.target.id === 'prAddP') { var ult = gente[gente.length - 1], emp = ult ? ult.emp : (f.querySelector('[data-p="contr"]').value.trim() || 'AKD');
+        gente.push({ nom: '', rol: ult ? ult.rol : 'Perforista', emp: emp }); pintarGente(); var ins = f.querySelectorAll('[data-g="nom"]'); ins[ins.length - 1].focus(); }
+    });
     f.addEventListener('change', function (e) {
       var k = e.target.dataset.p; if (k !== 'tubD' && k !== 'tubd') return;
       var T = k === 'tubD' ? TUB_D : TUB_d, v = T[e.target.value]; if (v != null) f.querySelector('[data-p="' + (k === 'tubD' ? 'D' : 'd') + '"]').value = v.toFixed(2);
@@ -101,6 +121,8 @@
     f.querySelector('#prX').onclick = function () { f.remove(); };
     f.querySelector('#prGuardar').onclick = function () {
       f.querySelectorAll('[data-p]').forEach(function (i) { d[i.dataset.p] = i.value.trim(); });
+      if (!d.cota) d.cota = '-'; // el teclado numérico no tiene guion
+      d.gente = gente.map(function (x) { return { nom: x.nom.trim(), rol: x.rol, emp: x.emp.trim() }; }).filter(function (x) { return x.nom; });
       d.codigo = (d.codigo || '').toUpperCase(); if (!d.codigo) { alert('Falta el código del sondaje.'); return; }
       d.ok = true; d.upd = Date.now(); put('sondaje_' + id, d); tocar(id, d.codigo); f.remove();
       if (nuevo || activoId() === id) { elegir(id); if (alElegir) alElegir(); } else selector(alElegir);
@@ -198,7 +220,46 @@
   }
   try { importar(); } catch (e) {}
 
-  window.Proyectos = { lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, ofrecer: ofrecer, importar: importar, TUB_D: TUB_D, TUB_d: TUB_d };
+  /* ---------- personas: sugerencias en los campos de nombres de todas las apps ---------- */
+  var ROLES = ['Supervisor', 'Perforista', 'Ayudante', 'Ingeniero', 'Otro'];
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // primero las del proyecto activo, luego las de los demás (sin repetir)
+  function personas() {
+    var out = [], vistos = {}, a = activoId(), ids = lista().map(function (x) { return x.id; });
+    if (a) ids = [a].concat(ids.filter(function (x) { return x !== a; }));
+    ids.forEach(function (id) { var d = datos(id); if (!d) return;
+      (d.gente || []).forEach(function (x) { var k = (x.nom || '').toLowerCase(); if (k && !vistos[k]) { vistos[k] = 1; out.push(x); } });
+      [['resp', 'Supervisor', d.contr], ['ing', 'Ingeniero', 'Stantec']].forEach(function (z) { var n = (d[z[0]] || '').trim(), k = n.toLowerCase(); if (n && !vistos[k]) { vistos[k] = 1; out.push({ nom: n, rol: z[1], emp: z[2] || '' }); } });
+    });
+    return out;
+  }
+  var TIPO = [[/perforista|operador/i, 'Perforista'], [/ayudante/i, 'Ayudante'], [/ingeniero/i, 'Ingeniero'], [/supervisor|saliente|entrante|elaborad/i, 'Supervisor'], [/responsable|t[eé]cnico|personal/i, '']];
+  function etiquetaDe(i) {
+    var l = i.closest('label'); if (l) return l.textContent;
+    var p = i.previousElementSibling; while (p && p.tagName !== 'LABEL') p = p.previousElementSibling; if (p) return p.textContent;
+    var q = i.parentElement && i.parentElement.querySelector(':scope>label'); return (q && q.textContent) || i.getAttribute('aria-label') || i.placeholder || '';
+  }
+  function listas() {
+    var P = personas(), grupos = { '': P };
+    ROLES.forEach(function (r) { grupos[r] = P.filter(function (x) { return x.rol === r; }).concat(P.filter(function (x) { return x.rol !== r; })); });
+    Object.keys(grupos).forEach(function (g) { var id = 'prG_' + (g || 'todos'), dl = document.getElementById(id);
+      if (!dl) { dl = document.createElement('datalist'); dl.id = id; document.body.appendChild(dl); }
+      dl.innerHTML = grupos[g].map(function (x) { return '<option value="' + esc(x.nom) + '" label="' + esc(x.rol + (x.emp ? ' · ' + x.emp : '')) + '"></option>'; }).join(''); });
+    return P.length;
+  }
+  function sugerir() {
+    if (!listas()) return;
+    document.querySelectorAll('input:not([type]),input[type=text],input[type=search]').forEach(function (i) {
+      if (i.list || i.dataset.g || i.dataset.prSug === '0') return;
+      var t = etiquetaDe(i); if (!t || /firma|archivo|proyecto|sondaje|c[oó]digo|caja/i.test(t)) { i.dataset.prSug = '0'; return; }
+      for (var k = 0; k < TIPO.length; k++) if (TIPO[k][0].test(t)) { i.setAttribute('list', 'prG_' + (TIPO[k][1] || 'todos')); i.setAttribute('autocomplete', 'off'); return; }
+      i.dataset.prSug = '0';
+    });
+  }
+  var sugT = null;
+  function vigilarNombres() { sugerir(); new MutationObserver(function () { clearTimeout(sugT); sugT = setTimeout(sugerir, 200); }).observe(document.body, { childList: true, subtree: true }); }
+
+  window.Proyectos = { lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, ofrecer: ofrecer, personas: personas, sugerir: sugerir, importar: importar, TUB_D: TUB_D, TUB_d: TUB_d };
 
   // En las apps: botón en la barra de arriba y oferta de datos
   function iniciar() {
@@ -211,6 +272,7 @@
         bar.insertBefore(cont, menu); cont.appendChild(b); cont.appendChild(menu);
       }
       setTimeout(ofrecer, 400);
+      setTimeout(vigilarNombres, 300);
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(iniciar, 0); }); else setTimeout(iniciar, 0);
