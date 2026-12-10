@@ -34,3 +34,6 @@ html input[type=checkbox],html input[type=radio]{accent-color:var(--naranja)}
 .btn.pri,label.btn.pri,.tabs button.on{background:var(--btn)!important;border-color:var(--btn)!important;color:var(--btnTx)!important}
 .btn{border-radius:10px}
 .tabs button{border-radius:10px}
+
+/* barra de arriba fija: que los saltos a un cuadro no queden debajo de ella */
+.pwaBar .card,.pwaBar section{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 72px)}

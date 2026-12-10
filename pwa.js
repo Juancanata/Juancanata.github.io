@@ -88,7 +88,7 @@
     if (esInicio) { document.body.appendChild(botonMenu(false)); return; }
     var d = document.createElement('div');
     d.id = 'pwaHome';
-    d.setAttribute('style', 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:#000;color:#fff;border-bottom:3px solid #ED6631;font:500 15px Roboto,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 14px 10px');
+    d.setAttribute('style', 'position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#000;color:#fff;border-bottom:3px solid #ED6631;font:500 15px Roboto,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 14px 10px');
     var a = document.createElement('a');
     a.href = './'; a.textContent = '‹ Apps de campo';
     a.setAttribute('style', 'color:#fff;text-decoration:none');
