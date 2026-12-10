@@ -15,7 +15,11 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg,#F2EFEC
 .hero h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
 .hero p{margin:6px 0 0;font-size:13px;color:#C9C4BD}
 .wrap{padding:14px 16px}
-.tab{display:none}.tab.on{display:block}
+.pista{overflow:hidden;margin:0 -16px}
+.carril{display:flex;align-items:flex-start;will-change:transform}
+.carril.anima{transition:transform .42s cubic-bezier(.22,1,.36,1)}
+.tab{flex:0 0 100%;min-width:0;padding:0 16px;box-sizing:border-box}
+.carril:not(.vivo) .tab:not(.on){height:0;overflow:hidden;visibility:hidden}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -39,9 +43,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg,#F2EFEC
 .barra .burbuja.sin{transition:none}
 .barra .burbuja.gota i{animation:gota .5s ease}
 @keyframes gota{0%{transform:scale(1,1)}35%{transform:scale(1.18,.82)}65%{transform:scale(.94,1.06)}100%{transform:scale(1,1)}}
-.tab.entra-izq{animation:entraIzq .32s ease}.tab.entra-der{animation:entraDer .32s ease}
-@keyframes entraIzq{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
-@keyframes entraDer{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
+
 .barra button svg{flex:none;stroke-width:2}
 html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-shadow:none}
 @media (prefers-color-scheme:dark){html:not([data-tema="claro"]):not([data-tema="oscuro"]) .barra{background:#1C1A18;border:1px solid #34302C;box-shadow:none}}
@@ -54,6 +56,7 @@ html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-
 <body>
 <header class="hero"><div class="in"><div class="tit"><h1>Apps de campo</h1><p id="heroSub">Funcionan sin internet una vez abiertas.</p></div><span id="prHueco"></span></div></header>
 <main class="wrap">
+<div class="pista"><div class="carril" id="carril">
 <section class="tab" id="t-cal" aria-label="Cálculos">
 <a class="seguir" id="seguir" href="#" hidden aria-label="Seguir donde te quedaste"><span class="ico" id="sIco"></span><span class="tx"><span>Seguir:</span> <b id="sNom"></b></span><span class="fl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
 
@@ -73,6 +76,7 @@ html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-
 <a class="tile" href="fotos.html" data-app="fotos.html"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>Renombrar fotos</b><span>Caja, desde y hasta</span></a>
 </div>
 </section>
+</div></div>
 <div class="est" id="est">Comprobando si las apps están guardadas en el teléfono…</div>
 <div class="ver" id="ver">Versión …</div>
 </main>
@@ -89,23 +93,32 @@ html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-
   function rectDe(t){var r=btnDe(t).getBoundingClientRect(),b=barra.getBoundingClientRect();return{x:r.left-b.left,w:r.width};}
   function burbuja(x,w,sin){bur.classList.toggle('sin',!!sin);bur.style.width=w+'px';bur.style.transform='translateX('+x+'px)';}
   function aTab(t,sin){var r=rectDe(t);burbuja(r.x,r.w,sin);if(!sin){bur.classList.remove('gota');void bur.offsetWidth;bur.classList.add('gota');}}
+  // páginas lado a lado: al deslizar se ve parte de la siguiente (como el inicio del iPhone)
+  var carril=document.getElementById('carril'),fin=null;
+  function idx(t){return ORDEN.indexOf(t);}
+  function mover(px,anima){carril.classList.toggle('anima',!!anima);carril.style.transform='translateX('+px+'px)';}
+  function ancho(){return carril.parentNode.getBoundingClientRect().width;}
+  // la otra página se alinea con lo que estás viendo, aunque hayas bajado
+  function vivo(on){clearTimeout(fin);var top=carril.getBoundingClientRect().top,off=Math.max(0,-top);
+    document.querySelectorAll('.tab').forEach(function(x){x.style.transform=on&&!x.classList.contains('on')?'translateY('+off+'px)':'';});carril.classList.toggle('vivo',on);}
   function tab(t,sin){var ant=actual;actual=t;
-    document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.id==='t-'+t);x.classList.remove('entra-izq','entra-der');x.style.transform='';x.style.opacity='';});
-    if(ant&&ant!==t){var tb=document.getElementById('t-'+t);void tb.offsetWidth;tb.classList.add(ORDEN.indexOf(t)>ORDEN.indexOf(ant)?'entra-izq':'entra-der');}
     document.querySelectorAll('.barra [data-tab]').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-pressed',b.dataset.tab===t);});
-    aTab(t,sin||!ant);try{localStorage.setItem('inicioTab',t);}catch(e){}}
-  window.addEventListener('resize',function(){if(actual)aTab(actual,true);});
-  window.addEventListener('load',function(){if(actual)aTab(actual,true);});if(document.fonts)document.fonts.ready.then(function(){if(actual)aTab(actual,true);});
-  // deslizar con el dedo: Cálculos ⇄ Reportes ⇄ Menú; la burbuja sigue al dedo
-  var t0x=0,t0y=0,modo=null,dx=0,vec=null;
-  document.addEventListener('touchstart',function(e){if(e.touches.length!==1||e.target.closest('.barra,#pwaMenu,.pwaHoja,input,textarea,select'))return;t0x=e.touches[0].clientX;t0y=e.touches[0].clientY;modo='?';dx=0;},{passive:true});
+    aTab(t,sin||!ant);try{localStorage.setItem('inicioTab',t);}catch(e){}
+    if(sin||!ant||ant===t){document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.id==='t-'+t);});mover(-idx(t)*ancho(),false);vivo(false);return;}
+    vivo(true);mover(-idx(t)*ancho(),true);
+    fin=setTimeout(function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.id==='t-'+t);});vivo(false);window.scrollTo(0,0);},440);}
+  window.addEventListener('resize',function(){if(actual){aTab(actual,true);mover(-idx(actual)*ancho(),false);}});
+  var t0x=0,t0y=0,modo=null,dx=0,vec=null,tIni=0;
+  document.addEventListener('touchstart',function(e){if(e.touches.length!==1||e.target.closest('.barra,#pwaMenu,.pwaHoja,input,textarea,select'))return;t0x=e.touches[0].clientX;t0y=e.touches[0].clientY;modo='?';dx=0;tIni=Date.now();},{passive:true});
   document.addEventListener('touchmove',function(e){if(!modo)return;var x=e.touches[0].clientX-t0x,y=e.touches[0].clientY-t0y;
-    if(modo==='?'){if(Math.abs(x)<12&&Math.abs(y)<12)return;if(Math.abs(x)>Math.abs(y)*1.3){var i=ORDEN.indexOf(actual);vec=x<0?(ORDEN[i+1]||'menu'):(ORDEN[i-1]||null);modo=vec?'h':null;}else{modo=null;return;}}
-    if(modo!=='h')return;e.preventDefault();dx=x;var p=Math.min(1,Math.abs(dx)/(window.innerWidth*0.55)),a=rectDe(actual),b=rectDe(vec);
-    burbuja(a.x+(b.x-a.x)*p,a.w+(b.w-a.w)*p,true);var tb=document.getElementById('t-'+actual);tb.style.transform='translateX('+(dx*0.35)+'px)';tb.style.opacity=String(1-p*0.4);},{passive:false});
-  document.addEventListener('touchend',function(){if(modo!=='h'){modo=null;return;}modo=null;var p=Math.abs(dx)/(window.innerWidth*0.55),tb=document.getElementById('t-'+actual);
-    tb.style.transition='transform .25s,opacity .25s';tb.style.transform='';tb.style.opacity='';setTimeout(function(){tb.style.transition='';},260);
-    if(p>0.3){if(vec==='menu'){aTab(actual);var m=document.getElementById('pwaTabMenu');if(m)m.click();}else{tab(vec);window.scrollTo(0,0);}}else aTab(actual);});
+    if(modo==='?'){if(Math.abs(x)<10&&Math.abs(y)<10)return;if(Math.abs(x)>Math.abs(y)*1.2){var i=idx(actual);vec=x<0?(ORDEN[i+1]||'menu'):(ORDEN[i-1]||null);modo='h';vivo(true);}else{modo=null;return;}}
+    e.preventDefault();dx=x;var W=ancho(),pagina=vec&&vec!=='menu',d=pagina?dx:dx*0.3,p=Math.min(1,Math.abs(dx)/(W*0.5));
+    mover(-idx(actual)*W+d,false);
+    if(vec){var a=rectDe(actual),b=rectDe(vec);burbuja(a.x+(b.x-a.x)*p,a.w+(b.w-a.w)*p,true);}},{passive:false});
+  document.addEventListener('touchend',function(){if(modo!=='h'){modo=null;return;}modo=null;var W=ancho(),rapido=Math.abs(dx)>40&&Date.now()-tIni<250,pasa=Math.abs(dx)>W*0.35||rapido;
+    if(vec&&vec!=='menu'&&pasa){tab(vec);return;}
+    mover(-idx(actual)*W,true);aTab(actual);fin=setTimeout(function(){vivo(false);},440);
+    if(vec==='menu'&&pasa){var m=document.getElementById('pwaTabMenu');if(m)m.click();}});
   document.querySelectorAll('.barra [data-tab]').forEach(function(b){b.onclick=function(){tab(b.dataset.tab);window.scrollTo(0,0);};});
   var t0='cal';try{t0=localStorage.getItem('inicioTab')||'cal';}catch(e){}tab(t0);
   var u=null;try{u=localStorage.getItem('ultimoCalculo');}catch(e){}
