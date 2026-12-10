@@ -93,14 +93,18 @@
     var PAG = { 'soplado.html': ['Nivel de agua', 'cal'], 'sarta.html': ['Sarta', 'cal'], 'lugeon.html': ['Lugeon', 'cal'], 'casagrande.html': ['Casagrande', 'cal'], 'perm.html': ['Lefranc', 'cal'], 'reporte.html': ['Reporte diario', 'rep'], 'fotos.html': ['Renombrar fotos', 'rep'] };
     var pg = PAG[location.pathname.split('/').pop()];
     var ruta = document.createElement('a');
-    ruta.href = './';
-    ruta.setAttribute('style', 'display:flex;flex-direction:column;min-width:0;flex:1;color:#fff;text-decoration:none;line-height:1.2');
+    ruta.href = './'; ruta.className = 'pwaRuta';
     ruta.onclick = function () { try { if (pg) localStorage.setItem('inicioTab', pg[1]); } catch (e) {} };
-    var a = document.createElement('span');
+    var a = document.createElement('span'); a.className = pg ? 'pwaRuta1' : '';
     a.textContent = pg ? '‹ Apps de campo ›' : '‹ Apps de campo';
-    a.setAttribute('style', pg ? 'font-size:12px;color:#cfcac6;white-space:nowrap' : '');
     ruta.appendChild(a);
-    if (pg) { var nom = document.createElement('b'); nom.textContent = pg[0]; nom.setAttribute('style', 'font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'); ruta.appendChild(nom); }
+    if (pg) { var nom = document.createElement('b'); nom.className = 'pwaRuta2'; nom.textContent = pg[0]; ruta.appendChild(nom); }
+    // en la computadora va al costado; en el celular, debajo (por el espacio)
+    if (!document.getElementById('pwaRutaCss')) { var cs = document.createElement('style'); cs.id = 'pwaRutaCss';
+      cs.textContent = '.pwaRuta{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1;color:#fff;text-decoration:none;white-space:nowrap}' +
+        '.pwaRuta1{color:#fff}.pwaRuta2{font-weight:600;overflow:hidden;text-overflow:ellipsis}' +
+        '@media (max-width:640px){.pwaRuta{flex-direction:column;align-items:flex-start;gap:0;line-height:1.2}.pwaRuta1{font-size:12px;color:#cfcac6}.pwaRuta2{font-size:16px;max-width:100%}}';
+      document.head.appendChild(cs); }
     d.appendChild(ruta); d.appendChild(botonMenu(true));
     document.body.insertBefore(d, document.body.firstChild);
     document.body.classList.add('pwaBar');
