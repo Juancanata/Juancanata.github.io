@@ -74,7 +74,7 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 <div><label>N° de la primera caja</label><input id="box0" inputmode="numeric" placeholder="ej. 1"></div>
 <div><label>Desde de la primera caja (m)</label><input id="d0" inputmode="decimal" placeholder="ej. 0.00"></div>
 </div>
-<div class="btns"><label class="btn pri">Subir fotos<input type="file" id="fIn" accept="image/*" multiple style="display:none"></label><button class="btn" id="bClr">Quitar todas</button></div>
+<div class="btns"><label class="btn pri">📷 Tomar foto<input type="file" id="fCam" accept="image/*" capture="environment" style="display:none"></label><label class="btn pri">Subir fotos<input type="file" id="fIn" accept="image/*" multiple style="display:none"></label><button class="btn" id="bClr">Quitar todas</button></div>
 <div class="hint">Las fotos se ordenan por la hora en que se tomaron. El N° de caja y el Desde se llenan solos (caja anterior + 1 y Hasta anterior); solo escribe el Hasta. Todo se puede corregir en cada foto.</div>
 <div class="note">Ejemplo de nombre: <b>Caja 01_(00.00 m - 03.70 m)_MW24-177.jpg</b></div>
 <div id="st" class="note"></div>
@@ -180,14 +180,19 @@ $('zoom').addEventListener('click',e=>{if(e.target.id==='zoom')$('zNo').click();
 ['hole','box0','d0'].forEach(id=>$(id).addEventListener('input',()=>{saveSet();render();}));
 $('bClr').addEventListener('click',()=>{if(photos.length&&!confirm('¿Quitar todas las fotos?'))return;photos=[];render();$('st').textContent='';});
 
-$('fIn').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;$('st').textContent='Cargando '+fs.length+' fotos…';
+$('fIn').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';agregar(fs,false);});
+// foto tomada con la cámara: queda al final, lista para escribir el Hasta, editar o descargar
+$('fCam').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';agregar(fs,true);});
+async function agregar(fs,camara){if(!fs.length)return;$('st').textContent='Cargando '+fs.length+' foto(s)…';
   const nw=[];for(const f of fs){const d=await exifDate(f);nw.push({id:++uid,file:f,t:d??f.lastModified,exif:d!=null,th:'',man:{}});}
   nw.sort((a,b)=>a.t-b.t||a.file.name.localeCompare(b.file.name,undefined,{numeric:true}));
   nw.forEach(p=>{const d=new Date(p.t);p.time=pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());});
   photos=photos.concat(nw);render();
   for(const p of nw){p.th=await thumb(p.file);}render();
+  if(camara){const k=photos.length-1,c=document.querySelector('.ph[data-k="'+k+'"]');$('st').textContent='Foto agregada (caja '+(photos[k].box??'?')+'). Escribe su Hasta y luego ✎ Editar o Descargar.';
+    if(c){c.scrollIntoView({block:'center'});const h=c.querySelector('[data-f="H"]');if(h&&!h.value)h.focus();}return;}
   $('st').textContent=photos.length+' fotos. Escribe el Hasta de cada caja (Enter pasa a la siguiente).';
-  const f=document.querySelector('[data-f="H"]:placeholder-shown');if(f)f.focus();});
+  const f=document.querySelector('[data-f="H"]:placeholder-shown');if(f)f.focus();}
 
 /* guardar */
 async function fileOf(p){const b=await fotoFinal(p);return new File([b],nameOf(p),{type:p.ed?'image/jpeg':(p.file.type||'image/jpeg')});}
