@@ -89,10 +89,19 @@
     var d = document.createElement('div');
     d.id = 'pwaHome';
     d.setAttribute('style', 'position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#000;color:#fff;border-bottom:3px solid #ED6631;font:500 15px Roboto,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 14px 10px');
-    var a = document.createElement('a');
-    a.href = './'; a.textContent = '‹ Apps de campo';
-    a.setAttribute('style', 'color:#fff;text-decoration:none');
-    d.appendChild(a); d.appendChild(botonMenu(true));
+    // Ruta arriba: Apps de campo › nombre de la app (el primer tramo vuelve al inicio, en su pestaña)
+    var PAG = { 'soplado.html': ['Nivel de agua', 'cal'], 'sarta.html': ['Sarta', 'cal'], 'lugeon.html': ['Lugeon', 'cal'], 'casagrande.html': ['Casagrande', 'cal'], 'perm.html': ['Lefranc', 'cal'], 'reporte.html': ['Reporte diario', 'rep'], 'fotos.html': ['Renombrar fotos', 'rep'] };
+    var pg = PAG[location.pathname.split('/').pop()];
+    var ruta = document.createElement('a');
+    ruta.href = './';
+    ruta.setAttribute('style', 'display:flex;flex-direction:column;min-width:0;flex:1;color:#fff;text-decoration:none;line-height:1.2');
+    ruta.onclick = function () { try { if (pg) localStorage.setItem('inicioTab', pg[1]); } catch (e) {} };
+    var a = document.createElement('span');
+    a.textContent = pg ? '‹ Apps de campo ›' : '‹ Apps de campo';
+    a.setAttribute('style', pg ? 'font-size:12px;color:#cfcac6;white-space:nowrap' : '');
+    ruta.appendChild(a);
+    if (pg) { var nom = document.createElement('b'); nom.textContent = pg[0]; nom.setAttribute('style', 'font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'); ruta.appendChild(nom); }
+    d.appendChild(ruta); d.appendChild(botonMenu(true));
     document.body.insertBefore(d, document.body.firstChild);
     document.body.classList.add('pwaBar');
   }
