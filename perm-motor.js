@@ -203,6 +203,9 @@ Book.prototype.fn = function (name, args, sheet) {
     case 'SIN': x = num(one(E(0))); if (isErr(x)) return x; return Math.sin(x);
     case 'ABS': x = num(one(E(0))); if (isErr(x)) return x; return Math.abs(x);
     case 'PI': return Math.PI;
+    case 'RADIANS': x = num(one(E(0))); if (isErr(x)) return x; return x * Math.PI / 180;
+    case 'ROUND': { x = num(one(E(0))); if (isErr(x)) return x; var d = args.length > 1 ? num(one(E(1))) : 0; if (isErr(d)) return d; d = Math.trunc(d); var f = Math.pow(10, d), sg = x < 0 ? -1 : 1; return sg * Math.round(parseFloat((Math.abs(x) * f).toPrecision(15))) / f; }
+    case 'COUNT': { var cn = 0; for (var ci = 0; ci < args.length; ci++) { var cv = E(ci); if (Array.isArray(cv)) { for (var cj = 0; cj < cv.length; cj++) if (typeof cv[cj] === 'number') cn++; } else if (typeof cv === 'number' || (typeof cv === 'string' && cv.trim() !== '' && !isNaN(+cv))) cn++; } return cn; }
     case 'CONCATENATE': { var s = ''; for (var i = 0; i < args.length; i++) { var v = one(E(i)); if (isErr(v)) return v; s += txt(v); } return s; }
   }
   return new Err('#NAME?');
@@ -268,6 +271,19 @@ function fijar(L, hoja, ref, val) {
   c.v = val; c.cambio = true;
 }
 
+/* cambiar o quitar la fórmula de una celda (p. ej. K y Lugeon reportados según el tipo de flujo) */
+function fijarFormula(L, hoja, ref, f) {
+  var S = L.sheets[hoja]; if (!S) throw new Error('No existe la hoja ' + hoja);
+  var c = S.cells[ref]; if (!c) c = S.cells[ref] = { attrs: '', nueva: true };
+  if (f == null || f === '') { c.f = null; c.ast = null; c.fNueva = false; c.cambio = true; c.v = null; return; }
+  c.f = String(f).replace(/^=/, ''); c.ast = null; c.fNueva = true; c.sharedSi = null; c.cambio = true;
+}
+function soltarFormula(L, hoja, ref, val) { // la celda deja de ser fórmula y queda con un valor fijo
+  var S = L.sheets[hoja]; if (!S) throw new Error('No existe la hoja ' + hoja);
+  var c = S.cells[ref]; if (!c) c = S.cells[ref] = { attrs: '', nueva: true };
+  c.f = null; c.ast = null; c.fNueva = false; if (val === '' || val === undefined) val = null; c.v = val; c.cambio = true;
+}
+
 function xmlCelda(r, c, val) {
   var at = c.attrs.replace(/ t="[^"]*"/, '');
   var body = '';
@@ -290,7 +306,8 @@ async function guardar(L) {
     var xml = S.xml.replace(CELL_RE, function (m, r, at, body) {
       var c = S.cells[r];
       if (c.f != null) {
-        var fx = /<f(?: [^>]*?)?(?:\/>|>[\s\S]*?<\/f>)/.exec(body || ''); c.fxml = fx ? fx[0] : '';
+        if (c.fNueva) c.fxml = '<f>' + esc(c.f) + '</f>';
+        else { var fx = /<f(?: [^>]*?)?(?:\/>|>[\s\S]*?<\/f>)/.exec(body || ''); c.fxml = fx ? fx[0] : ''; }
         var v = book.cell(nombre, r);
         return xmlCelda(r, c, v);
       }
@@ -347,5 +364,5 @@ async function guardar(L) {
   return { blob: zipWrite(out), book: book };
 }
 
-G.PermMotor = { abrir: abrir, fijar: fijar, guardar: guardar, parse: parse, Book: Book, shiftFormula: shiftFormula, isErr: isErr };
+G.PermMotor = { abrir: abrir, fijar: fijar, fijarFormula: fijarFormula, soltarFormula: soltarFormula, guardar: guardar, parse: parse, Book: Book, shiftFormula: shiftFormula, isErr: isErr };
 })(typeof window !== 'undefined' ? window : globalThis);

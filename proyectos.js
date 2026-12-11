@@ -81,21 +81,34 @@
   }
 
   /* Datos generales del proyecto (una sola vez) */
-  function formulario(id, nuevo, alElegir) {
+  function formulario(id, nuevo, alElegir, alGuardar) {
     var d = datos(id) || {};
     var h = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:19px">' + (nuevo ? 'Datos del proyecto' : 'Editar proyecto') + '</b><button type="button" id="prX" style="border:0;background:none;font-size:24px;color:var(--muted,#55504B);cursor:pointer">×</button></div>' +
       '<p style="margin:0 0 10px;font-size:13px;color:var(--muted,#55504B)">Se llenan una sola vez. Los reportes y cálculos los toman de aquí; en cada uno igual puedes cambiarlos.</p>' +
-      '<div style="' + S.card + '"><div style="' + S.h2 + '">Sondaje</div><div style="' + S.g + '">' + campo('codigo', 'Código del sondaje') + campo('ubic', 'Ubicación / zona', { ph: 'TAJO, Valle C…' }) + campo('maq', 'Máquina', { ph: 'DE710-11' }) + campo('prof', 'Prof. programada (m)', { num: 1 }) + campo('incl', 'Inclinación (°)', { num: 1 }) + campo('azi', 'Azimut') + '</div></div>' +
-      '<div style="' + S.card + '"><div style="' + S.h2 + '">Tubería</div><div style="' + S.g + '">' + selTub('tubD', TUB_D, 'Perforación') + campo('D', 'D · diámetro del pozo (cm)', { num: 1 }) + selTub('tubd', TUB_d, 'Casing / donde se mide') + campo('d', 'd · diámetro interior (cm)', { num: 1 }) + '</div></div>' +
-      '<div style="' + S.card + '"><div style="' + S.h2 + '">Personas</div><div style="' + S.g + '">' + campo('contr', 'Contratista', { ph: 'Explomin' }) + campo('resp', 'Responsable del contratista') + campo('ing', 'Ingeniero de Stantec', { w: 1 }) + '</div>' +
-        '<div style="' + S.h2 + ';margin-top:14px">Equipo en campo</div><div style="font-size:12px;color:var(--muted,#55504B);margin:-4px 0 6px">Supervisores, perforistas y ayudantes. Saldrán para elegir en los ensayos y reportes.</div><div id="prGente"></div>' +
+      '<div style="' + S.card + '"><div style="' + S.h2 + '">Sondaje</div><div style="' + S.g + '">' + campo('codigo', 'Código del sondaje') + campo('ubic', 'Ubicación / zona', { ph: 'TAJO, Valle C…' }) + campo('maq', 'Máquina', { ph: 'DE710-11' }) + campo('prof', 'Prof. programada (m)', { num: 1 }) + campo('incl', 'Inclinación (°)', { num: 1 }) + campo('azi', 'Azimut') + '</div>' +
+        '<div style="font-size:12px;color:var(--muted,#55504B);margin-top:6px">La profundidad programada no cambia hasta terminar el pozo. Si el avance la pasa, el reporte diario muestra la profundidad real.</div></div>' +
+      '<div style="' + S.card + '"><div style="' + S.h2 + '">Tubería</div><div style="' + S.g + '">' + selTub('tubD', TUB_D, 'Perforación') + campo('D', 'D · diámetro del pozo (cm)', { num: 1 }) + selTub('tubd', TUB_d, 'Casing / donde se mide') + campo('d', 'd · diámetro interior (cm)', { num: 1 }) +
+        campo('T', 'Largo de tubo (m)', { num: 1, ph: '3.00' }) + campo('bar', 'Largo del barril (m)', { num: 1 }) + campo('bro', 'Largo de broca aparte (m)', { num: 1, ph: 'si va aparte' }) + '</div>' +
+        '<label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px"><input type="checkbox" data-p="reperf" style="width:20px;height:20px;accent-color:#ED6631"> Se atrapó la tubería y se reperforó</label>' +
+        '<div id="prReperf" style="' + S.g + ';margin-top:8px">' + selTub('tubR', TUB_D, 'Reperforado con') + campo('DR', 'Diámetro de reperforación (cm)', { num: 1 }) +
+        campo('profAtr', 'Tubería atrapada a (m)', { num: 1, ph: 'opcional' }) +
+        '<label style="' + S.lab + '">¿Se liberó (sacó) la tubería?<select data-p="liberada" style="' + S.inp + '"><option value="">—</option><option>Sí</option><option>No</option></select></label>' +
+        '<div style="grid-column:1/-1;font-size:12px;color:var(--muted,#55504B)">Desde que lo marcas, los cálculos usan el diámetro de reperforación.</div></div></div>' +
+      '<div style="' + S.card + '"><div style="' + S.h2 + '">Personas</div><div style="' + S.g + '">' + campo('contr', 'Contratista', { ph: 'Explomin' }) + campo('resp', 'Responsable del contratista (habitual)') + campo('ing', 'Ingeniero de Stantec', { w: 1 }) + '</div>' +
+        '<div style="' + S.h2 + ';margin-top:14px">Equipo en campo</div><div style="font-size:12px;color:var(--muted,#55504B);margin:-4px 0 6px">Supervisores de la contratista, perforistas y ayudantes. En los reportes y ensayos salen en una lista para solo elegirlos.</div><div id="prGente"></div>' +
         '<button type="button" id="prAddP" style="' + S.btn2 + ';margin-top:6px">+ Agregar persona</button></div>' +
       '<div style="' + S.card + '"><div style="' + S.h2 + '">Coordenadas · WGS84 18L</div><div style="' + S.g + '">' + campo('norte', 'Norte (m)', { num: 1 }) + campo('este', 'Este (m)', { num: 1 }) + campo('cota', 'Cota (m)', { num: 1, ph: '- si no hay dato' }) + '</div></div>' +
       '<div style="' + S.card + '"><div style="' + S.h2 + '">Proyecto Stantec</div><div style="' + S.g + '">' + campo('proy', 'N° de proyecto', { num: 1 }) + campo('task', 'Task', { num: 1 }) + campo('nproy', 'Nombre del proyecto', { w: 1 }) + '</div></div>' +
       '<button type="button" id="prGuardar" style="' + S.btn + '">' + (nuevo ? 'Guardar y usar este proyecto' : 'Guardar') + '</button>' +
       (nuevo ? '' : '<button type="button" id="prBorrar" style="' + S.btn2 + ';color:#B3261E">Eliminar proyecto</button>');
     var f = hoja(h);
-    f.querySelectorAll('[data-p]').forEach(function (i) { var v = d[i.dataset.p]; i.value = v == null ? '' : v; });
+    f.querySelectorAll('[data-p]').forEach(function (i) { var v = d[i.dataset.p]; if (i.type === 'checkbox') i.checked = !!v; else i.value = v == null ? '' : v; });
+    var verRe = function () { var c = f.querySelector('[data-p="reperf"]'); f.querySelector('#prReperf').style.display = c.checked ? 'grid' : 'none'; };
+    verRe(); f.querySelector('[data-p="reperf"]').addEventListener('change', verRe);
+    // responsable: lista de los supervisores ya anotados
+    (function () { var r = f.querySelector('[data-p="resp"]'), dl = document.createElement('datalist'); dl.id = 'prRespL'; f.appendChild(dl); r.setAttribute('list', 'prRespL'); r.setAttribute('autocomplete', 'off'); r.dataset.prSug = '0';
+      var pinta = function () { dl.innerHTML = gente.filter(function (x) { return x.nom; }).sort(function (a, b) { return (b.rol === 'Supervisor') - (a.rol === 'Supervisor'); }).map(function (x) { return '<option value="' + esc(x.nom) + '" label="' + esc(x.rol + (x.emp ? ' · ' + x.emp : '')) + '"></option>'; }).join(''); };
+      r.addEventListener('focus', pinta); })();
     var gente = (d.gente || []).map(function (x) { return { nom: x.nom || '', rol: x.rol || 'Perforista', emp: x.emp || '' }; });
     function pintarGente() {
       var c = f.querySelector('#prGente');
@@ -115,22 +128,23 @@
         gente.push({ nom: '', rol: ult ? ult.rol : 'Perforista', emp: emp }); pintarGente(); var ins = f.querySelectorAll('[data-g="nom"]'); ins[ins.length - 1].focus(); }
     });
     f.addEventListener('change', function (e) {
-      var k = e.target.dataset.p; if (k !== 'tubD' && k !== 'tubd') return;
-      var T = k === 'tubD' ? TUB_D : TUB_d, v = T[e.target.value]; if (v != null) f.querySelector('[data-p="' + (k === 'tubD' ? 'D' : 'd') + '"]').value = v.toFixed(2);
+      var k = e.target.dataset.p; if (k !== 'tubD' && k !== 'tubd' && k !== 'tubR') return;
+      var T = k === 'tubd' ? TUB_d : TUB_D, v = T[e.target.value]; if (v != null) f.querySelector('[data-p="' + ({ tubD: 'D', tubd: 'd', tubR: 'DR' })[k] + '"]').value = v.toFixed(2);
     });
     f.querySelector('#prX').onclick = function () { f.remove(); };
     f.querySelector('#prGuardar').onclick = function () {
-      f.querySelectorAll('[data-p]').forEach(function (i) { d[i.dataset.p] = i.value.trim(); });
+      f.querySelectorAll('[data-p]').forEach(function (i) { d[i.dataset.p] = i.type === 'checkbox' ? i.checked : i.value.trim(); });
       if (!d.cota) d.cota = '-'; // el teclado numérico no tiene guion
       d.gente = gente.map(function (x) { return { nom: x.nom.trim(), rol: x.rol, emp: x.emp.trim() }; }).filter(function (x) { return x.nom; });
       d.codigo = (d.codigo || '').toUpperCase(); if (!d.codigo) { alert('Falta el código del sondaje.'); return; }
       d.ok = true; d.upd = Date.now(); put('sondaje_' + id, d); tocar(id, d.codigo); f.remove();
-      if (nuevo || activoId() === id) { elegir(id); if (alElegir) alElegir(); } else selector(alElegir);
+      if (alGuardar) { if (nuevo || activoId() === id) elegir(id); alGuardar(datos(id)); return; }
+      if (nuevo || activoId() === id) { elegir(id); if (alElegir) alElegir(); else aplicar(true); } else selector(alElegir);
     };
     var b = f.querySelector('#prBorrar');
     if (b) b.onclick = function () {
       if (!confirm('¿Eliminar el proyecto ' + d.codigo + ' con sus ensayos de permeabilidad? No se puede deshacer.')) return;
-      try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); } catch (e) {}
+      try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); ls.removeItem('lug_' + id); } catch (e) {}
       put('sondajes', get('sondajes', []).filter(function (x) { return x.id !== id; }));
       if (activoId() === null || get('proyecto_activo', null) === id) put('proyecto_activo', null);
       f.remove(); selector(alElegir);
@@ -148,42 +162,50 @@
 
   /* ---------- en cada app: ofrecer usar los datos del proyecto ---------- */
   var pag = location.pathname.split('/').pop() || 'index.html';
+  function Dvig(p) { var r = p.reperf && n(p.DR) !== null; return n(r ? p.DR : p.D); }            // diámetro con el que se perfora ahora (cm)
+  function tubVig(p) { return p.reperf && n(p.DR) !== null ? (p.tubR || '') : (p.tubD || ''); }
+  var incN = function (p) { var x = n(p.incl); return x === null ? null : -Math.abs(x); };
+  var mm = function (p) { var x = Dvig(p); return x === null ? null : Math.round(x * 100) / 10; };
   var MAPAS = {
-    'soplado.html': { codigo: 'codigo', fondo: 'prof', inc: function (p) { var x = n(p.incl); return x === null ? null : -Math.abs(x); }, dSel: function (p) { var x = n(p.D), s = document.getElementById('dSel'); if (x === null || !s) return null; var mm = Math.round(x * 100) / 10, o = Array.prototype.find.call(s.options, function (op) { return Math.abs(parseFloat(op.value) - mm) < 0.6; }); return o ? o.value : 'x'; }, dHole: function (p) { var x = n(p.D); return x === null ? null : Math.round(x * 100) / 10; } },
-    'sarta.html': { fondo: 'prof', inc: function (p) { var x = n(p.incl); return x === null ? null : -Math.abs(x); } },
-    'casagrande.html': { fondo: 'prof', inc: function (p) { var x = n(p.incl); return x === null ? null : -Math.abs(x); }, dHole: function (p) { var x = n(p.D); return x === null ? null : Math.round(x * 100) / 10; } },
-    'reporte.html': { fUbi: 'ubic', fMaq: 'maq' }
+    'soplado.html': { codigo: 'codigo', inc: incN, dSel: function (p) { var x = mm(p), s = document.getElementById('dSel'); if (x === null || !s) return null; var o = Array.prototype.find.call(s.options, function (op) { return Math.abs(parseFloat(op.value) - x) < 0.6; }); return o ? o.value : 'x'; }, dHole: mm, T: 'T', bar: 'bar' },
+    'sarta.html': { inc: incN, T: 'T', bar: 'bar', bro: 'bro' },
+    'casagrande.html': { inc: incN, dHole: mm },
+    'fotos.html': { hole: 'codigo' },
+    'reporte.html': { hole: { k: 'codigo', vacio: 1 }, prog: 'prof', fProg: 'prof', fUbi: 'ubic', fMaq: 'maq' }
   };
-  function valoresPara(p, mapa) {
-    var out = [];
+
+  /* Los datos generales se ponen solos en cada app. Un campo se actualiza si está vacío o si aún tiene
+     el último dato del proyecto que se puso aquí; si lo cambiaste a mano en ese cálculo o reporte, se respeta. */
+  function valorDe(p, m) { var v = typeof m === 'function' ? m(p) : p[typeof m === 'object' ? m.k : m]; return v == null || String(v).trim() === '' ? null : String(v); }
+  function igual(a, b) { a = String(a == null ? '' : a).trim(); b = String(b == null ? '' : b).trim(); return a === b || (n(a) !== null && n(b) !== null && Math.abs(n(a) - n(b)) < 1e-9); }
+  function aplicar(aviso) {
+    var mapa = MAPAS[pag], p = activo(); if (!mapa || !p || !p.ok) return 0;
+    // si en la app está abierto otro sondaje, no se toca
+    var cod = pag === 'casagrande.html' ? document.getElementById('codigo') : pag === 'reporte.html' ? document.getElementById('hole') : null;
+    if (cod && cod.offsetParent !== null && cod.value.trim() && cod.value.trim().toUpperCase() !== String(p.codigo || '').toUpperCase()) return 0;
+    if (pag === 'casagrande.html') { var pn = document.getElementById('pNew'); if (pn && !pn.value && pn.offsetParent !== null) pn.value = p.codigo; if (!cod || cod.offsetParent === null) return 0; }
+    var clave = 'proy_apl_' + pag, ult = get(clave, {}), hechos = 0;
+    if (ult._id !== p.id) ult = { _id: p.id };
     Object.keys(mapa).forEach(function (id) {
       var el = document.getElementById(id); if (!el) return;
-      var m = mapa[id], v = typeof m === 'function' ? m(p) : p[m];
-      if (v == null || String(v).trim() === '') return;
-      if (String(el.value).trim() !== String(v).trim() && !(n(el.value) !== null && n(v) !== null && Math.abs(n(el.value) - n(v)) < 1e-9)) out.push({ el: el, v: String(v) });
+      var m = mapa[id], v = valorDe(p, m); if (v === null) return;
+      var cur = el.value, antes = ult[id];
+      var libre = String(cur).trim() === '' || (antes !== undefined && igual(cur, antes)) || (antes === undefined && !(typeof m === 'object' && m.vacio));
+      if (libre && !igual(cur, v)) { el.value = v; ['input', 'change'].forEach(function (t) { el.dispatchEvent(new Event(t, { bubbles: true })); }); hechos++; }
+      if (libre || igual(cur, v)) ult[id] = v;
     });
-    return out;
+    put(clave, ult);
+    if (hechos || aviso) nota(p);
+    return hechos;
   }
-  function ofrecer() {
-    var mapa = MAPAS[pag], p = activo(); if (!mapa || !p || !p.ok) return;
-    if (pag === 'casagrande.html') {
-      var cod = document.getElementById('codigo'), pn = document.getElementById('pNew');
-      if (pn && !pn.value && pn.offsetParent !== null) pn.value = p.codigo;           // lista de piezómetros: sugerir el código
-      if (!cod || cod.offsetParent === null || (cod.value.trim() && cod.value.trim().toUpperCase() !== p.codigo)) return;
-    }
-    var cambios = valoresPara(p, mapa), clave = 'proy_ofrecido_' + pag;
-    if (!cambios.length || get(clave, '') === p.id + '|' + (p.upd || '') + '|' + cambios.map(function (c) { return c.v; }).join(',')) return;
-    var v = document.createElement('div'); v.id = 'prOferta';
-    v.setAttribute('style', 'margin:10px auto 0;max-width:860px;width:calc(100% - 24px);box-sizing:border-box;background:var(--card,#fff);border:1px solid var(--line,#E2DDDB);border-left:6px solid #ED6631;border-radius:12px;padding:10px 12px;font:14px Roboto,Arial,sans-serif;color:var(--fg,#000);display:flex;gap:10px;align-items:center;flex-wrap:wrap');
-    v.innerHTML = '<span style="flex:1;min-width:180px">Proyecto <b>' + esc(p.codigo) + '</b>: ¿usar sus datos generales aquí? <span style="color:var(--muted,#55504B);font-size:12.5px">(' + cambios.map(function (c) { var pl = c.el.previousElementSibling, lab = pl && pl.tagName === 'LABEL' ? pl.textContent : c.el.id; return esc(lab.replace(/\s+/g, ' ').trim()) + ' → ' + esc(c.v); }).join(' · ') + ')</span></span>' +
-      '<button type="button" id="prUsar" style="border:0;border-radius:10px;background:#ED6631;color:#000;font:700 14px Roboto,Arial,sans-serif;padding:9px 12px;cursor:pointer">Usar</button><button type="button" id="prNo" style="border:1px solid var(--line,#E2DDDB);border-radius:10px;background:transparent;color:var(--fg,#000);font:500 14px Roboto,Arial,sans-serif;padding:9px 12px;cursor:pointer">Ahora no</button>';
+  function nota(p) {
+    var v = document.getElementById('prOferta'); if (v) v.remove();
+    v = document.createElement('div'); v.id = 'prOferta';
+    v.setAttribute('style', 'margin:10px auto 0;max-width:860px;width:calc(100% - 24px);box-sizing:border-box;background:var(--card,#fff);border:1px solid var(--line,#E2DDDB);border-left:6px solid #ED6631;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px;font:13.5px Roboto,Arial,sans-serif;color:var(--fg,#000)');
+    v.innerHTML = '<span style="flex:1">Con los datos del proyecto <b>' + esc(p.codigo) + '</b>. Puedes cambiarlos aquí solo para este cálculo o reporte.</span><button type="button" id="prEd" style="border:0;background:none;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer">Editar proyecto</button><button type="button" id="prNo" style="border:0;background:none;font-size:18px;color:var(--muted,#55504B);cursor:pointer">×</button>';
     var bar = document.getElementById('pwaHome'); if (bar && bar.nextSibling) bar.parentNode.insertBefore(v, bar.nextSibling); else document.body.insertBefore(v, document.body.firstChild);
-    var marca = function () { put(clave, p.id + '|' + (p.upd || '') + '|' + cambios.map(function (c) { return c.v; }).join(',')); v.remove(); };
-    v.querySelector('#prUsar').onclick = function () {
-      cambios.forEach(function (c) { c.el.value = c.v; ['input', 'change'].forEach(function (t) { c.el.dispatchEvent(new Event(t, { bubbles: true })); }); });
-      marca();
-    };
-    v.querySelector('#prNo').onclick = marca;
+    v.querySelector('#prEd').onclick = function () { formulario(p.id, false, null, function () { aplicar(true); }); };
+    v.querySelector('#prNo').onclick = function () { v.remove(); };
   }
 
   /* Traer como proyectos los sondajes que ya existen en las apps (piezómetros de Casagrande, Soplado).
@@ -204,13 +226,12 @@
       ya[x.c] = 1;
       if (ex) {   // ya existe: completar solo lo que falte
         var d0 = datos(ex.id) || {}, cambio = false;
-        if (!d0.prof && n(x.fondo) !== null) { d0.prof = String(x.fondo); cambio = true; }
-        if (!d0.maq && x.maq) { d0.maq = x.maq; cambio = true; }
+                if (!d0.maq && x.maq) { d0.maq = x.maq; cambio = true; }
         if (cambio) put('sondaje_' + ex.id, d0);
         return;
       }
       var Dcm = n(x.dHole) !== null ? (Math.round(n(x.dHole) * 10) / 100).toFixed(2) : '', id = uid();
-      put('sondaje_' + id, { codigo: x.c, ubic: '', maq: x.maq || '', prof: n(x.fondo) !== null ? String(x.fondo) : '', incl: n(x.inc) !== null ? String(Math.abs(n(x.inc))) : '90', azi: 'N.A.', norte: '', este: '', cota: '',
+      put('sondaje_' + id, { codigo: x.c, ubic: '', maq: x.maq || '', prof: '', incl: n(x.inc) !== null ? String(Math.abs(n(x.inc))) : '90', azi: 'N.A.', norte: '', este: '', cota: '',
         tubD: tubDe(Dcm), D: Dcm, tubd: '', d: '', contr: prev.contr || '', resp: prev.resp || '', ing: prev.ing || '', proy: prev.proy || '60502158', task: prev.task || '', nproy: prev.nproy || 'Investigaciones Hidrogeológicas - Geotécnicas', ok: false, importado: true });
       L.push({ id: id, codigo: x.c, upd: x.upd || Date.now() }); nuevos++;
     });
@@ -233,7 +254,7 @@
     });
     return out;
   }
-  var TIPO = [[/perforista|operador/i, 'Perforista'], [/ayudante/i, 'Ayudante'], [/ingeniero/i, 'Ingeniero'], [/supervisor|saliente|entrante|elaborad/i, 'Supervisor'], [/responsable|t[eé]cnico|personal/i, '']];
+  var TIPO = [[/perforista|operador/i, 'Perforista'], [/ayudante/i, 'Ayudante'], [/ingeniero/i, 'Ingeniero'], [/supervisor|saliente|entrante|elaborad/i, 'Supervisor'], [/responsable/i, 'Supervisor'], [/t[eé]cnico|personal/i, '']];
   function etiquetaDe(i) {
     var l = i.closest('label'); if (l) return l.textContent;
     var p = i.previousElementSibling; while (p && p.tagName !== 'LABEL') p = p.previousElementSibling; if (p) return p.textContent;
@@ -261,7 +282,7 @@
   var sugT = null;
   function vigilarNombres() { sugerir(); new MutationObserver(function () { clearTimeout(sugT); sugT = setTimeout(sugerir, 200); }).observe(document.body, { childList: true, subtree: true }); }
 
-  window.Proyectos = { lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, ofrecer: ofrecer, personas: personas, sugerir: sugerir, importar: importar, TUB_D: TUB_D, TUB_d: TUB_d };
+  window.Proyectos = { lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, aplicar: aplicar, Dvig: Dvig, tubVig: tubVig, ofrecer: aplicar, personas: personas, sugerir: sugerir, importar: importar, TUB_D: TUB_D, TUB_d: TUB_d };
 
   // En las apps: botón en la barra de arriba y oferta de datos
   function iniciar() {
@@ -273,7 +294,11 @@
         var menu = bar.lastChild; var cont = document.createElement('div'); cont.setAttribute('style', 'display:flex;align-items:center;gap:8px;min-width:0');
         bar.insertBefore(cont, menu); cont.appendChild(b); cont.appendChild(menu);
       }
-      setTimeout(ofrecer, 400);
+      setTimeout(function () {
+        var a = activo();
+        if (a && !a.ok) formulario(a.id, true, null, function () { if (MAPAS[pag]) aplicar(true); else location.reload(); });   // proyecto sin datos: pedirlos de frente
+        else aplicar();
+      }, 400);
       setTimeout(vigilarNombres, 300);
     }
   }

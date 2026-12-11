@@ -80,39 +80,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <!-- ============ 2. SONDAJE ============ -->
 <section class="vista" id="v-son">
 <div class="miga"><a onclick="verLista()">‹ Proyectos</a></div>
-<div class="res-son" id="sonRes"><div class="tx"><b id="sonResT"></b><span id="sonResS"></span></div><a onclick="abrirFormSon(true)">Ver / editar</a></div>
-
-<div id="sonForm" style="display:none;flex-direction:column;gap:10px">
-<p class="small" style="margin:0" id="sonFormAyuda">Estos datos se llenan una sola vez. Todos los ensayos de este sondaje los usan.</p>
-<div class="card"><h2>Sondaje</h2><div class="g">
-<label class="f">Código del sondaje<span class="inp"><input data-s="codigo" autocapitalize="characters"></span></label>
-<label class="f">Ubicación / plataforma<span class="inp"><input data-s="ubic" placeholder="Valle C"></span></label>
-</div></div>
-<div class="card"><h2>Tubería</h2><div class="g">
-<label class="f">Perforación<span class="inp"><select data-s="tubD" data-tub="D"></select></span></label>
-<label class="f">D · diámetro del pozo<span class="inp"><input data-s="D" inputmode="decimal"><span>cm</span></span></label>
-<label class="f">Casing / donde se mide (FHT)<span class="inp"><select data-s="tubd" data-tub="d"></select></span></label>
-<label class="f">d · diámetro interior<span class="inp"><input data-s="d" inputmode="decimal"><span>cm</span></span></label>
-</div><p class="small" style="margin:8px 0 0">El diámetro sale solo al elegir la tubería; puedes corregirlo.</p></div>
-<div class="card"><h2>Información general</h2><div class="g">
-<label class="f">Contratista<span class="inp"><input data-s="contr" placeholder="Explomin"></span></label>
-<label class="f">Responsable del contratista<span class="inp"><input data-s="resp"></span></label>
-<label class="f w">Ingeniero de Stantec<span class="inp"><input data-s="ing"></span></label>
-</div></div>
-<div class="card"><h2>Coordenadas · WGS84 18L</h2><div class="g">
-<label class="f">Norte<span class="inp"><input data-s="norte" inputmode="decimal"><span>m</span></span></label>
-<label class="f">Este<span class="inp"><input data-s="este" inputmode="decimal"><span>m</span></span></label>
-<label class="f">Cota<span class="inp"><input data-s="cota" inputmode="decimal" placeholder="-"><span>m</span></span></label>
-<label class="f">Inclinación (α)<span class="inp"><input data-s="incl" inputmode="decimal"><span>°</span></span></label>
-<label class="f">Azimut<span class="inp"><input data-s="azi"></span></label>
-</div></div>
-<div class="card"><h2>Proyecto</h2><div class="g">
-<label class="f">N° de proyecto<span class="inp"><input data-s="proy" inputmode="numeric"></span></label>
-<label class="f">Task<span class="inp"><input data-s="task" inputmode="numeric"></span></label>
-<label class="f w">Nombre del proyecto<span class="inp"><input data-s="nproy"></span></label>
-</div></div>
-<button type="button" class="btn" onclick="guardarSon()">Guardar datos del sondaje</button>
-</div>
+<div class="res-son" id="sonRes"><div class="tx"><b id="sonResT"></b><span id="sonResS"></span></div><a onclick="formProy(false)">Ver / editar</a></div>
 
 <div id="sonEns" style="display:flex;flex-direction:column;gap:10px">
 <div class="fila2"><button type="button" class="btn" onclick="nuevoEns('cht')">+ Nuevo CHT</button><button type="button" class="btn" onclick="nuevoEns('fht')">+ Nuevo FHT</button></div>
@@ -137,6 +105,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <label class="f">Hora de fin<span class="inp"><input data-k="hFin" type="time"></span></label>
 <label class="f">Turno<span class="inp"><select data-k="turno"><option>Día</option><option>Noche</option></select></span></label>
 <label class="f">a · tubo sobre el suelo<span class="inp"><input data-k="a" inputmode="decimal"><span>cm</span></span></label>
+<label class="f">Responsable del contratista<span class="inp"><input data-k="resp"></span></label>
 <label class="f" data-solo="cht">GWI · nivel de agua inicial<span class="inp"><input data-k="gw" inputmode="decimal"><span>cm</span></span></label>
 <label class="f" data-solo="cht">Z · agua dentro del tubo<span class="inp"><input data-k="z" inputmode="decimal"><span>cm</span></span></label>
 <label class="f" data-solo="fht">GW · nivel de agua antes del ensayo<span class="inp"><input data-k="gw" inputmode="decimal"><span>cm</span></span></label>
@@ -231,23 +200,22 @@ function crearSon(){var c=$('nuevoCod').value.trim().toUpperCase();if(!c){$('nue
   LS.set('sondaje_'+id,{codigo:c,ubic:'',contr:prev.contr||'',resp:prev.resp||'',ing:prev.ing||'',norte:'',este:'',cota:'',incl:'90',azi:'N.A.',proy:prev.proy||'60502158',task:prev.task||'',nproy:prev.nproy||'Investigaciones Hidrogeológicas - Geotécnicas',tubD:prev.tubD||'HQ',D:prev.tubD?prev.D:'9.61',tubd:prev.tubd||'',d:prev.d||'',ok:false});
   L.push({id:id,codigo:c,upd:Date.now()});LS.set('sondajes',L);$('nuevoCod').value='';abrirSon(id);}
 function abrirSon(id){SON=id;SD=sonGet(id);ENS=null;LS.set('perm_nav',{son:id});LS.set('proyecto_activo',id);verSon();}
-function verSon(){ENS=null;LS.set('perm_nav',{son:SON});SD=sonGet(SON);resumenSon();abrirFormSon(!SD.ok);pintarEns();vista('son');}
-function resumenSon(){$('sonResT').textContent=[SD.codigo,SD.ubic,SD.tubD?(SD.tubD+' '+(SD.D||'')+' cm'):''].filter(Boolean).join(' · ');
+function verSon(){ENS=null;LS.set('perm_nav',{son:SON});SD=sonGet(SON);resumenSon();pintarEns();vista('son');if(!SD.ok)formProy(true);}
+function resumenSon(){$('sonResT').textContent=[SD.codigo,SD.ubic,(SD.reperf&&n(SD.DR)!==null)?('reperforado '+(SD.tubR||'')+' '+SD.DR+' cm'+(SD.liberada?' · tubería liberada: '+SD.liberada:'')):(SD.tubD?(SD.tubD+' '+(SD.D||'')+' cm'):'')].filter(Boolean).join(' · ');
   $('sonResS').textContent=[SD.contr,SD.resp,SD.ing,[SD.proy,SD.task].filter(Boolean).join('/')].filter(Boolean).join(' · ')||'Faltan los datos del sondaje';}
 function opcionesTub(sel,tipo){var T=tipo==='D'?TUB_D:TUB_d,h='<option value="">—</option>';Object.keys(T).forEach(function(k){h+='<option value="'+k+'">'+k+(tipo==='d'&&k!=='HWT'?' · barra':k==='HWT'?' · casing':'')+'</option>';});sel.innerHTML=h+'<option value="Otro">Otro</option>';}
-function abrirFormSon(abrir){$('sonForm').style.display=abrir?'flex':'none';$('sonRes').style.display=abrir?'none':'flex';$('sonEns').style.display=abrir?'none':'flex';
-  if(!abrir)return;$('sonFormAyuda').textContent=SD.ok?'Cambia lo que necesites. Se aplica a los ensayos que descargues desde ahora.':'Llena esto una sola vez. Todos los ensayos de este sondaje lo usan.';
-  document.querySelectorAll('[data-s]').forEach(function(i){if(i.dataset.tub)opcionesTub(i,i.dataset.tub);var v=SD[i.dataset.s];i.value=v==null?'':v;});}
-function guardarSon(){if(!String(SD.codigo||'').trim()){alert('Falta el código del sondaje.');return;}SD.ok=true;SD.upd=Date.now();LS.set('sondaje_'+SON,SD);tocarSon();resumenSon();abrirFormSon(false);pintarEns();window.scrollTo(0,0);}
+function formProy(nuevo){var go=function(){Proyectos.formulario(SON,nuevo,null,function(){SD=sonGet(SON);resumenSon();pintarEns();});};
+  if(window.Proyectos&&Proyectos.formulario)go();else{var k=0,t=setInterval(function(){if(window.Proyectos&&Proyectos.formulario){clearInterval(t);go();}else if(++k>60)clearInterval(t);},100);}}
+function tubVig(){var r=SD.reperf&&n(SD.DR)!==null;return{tubD:r?(SD.tubR||''):(SD.tubD||''),D:r?SD.DR:(SD.D||'')};}
 function pintarEns(){var L=ensList(SON).slice().sort(function(a,b){return (b.upd||0)-(a.upd||0);}),h='';
   L.forEach(function(e){h+='<div class="item" data-ens="'+e.id+'"><span class="ico">'+e.tipo.toUpperCase()+'</span><span class="tx"><b>'+e.tipo.toUpperCase()+'-'+esc(e.num)+' · '+(n(e.desde)!==null?n(e.desde).toFixed(2):'?')+' – '+(n(e.hasta)!==null?n(e.hasta).toFixed(2):'?')+' m</b><span>'+esc([fFecha(e.fecha),e.K?('K = '+cient(e.K)+' cm/s'):'sin resultado'].filter(Boolean).join(' · '))+'</span></span><button type="button" class="x" data-del="'+e.id+'" aria-label="Eliminar">🗑</button></div>';});
   $('listaEns').innerHTML=h||'<div class="vacio">Aún no hay ensayos. Toca «+ Nuevo CHT» o «+ Nuevo FHT».</div>';}
 function nuevoEns(t){var L=ensList(SON),mx=0;L.forEach(function(e){if(e.tipo===t)mx=Math.max(mx,parseInt(e.num,10)||0);});
   var ult=L.filter(function(e){return e.tipo===t;}).sort(function(a,b){return b.upd-a.upd;})[0]||{},h=new Date().getHours();
-  ENS={id:uid(),tipo:t,num:String(mx+1),fecha:hoyISO(),turno:(h>=7&&h<19)?'Día':'Noche',desde:'',hasta:'',hIni:'',hFin:'',a:ult.a||'',gw:'',z:ult.z||'',lito:'',notas:'',
-    tubD:SD.tubD||'',D:SD.D||'',tubd:SD.tubd||'',d:SD.d||'',t:t==='cht'?TFHT.map(function(x,i){return String(i);}):TFHT.map(String),l:t==='fht'?['0'].concat(Array(15).fill('')):Array(16).fill(''),upd:Date.now()};
+  ENS={id:uid(),tipo:t,num:String(mx+1),fecha:hoyISO(),turno:(h>=7&&h<19)?'Día':'Noche',desde:'',hasta:'',hIni:'',hFin:'',a:ult.a||'',gw:'',z:ult.z||'',lito:'',notas:'',resp:SD.resp||'',
+    tubD:tubVig().tubD,D:tubVig().D,tubd:SD.tubd||'',d:SD.d||'',t:t==='cht'?TFHT.map(function(x,i){return String(i);}):TFHT.map(String),l:t==='fht'?['0'].concat(Array(15).fill('')):Array(16).fill(''),upd:Date.now()};
   guardarEns();abrirEns(ENS.id,'datos');}
-function abrirEns(id,pane){ENS=ensList(SON).find(function(e){return e.id===id;});if(!ENS){verSon();return;}TIPO=ENS.tipo;
+function abrirEns(id,pane){ENS=ensList(SON).find(function(e){return e.id===id;});if(!ENS){verSon();return;}TIPO=ENS.tipo;if(ENS.resp==null)ENS.resp=SD.resp||'';
   $('migaSon').textContent=SD.codigo;pintarDatos();pintarTabla();vista('ens');irA(pane||'datos');}
 function cabEns(){$('ensT').textContent=TIPO.toUpperCase()+'-'+(ENS.num||'?')+' · '+(TIPO==='cht'?'carga constante':'carga variable');
   $('ensS').textContent=[n(ENS.desde)!==null&&n(ENS.hasta)!==null?n(ENS.desde).toFixed(2)+' – '+n(ENS.hasta).toFixed(2)+' m':'',fFecha(ENS.fecha),ENS.turno].filter(Boolean).join(' · ');}
@@ -275,6 +243,7 @@ function serieHora(h){if(!h)return null;var p=h.split(':');return (+p[0]*60+ +p[
 function partirLito(s){s=(s||'').trim();if(!s)return['',''];var w=s.split(/\s+/);if(w.length===1)return['',s];var a=w[0];var i=1;while(i<w.length-1&&(a+' '+w[i]).length<=10){a+=' '+w[i];i++;}return[a,w.slice(i).join(' ')];}
 function dato(k){ // primero lo del ensayo, si no lo del sondaje
   if(k==='pozo')return SD.codigo;
+  if(k==='resp')return ENS.resp||SD.resp;
   if(['num','fecha','turno','desde','hasta','hIni','hFin','a','gw','z','lito','notas','D','d','tubD','tubd'].indexOf(k)>=0)return ENS[k];
   return SD[k];}
 function llenar(L){
@@ -331,15 +300,13 @@ $('crearSon').onclick=crearSon;
 $('nuevoCod').addEventListener('keydown',function(e){if(e.key==='Enter')crearSon();});
 $('listaSon').addEventListener('click',function(e){var d=e.target.closest('[data-del]');
   if(d){e.stopPropagation();var s=sonList().find(function(x){return x.id===d.dataset.del;});if(!confirm('¿Eliminar el proyecto '+(s?s.codigo:'')+' con todos sus ensayos? No se puede deshacer.'))return;
-    LS.del('sondaje_'+d.dataset.del);LS.del('perm_'+d.dataset.del);LS.set('sondajes',sonList().filter(function(x){return x.id!==d.dataset.del;}));verLista();return;}
+    LS.del('sondaje_'+d.dataset.del);LS.del('perm_'+d.dataset.del);LS.del('lug_'+d.dataset.del);LS.set('sondajes',sonList().filter(function(x){return x.id!==d.dataset.del;}));verLista();return;}
   var it=e.target.closest('[data-son]');if(it)abrirSon(it.dataset.son);});
 $('listaEns').addEventListener('click',function(e){var d=e.target.closest('[data-del]');
   if(d){e.stopPropagation();var x=ensList(SON).find(function(y){return y.id===d.dataset.del;});if(!confirm('¿Eliminar '+(x?x.tipo.toUpperCase()+'-'+x.num:'este ensayo')+'? No se puede deshacer.'))return;
     LS.set('perm_'+SON,ensList(SON).filter(function(y){return y.id!==d.dataset.del;}));pintarEns();return;}
   var it=e.target.closest('[data-ens]');if(it)abrirEns(it.dataset.ens,'datos');});
 function cambioTub(el,obj,campoDia){var T=el.dataset.tub==='D'?TUB_D:TUB_d;if(T[el.value]!=null){obj[campoDia]=T[el.value].toFixed(2);var inp=el.closest('.g').querySelector('[data-'+(obj===SD?'s':'k')+'="'+campoDia+'"]');if(inp)inp.value=obj[campoDia];}}
-$('sonForm').addEventListener('input',function(e){var k=e.target.dataset.s;if(!k)return;SD[k]=e.target.value;if(e.target.dataset.tub)cambioTub(e.target,SD,e.target.dataset.tub);});
-$('sonForm').addEventListener('change',function(e){var k=e.target.dataset.s;if(!k)return;SD[k]=e.target.value;if(e.target.dataset.tub)cambioTub(e.target,SD,e.target.dataset.tub);});
 function datoEns(e){var k=e.target.dataset.k;if(!k)return;ENS[k]=e.target.value;if(e.target.dataset.tub)cambioTub(e.target,ENS,e.target.dataset.tub);if(k==='desde'||k==='hasta')autos();cabEns();guardarEns();}
 $('p-datos').addEventListener('input',datoEns);$('p-datos').addEventListener('change',datoEns);
 $('tabla').addEventListener('input',function(e){var t=e.target;if(t.dataset.t!=null)ENS.t[+t.dataset.t]=t.value;if(t.dataset.l!=null)ENS.l[+t.dataset.l]=t.value;calcFilas();guardarEns();});
