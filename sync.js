@@ -171,7 +171,16 @@
   }
   async function sincAhora() {
     avisoPct('Sincronizando…', 0);
-    try { var r = await sincronizar({ prog: function (p) { avisoPct('Sincronizando…', p); } }); aviso(r.sinSenal ? 'Sin señal. Se sincroniza cuando vuelva.' : 'Listo: ' + r.bajados + ' bajados, ' + r.subidos + ' subidos.' + (estado.err ? ' ' + estado.err : ''), 5000); if (r.bajados) setTimeout(function () { location.reload(); }, 900); }
+    try {
+      var r = await sincronizar({ prog: function (p) { avisoPct('Sincronizando…', p); } });
+      if (r.sinSenal) { aviso('Sin señal. Se sincroniza cuando vuelva.', 5000); return; }
+      // la página puede tener datos grandes aparte (p. ej. reporte diario con su Word y fotos)
+      var x = null;
+      if (typeof window.campoSyncExtra === 'function') { avisoPct('Revisando reportes y fotos…', 100); try { x = await window.campoSyncExtra(); } catch (e) { x = { err: e.message || String(e) }; } }
+      var b = r.bajados + (x && x.bajados || 0), s = r.subidos + (x && x.subidos || 0), er = [estado.err, x && x.err].filter(Boolean).join(' ');
+      aviso('Listo: ' + b + ' bajados, ' + s + ' subidos.' + (er ? ' ' + er : ''), er ? 8000 : 5000);
+      if (r.bajados && !window.campoSyncNoRecargar) setTimeout(function () { location.reload(); }, 900);
+    }
     catch (e) { aviso('No se pudo sincronizar: ' + estado.err, 6000); }
   }
   function cuenta() {
