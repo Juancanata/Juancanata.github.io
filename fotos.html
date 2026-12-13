@@ -34,6 +34,9 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:center}
 .bar .btn{flex:1;max-width:280px}
 .hide{display:none!important}
+.tit{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ayBtn{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--accent,#B84A1B);font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+#ayuda h3{font-size:15px;margin:14px 0 4px}#ayuda ol,#ayuda ul{padding-left:20px;margin:4px 0}#ayuda li{margin:5px 0;font-size:14px;line-height:1.4}
 /* botones de acción: todos iguales */
 .acc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .ac{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:10px 6px;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:500;line-height:1.2;text-align:center;cursor:pointer}
@@ -99,14 +102,14 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 </head>
 <body>
 <header>
-<h1>Registro fotográfico de cajas</h1>
+<div class="tit"><h1>Registro fotográfico de cajas</h1><button class="ayBtn" id="bAyuda" aria-label="Ayuda">?</button></div>
 
 </header>
 <main>
 <section class="card">
 <input type="hidden" id="hole"><input type="hidden" id="box0" value="1"><input type="hidden" id="d0" value="0">
 <div class="acc">
-<button class="ac" id="bCam"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M9 5v15M15 5v15M3 10h18M3 15h18"/></svg><span>Cámara con cuadrícula</span></button>
+<button class="ac" id="bCam"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M9 5v15M15 5v15M3 10h18M3 15h18"/></svg><span>Cámara app</span></button>
 <label class="ac"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><span>Cámara del iPhone</span><input type="file" id="fCam" accept="image/*" capture="environment" hidden></label>
 <label class="ac"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg><span>Subir fotos</span><input type="file" id="fIn" accept="image/*" multiple hidden></label>
 <button class="ac" id="bClr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>Quitar todas</span></button>
@@ -149,6 +152,43 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 <div id="camZoom"></div>
 <div class="camBot"><span id="camN"></span><button id="camShot" aria-label="Tomar foto"></button><button id="camListo">Listo</button></div>
 </div>
+<div class="ov hide" id="ayuda"><div class="box">
+<h2>Cómo tomar las fotos</h2>
+<h3>Usar la app</h3>
+<ol>
+<li>Elige el sondaje en <b>Proyectos</b>, arriba.</li>
+<li>Toma las fotos con <b>Cámara app</b> (cuadrícula, nivel y zoom) o <b>Cámara del iPhone</b> (más resolución), o súbelas desde la galería.</li>
+<li>En cada foto escribe el <b>Hasta</b>. El N° de caja y el Desde se llenan solos.</li>
+<li>Si hace falta, toca <b>✎ Editar</b> para recortar, enderezar, corregir la perspectiva, la luz o poner el título.</li>
+<li>Toca <b>Guardar en Archivos</b>. En Archivos abre el ZIP y quedan las fotos con su nombre.</li>
+</ol>
+<h3>Encuadre</h3>
+<ul>
+<li>Una caja por foto, completa y llenando casi todo el cuadro.</li>
+<li>Celular justo encima de la caja: junta las dos cruces del nivel hasta que diga "Paralelo a la caja".</li>
+<li>Pon las cajas siempre en el mismo lugar marcado, para que todas las fotos salgan iguales.</li>
+</ul>
+<h3>Luz</h3>
+<ul>
+<li>Luz pareja y difusa, mejor en sombra. Evita el sol directo y las sombras de personas o del celular.</li>
+<li>No uses flash: causa reflejos, sobre todo en testigo mojado.</li>
+<li>Evita la luz fluorescente del galpón si hay otra opción: cambia los colores de la roca.</li>
+</ul>
+<h3>Caja y testigo</h3>
+<ul>
+<li>Datos visibles en la tapa o los extremos de la caja: sondaje, N° de caja, desde y hasta. No solo en el costado.</li>
+<li>Testigo limpio, en su orden y posición, con los tacos legibles y derechos.</li>
+<li>Marca las roturas de perforación y las profundidades siempre con el mismo color.</li>
+<li>Si se moja el testigo, rocía parejo, sin partes secas ni gotas grandes.</li>
+<li>Toma la foto después de marcar profundidades y roturas, pero antes de escribir mucho encima.</li>
+</ul>
+<h3>Antes de guardar</h3>
+<ul>
+<li>Revisa que la foto esté nítida (haz zoom en la foto) y que el nombre de cada caja sea correcto.</li>
+<li>Si Antamina o Stantec tienen su propio procedimiento de fotos, ese manda.</li>
+</ul>
+<div class="btns"><button class="btn pri" id="ayCerrar">Cerrar</button></div>
+</div></div>
 <div class="ov hide" id="zoom"><div class="box"><img id="zImg" alt="" style="width:100%;max-height:78vh;object-fit:contain;background:#222;border-radius:6px"><div class="btns"><button class="btn pri" id="zNo">Cerrar</button></div></div></div>
 <div class="ov hide" id="rev"><div class="box"><h2>Revisa antes de continuar</h2><ul id="revList"></ul>
 <div class="btns"><button class="btn" id="revBack">Volver a corregir</button><button class="btn pri" id="revGo">Continuar igual</button></div></div></div>
@@ -345,6 +385,9 @@ $('camArea').addEventListener('touchstart',e=>{if(e.touches.length===2){pinch={d
 $('camArea').addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){setZoom(pinch.z*dist(e.touches)/pinch.d);e.preventDefault();}},{passive:false});
 $('camArea').addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null;});
 $('bCam').addEventListener('click',abrirCamara);
+$('bAyuda').addEventListener('click',()=>$('ayuda').classList.remove('hide'));
+$('ayCerrar').addEventListener('click',()=>$('ayuda').classList.add('hide'));
+$('ayuda').addEventListener('click',e=>{if(e.target.id==='ayuda')$('ayuda').classList.add('hide');});
 $('camShot').addEventListener('click',disparar);
 $('camListo').addEventListener('click',cerrarCamara);$('camCerrar').addEventListener('click',cerrarCamara);
 window.addEventListener('resize',camAjustar);
