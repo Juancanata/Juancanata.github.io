@@ -70,6 +70,27 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 #cam .camTop button{background:none;border:0;color:#ED6631;font:inherit;font-size:16px;font-weight:600;padding:6px 4px;cursor:pointer}
 #camArea{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}
 #camBox{position:absolute;overflow:hidden}
+.seg{display:flex;background:var(--soft,#F7F5F3);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-top:10px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px 6px;font:inherit;font-size:14px;font-weight:500;color:var(--muted,#666);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
+.estChip{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.estChip.moj{background:#E3EEF8;border-color:#9DBFE0;color:#174A75}
+html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;color:#A9CDEE}
+.calAv{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:13px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.calAv .btn{background:var(--card)!important;color:var(--fg)!important;border:1px solid var(--line)!important;padding:5px 10px;font-size:13px;flex:none}
+#camOpc{display:flex;justify-content:center;gap:8px;padding:8px 10px 0}
+#camOpc button{height:34px;padding:0 14px;border-radius:99px;border:0;background:#24211F;color:#F2EFEC;font:inherit;font-size:13px;font-weight:600;cursor:pointer;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#camMarco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hojaCam{position:absolute;left:0;right:0;bottom:0;background:#1C1A18;border-radius:16px 16px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);max-height:75%;overflow:auto;z-index:5}
+.hojaCam h3{margin:0 0 8px;font-size:16px}.hojaCam .fila{display:flex;align-items:center;gap:8px;padding:11px 10px;border-radius:10px;background:#24211F;margin-bottom:6px;cursor:pointer}
+.hojaCam .fila.on{outline:2px solid #ED6631}.hojaCam .fila span{flex:1}.hojaCam .fila small{color:#C9C4BD}
+.hojaCam .fila .x{background:none;border:0;color:#C9C4BD;font-size:18px;padding:0 4px;cursor:pointer}
+#cam .hojaCam input{width:100%;background:#24211F;color:#F2EFEC;border:1px solid #34302C;border-radius:8px;padding:9px;font:inherit;font-size:16px;margin-top:3px}
+.hojaCam label{color:#C9C4BD;font-size:13px;margin:8px 0 0;display:block}.hojaCam .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hojaCam .bt{display:flex;gap:8px;margin-top:12px}.hojaCam .bt button{flex:1;height:42px;border-radius:10px;border:0;font:inherit;font-weight:600;cursor:pointer;background:#24211F;color:#F2EFEC}
+.hojaCam .bt button.pri{background:#ED6631;color:#000}
+#calCam{position:absolute;left:14px;right:14px;bottom:14px;background:#1C1A18;border:1px solid #F5C26B;border-radius:14px;padding:12px;z-index:6;color:#F2EFEC;font-size:14px}
+#calCam .bt{display:flex;gap:8px;margin-top:10px}#calCam .bt button{flex:1;height:40px;border-radius:10px;border:0;font:inherit;font-weight:600;cursor:pointer;background:#24211F;color:#F2EFEC}#calCam .bt button.pri{background:#ED6631;color:#000}
 #camZoom{display:flex;justify-content:center;gap:8px;padding:8px 0 0}
 #camZoom button{min-width:44px;height:34px;border-radius:99px;border:0;background:#24211F;color:#F2EFEC;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 #camZoom button.on{color:#FFD60A}
@@ -114,6 +135,7 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 <label class="ac"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg><span>Subir fotos</span><input type="file" id="fIn" accept="image/*" multiple hidden></label>
 <button class="ac" id="bClr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>Quitar todas</span></button>
 </div>
+<div class="seg" id="segEst"><button data-e="mojado">Testigo mojado</button><button data-e="seco">Testigo seco</button></div>
 <div id="sinSond" class="note hide">Elige el sondaje en <b>Proyectos</b>, arriba, para que las fotos tengan su nombre.</div>
 <div id="st" class="note"></div>
 </section>
@@ -148,10 +170,14 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 <div id="camArea"><div id="camBox"><video id="camV" playsinline muted autoplay></video><div id="camGrid"></div>
 <div id="nivPlano"><div class="cruz" id="cruzFija"></div><div class="cruz" id="cruzMov"></div></div>
 <div id="nivVert" class="hide"><div id="horizRef"></div><div id="horiz"></div></div>
-<div id="camAng"></div><div id="camFlash"></div></div></div>
+<svg id="camMarco"></svg><div id="camAng"></div><div id="camFlash"></div></div>
+<div class="hojaCam hide" id="hojaMarco"></div><div id="calCam" class="hide"></div></div>
+<div id="camOpc"><button id="camMarcoBtn">Marco</button><button id="camEstBtn">Mojado</button></div>
 <div id="camZoom"></div>
 <div class="camBot"><span id="camN"></span><button id="camShot" aria-label="Tomar foto"></button><button id="camListo">Listo</button></div>
 </div>
+<div class="ov hide" id="calOv"><div class="box"><h2 id="calTit">Revisa la foto</h2><p id="calTxt" style="font-size:14px;margin:6px 0 0"></p>
+<div class="btns"><button class="btn" id="calRep">Repetir foto</button><button class="btn pri" id="calSeg">Seguir así</button></div></div></div>
 <div class="ov hide" id="ayuda"><div class="box">
 <h2>Cómo tomar las fotos</h2>
 <h3>Usar la app</h3>
@@ -223,15 +249,15 @@ async function thumb(file){try{const u=URL.createObjectURL(file),im=new Image();
 
 /* fotos y valores */
 let photos=[],uid=0;
-function calc(){let pBox=null,pH=null,pHole=null;
-  photos.forEach((p,k)=>{const m=p.man;p.msg=[];
+function calc(){const prev={};
+  photos.forEach((p,k)=>{const m=p.man;p.msg=[];p.est=p.est||'mojado';const q=prev[p.est]||{},pBox=q.box??null,pH=q.H??null,pHole=q.hole??null;
     p.box=m.box??(pBox!==null?pBox+1:num($('box0').value));
     p.D=m.D??(pH!==null?pH:num($('d0').value));
     p.H=m.H??null;
     p.hole=(m.hole&&m.hole.trim())||pHole||$('hole').value.trim();
     if(p.D!=null&&p.H!=null&&p.H<=p.D)p.msg.push('El Hasta debe ser mayor que el Desde.');
     if(p.D!=null&&p.H!=null&&p.H-p.D>6)p.msg.push('La caja tendría '+f2(p.H-p.D)+' m: revisa el Hasta.');
-    pBox=p.box;pH=p.H;pHole=p.hole;});}
+    prev[p.est]=p;});}
 const ok=p=>p.box!=null&&p.D!=null&&p.H!=null&&p.H>p.D&&p.hole;
 function ext(f){const m=f.name.match(/\.[a-z0-9]+$/i);return m&&!/heic|heif/i.test(m[0])?m[0].toLowerCase().replace('.jpeg','.jpg'):'.jpg';}
 function cajaTxt(p){return 'Caja '+pad(p.box)+' ('+m2(p.D)+' m - '+m2(p.H)+' m) '+p.hole;}
@@ -244,7 +270,8 @@ function render(){calc();$('sinSond').classList.toggle('hide',!!$('hole').value.
       <div><label>N° caja</label><input data-f="box" inputmode="numeric" value="${p.box??''}"></div>
       <div><label>Desde (m)</label><input data-f="D" inputmode="decimal" value="${f2(p.D)}"></div>
       <div><label>Hasta (m)</label><input data-f="H" inputmode="decimal" value="${f2(p.H)}" placeholder="escribe"></div></div>
-      <div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div>${p.msg.map(x=>'<div class="msg">⚠ '+esc(x)+'</div>').join('')}
+      <div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div><div style="margin-top:6px"><button class="estChip${p.est==='mojado'?' moj':''}" data-est="${k}" title="Cambiar seco o mojado">${p.est==='mojado'?'Mojado':'Seco'} ⇄</button></div>
+      ${p.cal&&p.cal.prob.length&&!p.calOk?`<div class="calAv"><span>⚠ ${esc(p.cal.prob.join(' y '))}</span><button class="btn" data-calok="${k}">Está bien</button></div>`:''}${p.msg.map(x=>'<div class="msg">⚠ '+esc(x)+'</div>').join('')}
       <div class="btns">${ok(p)?`<button class="btn sm" data-dl="${k}">Guardar en Archivos</button>`:''}</div></div></div>`).join('');}
 
 $('list').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const k=+e.target.closest('.ph').dataset.k,p=photos[k];
@@ -258,7 +285,9 @@ $('list').addEventListener('click',e=>{const d=e.target.dataset;
   else if(d.up!==undefined){const k=+d.up;if(k>0){[photos[k-1],photos[k]]=[photos[k],photos[k-1]];render();}}
   else if(d.down!==undefined){const k=+d.down;if(k<photos.length-1){[photos[k+1],photos[k]]=[photos[k],photos[k+1]];render();}}
   else if(d.del!==undefined){photos.splice(+d.del,1);render();}
-  else if(d.dl!==undefined)guardar([photos[+d.dl]]);});
+  else if(d.dl!==undefined)guardar([photos[+d.dl]]);
+  else if(d.est!==undefined){const p=photos[+d.est];p.est=p.est==='mojado'?'seco':'mojado';render();}
+  else if(d.calok!==undefined){photos[+d.calok].calOk=true;render();}});
 $('zNo').addEventListener('click',()=>{$('zoom').classList.add('hide');URL.revokeObjectURL($('zImg').dataset.u||'');$('zImg').src='';});
 $('zoom').addEventListener('click',e=>{if(e.target.id==='zoom')$('zNo').click();});
 ['hole','box0','d0'].forEach(id=>$(id).addEventListener('input',()=>{saveSet();render();}));
@@ -268,17 +297,37 @@ $('fIn').addEventListener('change',e=>{const fs=[...e.target.files];e.target.val
 // foto tomada con la cámara: queda al final, lista para escribir el Hasta, editar o descargar
 $('fCam').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';agregar(fs,true);});
 async function agregar(fs,camara,sinFoco){if(!fs.length)return;$('st').textContent='Cargando '+fs.length+' foto(s)…';
-  const nw=[];for(const f of fs){const d=await exifDate(f);nw.push({id:++uid,file:f,t:d??f.lastModified,exif:d!=null,th:'',man:{}});}
+  const nw=[];for(const f of fs){const d=await exifDate(f);nw.push({id:++uid,file:f,t:d??f.lastModified,exif:d!=null,th:'',man:{},est:EST});}
   nw.sort((a,b)=>a.t-b.t||a.file.name.localeCompare(b.file.name,undefined,{numeric:true}));
   nw.forEach(p=>{const d=new Date(p.t);p.time=pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());});
   photos=photos.concat(nw);render();
-  for(const p of nw){p.th=await thumb(p.file);}render();
+  for(const p of nw){p.th=await thumb(p.file);p.cal=await calidad(p.file);}render();
   if(sinFoco)return;
+  // foto de la cámara del iPhone con problema: repetir o seguir
+  if(camara){const p=nw[nw.length-1];if(p&&p.cal&&p.cal.prob.length){avisoCal(p,()=>{photos=photos.filter(x=>x!==p);render();$('fCam').click();});}}
   if(camara){const k=photos.length-1,c=document.querySelector('.ph[data-k="'+k+'"]');$('st').textContent='Foto agregada (caja '+(photos[k].box??'?')+'). Escribe su Hasta y luego ✎ Editar o Guardar en Archivos.';
     if(c){c.scrollIntoView({block:'center'});const h=c.querySelector('[data-f="H"]');if(h&&!h.value)h.focus();}return;}
   $('st').textContent=photos.length+(photos.length===1?' foto':' fotos')+'. Escribe el Hasta de cada caja (Enter pasa a la siguiente).';
   const f=document.querySelector('[data-f="H"]:placeholder-shown');if(f)f.focus();}
 
+/* revisar nitidez y luz (en una copia de 1000 px). Nitidez: borde más fuerte / contraste de la foto */
+async function calidad(blob){try{const{im,u}=await cargarImg(blob),s=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*s),h=Math.round(im.naturalHeight*s),c=document.createElement('canvas');
+  c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);const d=g.getImageData(0,0,w,h).data,Y=new Float32Array(w*h),hi=new Uint32Array(256);let sum=0;
+  for(let i=0,j=0;i<d.length;i+=4,j++){const y=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];Y[j]=y;hi[y|0]++;sum+=y;}
+  const N=w*h,pct=(H,q)=>{let a=0,t=q*N;for(let i=0;i<H.length;i++){a+=H[i];if(a>=t)return i;}return H.length-1;};
+  const con=Math.max(1,pct(hi,0.99)-pct(hi,0.01)),hg=new Uint32Array(512);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const j=y*w+x,gx=(Y[j+1]-Y[j-1])/2,gy=(Y[j+w]-Y[j-w])/2;hg[Math.min(511,Math.hypot(gx,gy)*2|0)]++;}
+  const nit=pct(hg,0.995)/2/con,luz=sum/N,prob=[];
+  if(nit<0.11)prob.push('La foto parece borrosa');if(luz<60)prob.push(prob.length?'oscura':'La foto está muy oscura');else if(luz>215)prob.push(prob.length?'muy clara':'La foto está muy clara (sobreexpuesta)');
+  return{nit,luz,prob};}catch(e){return{nit:1,luz:128,prob:[]};}}
+function avisoCal(p,repetir){$('calTxt').textContent=p.cal.prob.join(' y ')+'. ¿La repites o sigues con esta?';$('calOv').classList.remove('hide');
+  $('calRep').onclick=()=>{$('calOv').classList.add('hide');repetir();};$('calSeg').onclick=()=>{$('calOv').classList.add('hide');p.calOk=true;render();};}
+/* seco o mojado: mismo nombre, en carpetas distintas */
+let EST='mojado';// por defecto mojado; se cambia a seco solo si se toma seco
+function ponerEst(e){EST=e;$('segEst').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.e===e));
+  $('camEstBtn').textContent=e==='mojado'?'Mojado':'Seco';if(!$('cam').classList.contains('hide'))camInfo();}
+$('segEst').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ponerEst(b.dataset.e);});
+const carpeta=p=>p.est==='mojado'?'Mojado':'Seco';
 /* guardar */
 /* guardar: en iPhone van dentro de un ZIP, así el iPhone solo ofrece "Guardar en Archivos" (no la galería, que cambia el nombre a IMG_…) */
 const esIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -297,19 +346,22 @@ async function hacerZip(files){// ZIP sin compresión (las fotos JPG ya vienen c
   const tamC=cent.reduce((t,x)=>t+(x.byteLength??x.length),0),e=new DataView(new ArrayBuffer(22));
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,tamC,true);e.setUint32(16,off,true);
   return new Blob([...partes,...cent,e.buffer],{type:'application/zip'});}
-async function fileOf(p){const b=await fotoFinal(p);return new File([b],nameOf(p),{type:'image/jpeg'});}
+async function fileOf(p,conCarpeta){const b=await fotoFinal(p);return new File([b],(conCarpeta?carpeta(p)+'/':'')+nameOf(p),{type:'image/jpeg'});}
 function bajar(blob,nombre){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},60000);}
-async function guardar(list){try{$('st').textContent='Preparando '+list.length+' foto(s)…';const fs=[];for(const p of list)fs.push(await fileOf(p));
-    if(!esIOS){for(let i=0;i<fs.length;i++){bajar(fs[i],fs[i].name);if(fs.length>1)await new Promise(r=>setTimeout(r,700));}$('st').textContent=fs.length+' foto(s) descargada(s).';return;}
-    const nombre=fs.length===1?fs[0].name.replace(/\.jpg$/,'')+'.zip':'Fotos cajas '+list[0].hole+' (cajas '+pad(list[0].box)+' a '+pad(list[list.length-1].box)+').zip';
+async function guardar(list){try{$('st').textContent='Preparando '+list.length+' foto(s)…';
+    // en la computadora, una sola foto se descarga directo; lo demás va en un ZIP con carpetas Seco y Mojado
+    if(!esIOS&&list.length===1){const f=await fileOf(list[0],false);bajar(f,f.name);$('st').textContent='Foto descargada ('+carpeta(list[0]).toLowerCase()+').';return;}
+    const fs=[];for(const p of list)fs.push(await fileOf(p,true));
+    const bx=list.map(p=>p.box),nombre=list.length===1?nameOf(list[0]).replace(/\.jpg$/,'')+' ('+carpeta(list[0]).toLowerCase()+').zip':'Registro fotográfico '+list[0].hole+' (cajas '+pad(Math.min(...bx))+' a '+pad(Math.max(...bx))+').zip';
     bajar(await hacerZip(fs),nombre);
-    $('st').textContent='Elige "Guardar en Archivos". En Archivos toca el ZIP y se abre una carpeta con '+(fs.length===1?'la foto':'las fotos')+' ya con su nombre.';}
+    $('st').textContent=esIOS?'Elige "Guardar en Archivos". En Archivos toca el ZIP: se abre una carpeta con las fotos en Seco y Mojado, ya con su nombre.':'ZIP descargado, con las fotos en las carpetas Seco y Mojado.';}
   catch(e){alert('No se pudo guardar: '+e.message);}}
-function revisar(){calc();const W=[],seen={};
-  photos.forEach((p,k)=>{const n='Foto '+(k+1);if(!ok(p))W.push(n+': faltan datos o el Hasta no es mayor que el Desde (no se incluirá).');
-    if(k>0){const q=photos[k-1];if(q.box!=null&&p.box!=null&&p.box!==q.box+1&&p.hole===q.hole)W.push(n+': la caja '+p.box+' no sigue a la '+q.box+'.');
+function revisar(){calc();const W=[],seen={},ant={};
+  photos.forEach((p,k)=>{const n='Foto '+(k+1)+' ('+p.est+')';if(!ok(p))W.push(n+': faltan datos o el Hasta no es mayor que el Desde (no se incluirá).');
+    if(p.cal&&p.cal.prob.length&&!p.calOk)W.push(n+': '+p.cal.prob.join(' y ').toLowerCase()+'.');
+    const q=ant[p.est];ant[p.est]=p;if(q){if(q.box!=null&&p.box!=null&&p.box!==q.box+1&&p.hole===q.hole)W.push(n+': la caja '+p.box+' no sigue a la '+q.box+'.');
       if(q.H!=null&&p.D!=null&&Math.abs(q.H-p.D)>0.005&&p.hole===q.hole)W.push(n+': el Desde ('+f2(p.D)+') no es igual al Hasta anterior ('+f2(q.H)+').');}
-    if(ok(p)){const nm=nameOf(p);if(seen[nm])W.push(n+': el nombre se repite con la foto '+seen[nm]+'.');seen[nm]=k+1;}});
+    if(ok(p)){const nm=p.est+'/'+nameOf(p);if(seen[nm])W.push(n+': el nombre se repite con la foto '+seen[nm]+'.');seen[nm]=k+1;}});
   return W;}
 let pend=null;
 function conRevision(fn){const list=photos.filter(ok);if(!list.length){alert('No hay fotos con datos completos.');return;}const w=revisar();
@@ -320,10 +372,41 @@ $('revGo').addEventListener('click',()=>{$('rev').classList.add('hide');if(pend)
 /* ===== cámara propia: cuadrícula de tercios y nivel (como la cámara del iPhone) ===== */
 let camStream=null,camTomadas=0,nivOn=false;
 function angPantalla(){return(screen.orientation&&screen.orientation.angle)||(typeof window.orientation==='number'?window.orientation:0)||0;}
+/* marco guía de la caja: modelos estándar por diámetro (bandeja de 1.00 x 0.385 m) y modelos propios (Antamina, Cerro Verde…) */
+const CAJAS_STD=[{id:'std-BQ',n:'Estándar BQ',L:100,A:38.5,c:9},{id:'std-NQ',n:'Estándar NQ',L:100,A:38.5,c:7},{id:'std-HQ',n:'Estándar HQ',L:100,A:38.5,c:5},{id:'std-PQ',n:'Estándar PQ',L:100,A:38.5,c:4}];
+const lsJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}},lsP=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+function cajasPropias(){return lsJ('fotosCajas',[]);}
+function diamProy(){try{const a=window.Proyectos&&Proyectos.activo&&Proyectos.activo();const t=a&&String(a.tubD||'').toUpperCase().match(/BQ|NQ|HQ|PQ/);return t?t[0]:'HQ';}catch(e){return'HQ';}}
+function marcoSel(){const sel=lsJ('fotosMarco','auto');if(sel==='no')return null;const todas=CAJAS_STD.concat(cajasPropias());
+  return(sel!=='auto'&&todas.find(c=>c.id===sel))||CAJAS_STD.find(c=>c.id==='std-'+diamProy());}
+function pintarMarco(){const sv=$('camMarco'),bx=$('camBox'),W=bx.clientWidth,H=bx.clientHeight,m=marcoSel(),sel=lsJ('fotosMarco','auto');
+  $('camMarcoBtn').textContent='Marco: '+(m?m.n+(sel==='auto'?' (proyecto)':''):'sin marco')+' ▾';
+  $('camGrid').style.opacity=m?'.45':'1';if(!m||!W){sv.innerHTML='';return;}
+  const a=m.L/m.A,hor=W>=H;let w,h;// el lado largo de la caja va en el lado largo de la pantalla
+  if(hor){w=Math.min(W*0.92,H*0.92*a);h=w/a;}else{h=Math.min(H*0.92,W*0.92*a);w=h/a;}
+  const x=(W-w)/2,y=(H-h)/2;let ln='';for(let i=1;i<m.c;i++){if(hor){const yy=y+h*i/m.c;ln+=`<line x1="${x}" y1="${yy}" x2="${x+w}" y2="${yy}"/>`;}else{const xx=x+w*i/m.c;ln+=`<line x1="${xx}" y1="${y}" x2="${xx}" y2="${y+h}"/>`;}}
+  sv.setAttribute('viewBox','0 0 '+W+' '+H);
+  sv.innerHTML=`<path d="M0 0H${W}V${H}H0Z M${x} ${y}V${y+h}H${x+w}V${y}Z" fill="rgba(0,0,0,.32)" fill-rule="evenodd"/><g stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="6 5">${ln}</g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="#FFD60A" stroke-width="2.5"/>`;}
+function hojaMarco(){const sel=lsJ('fotosMarco','auto'),d=diamProy(),pro=cajasPropias(),fila=(id,t,sub,x)=>`<div class="fila${sel===id?' on':''}" data-m="${id}"><span>${t}<br><small>${sub}</small></span>${x?`<button class="x" data-del="${id}" aria-label="Borrar">×</button>`:''}</div>`;
+  const h=$('hojaMarco');h.innerHTML='<h3>Marco de la caja</h3>'+fila('auto','Según el proyecto: '+d,'Toma el diámetro de los datos generales')+
+    CAJAS_STD.map(c=>fila(c.id,c.n,c.L+' × '+c.A+' cm · '+c.c+' canales')).join('')+pro.map(c=>fila(c.id,esc(c.n),c.L+' × '+c.A+' cm · '+c.c+' canales',1)).join('')+
+    fila('no','Sin marco','Solo cuadrícula')+
+    `<label>Agregar modelo (ej. Antamina HQ)</label><input id="mN" placeholder="Nombre"><div class="g3"><div><label>Largo (cm)</label><input id="mL" inputmode="decimal"></div><div><label>Ancho (cm)</label><input id="mA" inputmode="decimal"></div><div><label>Canales</label><input id="mC" inputmode="numeric"></div></div>
+    <div class="bt"><button id="mCer">Cerrar</button><button class="pri" id="mAdd">Agregar</button></div>`;
+  h.classList.remove('hide');}
+$('camMarcoBtn').addEventListener('click',hojaMarco);
+$('hojaMarco').addEventListener('click',e=>{const del=e.target.dataset.del;
+  if(del){if(confirm('¿Borrar este modelo de caja?')){lsP('fotosCajas',cajasPropias().filter(c=>c.id!==del));if(lsJ('fotosMarco','auto')===del)lsP('fotosMarco','auto');hojaMarco();pintarMarco();}return;}
+  const f=e.target.closest('.fila');if(f){lsP('fotosMarco',f.dataset.m);$('hojaMarco').classList.add('hide');pintarMarco();return;}
+  if(e.target.id==='mCer'){$('hojaMarco').classList.add('hide');return;}
+  if(e.target.id==='mAdd'){const n=$('mN').value.trim(),L=num($('mL').value),A=num($('mA').value),c=Math.round(num($('mC').value)||0);
+    if(!n||!L||!A||c<1){alert('Llena nombre, largo, ancho y canales.');return;}const id='p'+Date.now().toString(36);
+    lsP('fotosCajas',cajasPropias().concat([{id,n,L:Math.max(L,A),A:Math.min(L,A),c}]));lsP('fotosMarco',id);$('hojaMarco').classList.add('hide');pintarMarco();}});
+$('camEstBtn').addEventListener('click',()=>ponerEst(EST==='mojado'?'seco':'mojado'));
 function camAjustar(){const v=$('camV'),A=$('camArea'),bx=$('camBox');if(!v.videoWidth)return;const W=A.clientWidth,H=A.clientHeight,r=v.videoWidth/v.videoHeight;
-  let w=W,h=W/r;if(h>H){h=H;w=H*r;}Object.assign(bx.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(H-h)/2+'px'});}
-function camInfo(){calc();const u=photos[photos.length-1],sig=u?(u.box!=null?u.box+1:null):num($('box0').value);
-  $('camInfo').textContent=sig!=null?'Caja '+pad(sig):'Caja';$('camN').textContent=camTomadas?camTomadas+' foto'+(camTomadas>1?'s':''):'';}
+  let w=W,h=W/r;if(h>H){h=H;w=H*r;}Object.assign(bx.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(H-h)/2+'px'});pintarMarco();}
+function camInfo(){calc();const u=[...photos].reverse().find(p=>p.est===EST),sig=u?(u.box!=null?u.box+1:null):num($('box0').value);
+  $('camInfo').textContent=(sig!=null?'Caja '+pad(sig):'Caja')+' · '+(EST==='mojado'?'Mojado':'Seco');$('camN').textContent=camTomadas?camTomadas+' foto'+(camTomadas>1?'s':''):'';}
 // nivel: con el celular hacia abajo (caja en el suelo o la mesa) dos cruces; de pie, una línea de horizonte
 function nivel(e){if(e.beta==null||e.gamma==null)return;nivOn=true;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,o=angPantalla()*Math.PI/180;
   const ux=-Math.sin(g)*Math.cos(b),uy=Math.sin(b),uz=Math.cos(g)*Math.cos(b),plano=Math.abs(uz)>0.75;
@@ -351,7 +434,7 @@ async function abrirCamara(){
   try{camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}}});}
   catch(e){alert('No se pudo abrir la cámara de la app ('+(e.name==='NotAllowedError'?'falta dar permiso a la cámara':e.message)+'). Se abrirá la cámara del iPhone.');$('fCam').click();return;}
   const v=$('camV');v.srcObject=camStream;camTomadas=0;nivOn=false;$('camAng').textContent='';$('cam').classList.remove('nivelOk');$('nivVert').classList.add('hide');$('nivPlano').classList.add('hide');
-  $('cruzMov').style.transform='';$('cam').classList.remove('hide');camInfo();
+  $('cruzMov').style.transform='';$('hojaMarco').classList.add('hide');$('calCam').classList.add('hide');$('cam').classList.remove('hide');ponerEst(EST);camInfo();
   zoomIni();v.onloadedmetadata=()=>{camAjustar();$('camRes').textContent=Math.round(v.videoWidth*v.videoHeight/1e6)+' MP';};try{await v.play();}catch(e){}
   setTimeout(sinNivel,1500);}
 function cerrarCamara(){window.removeEventListener('deviceorientation',nivel);if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
@@ -364,7 +447,11 @@ async function disparar(){const v=$('camV');if(!v.videoWidth)return;const c=docu
   const fl=$('camFlash');fl.style.transition='none';fl.style.opacity='.85';requestAnimationFrame(()=>{fl.style.transition='opacity .3s';fl.style.opacity='0';});
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92)),t=Date.now(),d=new Date(t);
   const f=new File([b],'Camara_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.jpg',{type:'image/jpeg',lastModified:t});
-  camTomadas++;await agregar([f],true,true);camInfo();}
+  camTomadas++;await agregar([f],true,true);camInfo();
+  const p=photos[photos.length-1];if(p&&p.cal&&p.cal.prob.length){const cc=$('calCam');
+    cc.innerHTML='⚠ '+esc(p.cal.prob.join(' y '))+'.<div class="bt"><button id="ccRep">Repetir</button><button class="pri" id="ccSeg">Seguir así</button></div>';cc.classList.remove('hide');
+    $('ccRep').onclick=()=>{photos=photos.filter(x=>x!==p);camTomadas--;cc.classList.add('hide');render();camInfo();};
+    $('ccSeg').onclick=()=>{p.calOk=true;cc.classList.add('hide');render();};}}
 // zoom: el del lente si el iPhone lo permite; si no, zoom digital (recorta el centro de la imagen)
 let camZ=1,camZMin=1,camZMax=5,camHW=false,camTrack=null;
 function zoomIni(){camTrack=camStream&&camStream.getVideoTracks()[0];let c={};try{c=camTrack.getCapabilities?camTrack.getCapabilities():{};}catch(e){}
@@ -538,7 +625,7 @@ $('edOk').addEventListener('click',async()=>{const p=EP,e=EE;
   p.ed=sinCambio?null:e;p.fin=null;cerrarEditor();render();
   // repintar todas las miniaturas que cambiaron (también las del título en todas)
   for(const q of photos)if(q.ed&&!q.fin||q===p){q.th=await miniatura(q);}render();});
-render();
+ponerEst(EST);render();
 </script>
 <script src="pwa.js"></script>
 </body>
