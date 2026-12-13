@@ -34,6 +34,13 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:center}
 .bar .btn{flex:1;max-width:280px}
 .hide{display:none!important}
+/* botones de acción: todos iguales */
+.acc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ac{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:10px 6px;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:500;line-height:1.2;text-align:center;cursor:pointer}
+.ac svg{color:var(--accent,#B84A1B)}.ac:active{background:var(--soft,#F7F5F3)}
+#bClr svg{color:var(--muted,#666)}
+.ph .top .btn,.ph .btns .btn{background:var(--card)!important;color:var(--fg)!important;border:1px solid var(--line)!important;border-radius:10px;min-width:38px}
+.ph .btns .btn{width:100%;font-weight:500}.ph .btns .btn:before{content:'';}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px;z-index:60}
 .ov .box{background:var(--card);border-radius:12px;max-width:900px;width:100%;max-height:94vh;overflow:auto;padding:14px}
 .ov ul{padding-left:20px;margin:8px 0}.ov li{margin:6px 0;font-size:14px}
@@ -84,7 +91,7 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 #camShot:active{transform:scale(.93)}
 #camListo{width:90px;background:none;border:0;color:#ED6631;font:inherit;font-size:17px;font-weight:600;text-align:right;cursor:pointer}
 .ph .edMark{font-size:11px;color:var(--pri);font-weight:600}
-@media (max-width:640px){.ph{grid-template-columns:1fr}.ph img{height:200px}.g3{grid-template-columns:1fr 1fr}.flds{grid-template-columns:70px 1fr 1fr}}
+@media (max-width:640px){.acc{grid-template-columns:1fr 1fr}.ph{grid-template-columns:1fr}.ph img{height:200px}.g3{grid-template-columns:1fr 1fr}.flds{grid-template-columns:70px 1fr 1fr}}
 @media (prefers-color-scheme:dark){:root{--fg:#eee;--muted:#aaa;--line:#444;--card:#1f1f22;--bg:#141416;--warnbg:#3a2a10;--warn:#f0b25a;--badbg:#3a1614;--bad:#f28b82}input{background:#2a2a2e;color:var(--fg)}.btn{background:var(--card)}.bar{background:var(--card)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -93,19 +100,18 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 <body>
 <header>
 <h1>Renombrar fotos de cajas</h1>
-<div class="sub">Sube las fotos de las cajas, edítalas si hace falta (recortar, enderezar, luz, título), revisa N° de caja, desde y hasta, y guárdalas en Archivos con su nombre. Funciona sin internet.</div>
+
 </header>
 <main>
 <section class="card">
-<h2>Datos iniciales</h2>
-<div class="g3">
-<div><label>Sondaje</label><input id="hole" value="MW24-177"></div>
-<div><label>N° de la primera caja</label><input id="box0" inputmode="numeric" placeholder="ej. 1"></div>
-<div><label>Desde de la primera caja (m)</label><input id="d0" inputmode="decimal" placeholder="ej. 0.00"></div>
+<input type="hidden" id="hole"><input type="hidden" id="box0" value="1"><input type="hidden" id="d0" value="0">
+<div class="acc">
+<button class="ac" id="bCam"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M9 5v15M15 5v15M3 10h18M3 15h18"/></svg><span>Cámara con cuadrícula</span></button>
+<label class="ac"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><span>Cámara del iPhone</span><input type="file" id="fCam" accept="image/*" capture="environment" hidden></label>
+<label class="ac"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg><span>Subir fotos</span><input type="file" id="fIn" accept="image/*" multiple hidden></label>
+<button class="ac" id="bClr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>Quitar todas</span></button>
 </div>
-<div class="btns"><button class="btn pri" id="bCam">📷 Tomar foto</button><label class="btn">Cámara del iPhone<input type="file" id="fCam" accept="image/*" capture="environment" style="display:none"></label><label class="btn pri">Subir fotos<input type="file" id="fIn" accept="image/*" multiple style="display:none"></label><button class="btn" id="bClr">Quitar todas</button></div>
-<div class="hint">Las fotos se ordenan por la hora en que se tomaron. El N° de caja y el Desde se llenan solos (caja anterior + 1 y Hasta anterior); solo escribe el Hasta. Todo se puede corregir en cada foto.</div>
-<div class="note">Ejemplo de nombre: <b>Caja 01_(00.00 m - 03.70 m)_MW24-177.jpg</b></div>
+<div id="sinSond" class="note hide">Elige el sondaje en <b>Proyectos</b>, arriba, para que las fotos tengan su nombre.</div>
 <div id="st" class="note"></div>
 </section>
 <div id="list"></div>
@@ -191,16 +197,15 @@ function ext(f){const m=f.name.match(/\.[a-z0-9]+$/i);return m&&!/heic|heif/i.te
 function cajaTxt(p){return 'Caja '+pad(p.box)+' ('+m2(p.D)+' m - '+m2(p.H)+' m) '+p.hole;}
 function nameOf(p){return 'Caja '+pad(p.box)+'_('+m2(p.D)+' m - '+m2(p.H)+' m)_'+p.hole+'.jpg';}
 
-function render(){calc();$('bar').classList.toggle('hide',!photos.length);
+function render(){calc();$('sinSond').classList.toggle('hide',!!$('hole').value.trim());$('bar').classList.toggle('hide',!photos.length);
   $('list').innerHTML=photos.map((p,k)=>`<div class="ph${ok(p)?'':' bad'}" data-k="${k}">
-    <div><img src="${p.th||''}" alt="foto" data-zoom="${k}"><div class="top"><span>${esc(p.time)}${p.ed?' <span class="edMark">· editada</span>':''}</span><span><button class="btn sm pri" data-edit="${k}">✎ Editar</button> <button class="btn sm" data-up="${k}" title="Subir">↑</button> <button class="btn sm" data-down="${k}" title="Bajar">↓</button> <button class="btn sm" data-del="${k}">Quitar</button></span></div></div>
+    <div><img src="${p.th||''}" alt="foto" data-zoom="${k}"><div class="top"><span>${esc(p.time)}${p.ed?' <span class="edMark">· editada</span>':''}</span><span><button class="btn sm" data-edit="${k}">✎ Editar</button> <button class="btn sm" data-up="${k}" title="Subir">↑</button> <button class="btn sm" data-down="${k}" title="Bajar">↓</button> <button class="btn sm" data-del="${k}">Quitar</button></span></div></div>
     <div><div class="flds">
       <div><label>N° caja</label><input data-f="box" inputmode="numeric" value="${p.box??''}"></div>
       <div><label>Desde (m)</label><input data-f="D" inputmode="decimal" value="${f2(p.D)}"></div>
       <div><label>Hasta (m)</label><input data-f="H" inputmode="decimal" value="${f2(p.H)}" placeholder="escribe"></div></div>
-      <label>Sondaje</label><input data-f="hole" value="${esc(p.hole)}">
       <div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div>${p.msg.map(x=>'<div class="msg">⚠ '+esc(x)+'</div>').join('')}
-      <div class="btns">${ok(p)?`<button class="btn pri sm" data-dl="${k}">Guardar en Archivos</button>`:''}</div></div></div>`).join('');}
+      <div class="btns">${ok(p)?`<button class="btn sm" data-dl="${k}">Guardar en Archivos</button>`:''}</div></div></div>`).join('');}
 
 $('list').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const k=+e.target.closest('.ph').dataset.k,p=photos[k];
   if(f==='hole')p.man.hole=e.target.value.trim()||null;else p.man[f]=f==='box'?(num(e.target.value)===null?null:Math.round(num(e.target.value))):num(e.target.value);
@@ -231,7 +236,7 @@ async function agregar(fs,camara,sinFoco){if(!fs.length)return;$('st').textConte
   if(sinFoco)return;
   if(camara){const k=photos.length-1,c=document.querySelector('.ph[data-k="'+k+'"]');$('st').textContent='Foto agregada (caja '+(photos[k].box??'?')+'). Escribe su Hasta y luego ✎ Editar o Guardar en Archivos.';
     if(c){c.scrollIntoView({block:'center'});const h=c.querySelector('[data-f="H"]');if(h&&!h.value)h.focus();}return;}
-  $('st').textContent=photos.length+' fotos. Escribe el Hasta de cada caja (Enter pasa a la siguiente).';
+  $('st').textContent=photos.length+(photos.length===1?' foto':' fotos')+'. Escribe el Hasta de cada caja (Enter pasa a la siguiente).';
   const f=document.querySelector('[data-f="H"]:placeholder-shown');if(f)f.focus();}
 
 /* guardar */
