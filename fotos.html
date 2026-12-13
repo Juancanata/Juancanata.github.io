@@ -76,6 +76,7 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 #horizRef:before,#horizRef:after{content:'';width:9%;border-top:2px solid #fff;margin-top:-1px}
 #cam.nivelOk #cruzMov,#cam.nivelOk #cruzFija{color:#34C759}#cam.nivelOk #horiz,#cam.nivelOk #horizRef:before,#cam.nivelOk #horizRef:after{border-color:#34C759}
 #camAng{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:14px;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none}
+#camAng button{pointer-events:auto;background:#ED6631;color:#000;border:0;border-radius:99px;padding:9px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 #camFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
 #cam .camBot{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 18px}
 #cam .camBot span{width:90px;font-size:14px;color:#C9C4BD}
@@ -288,17 +289,24 @@ function nivel(e){if(e.beta==null||e.gamma==null)return;nivOn=true;const b=e.bet
     // el horizonte se toma respecto al lado más cercano (vertical u horizontal)
     let r=((a%90)+90)%90;if(r>45)r-=90;err=Math.abs(r);$('horiz').style.transform='rotate('+r+'deg)';$('camAng').textContent=err<1?'✓ Derecho':r.toFixed(1)+'°';}
   $('cam').classList.toggle('nivelOk',err<1);}
+// el permiso del nivel (movimiento y orientación) se pide con un toque: lo exige el iPhone
+function pedirNivel(){try{window.removeEventListener('deviceorientation',nivel);
+  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')
+    return DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted'){window.addEventListener('deviceorientation',nivel);return true;}return false;}).catch(()=>false);
+  window.addEventListener('deviceorientation',nivel);}catch(e){}return Promise.resolve(true);}
+function sinNivel(){if(nivOn||$('cam').classList.contains('hide'))return;
+  $('camAng').innerHTML='<button id="camNivBtn">Activar nivel</button>';
+  $('camNivBtn').onclick=()=>{$('camAng').textContent='Activando nivel…';pedirNivel().then(ok=>setTimeout(()=>{if(nivOn)return;
+    $('camAng').textContent=ok===false?'Sin permiso para el nivel: cierra la app por completo, ábrela otra vez y acepta "Movimiento y orientación".':'';if(ok!==false)sinNivel();},1200));};}
 async function abrirCamara(){
-  // el permiso del nivel se pide con el toque (lo exige el iPhone)
-  try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')window.addEventListener('deviceorientation',nivel);}).catch(()=>{});
-      else window.addEventListener('deviceorientation',nivel);}catch(e){}
+  pedirNivel();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('fCam').click();return;}
   try{camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}}});}
   catch(e){alert('No se pudo abrir la cámara de la app ('+(e.name==='NotAllowedError'?'falta dar permiso a la cámara':e.message)+'). Se abrirá la cámara del iPhone.');$('fCam').click();return;}
-  const v=$('camV');v.srcObject=camStream;camTomadas=0;nivOn=false;$('camAng').textContent='';$('cam').classList.remove('nivelOk');$('nivVert').classList.add('hide');$('nivPlano').classList.remove('hide');
+  const v=$('camV');v.srcObject=camStream;camTomadas=0;nivOn=false;$('camAng').textContent='';$('cam').classList.remove('nivelOk');$('nivVert').classList.add('hide');$('nivPlano').classList.add('hide');
   $('cruzMov').style.transform='';$('cam').classList.remove('hide');camInfo();
   zoomIni();v.onloadedmetadata=()=>{camAjustar();$('camRes').textContent=Math.round(v.videoWidth*v.videoHeight/1e6)+' MP';};try{await v.play();}catch(e){}
-  setTimeout(()=>{if(!nivOn)$('camAng').textContent='';},1500);}
+  setTimeout(sinNivel,1500);}
 function cerrarCamara(){window.removeEventListener('deviceorientation',nivel);if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
   $('camV').srcObject=null;$('cam').classList.add('hide');
   if(camTomadas){const k=photos.length-camTomadas,c=document.querySelector('.ph[data-k="'+k+'"]');
