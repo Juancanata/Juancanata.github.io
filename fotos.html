@@ -54,6 +54,31 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 #ed .chips button{background:#24211F;color:#F2EFEC;border:1px solid #34302C;border-radius:8px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
 #ed .chips button.on{border-color:#ED6631;color:#ED6631}
 #ed input[type=text]{background:#24211F;color:#F2EFEC;border-color:#34302C}
+/* cámara propia con cuadrícula y nivel */
+#cam{position:fixed;inset:0;background:#000;z-index:80;display:flex;flex-direction:column;color:#F2EFEC;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#cam .camTop{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:15px;gap:8px}
+#cam .camTop button{background:none;border:0;color:#ED6631;font:inherit;font-size:16px;font-weight:600;padding:6px 4px;cursor:pointer}
+#camArea{flex:1;min-height:0;position:relative;overflow:hidden}
+#camBox{position:absolute}
+#camV{width:100%;height:100%;display:block;object-fit:cover;background:#111}
+#camGrid{position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(90deg,transparent calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% + .5px),transparent calc(66.666% + .5px)),
+ linear-gradient(180deg,transparent calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% + .5px),transparent calc(66.666% + .5px))}
+.cruz{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none}
+.cruz:before,.cruz:after{content:'';position:absolute;background:currentColor}
+.cruz:before{left:0;right:0;top:50%;height:2px;margin-top:-1px}.cruz:after{top:0;bottom:0;left:50%;width:2px;margin-left:-1px}
+#cruzFija{color:#fff}#cruzMov{color:#FFD60A}
+#horiz{position:absolute;left:50%;top:50%;width:70%;height:0;margin-left:-35%;border-top:2px solid #FFD60A;pointer-events:none}
+#horizRef{position:absolute;left:50%;top:50%;width:84%;margin-left:-42%;height:0;pointer-events:none;display:flex;justify-content:space-between}
+#horizRef:before,#horizRef:after{content:'';width:9%;border-top:2px solid #fff;margin-top:-1px}
+#cam.nivelOk #cruzMov,#cam.nivelOk #cruzFija{color:#34C759}#cam.nivelOk #horiz,#cam.nivelOk #horizRef:before,#cam.nivelOk #horizRef:after{border-color:#34C759}
+#camAng{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:14px;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none}
+#camFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#cam .camBot{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 18px}
+#cam .camBot span{width:90px;font-size:14px;color:#C9C4BD}
+#camShot{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #000;cursor:pointer}
+#camShot:active{transform:scale(.93)}
+#camListo{width:90px;background:none;border:0;color:#ED6631;font:inherit;font-size:17px;font-weight:600;text-align:right;cursor:pointer}
 .ph .edMark{font-size:11px;color:var(--pri);font-weight:600}
 @media (max-width:640px){.ph{grid-template-columns:1fr}.ph img{height:200px}.g3{grid-template-columns:1fr 1fr}.flds{grid-template-columns:70px 1fr 1fr}}
 @media (prefers-color-scheme:dark){:root{--fg:#eee;--muted:#aaa;--line:#444;--card:#1f1f22;--bg:#141416;--warnbg:#3a2a10;--warn:#f0b25a;--badbg:#3a1614;--bad:#f28b82}input{background:#2a2a2e;color:var(--fg)}.btn{background:var(--card)}.bar{background:var(--card)}}
@@ -64,7 +89,7 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 <body>
 <header>
 <h1>Renombrar fotos de cajas</h1>
-<div class="sub">Sube las fotos de las cajas, edítalas si hace falta (recortar, enderezar, luz, título), revisa N° de caja, desde y hasta, y descarga cada foto con su nombre. Funciona sin internet.</div>
+<div class="sub">Sube las fotos de las cajas, edítalas si hace falta (recortar, enderezar, luz, título), revisa N° de caja, desde y hasta, y guárdalas en Archivos con su nombre. Funciona sin internet.</div>
 </header>
 <main>
 <section class="card">
@@ -74,14 +99,14 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 <div><label>N° de la primera caja</label><input id="box0" inputmode="numeric" placeholder="ej. 1"></div>
 <div><label>Desde de la primera caja (m)</label><input id="d0" inputmode="decimal" placeholder="ej. 0.00"></div>
 </div>
-<div class="btns"><label class="btn pri">📷 Tomar foto<input type="file" id="fCam" accept="image/*" capture="environment" style="display:none"></label><label class="btn pri">Subir fotos<input type="file" id="fIn" accept="image/*" multiple style="display:none"></label><button class="btn" id="bClr">Quitar todas</button></div>
+<div class="btns"><button class="btn pri" id="bCam">📷 Tomar foto</button><label class="btn">Cámara del iPhone<input type="file" id="fCam" accept="image/*" capture="environment" style="display:none"></label><label class="btn pri">Subir fotos<input type="file" id="fIn" accept="image/*" multiple style="display:none"></label><button class="btn" id="bClr">Quitar todas</button></div>
 <div class="hint">Las fotos se ordenan por la hora en que se tomaron. El N° de caja y el Desde se llenan solos (caja anterior + 1 y Hasta anterior); solo escribe el Hasta. Todo se puede corregir en cada foto.</div>
 <div class="note">Ejemplo de nombre: <b>Caja 01_(00.00 m - 03.70 m)_MW24-177.jpg</b></div>
 <div id="st" class="note"></div>
 </section>
 <div id="list"></div>
 </main>
-<div class="bar hide" id="bar"><button class="btn pri hide" id="bShare">Compartir todas</button><button class="btn pri hide" id="bDir">Guardar en carpeta</button><button class="btn" id="bAll">Descargar todas</button></div>
+<div class="bar hide" id="bar"><button class="btn pri" id="bAll">Guardar todas en Archivos</button></div>
 <div id="ed" class="hide">
 <div class="edTop"><button id="edCancel">Cancelar</button><b>Editar foto</b><button id="edOk">Listo</button></div>
 <div id="edArea"><canvas id="edCv"></canvas></div>
@@ -102,6 +127,14 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 <div class="chips" id="edPos"><button data-p="abajo" class="on">Abajo</button><button data-p="arriba">Arriba</button></div>
 <div class="chips"><button id="edTitTodas">Usar este título en todas las fotos</button></div>
 </div>
+</div>
+<div id="cam" class="hide">
+<div class="camTop"><button id="camCerrar">Cerrar</button><b id="camInfo">Caja</b><span id="camRes" style="font-size:12px;color:#C9C4BD;min-width:50px;text-align:right"></span></div>
+<div id="camArea"><div id="camBox"><video id="camV" playsinline muted autoplay></video><div id="camGrid"></div>
+<div id="nivPlano"><div class="cruz" id="cruzFija"></div><div class="cruz" id="cruzMov"></div></div>
+<div id="nivVert" class="hide"><div id="horizRef"></div><div id="horiz"></div></div>
+<div id="camAng"></div><div id="camFlash"></div></div></div>
+<div class="camBot"><span id="camN"></span><button id="camShot" aria-label="Tomar foto"></button><button id="camListo">Listo</button></div>
 </div>
 <div class="ov hide" id="zoom"><div class="box"><img id="zImg" alt="" style="width:100%;max-height:78vh;object-fit:contain;background:#222;border-radius:6px"><div class="btns"><button class="btn pri" id="zNo">Cerrar</button></div></div></div>
 <div class="ov hide" id="rev"><div class="box"><h2>Revisa antes de continuar</h2><ul id="revList"></ul>
@@ -160,7 +193,7 @@ function render(){calc();$('bar').classList.toggle('hide',!photos.length);
       <div><label>Hasta (m)</label><input data-f="H" inputmode="decimal" value="${f2(p.H)}" placeholder="escribe"></div></div>
       <label>Sondaje</label><input data-f="hole" value="${esc(p.hole)}">
       <div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div>${p.msg.map(x=>'<div class="msg">⚠ '+esc(x)+'</div>').join('')}
-      <div class="btns">${ok(p)?`${canShare()?`<button class="btn pri sm" data-share="${k}">Compartir</button>`:''}<button class="btn sm${canShare()?'':' pri'}" data-dl="${k}">Descargar</button>`:''}</div></div></div>`).join('');}
+      <div class="btns">${ok(p)?`<button class="btn pri sm" data-dl="${k}">Guardar en Archivos</button>`:''}</div></div></div>`).join('');}
 
 $('list').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const k=+e.target.closest('.ph').dataset.k,p=photos[k];
   if(f==='hole')p.man.hole=e.target.value.trim()||null;else p.man[f]=f==='box'?(num(e.target.value)===null?null:Math.round(num(e.target.value))):num(e.target.value);
@@ -173,8 +206,7 @@ $('list').addEventListener('click',e=>{const d=e.target.dataset;
   else if(d.up!==undefined){const k=+d.up;if(k>0){[photos[k-1],photos[k]]=[photos[k],photos[k-1]];render();}}
   else if(d.down!==undefined){const k=+d.down;if(k<photos.length-1){[photos[k+1],photos[k]]=[photos[k],photos[k+1]];render();}}
   else if(d.del!==undefined){photos.splice(+d.del,1);render();}
-  else if(d.dl!==undefined)descargar(photos[+d.dl]);
-  else if(d.share!==undefined)compartir([photos[+d.share]]);});
+  else if(d.dl!==undefined)guardar([photos[+d.dl]]);});
 $('zNo').addEventListener('click',()=>{$('zoom').classList.add('hide');URL.revokeObjectURL($('zImg').dataset.u||'');$('zImg').src='';});
 $('zoom').addEventListener('click',e=>{if(e.target.id==='zoom')$('zNo').click();});
 ['hole','box0','d0'].forEach(id=>$(id).addEventListener('input',()=>{saveSet();render();}));
@@ -183,30 +215,44 @@ $('bClr').addEventListener('click',()=>{if(photos.length&&!confirm('¿Quitar tod
 $('fIn').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';agregar(fs,false);});
 // foto tomada con la cámara: queda al final, lista para escribir el Hasta, editar o descargar
 $('fCam').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';agregar(fs,true);});
-async function agregar(fs,camara){if(!fs.length)return;$('st').textContent='Cargando '+fs.length+' foto(s)…';
+async function agregar(fs,camara,sinFoco){if(!fs.length)return;$('st').textContent='Cargando '+fs.length+' foto(s)…';
   const nw=[];for(const f of fs){const d=await exifDate(f);nw.push({id:++uid,file:f,t:d??f.lastModified,exif:d!=null,th:'',man:{}});}
   nw.sort((a,b)=>a.t-b.t||a.file.name.localeCompare(b.file.name,undefined,{numeric:true}));
   nw.forEach(p=>{const d=new Date(p.t);p.time=pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());});
   photos=photos.concat(nw);render();
   for(const p of nw){p.th=await thumb(p.file);}render();
-  if(camara){const k=photos.length-1,c=document.querySelector('.ph[data-k="'+k+'"]');$('st').textContent='Foto agregada (caja '+(photos[k].box??'?')+'). Escribe su Hasta y luego ✎ Editar o Descargar.';
+  if(sinFoco)return;
+  if(camara){const k=photos.length-1,c=document.querySelector('.ph[data-k="'+k+'"]');$('st').textContent='Foto agregada (caja '+(photos[k].box??'?')+'). Escribe su Hasta y luego ✎ Editar o Guardar en Archivos.';
     if(c){c.scrollIntoView({block:'center'});const h=c.querySelector('[data-f="H"]');if(h&&!h.value)h.focus();}return;}
   $('st').textContent=photos.length+' fotos. Escribe el Hasta de cada caja (Enter pasa a la siguiente).';
   const f=document.querySelector('[data-f="H"]:placeholder-shown');if(f)f.focus();}
 
 /* guardar */
+/* guardar: en iPhone van dentro de un ZIP, así el iPhone solo ofrece "Guardar en Archivos" (no la galería, que cambia el nombre a IMG_…) */
+const esIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+async function hacerZip(files){// ZIP sin compresión (las fotos JPG ya vienen comprimidas)
+  const enc=new TextEncoder(),partes=[],cent=[],d=new Date();let off=0;
+  const tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const f of files){const nm=enc.encode(f.name),dat=new Uint8Array(await f.arrayBuffer()),crc=crc32(dat);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+    h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,dat.length,true);h.setUint32(22,dat.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    partes.push(h.buffer,nm,dat);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+    c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,dat.length,true);c.setUint32(24,dat.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cent.push(c.buffer,nm);off+=30+nm.length+dat.length;}
+  const tamC=cent.reduce((t,x)=>t+(x.byteLength??x.length),0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,tamC,true);e.setUint32(16,off,true);
+  return new Blob([...partes,...cent,e.buffer],{type:'application/zip'});}
 async function fileOf(p){const b=await fotoFinal(p);return new File([b],nameOf(p),{type:'image/jpeg'});}
-function canShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]}));}catch(e){return false;}}
-const canDir=typeof window.showDirectoryPicker==='function';
-$('bShare').classList.toggle('hide',!canShare());$('bDir').classList.toggle('hide',!canDir||canShare());
-async function descargar(p){const b=await fotoFinal(p),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nameOf(p);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
-async function compartir(list){try{const fs=[];for(const p of list)fs.push(await fileOf(p));await navigator.share({files:fs});$('st').textContent=list.length+' foto(s) compartida(s).';}
-  catch(e){if(e.name!=='AbortError')alert('No se pudo compartir: '+e.message+'. Usa "Descargar".');}}
-async function todasDescargar(list){for(let i=0;i<list.length;i++){await descargar(list[i]);$('st').textContent='Descargando '+(i+1)+' de '+list.length;await new Promise(r=>setTimeout(r,700));}
-  $('st').textContent=list.length+' fotos descargadas.';}
-async function guardarCarpeta(list){let dir;try{dir=await window.showDirectoryPicker({mode:'readwrite'});}catch(e){return;}
-  try{let n=0;for(const p of list){const fh=await dir.getFileHandle(nameOf(p),{create:true}),w=await fh.createWritable();await w.write(await fotoFinal(p));await w.close();n++;$('st').textContent='Guardando… '+n+' de '+list.length;}
-    $('st').textContent=list.length+' fotos guardadas en "'+dir.name+'".';}catch(e){alert('No se pudo guardar: '+e.message);}}
+function bajar(blob,nombre){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},60000);}
+async function guardar(list){try{$('st').textContent='Preparando '+list.length+' foto(s)…';const fs=[];for(const p of list)fs.push(await fileOf(p));
+    if(!esIOS){for(let i=0;i<fs.length;i++){bajar(fs[i],fs[i].name);if(fs.length>1)await new Promise(r=>setTimeout(r,700));}$('st').textContent=fs.length+' foto(s) descargada(s).';return;}
+    const nombre=fs.length===1?fs[0].name.replace(/\.jpg$/,'')+'.zip':'Fotos cajas '+list[0].hole+' (cajas '+pad(list[0].box)+' a '+pad(list[list.length-1].box)+').zip';
+    bajar(await hacerZip(fs),nombre);
+    $('st').textContent='Elige "Guardar en Archivos". En Archivos toca el ZIP y se abre una carpeta con '+(fs.length===1?'la foto':'las fotos')+' ya con su nombre.';}
+  catch(e){alert('No se pudo guardar: '+e.message);}}
 function revisar(){calc();const W=[],seen={};
   photos.forEach((p,k)=>{const n='Foto '+(k+1);if(!ok(p))W.push(n+': faltan datos o el Hasta no es mayor que el Desde (no se incluirá).');
     if(k>0){const q=photos[k-1];if(q.box!=null&&p.box!=null&&p.box!==q.box+1&&p.hole===q.hole)W.push(n+': la caja '+p.box+' no sigue a la '+q.box+'.');
@@ -216,11 +262,54 @@ function revisar(){calc();const W=[],seen={};
 let pend=null;
 function conRevision(fn){const list=photos.filter(ok);if(!list.length){alert('No hay fotos con datos completos.');return;}const w=revisar();
   if(!w.length){fn(list);return;}pend=()=>fn(list);$('revList').innerHTML=w.map(x=>'<li>'+esc(x)+'</li>').join('');$('rev').classList.remove('hide');}
-$('bShare').addEventListener('click',()=>conRevision(compartir));
-$('bDir').addEventListener('click',()=>conRevision(guardarCarpeta));
-$('bAll').addEventListener('click',()=>conRevision(todasDescargar));
+$('bAll').addEventListener('click',()=>conRevision(guardar));
 $('revBack').addEventListener('click',()=>$('rev').classList.add('hide'));
 $('revGo').addEventListener('click',()=>{$('rev').classList.add('hide');if(pend)pend();});
+/* ===== cámara propia: cuadrícula de tercios y nivel (como la cámara del iPhone) ===== */
+let camStream=null,camTomadas=0,nivOn=false;
+function angPantalla(){return(screen.orientation&&screen.orientation.angle)||(typeof window.orientation==='number'?window.orientation:0)||0;}
+function camAjustar(){const v=$('camV'),A=$('camArea'),bx=$('camBox');if(!v.videoWidth)return;const W=A.clientWidth,H=A.clientHeight,r=v.videoWidth/v.videoHeight;
+  let w=W,h=W/r;if(h>H){h=H;w=H*r;}Object.assign(bx.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(H-h)/2+'px'});}
+function camInfo(){calc();const u=photos[photos.length-1],sig=u?(u.box!=null?u.box+1:null):num($('box0').value);
+  $('camInfo').textContent=sig!=null?'Caja '+pad(sig):'Caja';$('camN').textContent=camTomadas?camTomadas+' foto'+(camTomadas>1?'s':''):'';}
+// nivel: con el celular hacia abajo (caja en el suelo o la mesa) dos cruces; de pie, una línea de horizonte
+function nivel(e){if(e.beta==null||e.gamma==null)return;nivOn=true;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,o=angPantalla()*Math.PI/180;
+  const ux=-Math.sin(g)*Math.cos(b),uy=Math.sin(b),uz=Math.cos(g)*Math.cos(b),plano=Math.abs(uz)>0.75;
+  $('nivPlano').classList.toggle('hide',!plano);$('nivVert').classList.toggle('hide',plano);let err;
+  if(plano){let dx=-e.gamma,dy=-e.beta;if(uz<0){dx=e.gamma;dy=-(e.beta>0?e.beta-180:e.beta+180);}
+    const rx=dx*Math.cos(o)+dy*Math.sin(o),ry=-dx*Math.sin(o)+dy*Math.cos(o);err=Math.hypot(rx,ry);const k=6,m=90;
+    $('cruzMov').style.transform='translate('+Math.max(-m,Math.min(m,rx*k))+'px,'+Math.max(-m,Math.min(m,ry*k))+'px)';
+    $('camAng').textContent=err<1?'✓ Paralelo a la caja':err.toFixed(1)+'°';}
+  else{let a=Math.atan2(ux,uy)*180/Math.PI-angPantalla();a=((a+540)%360)-180;
+    // el horizonte se toma respecto al lado más cercano (vertical u horizontal)
+    let r=((a%90)+90)%90;if(r>45)r-=90;err=Math.abs(r);$('horiz').style.transform='rotate('+r+'deg)';$('camAng').textContent=err<1?'✓ Derecho':r.toFixed(1)+'°';}
+  $('cam').classList.toggle('nivelOk',err<1);}
+async function abrirCamara(){
+  // el permiso del nivel se pide con el toque (lo exige el iPhone)
+  try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')window.addEventListener('deviceorientation',nivel);}).catch(()=>{});
+      else window.addEventListener('deviceorientation',nivel);}catch(e){}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('fCam').click();return;}
+  try{camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}}});}
+  catch(e){alert('No se pudo abrir la cámara de la app ('+(e.name==='NotAllowedError'?'falta dar permiso a la cámara':e.message)+'). Se abrirá la cámara del iPhone.');$('fCam').click();return;}
+  const v=$('camV');v.srcObject=camStream;camTomadas=0;nivOn=false;$('camAng').textContent='';$('cam').classList.remove('nivelOk');$('nivVert').classList.add('hide');$('nivPlano').classList.remove('hide');
+  $('cruzMov').style.transform='';$('cam').classList.remove('hide');camInfo();
+  v.onloadedmetadata=()=>{camAjustar();$('camRes').textContent=Math.round(v.videoWidth*v.videoHeight/1e6)+' MP';};try{await v.play();}catch(e){}
+  setTimeout(()=>{if(!nivOn)$('camAng').textContent='';},1500);}
+function cerrarCamara(){window.removeEventListener('deviceorientation',nivel);if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+  $('camV').srcObject=null;$('cam').classList.add('hide');
+  if(camTomadas){const k=photos.length-camTomadas,c=document.querySelector('.ph[data-k="'+k+'"]');
+    $('st').textContent=camTomadas+' foto(s) tomada(s). Escribe el Hasta de cada caja y luego ✎ Editar o Guardar en Archivos.';
+    if(c){c.scrollIntoView({block:'center'});const h=c.querySelector('[data-f="H"]');if(h&&!h.value)h.focus();}}}
+async function disparar(){const v=$('camV');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  const fl=$('camFlash');fl.style.transition='none';fl.style.opacity='.85';requestAnimationFrame(()=>{fl.style.transition='opacity .3s';fl.style.opacity='0';});
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92)),t=Date.now(),d=new Date(t);
+  const f=new File([b],'Camara_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.jpg',{type:'image/jpeg',lastModified:t});
+  camTomadas++;await agregar([f],true,true);camInfo();}
+$('bCam').addEventListener('click',abrirCamara);
+$('camShot').addEventListener('click',disparar);
+$('camListo').addEventListener('click',cerrarCamara);$('camCerrar').addEventListener('click',cerrarCamara);
+window.addEventListener('resize',camAjustar);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&camStream)cerrarCamara();});
 /* ===== editor de fotos ===== */
 const ED0=()=>({rot:0,flip:false,ang:0,crop:null,asp:0,luz:0,con:0,tit:'',txt:'',pos:'abajo'});
 async function cargarImg(blob){const u=URL.createObjectURL(blob),im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=()=>ko(new Error('No se pudo leer la foto'));im.src=u;});return{im,u};}

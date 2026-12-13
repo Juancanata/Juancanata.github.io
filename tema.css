@@ -37,3 +37,6 @@ html input[type=checkbox],html input[type=radio]{accent-color:var(--naranja)}
 
 /* barra de arriba fija: que los saltos a un cuadro no queden debajo de ella */
 .pwaBar .card,.pwaBar section{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 72px)}
+
+/* Sin zoom con doble toque en las apps (pellizcar con dos dedos sigue funcionando para ver fotos) */
+html{touch-action:manipulation}
