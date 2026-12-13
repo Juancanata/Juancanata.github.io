@@ -58,8 +58,11 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 #cam{position:fixed;inset:0;background:#000;z-index:80;display:flex;flex-direction:column;color:#F2EFEC;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #cam .camTop{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:15px;gap:8px}
 #cam .camTop button{background:none;border:0;color:#ED6631;font:inherit;font-size:16px;font-weight:600;padding:6px 4px;cursor:pointer}
-#camArea{flex:1;min-height:0;position:relative;overflow:hidden}
-#camBox{position:absolute}
+#camArea{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}
+#camBox{position:absolute;overflow:hidden}
+#camZoom{display:flex;justify-content:center;gap:8px;padding:8px 0 0}
+#camZoom button{min-width:44px;height:34px;border-radius:99px;border:0;background:#24211F;color:#F2EFEC;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#camZoom button.on{color:#FFD60A}
 #camV{width:100%;height:100%;display:block;object-fit:cover;background:#111}
 #camGrid{position:absolute;inset:0;pointer-events:none;background:
  linear-gradient(90deg,transparent calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% + .5px),transparent calc(66.666% + .5px)),
@@ -134,6 +137,7 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 <div id="nivPlano"><div class="cruz" id="cruzFija"></div><div class="cruz" id="cruzMov"></div></div>
 <div id="nivVert" class="hide"><div id="horizRef"></div><div id="horiz"></div></div>
 <div id="camAng"></div><div id="camFlash"></div></div></div>
+<div id="camZoom"></div>
 <div class="camBot"><span id="camN"></span><button id="camShot" aria-label="Tomar foto"></button><button id="camListo">Listo</button></div>
 </div>
 <div class="ov hide" id="zoom"><div class="box"><img id="zImg" alt="" style="width:100%;max-height:78vh;object-fit:contain;background:#222;border-radius:6px"><div class="btns"><button class="btn pri" id="zNo">Cerrar</button></div></div></div>
@@ -293,18 +297,38 @@ async function abrirCamara(){
   catch(e){alert('No se pudo abrir la cámara de la app ('+(e.name==='NotAllowedError'?'falta dar permiso a la cámara':e.message)+'). Se abrirá la cámara del iPhone.');$('fCam').click();return;}
   const v=$('camV');v.srcObject=camStream;camTomadas=0;nivOn=false;$('camAng').textContent='';$('cam').classList.remove('nivelOk');$('nivVert').classList.add('hide');$('nivPlano').classList.remove('hide');
   $('cruzMov').style.transform='';$('cam').classList.remove('hide');camInfo();
-  v.onloadedmetadata=()=>{camAjustar();$('camRes').textContent=Math.round(v.videoWidth*v.videoHeight/1e6)+' MP';};try{await v.play();}catch(e){}
+  zoomIni();v.onloadedmetadata=()=>{camAjustar();$('camRes').textContent=Math.round(v.videoWidth*v.videoHeight/1e6)+' MP';};try{await v.play();}catch(e){}
   setTimeout(()=>{if(!nivOn)$('camAng').textContent='';},1500);}
 function cerrarCamara(){window.removeEventListener('deviceorientation',nivel);if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
   $('camV').srcObject=null;$('cam').classList.add('hide');
   if(camTomadas){const k=photos.length-camTomadas,c=document.querySelector('.ph[data-k="'+k+'"]');
     $('st').textContent=camTomadas+' foto(s) tomada(s). Escribe el Hasta de cada caja y luego ✎ Editar o Guardar en Archivos.';
     if(c){c.scrollIntoView({block:'center'});const h=c.querySelector('[data-f="H"]');if(h&&!h.value)h.focus();}}}
-async function disparar(){const v=$('camV');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+async function disparar(){const v=$('camV');if(!v.videoWidth)return;const c=document.createElement('canvas'),z=camHW?1:camZ,vw=v.videoWidth,vh=v.videoHeight,sw=Math.round(vw/z),sh=Math.round(vh/z);
+  c.width=sw;c.height=sh;c.getContext('2d').drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,sw,sh);
   const fl=$('camFlash');fl.style.transition='none';fl.style.opacity='.85';requestAnimationFrame(()=>{fl.style.transition='opacity .3s';fl.style.opacity='0';});
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92)),t=Date.now(),d=new Date(t);
   const f=new File([b],'Camara_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.jpg',{type:'image/jpeg',lastModified:t});
   camTomadas++;await agregar([f],true,true);camInfo();}
+// zoom: el del lente si el iPhone lo permite; si no, zoom digital (recorta el centro de la imagen)
+let camZ=1,camZMin=1,camZMax=5,camHW=false,camTrack=null;
+function zoomIni(){camTrack=camStream&&camStream.getVideoTracks()[0];let c={};try{c=camTrack.getCapabilities?camTrack.getCapabilities():{};}catch(e){}
+  camHW=!!(c.zoom&&c.zoom.max>c.zoom.min);camZMin=camHW?c.zoom.min:1;camZMax=camHW?Math.min(c.zoom.max,10):5;camZ=1;$('camV').style.transform='';
+  const ops=[0.5,1,2,5,10].filter(z=>z>=camZMin-0.01&&z<=camZMax+0.01);
+  $('camZoom').innerHTML=ops.map(z=>'<button data-z="'+z+'">'+(z<1?'.5':z)+'x</button>').join('');zoomPinta();}
+function zoomPinta(){const t=camZ<1?camZ.toFixed(1).replace(/^0/,''):(Math.round(camZ*10)/10)+'';let marcado=false;
+  [...$('camZoom').children].forEach(b=>{const z=+b.dataset.z,on=Math.abs(z-camZ)<0.05;b.classList.toggle('on',on);if(on)marcado=true;b.textContent=(z<1?'.5':z)+'x';});
+  const v=$('camV');if(v.videoWidth)$('camRes').textContent=Math.max(1,Math.round(v.videoWidth*v.videoHeight/1e6/(camHW?1:camZ*camZ)))+' MP';
+  if(!marcado){const b=[...$('camZoom').children].reverse().find(b=>+b.dataset.z<=camZ);if(b){b.classList.add('on');b.textContent=t+'x';}}}
+let zPend=null;
+function setZoom(z){camZ=Math.max(camZMin,Math.min(camZMax,z));zoomPinta();
+  if(camHW){if(!zPend)zPend=requestAnimationFrame(()=>{zPend=null;camTrack.applyConstraints({advanced:[{zoom:camZ}]}).catch(()=>{});});}
+  else $('camV').style.transform=camZ>1?'scale('+camZ+')':'';}
+$('camZoom').addEventListener('click',e=>{const z=e.target.dataset.z;if(z)setZoom(+z);});
+let pinch=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+$('camArea').addEventListener('touchstart',e=>{if(e.touches.length===2){pinch={d:dist(e.touches),z:camZ};e.preventDefault();}},{passive:false});
+$('camArea').addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){setZoom(pinch.z*dist(e.touches)/pinch.d);e.preventDefault();}},{passive:false});
+$('camArea').addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null;});
 $('bCam').addEventListener('click',abrirCamara);
 $('camShot').addEventListener('click',disparar);
 $('camListo').addEventListener('click',cerrarCamara);$('camCerrar').addEventListener('click',cerrarCamara);
