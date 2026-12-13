@@ -396,7 +396,7 @@ async function miniatura(p){try{const b=await fotoFinal(p),{im,u}=await cargarIm
   c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
   return await new Promise(r=>c.toBlob(x=>r(URL.createObjectURL(x)),'image/jpeg',0.8));}catch(e){return p.th;}}
 
-let EP=null,EE=null,ESRC=null,EW=0,EH=0,drag=null;
+let EP=null,EE=null,ESRC=null,EW=0,EH=0,drag=null,EV=null;// EV: zoom de la vista (pellizcar), null = foto entera
 const cv=$('edCv'),cx=cv.getContext('2d');
 async function abrirEditor(p){let r;try{r=await cargarImg(p.file);}catch(e){alert(e.message);return;}
   // copia liviana para la vista previa
@@ -406,7 +406,7 @@ async function abrirEditor(p){let r;try{r=await cargarImg(p.file);}catch(e){aler
   if(!p.ed){const t=lsTit();EE.tit=t.tit||'';EE.pos=t.pos||'abajo';}
   $('ed').classList.remove('hide');document.querySelector('#ed .edTabs [data-tab="rec"]').click();document.body.style.overflow='hidden';marcoEd();syncUI();pintar();}
 function lsTit(){try{return JSON.parse(localStorage.getItem('fotosTitulo')||'{}');}catch(e){return{};}}
-function marcoEd(){[EW,EH]=marco(EE,ESRC.c.width/ESRC.s,ESRC.c.height/ESRC.s);if(!EE.crop)EE.crop={x:0,y:0,w:EW,h:EH};recorteDentro();}
+function marcoEd(){EV=null;[EW,EH]=marco(EE,ESRC.c.width/ESRC.s,ESRC.c.height/ESRC.s);if(!EE.crop)EE.crop={x:0,y:0,w:EW,h:EH};recorteDentro();}
 function recorteDentro(){const c=EE.crop;c.w=Math.min(c.w,EW);c.h=Math.min(c.h,EH);c.x=Math.max(0,Math.min(c.x,EW-c.w));c.y=Math.max(0,Math.min(c.y,EH-c.h));}
 function syncUI(){$('edPV').value=EE.pv||0;$('vPV').textContent=EE.pv||0;$('edPH').value=EE.ph||0;$('vPH').textContent=EE.ph||0;$('edAng').value=EE.ang;$('vAng').textContent=(+EE.ang).toFixed(1).replace('.0','')+'°';$('edLuz').value=EE.luz;$('vLuz').textContent=EE.luz;$('edCon').value=EE.con;$('vCon').textContent=EE.con;
   $('edAsp').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.a===EE.asp));
@@ -414,11 +414,13 @@ function syncUI(){$('edPV').value=EE.pv||0;$('vPV').textContent=EE.pv||0;$('edPH
   $('edPos').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===EE.pos));}
 // vista: escala y posición del marco dentro del área
 function vista(){const r=$('edArea').getBoundingClientRect(),k=devicePixelRatio||1;if(cv.width!==Math.round(r.width*k)||cv.height!==Math.round(r.height*k)){cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);}
-  const m=24,ds=Math.min((r.width-2*m)/EW,(r.height-2*m)/EH);return{k,ds,ox:(r.width-EW*ds)/2,oy:(r.height-EH*ds)/2,rw:r.width,rh:r.height};}
+  const m=24,fit=Math.min((r.width-2*m)/EW,(r.height-2*m)/EH);
+  if(EV)return{k,ds:EV.ds,ox:EV.ox,oy:EV.oy,rw:r.width,rh:r.height,fit};
+  return{k,ds:fit,ox:(r.width-EW*fit)/2,oy:(r.height-EH*fit)/2,rw:r.width,rh:r.height,fit};}
 function pintar(){if(!EE)return;const v=vista(),g=cx;g.setTransform(v.k,0,0,v.k,0,0);g.clearRect(0,0,v.rw,v.rh);
   // foto con luz y contraste (vista previa)
-  const t=document.createElement('canvas');t.width=Math.max(1,Math.round(EW*v.ds));t.height=Math.max(1,Math.round(EH*v.ds));const tg=t.getContext('2d');
-  const e2=Object.assign({},EE);dibujar(tg,ESRC.c,e2,t.width,t.height);luzCon(tg,t.width,t.height,EE);g.drawImage(t,v.ox,v.oy);
+  const td=Math.min(v.ds*v.k,ESRC.s*1.2),t=document.createElement('canvas');t.width=Math.max(1,Math.round(EW*td));t.height=Math.max(1,Math.round(EH*td));const tg=t.getContext('2d');
+  const e2=Object.assign({},EE);dibujar(tg,ESRC.c,e2,t.width,t.height);luzCon(tg,t.width,t.height,EE);g.drawImage(t,v.ox,v.oy,EW*v.ds,EH*v.ds);
   const c=EE.crop,X=v.ox+c.x*v.ds,Y=v.oy+c.y*v.ds,Wc=c.w*v.ds,Hc=c.h*v.ds;
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(v.ox,v.oy,EW*v.ds,Y-v.oy);g.fillRect(v.ox,Y+Hc,EW*v.ds,v.oy+EH*v.ds-Y-Hc);g.fillRect(v.ox,Y,X-v.ox,Hc);g.fillRect(X+Wc,Y,v.ox+EW*v.ds-X-Wc,Hc);
   // título dentro del recorte
@@ -426,24 +428,39 @@ function pintar(){if(!EE)return;const v=vista(),g=cx;g.setTransform(v.k,0,0,v.k,
   g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(X,Y,Wc,Hc);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;
   for(let i=1;i<3;i++){g.beginPath();g.moveTo(X+Wc*i/3,Y);g.lineTo(X+Wc*i/3,Y+Hc);g.moveTo(X,Y+Hc*i/3);g.lineTo(X+Wc,Y+Hc*i/3);g.stroke();}
   g.strokeStyle='#fff';g.lineWidth=4;const L=18;[[X,Y,1,1],[X+Wc,Y,-1,1],[X,Y+Hc,1,-1],[X+Wc,Y+Hc,-1,-1]].forEach(([a,b,sx,sy])=>{g.beginPath();g.moveTo(a+sx*L,b);g.lineTo(a,b);g.lineTo(a,b+sy*L);g.stroke();});}
-window.addEventListener('resize',()=>{if(EE&&!$('ed').classList.contains('hide'))pintar();});
+window.addEventListener('resize',()=>{if(EE&&!$('ed').classList.contains('hide')){EV=null;pintar();}});
+// pellizcar con dos dedos: la foto se agranda o achica debajo del marco, que queda fijo (como en Fotos del iPhone)
+const PTR=new Map();let pin=null;
+function pinchIni(){const v=vista(),c=EE.crop,[a,b]=[...PTR.values()];drag=null;
+  pin={d0:Math.hypot(a.x-b.x,a.y-b.y),m0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v0:{ds:v.ds,ox:v.ox,oy:v.oy},F:{X:v.ox+c.x*v.ds,Y:v.oy+c.y*v.ds,W:c.w*v.ds,H:c.h*v.ds}};}
+function pinchMov(){const[a,b]=[...PTR.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},F=pin.F,v0=pin.v0;
+  let ds=v0.ds*d/pin.d0;ds=Math.min(ds,F.W/(EW*0.03));ds=Math.max(ds,F.W/EW,F.H/EH);const r=ds/v0.ds;
+  let ox=m.x-(pin.m0.x-v0.ox)*r,oy=m.y-(pin.m0.y-v0.oy)*r,w=F.W/ds,h=F.H/ds,x=(F.X-ox)/ds,y=(F.Y-oy)/ds;
+  x=Math.max(0,Math.min(EW-w,x));y=Math.max(0,Math.min(EH-h,y));ox=F.X-x*ds;oy=F.Y-y*ds;
+  EV={ds,ox,oy};EE.crop={x,y,w,h};pintar();}
 // arrastrar esquinas, bordes o el recorte completo
-cv.addEventListener('pointerdown',ev=>{if(!EE)return;const v=vista(),r=cv.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,c=EE.crop;
+cv.addEventListener('pointerdown',ev=>{if(!EE)return;const r0=cv.getBoundingClientRect();PTR.set(ev.pointerId,{x:ev.clientX-r0.left,y:ev.clientY-r0.top});
+  try{cv.setPointerCapture(ev.pointerId);}catch(e){}if(PTR.size===2){pinchIni();return;}if(PTR.size>2)return;const v=vista(),r=cv.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,c=EE.crop;
   const X=v.ox+c.x*v.ds,Y=v.oy+c.y*v.ds,X2=X+c.w*v.ds,Y2=Y+c.h*v.ds,T=26;let h='';
   const nx=Math.abs(px-X)<T,nx2=Math.abs(px-X2)<T,ny=Math.abs(py-Y)<T,ny2=Math.abs(py-Y2)<T,dentroX=px>X-T&&px<X2+T,dentroY=py>Y-T&&py<Y2+T;
   if(nx&&ny)h='nw';else if(nx2&&ny)h='ne';else if(nx&&ny2)h='sw';else if(nx2&&ny2)h='se';
   else if(!EE.asp&&nx&&dentroY)h='w';else if(!EE.asp&&nx2&&dentroY)h='e';else if(!EE.asp&&ny&&dentroX)h='n';else if(!EE.asp&&ny2&&dentroX)h='s';
-  else if(px>X&&px<X2&&py>Y&&py<Y2)h='m';if(!h)return;cv.setPointerCapture(ev.pointerId);drag={h,px,py,c0:Object.assign({},c),ds:v.ds};});
-cv.addEventListener('pointermove',ev=>{if(!drag)return;const r=cv.getBoundingClientRect(),dx=(ev.clientX-r.left-drag.px)/drag.ds,dy=(ev.clientY-r.top-drag.py)/drag.ds,o=drag.c0,c=EE.crop,mn=Math.min(EW,EH)*0.08,h=drag.h;
-  if(h==='m'){c.x=o.x+dx;c.y=o.y+dy;c.w=o.w;c.h=o.h;recorteDentro();pintar();return;}
+  else if(px>X&&px<X2&&py>Y&&py<Y2)h='m';if(!h)return;drag={h,px,py,c0:Object.assign({},c),ds:v.ds,X,Y};});
+cv.addEventListener('pointermove',ev=>{if(PTR.has(ev.pointerId)){const r0=cv.getBoundingClientRect();PTR.set(ev.pointerId,{x:ev.clientX-r0.left,y:ev.clientY-r0.top});}
+  if(pin&&PTR.size>=2){pinchMov();return;}if(!drag)return;const r=cv.getBoundingClientRect(),dx=(ev.clientX-r.left-drag.px)/drag.ds,dy=(ev.clientY-r.top-drag.py)/drag.ds,o=drag.c0,c=EE.crop,mn=Math.min(EW,EH)*0.08,h=drag.h;
+  if(h==='m'){if(EV){// con zoom: se mueve la foto debajo del marco
+      c.w=o.w;c.h=o.h;c.x=Math.max(0,Math.min(EW-c.w,o.x-dx));c.y=Math.max(0,Math.min(EH-c.h,o.y-dy));EV.ox=drag.X-c.x*EV.ds;EV.oy=drag.Y-c.y*EV.ds;pintar();return;}
+    c.x=o.x+dx;c.y=o.y+dy;c.w=o.w;c.h=o.h;recorteDentro();pintar();return;}
   let x1=o.x,y1=o.y,x2=o.x+o.w,y2=o.y+o.h;if(h.includes('w'))x1=Math.min(x2-mn,Math.max(0,o.x+dx));if(h.includes('e'))x2=Math.max(x1+mn,Math.min(EW,o.x+o.w+dx));
   if(h.includes('n'))y1=Math.min(y2-mn,Math.max(0,o.y+dy));if(h.includes('s'))y2=Math.max(y1+mn,Math.min(EH,o.y+o.h+dy));
   const a=aspNum();if(a&&h.length===2){let w=x2-x1,hh=w/a;if(h.includes('n')){y1=y2-hh;if(y1<0){y1=0;hh=y2;w=hh*a;}}else{y2=y1+hh;if(y2>EH){y2=EH;hh=y2-y1;w=hh*a;}}
     if(h.includes('w'))x1=x2-w;else x2=x1+w;}
   c.x=x1;c.y=y1;c.w=x2-x1;c.h=y2-y1;pintar();});
-['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{drag=null;}));
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,ev=>{PTR.delete(ev.pointerId);if(PTR.size<2)pin=null;drag=null;
+  // si se volvió a ver la foto entera, quitar el zoom
+  if(EV&&!PTR.size){const v=vista();if(EV.ds<=v.fit*1.01&&EE.crop.w>=EW-0.5&&EE.crop.h>=EH-0.5){EV=null;pintar();}}}));
 function aspNum(){return EE.asp===-1?EW/EH:EE.asp;}
-function ponerAsp(){const a=aspNum();if(!a){EE.crop={x:0,y:0,w:EW,h:EH};return;}let w=EW,h=w/a;if(h>EH){h=EH;w=h*a;}EE.crop={x:(EW-w)/2,y:(EH-h)/2,w,h};}
+function ponerAsp(){EV=null;const a=aspNum();if(!a){EE.crop={x:0,y:0,w:EW,h:EH};return;}let w=EW,h=w/a;if(h>EH){h=EH;w=h*a;}EE.crop={x:(EW-w)/2,y:(EH-h)/2,w,h};}
 $('edAsp').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;EE.asp=+b.dataset.a;ponerAsp();syncUI();pintar();});
 $('edRot').addEventListener('click',()=>{EE.rot=(EE.rot+3)%4;EE.crop=null;marcoEd();if(EE.asp)ponerAsp();pintar();});
 $('edFlip').addEventListener('click',()=>{EE.flip=!EE.flip;pintar();});
