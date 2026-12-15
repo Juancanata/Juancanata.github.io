@@ -74,6 +74,7 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 .seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px 6px;font:inherit;font-size:14px;font-weight:500;color:var(--muted,#666);cursor:pointer}
 .seg button.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
 .estChip{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.enApp{font-size:12px;color:var(--muted,#666);margin-left:6px}.enApp.si{color:var(--ok,#1E6B34);font-weight:600}
 .estChip.moj{background:#E3EEF8;border-color:#9DBFE0;color:#174A75}
 html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;color:#A9CDEE}
 .calAv{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:13px;display:flex;align-items:center;gap:8px;justify-content:space-between}
@@ -136,6 +137,8 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 </div>
 <div class="seg" id="segEst"><button data-e="mojado">Testigo mojado</button><button data-e="seco">Testigo seco</button></div>
 <div id="sinSond" class="note hide">Elige el sondaje en <b>Proyectos</b>, arriba, para que las fotos tengan su nombre.</div>
+<div id="otros" class="calAv hide"><span id="otrosTx"></span><button class="btn" id="otrosB">Pasarlas</button></div>
+<div id="sinEsp" class="calAv hide"><span>⚠ No se pudieron guardar dentro de la app. Puede faltar espacio en el teléfono: descárgalas antes de cerrar.</span></div>
 <div id="st" class="note"></div>
 </section>
 <div id="list"></div>
@@ -188,6 +191,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 <li>Para guardar una sola foto, toca <b>Guardar JPG</b> en esa foto. Para guardar todas, usa los botones de abajo: <b>JPG</b> (fotos sueltas) o <b>ZIP</b> (un solo archivo, con carpetas Mojado y Seco).</li>
 <li>En el iPhone elige <b>Guardar en Archivos</b>, no "Guardar imagen": la galería les cambia el nombre.</li>
 </ol>
+<p style="font-size:14px;line-height:1.4;margin:8px 0 0">Las fotos quedan guardadas en la app hasta que las descargas, aunque se cierre. Las ya descargadas se borran de la app la próxima vez que la abres. Si cambias una después de descargarla, vuelve a quedar pendiente.</p>
 <h3>Marco de la cámara</h3>
 <ul>
 <li>El borde amarillo es la caja. Las líneas punteadas separan los canales, donde va cada fila de testigo.</li>
@@ -259,24 +263,66 @@ let photos=[],uid=0;
 const LSU='fotosUltima';
 function ultimas(){try{return JSON.parse(localStorage.getItem(LSU)||'{}')||{};}catch(e){return{};}}
 function ultimaCaja(hole,est){const u=(ultimas()[hole]||{})[est];return u?{box:u.box+1,D:u.H}:null;}
-function marcarGuardadas(list){const vis={};photos.forEach(p=>{if(list.includes(p))p.guardada=true;if(p.guardada||!vis[p.est])p.fij={box:p.box,D:p.D};vis[p.est]=1;});
+const sq=p=>p.hole+'|'+p.est;
+function marcarGuardadas(list){const vis={};photos.forEach(p=>{if(list.includes(p)){p.guardada=true;p.desc=firma(p);}if(p.guardada||!vis[sq(p)])p.fij={box:p.box,D:p.D};vis[sq(p)]=1;});
   const U=ultimas();photos.concat(list.filter(p=>!photos.includes(p))).forEach(p=>{if(p.guardada&&ok(p)){(U[p.hole]=U[p.hole]||{})[p.est]={box:p.box,H:p.H};}});
   try{localStorage.setItem(LSU,JSON.stringify(U));}catch(e){}render();}
 // al quitar una foto ya guardada, la siguiente conserva su número y su Desde
-function quitar(k){const p=photos[k],i=photos.findIndex((x,j)=>j>k&&x.est===p.est);
-  if(p.guardada&&i>0){const s=photos[i];if(photos.some((x,j)=>j<k&&x.est===p.est)){s.man.box=s.box;if(s.D!=null)s.man.D=s.D;}else s.fij={box:s.box,D:s.D};}
+function quitar(k){const p=photos[k],i=photos.findIndex((x,j)=>j>k&&sq(x)===sq(p));
+  if(p.guardada&&i>0){const s=photos[i];if(photos.some((x,j)=>j<k&&sq(x)===sq(p))){s.man.box=s.box;if(s.D!=null)s.man.D=s.D;}else s.fij={box:s.box,D:s.D};}
   photos.splice(k,1);render();}
+/* ===== las fotos se guardan solas dentro de la app (IndexedDB) hasta que se descargan en Archivos ===== */
+// una foto está descargada si no cambió de nombre, estado ni edición desde que se guardó en Archivos
+function firma(p){return p.est+'|'+(ok(p)?nameOf(p):'')+'|'+JSON.stringify(p.ed||null);}
+const bajada=p=>!!p.desc&&p.desc===firma(p);
+let BD=null,cargado=false,fallaBD=false,cola=Promise.resolve(),tVol=null,conocidas=new Set(),ultLista='';
+function abrirBD(){return BD=BD||new Promise((si,no)=>{if(!window.indexedDB)return no(new Error('sin almacén'));const r=indexedDB.open('registroFotos',1);
+  r.onupgradeneeded=()=>['img','mini','lista'].forEach(n=>r.result.createObjectStore(n));r.onsuccess=()=>si(r.result);r.onerror=()=>no(r.error);});}
+const pide=r=>new Promise((si,no)=>{r.onsuccess=()=>si(r.result);r.onerror=()=>no(r.error);});
+async function leerBD(st,k){const d=await abrirBD();return pide(d.transaction(st).objectStore(st).get(k));}
+async function txBD(fn){const d=await abrirBD();return new Promise((si,no)=>{const t=d.transaction(['img','mini','lista'],'readwrite');t.oncomplete=()=>si();t.onerror=t.onabort=()=>no(t.error||new Error('no se pudo guardar'));fn(t);});}
+function datosDe(p){return{key:p.key,hole0:p.hole0,t:p.t,time:p.time,exif:p.exif,man:p.man,est:p.est,ed:p.ed||null,fij:p.fij||null,guardada:!!p.guardada,desc:p.desc||'',cal:p.cal||null,calOk:!!p.calOk,nombre:p.file.name,tipo:p.file.type,lm:p.file.lastModified};}
+// la lista se junta con lo que haya guardado otra ventana abierta, para no borrarle nada
+function ponerLista(t){const o=t.objectStore('lista'),mia=photos.filter(p=>p.enBD).map(datosDe),r=o.get('lista');
+  r.onsuccess=()=>{o.put((r.result||[]).filter(x=>!conocidas.has(x.key)).concat(mia),'lista');};}
+function volcar(){clearTimeout(tVol);if(!cargado)return cola;
+  cola=cola.then(async()=>{let cambio=false;
+    for(const p of [...photos])if(!p.enBD){const b=await p.file.arrayBuffer();conocidas.add(p.key);p.enBD=true;try{await txBD(t=>{t.objectStore('img').put(b,p.key);ponerLista(t);});cambio=true;}catch(e){p.enBD=false;throw e;}}
+    for(const p of [...photos])if(p.th&&p.thBD!==p.th){const u=p.th,b=await(await fetch(u)).arrayBuffer();await txBD(t=>t.objectStore('mini').put(b,p.key));p.thBD=u;}
+    const viva=new Set(photos.map(p=>p.key)),fuera=[...conocidas].filter(k=>!viva.has(k)),js=JSON.stringify(photos.filter(p=>p.enBD).map(datosDe));
+    if(fuera.length||js!==ultLista){await txBD(t=>{fuera.forEach(k=>{t.objectStore('img').delete(k);t.objectStore('mini').delete(k);});ponerLista(t);});ultLista=js;}
+    if(cambio||fallaBD){fallaBD=false;refrescar();}
+  }).catch(e=>{console.warn(e);fallaBD=true;avisos();});return cola;}// se reintenta con el siguiente cambio
+function persistir(){if(!cargado)return;clearTimeout(tVol);tVol=setTimeout(volcar,250);}
+async function recuperar(){try{const L=await leerBD('lista','lista')||[],R=[];
+    for(const x of L){const p=Object.assign({},x,{th:'',msg:[],enBD:true});conocidas.add(x.key);p.file={name:x.nombre,type:x.tipo,lastModified:x.lm};R.push(p);}
+    // las que ya se descargaron salen de la app; las demás conservan su número
+    const nuevas=photos;photos=R;calc();for(let k=0;k<photos.length;)if(bajada(photos[k]))quitar(k);else k++;
+    const pen=photos,bien=[];
+    for(const p of pen){const b=await leerBD('img',p.key);if(!b)continue;p.file=new File([b],p.nombre,{type:p.tipo||'image/jpeg',lastModified:p.lm});
+      const m=await leerBD('mini',p.key);if(m){p.th=URL.createObjectURL(new Blob([m],{type:'image/jpeg'}));p.thBD=p.th;}else p.th=p.ed?await miniatura(p):await thumb(p.file);bien.push(p);}
+    photos=bien.concat(photos===pen?nuevas:photos.filter(p=>!pen.includes(p)).concat(nuevas));cargado=true;render();
+    if(bien.length)$('st').textContent=bien.length===1?'Hay 1 foto sin descargar de la última vez.':'Hay '+bien.length+' fotos sin descargar de la última vez.';
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    volcar();
+  }catch(e){console.warn(e);fallaBD=true;render();}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)volcar();});window.addEventListener('pagehide',()=>volcar());
+function avisos(){const h=$('hole').value.trim(),o=photos.filter(p=>h&&p.hole!==h),n=[...new Set(o.map(p=>p.hole))];
+  $('otros').classList.toggle('hide',!o.length);if(o.length)$('otrosTx').textContent=(o.length===1?'Hay 1 foto':'Hay '+o.length+' fotos')+' de '+n.join(', ')+'. Si elegiste mal el proyecto al tomarlas, pásalas a '+h+'.';
+  $('sinEsp').classList.toggle('hide',!fallaBD||!photos.length);}
+$('otrosB').addEventListener('click',()=>{const h=$('hole').value.trim(),o=photos.filter(p=>p.hole!==h);if(!h||!confirm('¿Pasar '+o.length+' foto(s) a '+h+'? Cambiará el sondaje en su nombre.'))return;
+  o.forEach(p=>{p.hole0=h;p.fij=null;p.guardada=false;});render();});
 function calc(){const prev={};
-  photos.forEach((p,k)=>{const m=p.man;p.msg=[];p.est=p.est||'mojado';const q=prev[p.est]||{},pBox=q.box??null,pH=q.H??null,pHole=q.hole??null;
-    p.hole=(m.hole&&m.hole.trim())||pHole||$('hole').value.trim();
+  photos.forEach((p,k)=>{const m=p.man;p.msg=[];p.est=p.est||'mojado';
+    if(!p.hole0)p.hole0=$('hole').value.trim();p.hole=p.hole0;const s=sq(p),q=prev[s]||{},pBox=q.box??null,pH=q.H??null;
     // la primera foto sigue de la última caja guardada del sondaje; las demás, de la foto anterior
-    const ini=prev[p.est]?null:p.fij||ultimaCaja(p.hole,p.est)||{box:num($('box0').value),D:num($('d0').value)};
+    const ini=prev[s]?null:p.fij||ultimaCaja(p.hole,p.est)||{box:num($('box0').value),D:num($('d0').value)};
     p.box=m.box??(ini?ini.box:pBox!==null?pBox+1:null);
     p.D=m.D??(ini?ini.D:pH);
     p.H=m.H??null;
     if(p.D!=null&&p.H!=null&&p.H<=p.D)p.msg.push('El Hasta debe ser mayor que el Desde.');
     if(p.D!=null&&p.H!=null&&p.H-p.D>6)p.msg.push('La caja tendría '+f2(p.H-p.D)+' m: revisa el Hasta.');
-    prev[p.est]=p;});}
+    prev[s]=p;});}
 const ok=p=>p.box!=null&&p.D!=null&&p.H!=null&&p.H>p.D&&p.hole;
 function ext(f){const m=f.name.match(/\.[a-z0-9]+$/i);return m&&!/heic|heif/i.test(m[0])?m[0].toLowerCase().replace('.jpeg','.jpg'):'.jpg';}
 function cajaTxt(p){return 'Caja '+pad(p.box)+' ('+m2(p.D)+' m - '+m2(p.H)+' m) '+p.hole;}
@@ -284,18 +330,18 @@ function nameOf(p){return 'Caja '+pad(p.box)+'_('+m2(p.D)+' m - '+m2(p.H)+' m)_'
 
 function render(){calc();$('sinSond').classList.toggle('hide',!!$('hole').value.trim());$('bar').classList.toggle('hide',!photos.length);
   $('list').innerHTML=photos.map((p,k)=>`<div class="ph${ok(p)?'':' bad'}" data-k="${k}">
-    <div><img src="${p.th||''}" alt="foto" data-zoom="${k}"><div class="top"><span>${esc(p.time)}${p.ed?' <span class="edMark">· editada</span>':''}</span><span><button class="btn sm" data-edit="${k}">✎ Editar</button> <button class="btn sm" data-up="${k}" title="Subir">↑</button> <button class="btn sm" data-down="${k}" title="Bajar">↓</button> <button class="btn sm" data-del="${k}">Quitar</button></span></div></div>
+    <div><img src="${p.th||''}" alt="foto" data-zoom="${k}"><div class="top"><span>${esc(p.time)}</span><span><button class="btn sm" data-edit="${k}">✎ Editar</button> <button class="btn sm" data-up="${k}" title="Subir">↑</button> <button class="btn sm" data-down="${k}" title="Bajar">↓</button> <button class="btn sm" data-del="${k}">Quitar</button></span></div></div>
     <div><div class="flds">
       <div><label>N° caja</label><input data-f="box" inputmode="numeric" value="${p.box??''}"></div>
       <div><label>Desde (m)</label><input data-f="D" inputmode="decimal" value="${f2(p.D)}" placeholder="sigue solo"></div>
       <div><label>Hasta (m)</label><input data-f="H" inputmode="decimal" value="${f2(p.H)}" placeholder="escribe"></div></div>
-      <div data-inf>${infoHtml(p,k)}</div></div></div>`).join('');barra();}
-function infoHtml(p,k){return`<div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div><div style="margin-top:6px"><button class="estChip${p.est==='mojado'?' moj':''}" data-est="${k}" title="Cambiar seco o mojado">${p.est==='mojado'?'Mojado':'Seco'} ⇄</button></div>
+      <div data-inf>${infoHtml(p,k)}</div></div></div>`).join('');barra();avisos();persistir();}
+function infoHtml(p,k){return`<div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div><div style="margin-top:6px"><button class="estChip${p.est==='mojado'?' moj':''}" data-est="${k}" title="Cambiar seco o mojado">${p.est==='mojado'?'Mojado':'Seco'} ⇄</button> <span class="enApp${bajada(p)?' si':''}">${p.ed?'Editada · ':''}${bajada(p)?'✓ Descargada':p.enBD?(p.ed?'guardada en la app':'Guardada en la app · sin descargar'):''}</span></div>
       ${p.cal&&p.cal.prob.length&&!p.calOk?`<div class="calAv"><span>⚠ ${esc(p.cal.prob.join(' y '))}</span><button class="btn" data-calok="${k}">Está bien</button></div>`:''}${p.msg.map(x=>'<div class="msg">⚠ '+esc(x)+'</div>').join('')}
       <div class="btns">${ok(p)?`<button class="btn sm" data-dl="${k}">Guardar JPG</button>`:''}</div>`;}
 function barra(){$('bZip').classList.toggle('hide',photos.length<2);$('bAll').textContent=photos.length<2?'Guardar JPG':'Todas en JPG';$('bZip').textContent='Todas en ZIP';}
 // al escribir, las fotos siguientes se actualizan al momento (sin redibujar, para no cerrar el teclado)
-function refrescar(){calc();document.querySelectorAll('#list .ph').forEach(c=>{const k=+c.dataset.k,p=photos[k];if(!p)return;c.classList.toggle('bad',!ok(p));
+function refrescar(){calc();avisos();persistir();document.querySelectorAll('#list .ph').forEach(c=>{const k=+c.dataset.k,p=photos[k];if(!p)return;c.classList.toggle('bad',!ok(p));
   c.querySelectorAll('[data-f]').forEach(i=>{if(i===document.activeElement)return;const v=i.dataset.f==='box'?String(p.box??''):f2(p[i.dataset.f]);if(i.value!==v)i.value=v;});
   const h=infoHtml(p,k),d=c.querySelector('[data-inf]');if(d.dataset.v!==h){d.innerHTML=h;d.dataset.v=h;}});}
 function leer(i){const f=i.dataset.f,p=photos[+i.closest('.ph').dataset.k],v=num(i.value);p.man[f]=f==='box'&&v!==null?Math.round(v):v;}
@@ -309,24 +355,24 @@ $('list').addEventListener('click',e=>{const d=e.target.dataset;
   if(d.zoom!==undefined){const p=photos[+d.zoom];(async()=>{const u=URL.createObjectURL(await fotoFinal(p));$('zImg').src=u;$('zImg').dataset.u=u;$('zoom').classList.remove('hide');})();}
   else if(d.up!==undefined){const k=+d.up;if(k>0){[photos[k-1],photos[k]]=[photos[k],photos[k-1]];render();}}
   else if(d.down!==undefined){const k=+d.down;if(k<photos.length-1){[photos[k+1],photos[k]]=[photos[k],photos[k+1]];render();}}
-  else if(d.del!==undefined){quitar(+d.del);}
+  else if(d.del!==undefined){if(bajada(photos[+d.del])||confirm('Esta foto aún no está descargada en Archivos. ¿Quitarla?'))quitar(+d.del);}
   else if(d.dl!==undefined)guardar([photos[+d.dl]],'jpg');
   else if(d.est!==undefined){const p=photos[+d.est];p.est=p.est==='mojado'?'seco':'mojado';render();}
   else if(d.calok!==undefined){photos[+d.calok].calOk=true;render();}});
 $('zNo').addEventListener('click',()=>{$('zoom').classList.add('hide');URL.revokeObjectURL($('zImg').dataset.u||'');$('zImg').src='';});
 $('zoom').addEventListener('click',e=>{if(e.target.id==='zoom')$('zNo').click();});
 ['hole','box0','d0'].forEach(id=>$(id).addEventListener('input',()=>{saveSet();render();}));
-$('bClr').addEventListener('click',()=>{if(photos.length&&!confirm('¿Quitar todas las fotos?'))return;photos=[];render();$('st').textContent='';});
+$('bClr').addEventListener('click',()=>{const f=photos.filter(p=>!bajada(p)).length;if(photos.length&&!confirm('¿Quitar todas las fotos?'+(f?' '+(f===1?'Hay 1':'Hay '+f)+' sin descargar en Archivos.':'')))return;photos=[];render();$('st').textContent='';});
 
 $('fIn').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';agregar(fs);});
 async function agregar(fs,sinFoco){if(!fs.length)return;$('st').textContent='Cargando '+fs.length+' foto(s)…';
-  const nw=[];for(const f of fs){const d=await exifDate(f);nw.push({id:++uid,file:f,t:d??f.lastModified,exif:d!=null,th:'',man:{},est:EST});}
+  const nw=[];for(const f of fs){const d=await exifDate(f);nw.push({key:Date.now().toString(36)+'-'+(++uid)+'-'+Math.random().toString(36).slice(2,7),hole0:$('hole').value.trim(),file:f,t:d??f.lastModified,exif:d!=null,th:'',man:{},est:EST});}
   nw.sort((a,b)=>a.t-b.t||a.file.name.localeCompare(b.file.name,undefined,{numeric:true}));
   nw.forEach(p=>{const d=new Date(p.t);p.time=pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());});
-  photos=photos.concat(nw);render();
+  photos=photos.concat(nw);render();volcar();// primero se guardan dentro de la app
   for(const p of nw){p.th=await thumb(p.file);p.cal=await calidad(p.file);}render();
   if(sinFoco)return;
-  const u0=photos.length===nw.length&&ultimaCaja(photos[0].hole,photos[0].est),sg=u0?' Sigue de la caja '+pad(u0.box-1)+', la última que guardaste; si no es así, corrige solo la primera foto.':'';
+  const n0=nw[0],u0=!photos.some(p=>!nw.includes(p)&&sq(p)===sq(n0))&&ultimaCaja(n0.hole,n0.est),sg=u0?' Sigue de la caja '+pad(u0.box-1)+', la última que guardaste; si no es así, corrige solo la primera foto.':'';
   $('st').textContent=photos.length+(photos.length===1?' foto':' fotos')+'. Escribe el Hasta de cada caja (Enter pasa a la siguiente).'+sg;
   const f=document.querySelector('[data-f="H"]:placeholder-shown');if(f)f.focus();}
 
@@ -364,7 +410,7 @@ async function hacerZip(files){// ZIP sin compresión (las fotos JPG ya vienen c
   const tamC=cent.reduce((t,x)=>t+(x.byteLength??x.length),0),e=new DataView(new ArrayBuffer(22));
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,tamC,true);e.setUint32(16,off,true);
   return new Blob([...partes,...cent,e.buffer],{type:'application/zip'});}
-async function fileOf(p,conCarpeta){const b=await fotoFinal(p);return new File([b],(conCarpeta?carpeta(p)+'/':'')+nameOf(p),{type:'image/jpeg'});}
+async function fileOf(p,ruta){return new File([await fotoFinal(p)],ruta+carpeta(p)+'/'+nameOf(p),{type:'image/jpeg'});}
 function bajar(blob,nombre){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},60000);}
 const enApp=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const AV_GAL='Elige "Guardar en Archivos" (no "Guardar imagen": la galería cambia el nombre).';
@@ -379,8 +425,8 @@ function compartir(fs){return navigator.share({files:fs}).then(()=>true,e=>{if(e
 async function entregar(fs){if(esIOS&&(enApp||fs.length>1)&&navigator.canShare&&navigator.canShare({files:fs}))return compartir(fs);
   for(let i=0;i<fs.length;i++){if(i)await new Promise(r=>setTimeout(r,400));bajar(fs[i],fs[i].name);}return true;}
 async function guardar(list,modo){try{const n=list.length;$('st').textContent='Preparando '+n+(n===1?' foto…':' fotos…');let fs;
-    if(modo==='zip'){const zs=[];for(const p of list)zs.push(await fileOf(p,true));const bx=list.map(p=>p.box);
-      fs=[new File([await hacerZip(zs)],'Registro fotográfico '+list[0].hole+' (cajas '+pad(Math.min(...bx))+' a '+pad(Math.max(...bx))+').zip',{type:'application/zip'})];}
+    if(modo==='zip'){const zs=[],so=[...new Set(list.map(p=>p.hole))];for(const p of list)zs.push(await fileOf(p,so.length>1?p.hole+'/':''));const bx=list.map(p=>p.box);
+      fs=[new File([await hacerZip(zs)],so.length>1?'Registro fotográfico '+so.join(' y ')+'.zip':'Registro fotográfico '+so[0]+' (cajas '+pad(Math.min(...bx))+' a '+pad(Math.max(...bx))+').zip',{type:'application/zip'})];}
     else{const nm=nombresJpg(list);fs=[];for(let i=0;i<n;i++)fs.push(new File([await fotoFinal(list[i])],nm[i],{type:'image/jpeg'}));}
     if(esIOS&&enApp)$('st').textContent=modo==='zip'?'Elige "Guardar en Archivos".':AV_GAL;
     if(!await entregar(fs)){$('st').textContent='No se guardó.';return;}
@@ -390,7 +436,7 @@ async function guardar(list,modo){try{const n=list.length;$('st').textContent='P
 function revisar(){calc();const W=[],seen={},ant={};
   photos.forEach((p,k)=>{const n='Foto '+(k+1)+' ('+p.est+')';if(!ok(p))W.push(n+': faltan datos o el Hasta no es mayor que el Desde (no se incluirá).');
     if(p.cal&&p.cal.prob.length&&!p.calOk)W.push(n+': '+p.cal.prob.join(' y ').toLowerCase()+'.');
-    const q=ant[p.est];ant[p.est]=p;if(q){if(q.box!=null&&p.box!=null&&p.box!==q.box+1&&p.hole===q.hole)W.push(n+': la caja '+p.box+' no sigue a la '+q.box+'.');
+    const q=ant[sq(p)];ant[sq(p)]=p;if(q){if(q.box!=null&&p.box!=null&&p.box!==q.box+1&&p.hole===q.hole)W.push(n+': la caja '+p.box+' no sigue a la '+q.box+'.');
       if(q.H!=null&&p.D!=null&&Math.abs(q.H-p.D)>0.005&&p.hole===q.hole)W.push(n+': el Desde ('+f2(p.D)+') no es igual al Hasta anterior ('+f2(q.H)+').');}
     if(ok(p)){const nm=p.est+'/'+nameOf(p);if(seen[nm])W.push(n+': el nombre se repite con la foto '+seen[nm]+'.');seen[nm]=k+1;}});
   return W;}
@@ -447,7 +493,7 @@ $('hojaMarco').addEventListener('click',e=>{const del=e.target.dataset.del;
 $('camEstBtn').addEventListener('click',()=>ponerEst(EST==='mojado'?'seco':'mojado'));
 function camAjustar(){const v=$('camV'),A=$('camArea'),bx=$('camBox');if(!v.videoWidth)return;const W=A.clientWidth,H=A.clientHeight,r=v.videoWidth/v.videoHeight;
   let w=W,h=W/r;if(h>H){h=H;w=H*r;}Object.assign(bx.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(H-h)/2+'px'});pintarMarco();}
-function camInfo(){calc();const u=[...photos].reverse().find(p=>p.est===EST),sig=u?(u.box!=null?u.box+1:null):(ultimaCaja($('hole').value.trim(),EST)||{box:num($('box0').value)}).box;
+function camInfo(){calc();const u=[...photos].reverse().find(p=>p.est===EST&&p.hole===$('hole').value.trim()),sig=u?(u.box!=null?u.box+1:null):(ultimaCaja($('hole').value.trim(),EST)||{box:num($('box0').value)}).box;
   $('camInfo').textContent=(sig!=null?'Caja '+pad(sig):'Caja')+' · '+(EST==='mojado'?'Mojado':'Seco');$('camN').textContent=camTomadas?camTomadas+' foto'+(camTomadas>1?'s':''):'';}
 // nivel: con el celular hacia abajo (caja en el suelo o la mesa) dos cruces; de pie, una línea de horizonte
 function nivel(e){if(e.beta==null||e.gamma==null)return;nivOn=true;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,o=angPantalla()*Math.PI/180;
@@ -667,7 +713,7 @@ $('edOk').addEventListener('click',async()=>{const p=EP,e=EE;
   p.ed=sinCambio?null:e;p.fin=null;cerrarEditor();render();
   // repintar todas las miniaturas que cambiaron (también las del título en todas)
   for(const q of photos)if(q.ed&&!q.fin||q===p){q.th=await miniatura(q);}render();});
-ponerEst(EST);render();
+ponerEst(EST);render();recuperar();
 </script>
 <script src="pwa.js"></script>
 </body>
