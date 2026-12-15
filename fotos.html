@@ -87,7 +87,10 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 .hojaCam .fila .x{background:none;border:0;color:#C9C4BD;font-size:18px;padding:0 4px;cursor:pointer}
 #cam .hojaCam input{width:100%;background:#24211F;color:#F2EFEC;border:1px solid #34302C;border-radius:8px;padding:9px;font:inherit;font-size:16px;margin-top:3px}
 .hojaCam label{color:#C9C4BD;font-size:13px;margin:8px 0 0;display:block}.hojaCam .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.hojaCam .bt{display:flex;gap:8px;margin-top:12px}.hojaCam .bt button{flex:1;height:42px;border-radius:10px;border:0;font:inherit;font-weight:600;cursor:pointer;background:#24211F;color:#F2EFEC}
+.hojaCam .ops{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.hojaCam .ops button{flex:1 0 auto;height:40px;padding:0 10px;border-radius:10px;border:0;background:#24211F;color:#F2EFEC;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.hojaCam .ops button.on{outline:2px solid #ED6631;outline-offset:-2px;font-weight:600}
+.hojaCam .cuenta{display:flex;align-items:center;gap:12px;margin-top:5px}.hojaCam .cuenta button{flex:none;width:44px;height:40px;border-radius:10px;border:0;background:#24211F;color:#F2EFEC;font:inherit;font-size:20px;cursor:pointer}.hojaCam .cuenta b{font-size:18px;min-width:18px;text-align:center}.hojaCam .cuenta small{color:#C9C4BD;line-height:1.3}
+.hojaCam .fila{margin-top:5px}.hojaCam .bt{display:flex;gap:8px;margin-top:12px}.hojaCam .bt button{flex:1;height:42px;border-radius:10px;border:0;font:inherit;font-weight:600;cursor:pointer;background:#24211F;color:#F2EFEC}
 .hojaCam .bt button.pri{background:#ED6631;color:#000}
 #calCam{position:absolute;left:14px;right:14px;bottom:14px;background:#1C1A18;border:1px solid #F5C26B;border-radius:14px;padding:12px;z-index:6;color:#F2EFEC;font-size:14px}
 #calCam .bt{display:flex;gap:8px;margin-top:10px}#calCam .bt button{flex:1;height:40px;border-radius:10px;border:0;font:inherit;font-weight:600;cursor:pointer;background:#24211F;color:#F2EFEC}#calCam .bt button.pri{background:#ED6631;color:#000}
@@ -141,7 +144,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 </section>
 <div id="list"></div>
 </main>
-<div class="bar hide" id="bar"><button class="btn pri" id="bAll">Guardar todas en Archivos</button></div>
+<div class="bar hide" id="bar"><button class="btn pri" id="bAll">Guardar JPG</button><button class="btn pri" id="bZip">Guardar ZIP</button></div>
 <div id="ed" class="hide">
 <div class="edTop"><button id="edCancel">Cancelar</button><b>Editar foto</b><button id="edOk">Listo</button></div>
 <div id="edArea"><canvas id="edCv"></canvas></div>
@@ -178,16 +181,24 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 </div>
 <div class="ov hide" id="calOv"><div class="box"><h2 id="calTit">Revisa la foto</h2><p id="calTxt" style="font-size:14px;margin:6px 0 0"></p>
 <div class="btns"><button class="btn" id="calRep">Repetir foto</button><button class="btn pri" id="calSeg">Seguir así</button></div></div></div>
+<div class="ov hide" id="listoOv"><div class="box"><h2 id="listoTit">Fotos listas</h2><p style="font-size:14px;margin:6px 0 0">Elige <b>Guardar en Archivos</b>.</p>
+<div class="btns"><button class="btn" id="listoNo">Cancelar</button><button class="btn pri" id="listoSi">Guardar</button></div></div></div>
 <div class="ov hide" id="ayuda"><div class="box">
 <h2>Cómo tomar las fotos</h2>
 <h3>Usar la app</h3>
 <ol>
 <li>Elige el sondaje en <b>Proyectos</b>, arriba.</li>
 <li>Toma las fotos con <b>Cámara app</b> (cuadrícula, nivel y zoom) o <b>Cámara del iPhone</b> (más resolución), o súbelas desde la galería.</li>
-<li>En cada foto escribe el <b>Hasta</b>. El N° de caja y el Desde se llenan solos.</li>
+<li>Toma las cajas en orden y en cada foto escribe solo el <b>Hasta</b>. El N° de caja y el Desde siguen solos desde la foto anterior. Si no empiezas en la caja 01, corrige solo la primera foto.</li>
 <li>Si hace falta, toca <b>✎ Editar</b> para recortar, enderezar, corregir la perspectiva, la luz o poner el título.</li>
-<li>Toca <b>Guardar en Archivos</b>. En Archivos abre el ZIP y quedan las fotos con su nombre.</li>
+<li>Para guardar una sola foto, toca <b>Guardar JPG</b> en esa foto. Para guardar todas, usa los botones de abajo: <b>JPG</b> (fotos sueltas) o <b>ZIP</b> (un solo archivo, con carpetas Mojado y Seco).</li>
+<li>En el iPhone elige <b>Guardar en Archivos</b>, no "Guardar imagen": la galería les cambia el nombre.</li>
 </ol>
+<h3>Marco de la cámara</h3>
+<ul>
+<li>El borde amarillo es la caja. Las líneas punteadas separan los canales, donde va cada fila de testigo.</li>
+<li>Toca <b>Marco</b> para elegir el diámetro, el material de la caja y el número de canales.</li>
+</ul>
 <h3>Encuadre</h3>
 <ul>
 <li>Una caja por foto, completa y llenando casi todo el cuadro.</li>
@@ -211,7 +222,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 <h3>Antes de guardar</h3>
 <ul>
 <li>Revisa que la foto esté nítida (haz zoom en la foto) y que el nombre de cada caja sea correcto.</li>
-<li>Si Antamina o Stantec tienen su propio procedimiento de fotos, ese manda.</li>
+<li>Si la unidad minera o la empresa tiene su propio procedimiento de fotos, ese manda.</li>
 </ul>
 <div class="btns"><button class="btn pri" id="ayCerrar">Cerrar</button></div>
 </div></div>
@@ -249,12 +260,25 @@ async function thumb(file){try{const u=URL.createObjectURL(file),im=new Image();
 
 /* fotos y valores */
 let photos=[],uid=0;
+/* última caja guardada por sondaje (mojado y seco por separado), para continuar aunque se quiten las fotos o se cierre la app */
+const LSU='fotosUltima';
+function ultimas(){try{return JSON.parse(localStorage.getItem(LSU)||'{}')||{};}catch(e){return{};}}
+function ultimaCaja(hole,est){const u=(ultimas()[hole]||{})[est];return u?{box:u.box+1,D:u.H}:null;}
+function marcarGuardadas(list){const vis={};photos.forEach(p=>{if(list.includes(p))p.guardada=true;if(p.guardada||!vis[p.est])p.fij={box:p.box,D:p.D};vis[p.est]=1;});
+  const U=ultimas();photos.concat(list.filter(p=>!photos.includes(p))).forEach(p=>{if(p.guardada&&ok(p)){(U[p.hole]=U[p.hole]||{})[p.est]={box:p.box,H:p.H};}});
+  try{localStorage.setItem(LSU,JSON.stringify(U));}catch(e){}render();}
+// al quitar una foto ya guardada, la siguiente conserva su número y su Desde
+function quitar(k){const p=photos[k],i=photos.findIndex((x,j)=>j>k&&x.est===p.est);
+  if(p.guardada&&i>0){const s=photos[i];if(photos.some((x,j)=>j<k&&x.est===p.est)){s.man.box=s.box;if(s.D!=null)s.man.D=s.D;}else s.fij={box:s.box,D:s.D};}
+  photos.splice(k,1);render();}
 function calc(){const prev={};
   photos.forEach((p,k)=>{const m=p.man;p.msg=[];p.est=p.est||'mojado';const q=prev[p.est]||{},pBox=q.box??null,pH=q.H??null,pHole=q.hole??null;
-    p.box=m.box??(pBox!==null?pBox+1:num($('box0').value));
-    p.D=m.D??(pH!==null?pH:num($('d0').value));
-    p.H=m.H??null;
     p.hole=(m.hole&&m.hole.trim())||pHole||$('hole').value.trim();
+    // la primera foto sigue de la última caja guardada del sondaje; las demás, de la foto anterior
+    const ini=prev[p.est]?null:p.fij||ultimaCaja(p.hole,p.est)||{box:num($('box0').value),D:num($('d0').value)};
+    p.box=m.box??(ini?ini.box:pBox!==null?pBox+1:null);
+    p.D=m.D??(ini?ini.D:pH);
+    p.H=m.H??null;
     if(p.D!=null&&p.H!=null&&p.H<=p.D)p.msg.push('El Hasta debe ser mayor que el Desde.');
     if(p.D!=null&&p.H!=null&&p.H-p.D>6)p.msg.push('La caja tendría '+f2(p.H-p.D)+' m: revisa el Hasta.');
     prev[p.est]=p;});}
@@ -268,15 +292,21 @@ function render(){calc();$('sinSond').classList.toggle('hide',!!$('hole').value.
     <div><img src="${p.th||''}" alt="foto" data-zoom="${k}"><div class="top"><span>${esc(p.time)}${p.ed?' <span class="edMark">· editada</span>':''}</span><span><button class="btn sm" data-edit="${k}">✎ Editar</button> <button class="btn sm" data-up="${k}" title="Subir">↑</button> <button class="btn sm" data-down="${k}" title="Bajar">↓</button> <button class="btn sm" data-del="${k}">Quitar</button></span></div></div>
     <div><div class="flds">
       <div><label>N° caja</label><input data-f="box" inputmode="numeric" value="${p.box??''}"></div>
-      <div><label>Desde (m)</label><input data-f="D" inputmode="decimal" value="${f2(p.D)}"></div>
+      <div><label>Desde (m)</label><input data-f="D" inputmode="decimal" value="${f2(p.D)}" placeholder="sigue solo"></div>
       <div><label>Hasta (m)</label><input data-f="H" inputmode="decimal" value="${f2(p.H)}" placeholder="escribe"></div></div>
-      <div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div><div style="margin-top:6px"><button class="estChip${p.est==='mojado'?' moj':''}" data-est="${k}" title="Cambiar seco o mojado">${p.est==='mojado'?'Mojado':'Seco'} ⇄</button></div>
+      <div data-inf>${infoHtml(p,k)}</div></div></div>`).join('');barra();}
+function infoHtml(p,k){return`<div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div><div style="margin-top:6px"><button class="estChip${p.est==='mojado'?' moj':''}" data-est="${k}" title="Cambiar seco o mojado">${p.est==='mojado'?'Mojado':'Seco'} ⇄</button></div>
       ${p.cal&&p.cal.prob.length&&!p.calOk?`<div class="calAv"><span>⚠ ${esc(p.cal.prob.join(' y '))}</span><button class="btn" data-calok="${k}">Está bien</button></div>`:''}${p.msg.map(x=>'<div class="msg">⚠ '+esc(x)+'</div>').join('')}
-      <div class="btns">${ok(p)?`<button class="btn sm" data-dl="${k}">Guardar en Archivos</button>`:''}</div></div></div>`).join('');}
+      <div class="btns">${ok(p)?`<button class="btn sm" data-dl="${k}">Guardar JPG</button>`:''}</div>`;}
+function barra(){$('bZip').classList.toggle('hide',photos.length<2);$('bAll').textContent=photos.length<2?'Guardar JPG':'Todas en JPG';$('bZip').textContent='Todas en ZIP';}
+// al escribir, las fotos siguientes se actualizan al momento (sin redibujar, para no cerrar el teclado)
+function refrescar(){calc();document.querySelectorAll('#list .ph').forEach(c=>{const k=+c.dataset.k,p=photos[k];if(!p)return;c.classList.toggle('bad',!ok(p));
+  c.querySelectorAll('[data-f]').forEach(i=>{if(i===document.activeElement)return;const v=i.dataset.f==='box'?String(p.box??''):f2(p[i.dataset.f]);if(i.value!==v)i.value=v;});
+  const h=infoHtml(p,k),d=c.querySelector('[data-inf]');if(d.dataset.v!==h){d.innerHTML=h;d.dataset.v=h;}});}
+function leer(i){const f=i.dataset.f,p=photos[+i.closest('.ph').dataset.k],v=num(i.value);p.man[f]=f==='box'&&v!==null?Math.round(v):v;}
 
-$('list').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const k=+e.target.closest('.ph').dataset.k,p=photos[k];
-  if(f==='hole')p.man.hole=e.target.value.trim()||null;else p.man[f]=f==='box'?(num(e.target.value)===null?null:Math.round(num(e.target.value))):num(e.target.value);
-  setTimeout(render,0);});
+$('list').addEventListener('input',e=>{if(e.target.dataset.f){leer(e.target);refrescar();}});
+$('list').addEventListener('change',e=>{if(!e.target.dataset.f)return;leer(e.target);setTimeout(refrescar,0);});
 $('list').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.f)return;e.preventDefault();const k=+e.target.closest('.ph').dataset.k;e.target.blur();
   setTimeout(()=>{const n=document.querySelectorAll('[data-f="H"]')[k+1];if(n)n.focus();},0);});
 $('list').addEventListener('click',e=>{const d=e.target.dataset;
@@ -284,8 +314,8 @@ $('list').addEventListener('click',e=>{const d=e.target.dataset;
   if(d.zoom!==undefined){const p=photos[+d.zoom];(async()=>{const u=URL.createObjectURL(await fotoFinal(p));$('zImg').src=u;$('zImg').dataset.u=u;$('zoom').classList.remove('hide');})();}
   else if(d.up!==undefined){const k=+d.up;if(k>0){[photos[k-1],photos[k]]=[photos[k],photos[k-1]];render();}}
   else if(d.down!==undefined){const k=+d.down;if(k<photos.length-1){[photos[k+1],photos[k]]=[photos[k],photos[k+1]];render();}}
-  else if(d.del!==undefined){photos.splice(+d.del,1);render();}
-  else if(d.dl!==undefined)guardar([photos[+d.dl]]);
+  else if(d.del!==undefined){quitar(+d.del);}
+  else if(d.dl!==undefined)guardar([photos[+d.dl]],'jpg');
   else if(d.est!==undefined){const p=photos[+d.est];p.est=p.est==='mojado'?'seco':'mojado';render();}
   else if(d.calok!==undefined){photos[+d.calok].calOk=true;render();}});
 $('zNo').addEventListener('click',()=>{$('zoom').classList.add('hide');URL.revokeObjectURL($('zImg').dataset.u||'');$('zImg').src='';});
@@ -303,11 +333,12 @@ async function agregar(fs,camara,sinFoco){if(!fs.length)return;$('st').textConte
   photos=photos.concat(nw);render();
   for(const p of nw){p.th=await thumb(p.file);p.cal=await calidad(p.file);}render();
   if(sinFoco)return;
+  const u0=photos.length===nw.length&&ultimaCaja(photos[0].hole,photos[0].est),sg=u0?' Sigue de la caja '+pad(u0.box-1)+', la última que guardaste; si no es así, corrige solo la primera foto.':'';
   // foto de la cámara del iPhone con problema: repetir o seguir
   if(camara){const p=nw[nw.length-1];if(p&&p.cal&&p.cal.prob.length){avisoCal(p,()=>{photos=photos.filter(x=>x!==p);render();$('fCam').click();});}}
-  if(camara){const k=photos.length-1,c=document.querySelector('.ph[data-k="'+k+'"]');$('st').textContent='Foto agregada (caja '+(photos[k].box??'?')+'). Escribe su Hasta y luego ✎ Editar o Guardar en Archivos.';
+  if(camara){const k=photos.length-1,c=document.querySelector('.ph[data-k="'+k+'"]');$('st').textContent='Foto agregada (caja '+(photos[k].box??'?')+'). Escribe su Hasta y luego ✎ Editar o Guardar JPG.'+sg;
     if(c){c.scrollIntoView({block:'center'});const h=c.querySelector('[data-f="H"]');if(h&&!h.value)h.focus();}return;}
-  $('st').textContent=photos.length+(photos.length===1?' foto':' fotos')+'. Escribe el Hasta de cada caja (Enter pasa a la siguiente).';
+  $('st').textContent=photos.length+(photos.length===1?' foto':' fotos')+'. Escribe el Hasta de cada caja (Enter pasa a la siguiente).'+sg;
   const f=document.querySelector('[data-f="H"]:placeholder-shown');if(f)f.focus();}
 
 /* revisar nitidez y luz (en una copia de 1000 px). Nitidez: borde más fuerte / contraste de la foto */
@@ -329,7 +360,7 @@ function ponerEst(e){EST=e;$('segEst').querySelectorAll('button').forEach(b=>b.c
 $('segEst').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ponerEst(b.dataset.e);});
 const carpeta=p=>p.est==='mojado'?'Mojado':'Seco';
 /* guardar */
-/* guardar: en iPhone van dentro de un ZIP, así el iPhone solo ofrece "Guardar en Archivos" (no la galería, que cambia el nombre a IMG_…) */
+/* guardar: una foto va en JPG; varias, en JPG sueltos o en un ZIP con carpetas Mojado y Seco */
 const esIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
@@ -348,14 +379,27 @@ async function hacerZip(files){// ZIP sin compresión (las fotos JPG ya vienen c
   return new Blob([...partes,...cent,e.buffer],{type:'application/zip'});}
 async function fileOf(p,conCarpeta){const b=await fotoFinal(p);return new File([b],(conCarpeta?carpeta(p)+'/':'')+nameOf(p),{type:'image/jpeg'});}
 function bajar(blob,nombre){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},60000);}
-async function guardar(list){try{$('st').textContent='Preparando '+list.length+' foto(s)…';
-    // en la computadora, una sola foto se descarga directo; lo demás va en un ZIP con carpetas Seco y Mojado
-    if(!esIOS&&list.length===1){const f=await fileOf(list[0],false);bajar(f,f.name);$('st').textContent='Foto descargada ('+carpeta(list[0]).toLowerCase()+').';return;}
-    const fs=[];for(const p of list)fs.push(await fileOf(p,true));
-    const bx=list.map(p=>p.box),nombre=list.length===1?nameOf(list[0]).replace(/\.jpg$/,'')+' ('+carpeta(list[0]).toLowerCase()+').zip':'Registro fotográfico '+list[0].hole+' (cajas '+pad(Math.min(...bx))+' a '+pad(Math.max(...bx))+').zip';
-    bajar(await hacerZip(fs),nombre);
-    $('st').textContent=esIOS?'Elige "Guardar en Archivos". En Archivos toca el ZIP: se abre una carpeta con las fotos en Seco y Mojado, ya con su nombre.':'ZIP descargado, con las fotos en las carpetas Seco y Mojado.';}
-  catch(e){alert('No se pudo guardar: '+e.message);}}
+const enApp=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const AV_GAL='Elige "Guardar en Archivos" (no "Guardar imagen": la galería cambia el nombre).';
+// mojado y seco llevan el mismo nombre: sueltas en JPG se les agrega el estado solo si se repiten
+function nombresJpg(list){const n={},v={};list.forEach(p=>{const a=nameOf(p);n[a]=(n[a]||0)+1;});
+  return list.map(p=>{let a=nameOf(p);if(n[a]>1)a=a.replace(/\.jpg$/,' ('+carpeta(p).toLowerCase()+').jpg');v[a]=(v[a]||0)+1;return v[a]>1?a.replace(/\.jpg$/,' '+v[a]+'.jpg'):a;});}
+// el iPhone exige un toque reciente para abrir Compartir: si preparar las fotos demoró, se pide otro toque
+function compartir(fs){return navigator.share({files:fs}).then(()=>true,e=>{if(e&&e.name==='AbortError')return false;
+  return new Promise(res=>{$('listoTit').textContent=fs.length===1?'Archivo listo':fs.length+' fotos listas';$('listoOv').classList.remove('hide');
+    $('listoNo').onclick=()=>{$('listoOv').classList.add('hide');res(false);};
+    $('listoSi').onclick=()=>{$('listoOv').classList.add('hide');navigator.share({files:fs}).then(()=>res(true),x=>{if(x&&x.name!=='AbortError')alert('No se pudo guardar: '+x.message);res(false);});};});});}
+async function entregar(fs){if(esIOS&&(enApp||fs.length>1)&&navigator.canShare&&navigator.canShare({files:fs}))return compartir(fs);
+  for(let i=0;i<fs.length;i++){if(i)await new Promise(r=>setTimeout(r,400));bajar(fs[i],fs[i].name);}return true;}
+async function guardar(list,modo){try{const n=list.length;$('st').textContent='Preparando '+n+(n===1?' foto…':' fotos…');let fs;
+    if(modo==='zip'){const zs=[];for(const p of list)zs.push(await fileOf(p,true));const bx=list.map(p=>p.box);
+      fs=[new File([await hacerZip(zs)],'Registro fotográfico '+list[0].hole+' (cajas '+pad(Math.min(...bx))+' a '+pad(Math.max(...bx))+').zip',{type:'application/zip'})];}
+    else{const nm=nombresJpg(list);fs=[];for(let i=0;i<n;i++)fs.push(new File([await fotoFinal(list[i])],nm[i],{type:'image/jpeg'}));}
+    if(esIOS&&enApp)$('st').textContent=modo==='zip'?'Elige "Guardar en Archivos".':AV_GAL;
+    if(!await entregar(fs)){$('st').textContent='No se guardó.';return;}
+    marcarGuardadas(list);
+    $('st').textContent=modo==='zip'?'ZIP guardado, con las fotos en las carpetas Mojado y Seco.':n===1?'Foto guardada en JPG.':n+' fotos guardadas en JPG.';}
+  catch(e){$('st').textContent='';alert('No se pudo guardar: '+e.message);}}
 function revisar(){calc();const W=[],seen={},ant={};
   photos.forEach((p,k)=>{const n='Foto '+(k+1)+' ('+p.est+')';if(!ok(p))W.push(n+': faltan datos o el Hasta no es mayor que el Desde (no se incluirá).');
     if(p.cal&&p.cal.prob.length&&!p.calOk)W.push(n+': '+p.cal.prob.join(' y ').toLowerCase()+'.');
@@ -366,37 +410,48 @@ function revisar(){calc();const W=[],seen={},ant={};
 let pend=null;
 function conRevision(fn){const list=photos.filter(ok);if(!list.length){alert('No hay fotos con datos completos.');return;}const w=revisar();
   if(!w.length){fn(list);return;}pend=()=>fn(list);$('revList').innerHTML=w.map(x=>'<li>'+esc(x)+'</li>').join('');$('rev').classList.remove('hide');}
-$('bAll').addEventListener('click',()=>conRevision(guardar));
+$('bAll').addEventListener('click',()=>conRevision(l=>guardar(l,'jpg')));
+$('bZip').addEventListener('click',()=>conRevision(l=>guardar(l,'zip')));
 $('revBack').addEventListener('click',()=>$('rev').classList.add('hide'));
 $('revGo').addEventListener('click',()=>{$('rev').classList.add('hide');if(pend)pend();});
 /* ===== cámara propia: cuadrícula de tercios y nivel (como la cámara del iPhone) ===== */
 let camStream=null,camTomadas=0,nivOn=false;
 function angPantalla(){return(screen.orientation&&screen.orientation.angle)||(typeof window.orientation==='number'?window.orientation:0)||0;}
-/* marco guía de la caja: modelos estándar por diámetro (bandeja de 1.00 x 0.385 m) y modelos propios (Antamina, Cerro Verde…) */
-const CAJAS_STD=[{id:'std-BQ',n:'Estándar BQ',L:100,A:38.5,c:9},{id:'std-NQ',n:'Estándar NQ',L:100,A:38.5,c:7},{id:'std-HQ',n:'Estándar HQ',L:100,A:38.5,c:5},{id:'std-PQ',n:'Estándar PQ',L:100,A:38.5,c:4}];
+/* marco guía de la caja: [largo cm, ancho cm, canales] según material y diámetro (fichas de fabricantes en Perú: Tecoming, Supplies & Manufacturing, Coreplast) y modelos propios */
+const DIAM=['BQ','NQ','HQ','PQ'],CAJAS={rig:{n:'Plástico rígido',BQ:[107,38.4,6],NQ:[106.5,38.8,5],HQ:[106.8,38.8,4],PQ:[107,39,3]},
+  cor:{n:'Plástico corrugado',BQ:[65.2,23,5],NQ:[65.2,32,5],HQ:[65.2,36.5,5],PQ:[69.5,38.7,4]},
+  mad:{n:'Madera',ref:1,BQ:[100,34,6],NQ:[100,34,5],HQ:[100,34,4],PQ:[100,34,3]}};
+const CAJAS_VAR={'rig-HQ-3':[103.3,25],'rig-PQ-2':[102,21],'mad-HQ-3':[100,27],'mad-NQ-4':[100,27]};
 const lsJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}},lsP=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 function cajasPropias(){return lsJ('fotosCajas',[]);}
 function diamProy(){try{const a=window.Proyectos&&Proyectos.activo&&Proyectos.activo();const t=a&&String(a.tubD||'').toUpperCase().match(/BQ|NQ|HQ|PQ/);return t?t[0]:'HQ';}catch(e){return'HQ';}}
-function marcoSel(){const sel=lsJ('fotosMarco','auto');if(sel==='no')return null;const todas=CAJAS_STD.concat(cajasPropias());
-  return(sel!=='auto'&&todas.find(c=>c.id===sel))||CAJAS_STD.find(c=>c.id==='std-'+diamProy());}
-function pintarMarco(){const sv=$('camMarco'),bx=$('camBox'),W=bx.clientWidth,H=bx.clientHeight,m=marcoSel(),sel=lsJ('fotosMarco','auto');
-  $('camMarcoBtn').textContent='Marco: '+(m?m.n+(sel==='auto'?' (proyecto)':''):'sin marco')+' ▾';
+function cajaSel(){const c=Object.assign({d:'auto',m:'rig',c:{}},lsJ('fotosCaja',{}));if(!CAJAS[c.m])c.m='rig';return c;}
+function cajaStd(){const s=cajaSel(),d=s.d==='auto'?diamProy():s.d,b=CAJAS[s.m][d],k=s.m+'-'+d,c=s.c[k]||b[2],v=CAJAS_VAR[k+'-'+c];
+  return{k,d,m:s.m,n:d+' · '+c+(c===1?' canal':' canales'),c,base:b[2],L:v?v[0]:b[0],A:v?v[1]:Math.round(b[1]*c/b[2]*10)/10};}
+function marcoSel(){const sel=lsJ('fotosMarco','auto');if(sel==='no')return null;return cajasPropias().find(c=>c.id===sel)||cajaStd();}
+function pintarMarco(){const sv=$('camMarco'),bx=$('camBox'),W=bx.clientWidth,H=bx.clientHeight,m=marcoSel();
+  $('camMarcoBtn').textContent='Marco: '+(m?m.n:'sin marco')+' ▾';
   $('camGrid').style.opacity=m?'.45':'1';if(!m||!W){sv.innerHTML='';return;}
   const a=m.L/m.A,hor=W>=H;let w,h;// el lado largo de la caja va en el lado largo de la pantalla
   if(hor){w=Math.min(W*0.92,H*0.92*a);h=w/a;}else{h=Math.min(H*0.92,W*0.92*a);w=h/a;}
   const x=(W-w)/2,y=(H-h)/2;let ln='';for(let i=1;i<m.c;i++){if(hor){const yy=y+h*i/m.c;ln+=`<line x1="${x}" y1="${yy}" x2="${x+w}" y2="${yy}"/>`;}else{const xx=x+w*i/m.c;ln+=`<line x1="${xx}" y1="${y}" x2="${xx}" y2="${y+h}"/>`;}}
   sv.setAttribute('viewBox','0 0 '+W+' '+H);
   sv.innerHTML=`<path d="M0 0H${W}V${H}H0Z M${x} ${y}V${y+h}H${x+w}V${y}Z" fill="rgba(0,0,0,.32)" fill-rule="evenodd"/><g stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="6 5">${ln}</g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="#FFD60A" stroke-width="2.5"/>`;}
-function hojaMarco(){const sel=lsJ('fotosMarco','auto'),d=diamProy(),pro=cajasPropias(),fila=(id,t,sub,x)=>`<div class="fila${sel===id?' on':''}" data-m="${id}"><span>${t}<br><small>${sub}</small></span>${x?`<button class="x" data-del="${id}" aria-label="Borrar">×</button>`:''}</div>`;
-  const h=$('hojaMarco');h.innerHTML='<h3>Marco de la caja</h3>'+fila('auto','Según el proyecto: '+d,'Toma el diámetro de los datos generales')+
-    CAJAS_STD.map(c=>fila(c.id,c.n,c.L+' × '+c.A+' cm · '+c.c+' canales')).join('')+pro.map(c=>fila(c.id,esc(c.n),c.L+' × '+c.A+' cm · '+c.c+' canales',1)).join('')+
-    fila('no','Sin marco','Solo cuadrícula')+
-    `<label>Agregar modelo (ej. Antamina HQ)</label><input id="mN" placeholder="Nombre"><div class="g3"><div><label>Largo (cm)</label><input id="mL" inputmode="decimal"></div><div><label>Ancho (cm)</label><input id="mA" inputmode="decimal"></div><div><label>Canales</label><input id="mC" inputmode="numeric"></div></div>
-    <div class="bt"><button id="mCer">Cerrar</button><button class="pri" id="mAdd">Agregar</button></div>`;
+function hojaMarco(){const sel=lsJ('fotosMarco','auto'),pro=cajasPropias(),s=cajaSel(),m=cajaStd(),std=sel!=='no'&&!pro.some(c=>c.id===sel),h=$('hojaMarco');
+  const chip=(a,v,on,t)=>`<button data-${a}="${v}" class="${on&&std?'on':''}">${t}</button>`,fila=(id,t,sub,x)=>`<div class="fila${sel===id?' on':''}" data-m="${id}"><span>${t}<br><small>${sub}</small></span>${x?`<button class="x" data-del="${id}" aria-label="Borrar">×</button>`:''}</div>`;
+  h.innerHTML='<h3>Marco de la caja</h3><label>Diámetro</label><div class="ops">'+chip('d','auto',s.d==='auto','Proyecto ('+diamProy()+')')+DIAM.map(d=>chip('d',d,s.d===d,d)).join('')+'</div>'+
+    '<label>Material de la caja</label><div class="ops">'+Object.keys(CAJAS).map(k=>chip('mat',k,s.m===k,CAJAS[k].n)).join('')+'</div>'+
+    `<label>Canales (filas de testigo)</label><div class="cuenta"><button data-can="-1" aria-label="Menos canales">−</button><b>${m.c}</b><button data-can="1" aria-label="Más canales">+</button><small>${m.L} × ${m.A} cm aprox.${CAJAS[m.m].ref?' La madera varía según quién la fabrica: agrega tu medida abajo.':''}</small></div>`+
+    '<label>Otros</label>'+pro.map(c=>fila(c.id,esc(c.n),c.L+' × '+c.A+' cm · '+c.c+' canales',1)).join('')+fila('no','Sin marco','Solo cuadrícula')+
+    `<label>Agregar mi caja (si mide distinto)</label><input id="mN" placeholder="Nombre, ej. HQ madera"><div class="g3"><div><label>Largo (cm)</label><input id="mL" inputmode="decimal"></div><div><label>Ancho (cm)</label><input id="mA" inputmode="decimal"></div><div><label>Canales</label><input id="mC" inputmode="numeric"></div></div>
+    <div class="bt"><button id="mAdd">Agregar</button><button class="pri" id="mCer">Listo</button></div>`;
   h.classList.remove('hide');}
 $('camMarcoBtn').addEventListener('click',hojaMarco);
 $('hojaMarco').addEventListener('click',e=>{const del=e.target.dataset.del;
   if(del){if(confirm('¿Borrar este modelo de caja?')){lsP('fotosCajas',cajasPropias().filter(c=>c.id!==del));if(lsJ('fotosMarco','auto')===del)lsP('fotosMarco','auto');hojaMarco();pintarMarco();}return;}
+  const o=e.target.closest('button'),q=o&&o.dataset;
+  if(q&&(q.d||q.mat||q.can)){const s=cajaSel();if(q.d)s.d=q.d;if(q.mat)s.m=q.mat;if(q.can){const m=cajaStd();s.c[m.k]=Math.max(1,Math.min(12,m.c+ +q.can));}
+    lsP('fotosCaja',s);lsP('fotosMarco','auto');const y=$('hojaMarco').scrollTop;hojaMarco();$('hojaMarco').scrollTop=y;pintarMarco();return;}
   const f=e.target.closest('.fila');if(f){lsP('fotosMarco',f.dataset.m);$('hojaMarco').classList.add('hide');pintarMarco();return;}
   if(e.target.id==='mCer'){$('hojaMarco').classList.add('hide');return;}
   if(e.target.id==='mAdd'){const n=$('mN').value.trim(),L=num($('mL').value),A=num($('mA').value),c=Math.round(num($('mC').value)||0);
@@ -405,7 +460,7 @@ $('hojaMarco').addEventListener('click',e=>{const del=e.target.dataset.del;
 $('camEstBtn').addEventListener('click',()=>ponerEst(EST==='mojado'?'seco':'mojado'));
 function camAjustar(){const v=$('camV'),A=$('camArea'),bx=$('camBox');if(!v.videoWidth)return;const W=A.clientWidth,H=A.clientHeight,r=v.videoWidth/v.videoHeight;
   let w=W,h=W/r;if(h>H){h=H;w=H*r;}Object.assign(bx.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(H-h)/2+'px'});pintarMarco();}
-function camInfo(){calc();const u=[...photos].reverse().find(p=>p.est===EST),sig=u?(u.box!=null?u.box+1:null):num($('box0').value);
+function camInfo(){calc();const u=[...photos].reverse().find(p=>p.est===EST),sig=u?(u.box!=null?u.box+1:null):(ultimaCaja($('hole').value.trim(),EST)||{box:num($('box0').value)}).box;
   $('camInfo').textContent=(sig!=null?'Caja '+pad(sig):'Caja')+' · '+(EST==='mojado'?'Mojado':'Seco');$('camN').textContent=camTomadas?camTomadas+' foto'+(camTomadas>1?'s':''):'';}
 // nivel: con el celular hacia abajo (caja en el suelo o la mesa) dos cruces; de pie, una línea de horizonte
 function nivel(e){if(e.beta==null||e.gamma==null)return;nivOn=true;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,o=angPantalla()*Math.PI/180;
@@ -440,7 +495,7 @@ async function abrirCamara(){
 function cerrarCamara(){window.removeEventListener('deviceorientation',nivel);if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
   $('camV').srcObject=null;$('cam').classList.add('hide');
   if(camTomadas){const k=photos.length-camTomadas,c=document.querySelector('.ph[data-k="'+k+'"]');
-    $('st').textContent=camTomadas+' foto(s) tomada(s). Escribe el Hasta de cada caja y luego ✎ Editar o Guardar en Archivos.';
+    $('st').textContent=camTomadas+' foto(s) tomada(s). Escribe el Hasta de cada caja y luego ✎ Editar o Guardar JPG.';
     if(c){c.scrollIntoView({block:'center'});const h=c.querySelector('[data-f="H"]');if(h&&!h.value)h.focus();}}}
 async function disparar(){const v=$('camV');if(!v.videoWidth)return;const c=document.createElement('canvas'),z=camHW?1:camZ,vw=v.videoWidth,vh=v.videoHeight,sw=Math.round(vw/z),sh=Math.round(vh/z);
   c.width=sw;c.height=sh;c.getContext('2d').drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,sw,sh);
