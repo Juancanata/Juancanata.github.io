@@ -148,6 +148,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 <div id="sinSond" class="note hide">Elige el sondaje en <b>Proyectos</b>, arriba, para que las fotos tengan su nombre.</div>
 <div id="otros" class="calAv hide"><span id="otrosTx"></span><button class="btn" id="otrosB">Pasarlas</button></div>
 <div id="sinEsp" class="calAv hide"><span>⚠ No hay respaldo de estas fotos (puede faltar espacio en el teléfono). Descárgalas antes de cerrar la app.</span></div>
+<div id="nomFoto"></div>
 <div id="st" class="note"></div>
 </section>
 <div id="list"></div>
@@ -287,7 +288,7 @@ function quitar(k){const p=photos[k],i=photos.findIndex((x,j)=>j>k&&sq(x)===sq(p
   photos.splice(k,1);render();}
 /* ===== las fotos se guardan solas dentro de la app (IndexedDB) hasta que se descargan en Archivos ===== */
 // una foto está descargada si no cambió de nombre, estado ni edición desde que se guardó en Archivos
-function firma(p){return p.est+'|'+(ok(p)?nameOf(p):'')+'|'+JSON.stringify(p.ed||null)+(p.rev?'|r':'');}
+function firma(p){return p.est+'|'+(ok(p)?nameBase(p):'')+'|'+JSON.stringify(p.ed||null)+(p.rev?'|r':'');}
 const bajada=p=>!!p.desc&&p.desc===firma(p);
 let BD=null,cargado=false,fallaBD=false,cola=Promise.resolve(),tVol=null,conocidas=new Set(),ultLista='';
 function abrirBD(){return BD=BD||new Promise((si,no)=>{if(!window.indexedDB)return no(new Error('sin almacén'));const r=indexedDB.open('registroFotos',1);
@@ -341,7 +342,10 @@ function calc(){const prev={};
 const ok=p=>p.box!=null&&p.D!=null&&p.H!=null&&p.H>p.D&&p.hole;
 function ext(f){const m=f.name.match(/\.[a-z0-9]+$/i);return m&&!/heic|heif/i.test(m[0])?m[0].toLowerCase().replace('.jpeg','.jpg'):'.jpg';}
 function cajaTxt(p){return 'Caja '+pad(p.box)+' ('+m2(p.D)+' m - '+m2(p.H)+' m) '+p.hole;}
-function nameOf(p){return 'Caja '+pad(p.box)+'_('+m2(p.D)+' m - '+m2(p.H)+' m)_'+p.hole+'.jpg';}
+function nameOf(p){return window.Proyectos&&Proyectos.nombreDe?Proyectos.nombreDe(oNom(p)):nameBase(p);}
+// el nombre sigue el modelo definido en la primera foto de la unidad minera
+function oNom(p){return{clave:'CAJA',ext:'.jpg',titulo:'fotos de cajas',lbl:'caja',actual:nameBase(p),necesita:[['num','tramo']],c:{cod:p.hole,tipo:'Caja',num:p.box,desde:p.D,hasta:p.H,estado:p.est==='mojado'?'D':'N'}};}
+function nameBase(p){return 'Caja '+pad(p.box)+'_('+m2(p.D)+' m - '+m2(p.H)+' m)_'+p.hole+'.jpg';}
 
 function render(){calc();$('sinSond').classList.toggle('hide',!!$('hole').value.trim());$('bar').classList.toggle('hide',!photos.length);
   $('list').innerHTML=photos.map((p,k)=>`<div class="ph${ok(p)?'':' bad'}" data-k="${k}">
@@ -354,9 +358,9 @@ function render(){calc();$('sinSond').classList.toggle('hide',!!$('hole').value.
 function infoHtml(p,k){return`<div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div><div style="margin-top:6px"><button class="estChip${p.est==='mojado'?' moj':''}" data-est="${k}" title="Cambiar seco o mojado">${p.est==='mojado'?'Mojado':'Seco'} ⇄</button> <span class="enApp${bajada(p)?' si':''}">${p.ed?'Editada · ':''}${bajada(p)?'✓ Descargada':'Sin descargar'}</span></div>
       ${p.cal&&p.cal.prob.length&&!p.calOk?`<div class="calAv"><span>⚠ ${esc(p.cal.prob.join(' y '))}</span><button class="btn" data-calok="${k}">Está bien</button></div>`:''}${p.msg.map(x=>'<div class="msg">⚠ '+esc(x)+'</div>').join('')}
       <div class="btns">${ok(p)?`<button class="btn sm" data-dl="${k}">Guardar JPG</button>`:''}</div>`;}
-function barra(){$('bZip').classList.toggle('hide',photos.length<2);$('bAll').textContent=photos.length<2?'Guardar JPG':'Todas en JPG';$('bZip').textContent='Todas en ZIP';}
+function barra(){const pn=photos.find(ok);if(window.Proyectos&&Proyectos.lineaNombre)Proyectos.lineaNombre($('nomFoto'),pn?oNom(pn):null,render);if(!pn)$('nomFoto').innerHTML='';$('bZip').classList.toggle('hide',photos.length<2);$('bAll').textContent=photos.length<2?'Guardar JPG':'Todas en JPG';$('bZip').textContent='Todas en ZIP';}
 // al escribir, las fotos siguientes se actualizan al momento (sin redibujar, para no cerrar el teclado)
-function refrescar(){calc();avisos();persistir();document.querySelectorAll('#list .ph').forEach(c=>{const k=+c.dataset.k,p=photos[k];if(!p)return;c.classList.toggle('bad',!ok(p));
+function refrescar(){calc();avisos();persistir();barra();document.querySelectorAll('#list .ph').forEach(c=>{const k=+c.dataset.k,p=photos[k];if(!p)return;c.classList.toggle('bad',!ok(p));
   c.querySelectorAll('[data-f]').forEach(i=>{if(i===document.activeElement)return;const v=i.dataset.f==='box'?String(p.box??''):f2(p[i.dataset.f]);if(i.value!==v)i.value=v;});
   const h=infoHtml(p,k),d=c.querySelector('[data-inf]');if(d.dataset.v!==h){d.innerHTML=h;d.dataset.v=h;}});}
 function leer(i){const f=i.dataset.f,p=photos[+i.closest('.ph').dataset.k],v=num(i.value);p.man[f]=f==='box'&&v!==null?Math.round(v):v;}
@@ -476,7 +480,7 @@ function compartir(fs){return navigator.share({files:fs}).then(()=>true,e=>{if(e
     $('listoSi').onclick=()=>{$('listoOv').classList.add('hide');navigator.share({files:fs}).then(()=>res(true),x=>{if(x&&x.name!=='AbortError')alert('No se pudo guardar: '+x.message);res(false);});};});});}
 async function entregar(fs){if(esIOS&&(enApp||fs.length>1)&&navigator.canShare&&navigator.canShare({files:fs}))return compartir(fs);
   for(let i=0;i<fs.length;i++){if(i)await new Promise(r=>setTimeout(r,400));bajar(fs[i],fs[i].name);}return true;}
-async function guardar(list,modo){try{const n=list.length;$('st').textContent='Preparando '+n+(n===1?' foto…':' fotos…');let fs;
+async function guardar(list,modo){if(window.Proyectos&&Proyectos.nombrar&&!await Proyectos.nombrar(oNom(list[0])))return;render();try{const n=list.length;$('st').textContent='Preparando '+n+(n===1?' foto…':' fotos…');let fs;
     if(modo==='zip'){const zs=[],so=[...new Set(list.map(p=>p.hole))];for(const p of list)zs.push(await fileOf(p,so.length>1?p.hole+'/':''));const bx=list.map(p=>p.box);
       fs=[new File([await hacerZip(zs)],so.length>1?'Registro fotográfico '+so.join(' y ')+'.zip':'Registro fotográfico '+so[0]+' (cajas '+pad(Math.min(...bx))+' a '+pad(Math.max(...bx))+').zip',{type:'application/zip'})];}
     else{const nm=nombresJpg(list);fs=[];for(let i=0;i<n;i++)fs.push(new File([await fotoFinal(list[i])],nm[i],{type:'image/jpeg'}));}

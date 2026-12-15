@@ -50,7 +50,7 @@
       var d = datos(s.id) || {}, on = s.id === act;
       h += '<div data-pid="' + s.id + '" style="display:flex;align-items:center;gap:12px;background:var(--card,#fff);border:' + (on ? '2px solid #ED6631' : '1px solid var(--line,#E2DDDB)') + ';border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer">' +
         '<span style="width:22px;height:22px;border-radius:999px;border:2px solid ' + (on ? '#ED6631' : 'var(--line,#C9C4BD)') + ';display:flex;align-items:center;justify-content:center;flex:none">' + (on ? '<span style="width:12px;height:12px;border-radius:999px;background:#ED6631"></span>' : '') + '</span>' +
-        '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">' + esc(s.codigo) + '</b><span style="font-size:12.5px;color:var(--muted,#55504B)">' + esc([d.ubic, d.maq, d.ok ? '' : 'faltan datos'].filter(Boolean).join(' · ')) + '</span></span>' +
+        '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">' + esc(s.codigo) + '</b><span style="font-size:12.5px;color:var(--muted,#55504B)">' + esc([d.mina, d.ubic, d.maq, d.ok ? '' : 'faltan datos'].filter(Boolean).join(' · ')) + '</span></span>' +
         '<button type="button" data-edit="' + s.id + '" style="border:0;background:none;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer;padding:6px">Editar</button></div>';
     });
     if (act) h += '<button type="button" id="prQuitar" style="' + S.btn2 + '">Trabajar sin proyecto</button>';
@@ -61,7 +61,7 @@
       var L2 = get('sondajes', []), ex = L2.find(function (x) { return x.codigo === c; });
       if (ex) { if (confirm('Ya existe ' + c + '. ¿Abrirlo?')) { f.remove(); elegir(ex.id); if (alElegir) alElegir(); } return; }
       var id = uid(), prev = lista().length ? (datos(lista()[0].id) || {}) : {};
-      put('sondaje_' + id, { codigo: c, ubic: '', maq: prev.maq || '', prof: '', incl: '90', azi: 'N.A.', norte: '', este: '', cota: '', tubD: prev.tubD || 'HQ', D: prev.tubD ? prev.D : '9.61', tubd: prev.tubd || '', d: prev.d || '',
+      put('sondaje_' + id, { codigo: c, mina: prev.mina || '', ubic: '', maq: prev.maq || '', prof: '', incl: '90', azi: 'N.A.', norte: '', este: '', cota: '', tubD: prev.tubD || 'HQ', D: prev.tubD ? prev.D : '9.61', tubd: prev.tubd || '', d: prev.d || '',
         contr: prev.contr || '', resp: prev.resp || '', ing: prev.ing || '', proy: prev.proy || '60502158', task: prev.task || '', nproy: prev.nproy || 'Investigaciones Hidrogeológicas - Geotécnicas', ok: false });
       L2.push({ id: id, codigo: c, upd: Date.now() }); put('sondajes', L2);
       f.remove(); formulario(id, true, alElegir);
@@ -85,7 +85,7 @@
     var d = datos(id) || {};
     var h = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:19px">' + (nuevo ? 'Datos del proyecto' : 'Editar proyecto') + '</b><button type="button" id="prX" style="border:0;background:none;font-size:24px;color:var(--muted,#55504B);cursor:pointer">×</button></div>' +
       '<p style="margin:0 0 10px;font-size:13px;color:var(--muted,#55504B)">Se llenan una sola vez. Los reportes y cálculos los toman de aquí; en cada uno igual puedes cambiarlos.</p>' +
-      '<div style="' + S.card + '"><div style="' + S.h2 + '">Sondaje</div><div style="' + S.g + '">' + campo('codigo', 'Código del sondaje') + campo('ubic', 'Ubicación / zona', { ph: 'TAJO, Valle C…' }) + campo('maq', 'Máquina', { ph: 'DE710-11' }) + campo('prof', 'Prof. programada (m)', { num: 1 }) + campo('incl', 'Inclinación (°)', { num: 1 }) + campo('azi', 'Azimut') + '</div>' +
+      '<div style="' + S.card + '"><div style="' + S.h2 + '">Sondaje</div><div style="' + S.g + '">' + campo('codigo', 'Código del sondaje') + campo('mina', 'Unidad minera', { ph: 'Mina o proyecto' }) + campo('ubic', 'Ubicación / zona', { ph: 'TAJO, Valle C…' }) + campo('maq', 'Máquina', { ph: 'DE710-11' }) + campo('prof', 'Prof. programada (m)', { num: 1 }) + campo('incl', 'Inclinación (°)', { num: 1 }) + campo('azi', 'Azimut') + '</div>' +
         '<div style="font-size:12px;color:var(--muted,#55504B);margin-top:6px">La profundidad programada no cambia hasta terminar el pozo. Si el avance la pasa, el reporte diario muestra la profundidad real.</div></div>' +
       '<div style="' + S.card + '"><div style="' + S.h2 + '">Tubería</div><div style="' + S.g + '">' + selTub('tubD', TUB_D, 'Perforación') + campo('D', 'D · diámetro del pozo (cm)', { num: 1 }) + selTub('tubd', TUB_d, 'Casing / donde se mide') + campo('d', 'd · diámetro interior (cm)', { num: 1 }) +
         campo('T', 'Largo de tubo (m)', { num: 1, ph: '3.00' }) + campo('bar', 'Largo del barril (m)', { num: 1 }) + campo('bro', 'Largo de broca aparte (m)', { num: 1, ph: 'si va aparte' }) + '</div>' +
@@ -105,6 +105,7 @@
     f.querySelectorAll('[data-p]').forEach(function (i) { var v = d[i.dataset.p]; if (i.type === 'checkbox') i.checked = !!v; else i.value = v == null ? '' : v; });
     var verRe = function () { var c = f.querySelector('[data-p="reperf"]'); f.querySelector('#prReperf').style.display = c.checked ? 'grid' : 'none'; };
     verRe(); f.querySelector('[data-p="reperf"]').addEventListener('change', verRe);
+    (function () { var r = f.querySelector('[data-p="mina"]'), dl = document.createElement('datalist'); dl.id = 'prMinasL'; dl.innerHTML = minas().map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join(''); f.appendChild(dl); r.setAttribute('list', 'prMinasL'); r.setAttribute('autocomplete', 'off'); r.dataset.prSug = '0'; })();
     // responsable: lista de los supervisores ya anotados
     (function () { var r = f.querySelector('[data-p="resp"]'), dl = document.createElement('datalist'); dl.id = 'prRespL'; f.appendChild(dl); r.setAttribute('list', 'prRespL'); r.setAttribute('autocomplete', 'off'); r.dataset.prSug = '0';
       var pinta = function () { dl.innerHTML = gente.filter(function (x) { return x.nom; }).sort(function (a, b) { return (b.rol === 'Supervisor') - (a.rol === 'Supervisor'); }).map(function (x) { return '<option value="' + esc(x.nom) + '" label="' + esc(x.rol + (x.emp ? ' · ' + x.emp : '')) + '"></option>'; }).join(''); };
@@ -149,6 +150,119 @@
       if (activoId() === null || get('proyecto_activo', null) === id) put('proyecto_activo', null);
       f.remove(); selector(alElegir);
     };
+  }
+
+  /* ---------- nombre de los archivos: se define en el primero y los siguientes lo copian ----------
+     Se guarda por unidad minera (o por sondaje si no tiene) y por clave (PT, CHT, FHT, CAJA, REPORTE, RELEVO, NIVEL, TANDAS),
+     como un patrón: {orden:3}. {cod} {tipo}-{num:2} {desde:2.} m - {hasta:2.} m
+     Opciones (o) de cada app: { clave, ext, titulo, lbl, c, actual, necesita }
+       c = datos de este archivo: { cod, tipo, num, pre, desde, hasta, fecha, turno:'D'|'N', estado:'D'|'N' }  (pre solo si lleva N° de orden) */
+  function plano(t) { return String(t || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function minas() { var v = {}, out = []; lista().forEach(function (s) { var m = ((datos(s.id) || {}).mina || '').trim(), k = plano(m); if (k && !v[k]) { v[k] = 1; out.push(m); } }); return out; }
+  // el proyecto del código que lleva el archivo; si no existe, el elegido arriba
+  function idDe(o) { if (o.id) return o.id; var c = String(o.c.cod || '').trim().toUpperCase(), act = activoId(), L = lista().filter(function (x) { return String(x.codigo || '').toUpperCase() === c; }); return (c && L.length) ? (L.some(function (x) { return x.id === act; }) ? act : L[0].id) : (act || 'gen'); }
+  function claveDe(id) { var m = plano((datos(id) || {}).mina); return m ? 'm:' + m : 's:' + id; }
+  function buscar(k) { var x = get('nombres_archivo', []).find(function (y) { return y.id === k; }); return x ? x.pat : null; }
+  function modelo(id, clave) { return buscar(claveDe(id) + '|' + clave) || buscar('s:' + id + '|' + clave); }
+  function guardarModelo(id, clave, pat, titulo) {
+    var k = claveDe(id) + '|' + clave, M = get('nombres_archivo', []).filter(function (x) { return x.id !== k; });
+    M.push({ id: k, pat: pat, tit: titulo, upd: Date.now() }); put('nombres_archivo', M);
+  }
+  function limpio(t, ext) { t = String(t || ''); if (ext && t.toLowerCase().slice(-ext.length) === ext) t = t.slice(0, -ext.length); return t.replace(/[\\\/:*?"<>|{}\u0000-\u001f]/g, '-').replace(/^[.\s]+/, '').trim(); }
+  function guion(t) { return String(t || '').trim().replace(/[^\w.-]+/g, '-'); }
+  function decs(v) { var t = String(Math.round(v * 100) / 100).split('.')[1]; return t ? t.length : 0; }
+  var PARES = { turno: ['TD/TN', 'Día/Noche', 'Dia/Noche', 'DÍA/NOCHE', 'DIA/NOCHE', 'día/noche', 'dia/noche', 'D/N'], estado: ['Mojado/Seco', 'MOJADO/SECO', 'mojado/seco', 'Mojada/Seca', 'mojada/seca'] };
+  var ent = function (x) { var v = parseInt(x, 10); return isNaN(v) ? 1 : v; };
+  function armarNombre(pat, c) {
+    var f = String(c.fecha || '').split('-');
+    return pat.replace(/\{(\w+)(?::([^}]*))?\}/g, function (t, k, o) {
+      if (k === 'cod') return (o === '-' ? guion(c.cod) : limpio(c.cod)) || 'SONDAJE';
+      if (k === 'tipo') return c.tipo;
+      if (k === 'num' || k === 'orden') return String(ent(k === 'orden' ? (c.pre || c.num) : c.num)).padStart(+o || 1, '0');
+      if (k === 'desde' || k === 'hasta') { var v = n(c[k]), q = /^(\d)([.,])(\d*)$/.exec(o) || [0, 2, '.', '']; if (v === null) v = 0; return v.toFixed(Math.max(+q[1], decs(v))).replace('.', q[2]).padStart(+q[3] || 0, '0'); }
+      if (PARES[k]) return o.split('/')[c[k] === 'N' ? 1 : 0];
+      if (k === 'dia') return f[2] || ''; if (k === 'mes') return f[1] || ''; if (k === 'anio') return f[0] || ''; if (k === 'anio2') return (f[0] || '').slice(2);
+      return t;
+    });
+  }
+  // reconoce en el nombre escrito qué es cada dato
+  function aprender(txt, c, ext, lbl) {
+    var s = limpio(txt, ext), T = [], av = [], hay = {}, pre = null, re = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    var pon = function (tok) { T.push(tok); hay[tok.slice(1).split(/[:}]/)[0]] = 1; return String.fromCharCode(0xE000 + T.length - 1); };
+    var A = 'A-Za-zÁÉÍÓÚÑáéíóúñ';
+    [[limpio(c.cod), '{cod}'], [guion(c.cod), '{cod:-}']].forEach(function (q) { if (q[0] && !hay.cod) s = s.replace(new RegExp('(^|[^' + A + '0-9])' + re(q[0]) + '(?![' + A + '0-9])', 'gi'), function (t, a) { return a + pon(q[1]); }); });
+    var f = String(c.fecha || '').split('-');
+    if (f.length === 3) [[f[2], f[1], f[0], 'dia', 'mes', 'anio'], [f[0], f[1], f[2], 'anio', 'mes', 'dia'], [f[2], f[1], f[0].slice(2), 'dia', 'mes', 'anio2']].some(function (q) {
+      var r = new RegExp('(^|\\D)' + q[0] + '([-._ ]?)' + q[1] + '(?:\\2)' + q[2] + '(?!\\d)'), ok = r.test(s);
+      if (ok) s = s.replace(r, function (t, a, sep) { return a + pon('{' + q[3] + '}') + sep + pon('{' + q[4] + '}') + sep + pon('{' + q[5] + '}'); }); return ok; });
+    if (c.tipo) s = s.replace(new RegExp('(^|[^' + A + '])(' + re(c.tipo) + ')([\\s._-]*(?:N[°ºo]?[\\s._-]*)?)(\\d+)(?!\\d|[.,]\\d)', 'i'), function (t, a, tp, sep, num) {
+      if (+num !== ent(c.num)) av.push('Escribiste ' + tp + sep + num + ', pero este es ' + c.tipo + ' ' + String(ent(c.num)).padStart(num.length, '0') + '. Se usará el de aquí.');
+      return a + (tp === c.tipo ? pon('{tipo}') : tp) + sep + pon('{num:' + num.length + '}'); });
+    if (c.pre !== undefined) s = s.replace(/^(\d{1,4})(?!\d|[.,]\d)/, function (t, num) { pre = String(+num); return pon('{orden:' + num.length + '}'); });
+    Object.keys(PARES).forEach(function (k) { if (!c[k]) return; PARES[k].some(function (fo) { var w = fo.split('/')[c[k] === 'N' ? 1 : 0], r = new RegExp('(^|[^' + A + '0-9])' + w + '(?![' + A + '0-9])'); if (!r.test(s)) return false; s = s.replace(r, function (t, a) { return a + pon('{' + k + ':' + fo + '}'); }); return true; }); });
+    var de = n(c.desde), ha = n(c.hasta), tramo = de !== null && ha !== null, ancho = 0;
+    s = s.replace(new RegExp('(^|[^' + A + '0-9.,])(\\d+(?:[.,]\\d+)?)', 'g'), function (t, a, num) {
+      var v = n(num), q = num.split(/[.,]/), o = (q[1] || '').length + (num.indexOf(',') >= 0 ? ',' : '.');
+      if (!hay.num && c.num != null && !q[1] && v === ent(c.num)) return a + pon('{num:' + num.length + '}');
+      if (de !== null && !hay.desde && Math.abs(v - de) < 0.006) { if (/^0\d/.test(num)) ancho = num.length; return a + pon('{desde:' + o + '}'); }
+      if (ha !== null && !hay.hasta && Math.abs(v - ha) < 0.006) { if (/^0\d/.test(num)) ancho = num.length; return a + pon('{hasta:' + o + '}'); }
+      av.push(q[1] && tramo ? '«' + num + '» no coincide con el tramo (' + de.toFixed(2) + ' a ' + ha.toFixed(2) + ' m). Corrígelo o quedará igual en todos los nombres.' : '«' + num + '» no es un dato de este archivo: quedará igual en todos los nombres.'); return t; });
+    if (ancho) T = T.map(function (t) { return t.replace(/^(\{(?:desde|hasta):\d[.,])\}$/, '$1' + ancho + '}'); });
+    var fal = []; if (c.cod && !hay.cod) fal.push('el código'); if (c.num != null && !hay.num) fal.push('el N° de ' + (lbl || 'ensayo')); if (tramo && (!hay.desde || !hay.hasta)) fal.push('el tramo'); if (c.turno && !hay.turno) fal.push('el turno');
+    if (fal.length) av.push('No encuentro ' + fal.join(' ni ') + ' en el nombre.');
+    if (hay.desde && hay.hasta) hay.tramo = 1; if (hay.dia && hay.mes) hay.fecha = 1;
+    return { pat: s.replace(/[-]/g, function (ch) { return T[ch.charCodeAt(0) - 0xE000]; }), pre: pre, avisos: av, hay: hay };
+  }
+  function ejemplo(c, pre) { // datos de un archivo siguiente, solo para mostrar cómo quedaría
+    var x = Object.assign({}, c), de = n(c.desde), ha = n(c.hasta); if (c.num != null) x.num = ent(c.num) + 1; if (pre) x.pre = +pre + 1; else if (c.pre !== undefined) x.pre = null;
+    if (de !== null && ha !== null) { x.desde = ha; x.hasta = Math.round((2 * ha - de) * 100) / 100; }
+    else if (c.fecha) { var f = c.fecha.split('-'), d = new Date(+f[0], +f[1] - 1, +f[2] + 1), z = function (v) { return String(v).padStart(2, '0'); }; x.fecha = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+    return x;
+  }
+  // nombre con su extensión: el del modelo guardado o, si aún no hay, el de siempre
+  function nombreDe(o) { var p = modelo(idDe(o), o.clave); return p ? armarNombre(p, o.c) + o.ext : o.actual; }
+  function tieneNombre(o) { return !!modelo(idDe(o), o.clave); }
+  // hoja para definir el nombre. listo(pre) si se guarda; si se cierra, cancelar()
+  function definirNombre(o, listo, cancelar) {
+    var id = idDe(o), d = datos(id), ini = nombreDe(o);
+    if (!tieneNombre(o) && /^(PT|CHT|FHT)$/.test(o.clave)) { var otro = ['PT', 'CHT', 'FHT'].map(function (t) { return modelo(id, t); }).filter(Boolean)[0]; if (otro) ini = armarNombre(otro, o.c); }
+    var f = hoja('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:19px">Nombre del archivo</b><button type="button" id="prX" aria-label="Cerrar" style="border:0;background:none;font-size:24px;color:var(--muted,#55504B);cursor:pointer">×</button></div>' +
+      '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.4;color:var(--muted,#55504B)">Escríbelo como quieres guardarlo. Los siguientes (' + esc(o.titulo) + ') de la misma unidad minera saldrán igual, con sus propios datos.</p>' +
+      '<div style="' + S.card + '">' + (d ? '<label style="' + S.lab + ';margin-bottom:10px">Unidad minera<input id="nmMina" list="nmMinas" autocomplete="off" data-pr-sug="0" placeholder="Opcional" style="' + S.inp + '"></label><datalist id="nmMinas">' + minas().map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join('') + '</datalist>' : '') +
+      '<label style="' + S.lab + '">Nombre de este archivo<textarea id="nmTxt" rows="2" autocapitalize="off" autocorrect="off" spellcheck="false" style="' + S.inp + ';min-height:0;resize:none;line-height:1.35"></textarea></label>' +
+      '<div style="font-size:12.5px;line-height:1.4;color:var(--muted,#55504B);margin-top:10px">El siguiente se llamaría (ejemplo):<div id="nmSig" style="color:var(--fg,#000);font-weight:500;word-break:break-word;margin-top:2px"></div></div><div id="nmAv" style="font-size:12.5px;line-height:1.4;color:var(--warn,#7A4300)"></div></div>' +
+      '<button type="button" id="nmOk" style="' + S.btn + '">' + (o.descargar ? 'Guardar y descargar' : 'Guardar') + '</button>');
+    var tx = f.querySelector('#nmTxt'), mi = f.querySelector('#nmMina'), R = null, tocado = false, sinExt = function (t) { return t.toLowerCase().slice(-o.ext.length) === o.ext ? t.slice(0, -o.ext.length) : t; };
+    tx.value = sinExt(ini); if (mi) mi.value = d.mina || '';
+    function ver() { R = aprender(tx.value, o.c, o.ext, o.lbl); f.querySelector('#nmSig').textContent = limpio(tx.value) ? armarNombre(R.pat, ejemplo(o.c, R.pre)) + o.ext : '—';
+      f.querySelector('#nmAv').innerHTML = R.avisos.map(function (a) { return '<div style="margin-top:6px">⚠ ' + esc(a) + '</div>'; }).join(''); }
+    ver(); tx.addEventListener('input', function () { tocado = true; ver(); });
+    // si la unidad minera elegida ya tiene su modelo, se propone ese
+    if (mi) mi.addEventListener('change', function () { var x = buscar('m:' + plano(mi.value) + '|' + o.clave); if (x && !tocado) { tx.value = armarNombre(x, o.c); ver(); } });
+    var fin = function () { f.remove(); if (cancelar) cancelar(); };
+    f.querySelector('#prX').onclick = fin; f.addEventListener('click', function (e) { if (e.target === f) fin(); });
+    f.querySelector('#nmOk').onclick = function () {
+      if (!limpio(tx.value, o.ext)) { alert('Escribe el nombre del archivo.'); return; }
+      var fa = (o.necesita || []).filter(function (g) { return !g.some(function (k) { return R.hay[k]; }); }), L = { num: 'el N° de ' + (o.lbl || 'ensayo'), tramo: 'el tramo (desde y hasta)', fecha: 'la fecha', turno: 'el turno' };
+      if (fa.length) { alert('Al nombre le falta ' + fa.map(function (g) { return g.filter(function (k) { return L[k]; }).map(function (k) { return L[k]; }).join(' o '); }).join(' y ') + '. Si no, varios archivos se llamarían igual.'); return; }
+      if (mi) { var m = mi.value.trim(); if (m !== (d.mina || '')) { var x = datos(id) || {}; x.mina = m; x.upd = Date.now(); put('sondaje_' + id, x); tocar(id); } }
+      guardarModelo(id, o.clave, R.pat, o.titulo); f.remove(); listo(R.pre);
+    };
+  }
+  // para descargar: devuelve el nombre; la primera vez pregunta cómo guardarlo (null = se canceló)
+  function nombrar(o) { return new Promise(function (si) { if (tieneNombre(o)) { si(nombreDe(o)); return; } o.descargar = true; definirNombre(o, function () { si(nombreDe(o)); }, function () { si(null); }); }); }
+  // línea «Nombre: … Cambiar» para las pantallas
+  function lineaNombre(el, o, alCambiar) { el.innerHTML = '<div style="display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.35;color:var(--muted,#55504B);margin-top:10px"><span style="flex:1;min-width:0;word-break:break-word">' + (o ? 'Se guarda como: <b style="color:var(--fg,#000);font-weight:500">' + esc(nombreDe(o)) + '</b>' : '') + '</span>' + (o ? '<button type="button" style="flex:none;border:0;background:none;padding:6px 0;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer">Cambiar</button>' : '') + '</div>';
+    if (o) el.querySelector('button').onclick = function () { definirNombre(o, function () { lineaNombre(el, o, alCambiar); if (alCambiar) alCambiar(); }); }; }
+  // menú ☰: ver los nombres definidos y borrar uno para que lo vuelva a preguntar
+  function verNombres() {
+    var M = get('nombres_archivo', []).slice().sort(function (a, b) { return a.id < b.id ? -1 : 1; }), V = { cod: 'SONDAJE', tipo: '', num: 1, pre: 1, desde: 10, hasta: 13, fecha: '2026-12-15', turno: 'D', estado: 'D' }, ms = minas();
+    var f = hoja('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:19px">Nombres de archivos</b><button type="button" id="prX" aria-label="Cerrar" style="border:0;background:none;font-size:24px;color:var(--muted,#55504B);cursor:pointer">×</button></div><p style="margin:0 0 10px;font-size:13.5px;line-height:1.4;color:var(--muted,#55504B)">Así se guarda cada archivo. Si borras uno, la próxima descarga te preguntará el nombre otra vez.</p>' +
+      (M.length ? M.map(function (x) { var q = x.id.split('|'), k = q[0].slice(2), quien = q[0][0] === 'm' ? (ms.find(function (m) { return plano(m) === k; }) || k) : ((datos(k) || {}).codigo || 'Sin proyecto'); V.tipo = q[1] === 'CAJA' ? 'Caja' : q[1];
+        return '<div style="' + S.card + ';display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><span style="font-size:12.5px;color:var(--muted,#55504B)">' + esc(quien + ' · ' + (x.tit || q[1])) + '</span><b style="display:block;font-size:14px;font-weight:500;word-break:break-word">' + esc(armarNombre(x.pat, V)) + '</b></span><button type="button" data-nmx="' + esc(x.id) + '" style="border:0;background:none;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer;padding:6px">Borrar</button></div>'; }).join('') :
+        '<div style="text-align:center;color:var(--muted,#55504B);padding:16px;border:1px dashed var(--line,#E2DDDB);border-radius:14px">Aún no hay nombres definidos. La app te preguntará en la primera descarga.</div>'));
+    f.querySelector('#prX').onclick = function () { f.remove(); };
+    f.querySelectorAll('[data-nmx]').forEach(function (b) { b.onclick = function () { if (!confirm('¿Borrar este nombre?')) return; put('nombres_archivo', get('nombres_archivo', []).filter(function (x) { return x.id !== b.dataset.nmx; })); verNombres(); }; });
   }
 
   /* ---------- botón «Proyecto» ---------- */
@@ -282,7 +396,7 @@
   var sugT = null;
   function vigilarNombres() { sugerir(); new MutationObserver(function () { clearTimeout(sugT); sugT = setTimeout(sugerir, 200); }).observe(document.body, { childList: true, subtree: true }); }
 
-  window.Proyectos = { lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, aplicar: aplicar, Dvig: Dvig, tubVig: tubVig, ofrecer: aplicar, personas: personas, sugerir: sugerir, importar: importar, TUB_D: TUB_D, TUB_d: TUB_d };
+  window.Proyectos = { lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, aplicar: aplicar, Dvig: Dvig, tubVig: tubVig, ofrecer: aplicar, nombreDe: nombreDe, tieneNombre: tieneNombre, definirNombre: definirNombre, nombrar: nombrar, lineaNombre: lineaNombre, verNombres: verNombres, aprenderNombre: aprender, armarNombre: armarNombre, personas: personas, sugerir: sugerir, importar: importar, TUB_D: TUB_D, TUB_d: TUB_d };
 
   // En las apps: botón en la barra de arriba y oferta de datos
   function iniciar() {

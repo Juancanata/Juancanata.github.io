@@ -978,7 +978,8 @@ $('res').addEventListener('click',e=>{if(e.target.id==='bCopy'){copyText(summary
   if(e.target.id==='bCsv'){const rows=[['N','hora','t_min','lectura_sonda_m','nivel_bajo_terreno_m']];
     lect.forEach((r,i)=>{const t=parseFloat(r.t),v=parseFloat(r.v);rows.push([i+1,isNaN(t)?'':hora(t),r.t,r.v,isNaN(v)?'':f2(v-lastRef)]);});
     const csv='﻿'+rows.map(r=>r.join(';')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
-    a.download=($('codigo').value||'sondaje')+'_nivel_agua.csv';document.body.appendChild(a);a.click();a.remove();}});
+    const ba=($('codigo').value||'sondaje')+'_nivel_agua.csv',ir=nm=>{if(!nm)return;a.download=nm;document.body.appendChild(a);a.click();a.remove();};
+    if(window.Proyectos&&Proyectos.nombrar)Proyectos.nombrar({clave:'NIVEL',ext:'.csv',titulo:'lecturas de nivel de agua',actual:ba,c:{cod:$('codigo').value||'sondaje',fecha:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}}).then(ir);else ir(ba);}});
 function copyText(t,mid){mid=mid||'msgBtn';const ok=()=>{$(mid).textContent='Resumen copiado.';};
   const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){$(mid).textContent='No se pudo copiar.';}a.remove();};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();}

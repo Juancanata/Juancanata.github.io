@@ -154,7 +154,7 @@ html[data-tema="oscuro"] .barra{background:#1C1A18;border:1px solid #34302C;box-
 <script>
 (function(){var h=document.getElementById('prHueco');if(!window.Proyectos||!h)return;
  var b=Proyectos.boton(true);b.onclick=function(){Proyectos.selector();};h.appendChild(b);
- function sub(p){document.getElementById('heroSub').textContent=p?[p.ubic,p.maq,p.tubD?p.tubD+' '+(p.D||'')+' cm':''].filter(Boolean).join(' · ')||'Proyecto '+p.codigo:'Elige un proyecto arriba para no repetir datos.';}
+ function sub(p){document.getElementById('heroSub').textContent=p?[p.mina,p.ubic,p.maq,p.tubD?p.tubD+' '+(p.D||'')+' cm':''].filter(Boolean).join(' · ')||'Proyecto '+p.codigo:'Elige un proyecto arriba para no repetir datos.';}
  sub(Proyectos.activo());Proyectos.alCambiar(sub);})();
 </script>
 <script src="pwa.js"></script>

@@ -111,8 +111,9 @@ textarea{resize:vertical}
 <div><label>Sondaje</label><input id="hole" placeholder="Ej.: MW24-177"></div>
 <div><label>Profundidad programada (m)</label><input id="prog" type="number" inputmode="decimal" step="0.01"><div class="hint">Para el % de avance</div></div>
 </div>
-<label>Nombre del archivo y código del documento</label>
+<label>Código del documento</label>
 <div class="fname" id="fname"></div>
+<div id="fname2"></div>
 <div id="modeMsg"></div>
 <div id="secMsg"></div>
 <label class="chk" id="nuevoLbl"><input type="checkbox" id="nuevo"> Sondaje nuevo (empezar desde cero)</label>
@@ -596,7 +597,7 @@ function fillFromDoc(){const t=target();if(!SRC||!t.date)return;
     $('fProg').value=$('prog').value;flashEdited=false;}
   restoreDraft();renderGen();}
 
-function refresh(){const t=target();$('fname').textContent=fileBase()?fileBase()+'.docx':'—';
+function refresh(){const t=target();$('fname').textContent=fileBase()||'—';pintarNombre();
   document.querySelectorAll('.tTxt').forEach(e=>e.textContent=tName()+(t.date?' '+dmy(t.date,'/',true):''));
   $('segLbl').textContent='Seguridad – '+tName();
   let m='';if(SRC){if(editMode())m='<div class="ok">Estás corrigiendo el mismo reporte: se cargaron los datos de tu turno.</div>';
@@ -1064,9 +1065,13 @@ async function buildDocx(){const t=target();
     else out.push(en);}
   for(const nf of newFiles)out.push(await mkEntry(nf.name,nf.bytes,false));
   return zipWrite(out);}
+// nombre del archivo: sigue el modelo de la unidad minera. El código dentro del Word no cambia (N_STN_SONDAJE_FECHA_TURNO)
+function oNom(){const t=target();return{clave:'REPORTE',ext:'.docx',titulo:'reportes diarios',lbl:'reporte',actual:fileBase()+'.docx',necesita:[['num','fecha'],['turno']],c:{cod:t.hole,num:t.n,fecha:toISO(t.date),turno:t.turno==='TD'?'D':'N'}};}
+function pintarNombre(){const t=target(),si=t.date&&t.n&&t.hole&&window.Proyectos&&Proyectos.lineaNombre;if(si)Proyectos.lineaNombre($('fname2'),oNom());else $('fname2').innerHTML='';}
 async function generar(){const t=target();if(!t.date||!t.n||!t.hole){alert('Completa N°, fecha y sondaje.');return;}
+  const nm=window.Proyectos&&Proyectos.nombrar?await Proyectos.nombrar(oNom()):fileBase()+'.docx';if(!nm)return;pintarNombre();
   $('bGen').disabled=true;$('bGen').textContent='Generando…';
-  try{const blob=await buildDocx(),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileBase()+'.docx';document.body.appendChild(a);a.click();
+  try{const blob=await buildDocx(),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
     const st=lsGet();st.prog=$('prog').value;st.elabD=$('elabD').value;st.elabN=$('elabN').value;lsSet(st);}
   catch(err){alert('No se pudo generar el reporte: '+err.message);console.error(err);}

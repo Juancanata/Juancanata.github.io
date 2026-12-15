@@ -51,6 +51,7 @@
         '<li>Abre el ícono <b>Campo</b> y entra una vez a cada app.</li>' +
         '<li>Prueba en modo avión antes de subir a campo.</li></ol>' +
         (standalone ? '<span style="font-size:13px;color:var(--ok,#1E6B34)">✓ Ya la tienes instalada en este teléfono.</span>' : ''), [['Cerrar']]); } },
+    { t: '📝  Nombres de archivos', f: function () { if (window.Proyectos && window.Proyectos.verNombres) window.Proyectos.verNombres(); } },
     { t: function () { return '🌓  Tema: ' + TEMAS[temaAct()]; }, f: function () { cambiarTema(); var b = document.getElementById('pwaMenuBtn') || document.getElementById('pwaTabMenu'); if (b) abrirMenu(b); }, queda: true }
   ];
   function botonMenu(enBarra) {
