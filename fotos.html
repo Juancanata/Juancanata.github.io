@@ -38,7 +38,7 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 .ayBtn{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--accent,#B84A1B);font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 #ayuda h3{font-size:15px;margin:14px 0 4px}#ayuda ol,#ayuda ul{padding-left:20px;margin:4px 0}#ayuda li{margin:5px 0;font-size:14px;line-height:1.4}
 /* botones de acción: todos iguales */
-.acc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.acc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ac{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:10px 6px;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:500;line-height:1.2;text-align:center;cursor:pointer}
 .ac svg{color:var(--accent,#B84A1B)}.ac:active{background:var(--soft,#F7F5F3)}
 #bClr svg{color:var(--muted,#666)}
@@ -64,7 +64,7 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 #ed .chips button{background:#24211F;color:#F2EFEC;border:1px solid #34302C;border-radius:8px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
 #ed .chips button.on{border-color:#ED6631;color:#ED6631}
 #ed input[type=text]{background:#24211F;color:#F2EFEC;border-color:#34302C}
-/* cámara propia con cuadrícula y nivel */
+/* cámara propia con marco y nivel */
 #cam{position:fixed;inset:0;background:#000;z-index:80;display:flex;flex-direction:column;color:#F2EFEC;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #cam .camTop{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:15px;gap:8px}
 #cam .camTop button{background:none;border:0;color:#ED6631;font:inherit;font-size:16px;font-weight:600;padding:6px 4px;cursor:pointer}
@@ -98,9 +98,6 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 #camZoom button{min-width:44px;height:34px;border-radius:99px;border:0;background:#24211F;color:#F2EFEC;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 #camZoom button.on{color:#FFD60A}
 #camV{width:100%;height:100%;display:block;object-fit:cover;background:#111}
-#camGrid{position:absolute;inset:0;pointer-events:none;background:
- linear-gradient(90deg,transparent calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% + .5px),transparent calc(66.666% + .5px)),
- linear-gradient(180deg,transparent calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% + .5px),transparent calc(66.666% + .5px))}
 .cruz{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none}
 .cruz:before,.cruz:after{content:'';position:absolute;background:currentColor}
 .cruz:before{left:0;right:0;top:50%;height:2px;margin-top:-1px}.cruz:after{top:0;bottom:0;left:50%;width:2px;margin-left:-1px}
@@ -118,7 +115,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 #camShot:active{transform:scale(.93)}
 #camListo{width:90px;background:none;border:0;color:#ED6631;font:inherit;font-size:17px;font-weight:600;text-align:right;cursor:pointer}
 .ph .edMark{font-size:11px;color:var(--pri);font-weight:600}
-@media (max-width:640px){.acc{grid-template-columns:1fr 1fr}.ph{grid-template-columns:1fr}.ph img{height:200px}.g3{grid-template-columns:1fr 1fr}.flds{grid-template-columns:70px 1fr 1fr}}
+@media (max-width:640px){.ph{grid-template-columns:1fr}.ph img{height:200px}.g3{grid-template-columns:1fr 1fr}.flds{grid-template-columns:70px 1fr 1fr}}
 @media (prefers-color-scheme:dark){:root{--fg:#eee;--muted:#aaa;--line:#444;--card:#1f1f22;--bg:#141416;--warnbg:#3a2a10;--warn:#f0b25a;--badbg:#3a1614;--bad:#f28b82}input{background:#2a2a2e;color:var(--fg)}.btn{background:var(--card)}.bar{background:var(--card)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -133,8 +130,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 <section class="card">
 <input type="hidden" id="hole"><input type="hidden" id="box0" value="1"><input type="hidden" id="d0" value="0">
 <div class="acc">
-<button class="ac" id="bCam"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M9 5v15M15 5v15M3 10h18M3 15h18"/></svg><span>Cámara app</span></button>
-<label class="ac"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><span>Cámara del iPhone</span><input type="file" id="fCam" accept="image/*" capture="environment" hidden></label>
+<button class="ac" id="bCam"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Cámara app</span></button>
 <label class="ac"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg><span>Subir fotos</span><input type="file" id="fIn" accept="image/*" multiple hidden></label>
 <button class="ac" id="bClr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>Quitar todas</span></button>
 </div>
@@ -170,7 +166,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 </div>
 <div id="cam" class="hide">
 <div class="camTop"><button id="camCerrar">Cerrar</button><b id="camInfo">Caja</b><span id="camRes" style="font-size:12px;color:#C9C4BD;min-width:50px;text-align:right"></span></div>
-<div id="camArea"><div id="camBox"><video id="camV" playsinline muted autoplay></video><div id="camGrid"></div>
+<div id="camArea"><div id="camBox"><video id="camV" playsinline muted autoplay></video>
 <div id="nivPlano"><div class="cruz" id="cruzFija"></div><div class="cruz" id="cruzMov"></div></div>
 <div id="nivVert" class="hide"><div id="horizRef"></div><div id="horiz"></div></div>
 <svg id="camMarco"></svg><div id="camAng"></div><div id="camFlash"></div></div>
@@ -179,8 +175,6 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 <div id="camZoom"></div>
 <div class="camBot"><span id="camN"></span><button id="camShot" aria-label="Tomar foto"></button><button id="camListo">Listo</button></div>
 </div>
-<div class="ov hide" id="calOv"><div class="box"><h2 id="calTit">Revisa la foto</h2><p id="calTxt" style="font-size:14px;margin:6px 0 0"></p>
-<div class="btns"><button class="btn" id="calRep">Repetir foto</button><button class="btn pri" id="calSeg">Seguir así</button></div></div></div>
 <div class="ov hide" id="listoOv"><div class="box"><h2 id="listoTit">Fotos listas</h2><p style="font-size:14px;margin:6px 0 0">Elige <b>Guardar en Archivos</b>.</p>
 <div class="btns"><button class="btn" id="listoNo">Cancelar</button><button class="btn pri" id="listoSi">Guardar</button></div></div></div>
 <div class="ov hide" id="ayuda"><div class="box">
@@ -188,7 +182,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 <h3>Usar la app</h3>
 <ol>
 <li>Elige el sondaje en <b>Proyectos</b>, arriba.</li>
-<li>Toma las fotos con <b>Cámara app</b> (cuadrícula, nivel y zoom) o <b>Cámara del iPhone</b> (más resolución), o súbelas desde la galería.</li>
+<li>Toma las fotos con <b>Cámara app</b> (marco de la caja, nivel y zoom), o usa <b>Subir fotos</b> si ya las tienes en la galería.</li>
 <li>Toma las cajas en orden y en cada foto escribe solo el <b>Hasta</b>. El N° de caja y el Desde siguen solos desde la foto anterior. Si no empiezas en la caja 01, corrige solo la primera foto.</li>
 <li>Si hace falta, toca <b>✎ Editar</b> para recortar, enderezar, corregir la perspectiva, la luz o poner el título.</li>
 <li>Para guardar una sola foto, toca <b>Guardar JPG</b> en esa foto. Para guardar todas, usa los botones de abajo: <b>JPG</b> (fotos sueltas) o <b>ZIP</b> (un solo archivo, con carpetas Mojado y Seco).</li>
@@ -202,6 +196,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 <h3>Encuadre</h3>
 <ul>
 <li>Una caja por foto, completa y llenando casi todo el cuadro.</li>
+<li>Pon un flexómetro o regla al lado de la caja, con los números visibles, para tener la escala.</li>
 <li>Celular justo encima de la caja: junta las dos cruces del nivel hasta que diga "Paralelo a la caja".</li>
 <li>Pon las cajas siempre en el mismo lugar marcado, para que todas las fotos salgan iguales.</li>
 </ul>
@@ -323,10 +318,8 @@ $('zoom').addEventListener('click',e=>{if(e.target.id==='zoom')$('zNo').click();
 ['hole','box0','d0'].forEach(id=>$(id).addEventListener('input',()=>{saveSet();render();}));
 $('bClr').addEventListener('click',()=>{if(photos.length&&!confirm('¿Quitar todas las fotos?'))return;photos=[];render();$('st').textContent='';});
 
-$('fIn').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';agregar(fs,false);});
-// foto tomada con la cámara: queda al final, lista para escribir el Hasta, editar o descargar
-$('fCam').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';agregar(fs,true);});
-async function agregar(fs,camara,sinFoco){if(!fs.length)return;$('st').textContent='Cargando '+fs.length+' foto(s)…';
+$('fIn').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';agregar(fs);});
+async function agregar(fs,sinFoco){if(!fs.length)return;$('st').textContent='Cargando '+fs.length+' foto(s)…';
   const nw=[];for(const f of fs){const d=await exifDate(f);nw.push({id:++uid,file:f,t:d??f.lastModified,exif:d!=null,th:'',man:{},est:EST});}
   nw.sort((a,b)=>a.t-b.t||a.file.name.localeCompare(b.file.name,undefined,{numeric:true}));
   nw.forEach(p=>{const d=new Date(p.t);p.time=pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());});
@@ -334,10 +327,6 @@ async function agregar(fs,camara,sinFoco){if(!fs.length)return;$('st').textConte
   for(const p of nw){p.th=await thumb(p.file);p.cal=await calidad(p.file);}render();
   if(sinFoco)return;
   const u0=photos.length===nw.length&&ultimaCaja(photos[0].hole,photos[0].est),sg=u0?' Sigue de la caja '+pad(u0.box-1)+', la última que guardaste; si no es así, corrige solo la primera foto.':'';
-  // foto de la cámara del iPhone con problema: repetir o seguir
-  if(camara){const p=nw[nw.length-1];if(p&&p.cal&&p.cal.prob.length){avisoCal(p,()=>{photos=photos.filter(x=>x!==p);render();$('fCam').click();});}}
-  if(camara){const k=photos.length-1,c=document.querySelector('.ph[data-k="'+k+'"]');$('st').textContent='Foto agregada (caja '+(photos[k].box??'?')+'). Escribe su Hasta y luego ✎ Editar o Guardar JPG.'+sg;
-    if(c){c.scrollIntoView({block:'center'});const h=c.querySelector('[data-f="H"]');if(h&&!h.value)h.focus();}return;}
   $('st').textContent=photos.length+(photos.length===1?' foto':' fotos')+'. Escribe el Hasta de cada caja (Enter pasa a la siguiente).'+sg;
   const f=document.querySelector('[data-f="H"]:placeholder-shown');if(f)f.focus();}
 
@@ -351,8 +340,6 @@ async function calidad(blob){try{const{im,u}=await cargarImg(blob),s=Math.min(1,
   const nit=pct(hg,0.995)/2/con,luz=sum/N,prob=[];
   if(nit<0.11)prob.push('La foto parece borrosa');if(luz<60)prob.push(prob.length?'oscura':'La foto está muy oscura');else if(luz>215)prob.push(prob.length?'muy clara':'La foto está muy clara (sobreexpuesta)');
   return{nit,luz,prob};}catch(e){return{nit:1,luz:128,prob:[]};}}
-function avisoCal(p,repetir){$('calTxt').textContent=p.cal.prob.join(' y ')+'. ¿La repites o sigues con esta?';$('calOv').classList.remove('hide');
-  $('calRep').onclick=()=>{$('calOv').classList.add('hide');repetir();};$('calSeg').onclick=()=>{$('calOv').classList.add('hide');p.calOk=true;render();};}
 /* seco o mojado: mismo nombre, en carpetas distintas */
 let EST='mojado';// por defecto mojado; se cambia a seco solo si se toma seco
 function ponerEst(e){EST=e;$('segEst').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.e===e));
@@ -414,7 +401,7 @@ $('bAll').addEventListener('click',()=>conRevision(l=>guardar(l,'jpg')));
 $('bZip').addEventListener('click',()=>conRevision(l=>guardar(l,'zip')));
 $('revBack').addEventListener('click',()=>$('rev').classList.add('hide'));
 $('revGo').addEventListener('click',()=>{$('rev').classList.add('hide');if(pend)pend();});
-/* ===== cámara propia: cuadrícula de tercios y nivel (como la cámara del iPhone) ===== */
+/* ===== cámara propia: marco de la caja y nivel ===== */
 let camStream=null,camTomadas=0,nivOn=false;
 function angPantalla(){return(screen.orientation&&screen.orientation.angle)||(typeof window.orientation==='number'?window.orientation:0)||0;}
 /* marco guía de la caja: [largo cm, ancho cm, canales] según material y diámetro (fichas de fabricantes en Perú: Tecoming, Supplies & Manufacturing, Coreplast) y modelos propios */
@@ -431,7 +418,7 @@ function cajaStd(){const s=cajaSel(),d=s.d==='auto'?diamProy():s.d,b=CAJAS[s.m][
 function marcoSel(){const sel=lsJ('fotosMarco','auto');if(sel==='no')return null;return cajasPropias().find(c=>c.id===sel)||cajaStd();}
 function pintarMarco(){const sv=$('camMarco'),bx=$('camBox'),W=bx.clientWidth,H=bx.clientHeight,m=marcoSel();
   $('camMarcoBtn').textContent='Marco: '+(m?m.n:'sin marco')+' ▾';
-  $('camGrid').style.opacity=m?'.45':'1';if(!m||!W){sv.innerHTML='';return;}
+  if(!m||!W){sv.innerHTML='';return;}
   const a=m.L/m.A,hor=W>=H;let w,h;// el lado largo de la caja va en el lado largo de la pantalla
   if(hor){w=Math.min(W*0.92,H*0.92*a);h=w/a;}else{h=Math.min(H*0.92,W*0.92*a);w=h/a;}
   const x=(W-w)/2,y=(H-h)/2;let ln='';for(let i=1;i<m.c;i++){if(hor){const yy=y+h*i/m.c;ln+=`<line x1="${x}" y1="${yy}" x2="${x+w}" y2="${yy}"/>`;}else{const xx=x+w*i/m.c;ln+=`<line x1="${xx}" y1="${y}" x2="${xx}" y2="${y+h}"/>`;}}
@@ -442,7 +429,7 @@ function hojaMarco(){const sel=lsJ('fotosMarco','auto'),pro=cajasPropias(),s=caj
   h.innerHTML='<h3>Marco de la caja</h3><label>Diámetro</label><div class="ops">'+chip('d','auto',s.d==='auto','Proyecto ('+diamProy()+')')+DIAM.map(d=>chip('d',d,s.d===d,d)).join('')+'</div>'+
     '<label>Material de la caja</label><div class="ops">'+Object.keys(CAJAS).map(k=>chip('mat',k,s.m===k,CAJAS[k].n)).join('')+'</div>'+
     `<label>Canales (filas de testigo)</label><div class="cuenta"><button data-can="-1" aria-label="Menos canales">−</button><b>${m.c}</b><button data-can="1" aria-label="Más canales">+</button><small>${m.L} × ${m.A} cm aprox.${CAJAS[m.m].ref?' La madera varía según quién la fabrica: agrega tu medida abajo.':''}</small></div>`+
-    '<label>Otros</label>'+pro.map(c=>fila(c.id,esc(c.n),c.L+' × '+c.A+' cm · '+c.c+' canales',1)).join('')+fila('no','Sin marco','Solo cuadrícula')+
+    '<label>Otros</label>'+pro.map(c=>fila(c.id,esc(c.n),c.L+' × '+c.A+' cm · '+c.c+' canales',1)).join('')+fila('no','Sin marco','Solo el nivel')+
     `<label>Agregar mi caja (si mide distinto)</label><input id="mN" placeholder="Nombre, ej. HQ madera"><div class="g3"><div><label>Largo (cm)</label><input id="mL" inputmode="decimal"></div><div><label>Ancho (cm)</label><input id="mA" inputmode="decimal"></div><div><label>Canales</label><input id="mC" inputmode="numeric"></div></div>
     <div class="bt"><button id="mAdd">Agregar</button><button class="pri" id="mCer">Listo</button></div>`;
   h.classList.remove('hide');}
@@ -485,9 +472,9 @@ function sinNivel(){if(nivOn||$('cam').classList.contains('hide'))return;
     $('camAng').textContent=ok===false?'Sin permiso para el nivel: cierra la app por completo, ábrela otra vez y acepta "Movimiento y orientación".':'';if(ok!==false)sinNivel();},1200));};}
 async function abrirCamara(){
   pedirNivel();
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('fCam').click();return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Este navegador no permite usar la cámara dentro de la app. Ábrela en Safari actualizado, o toca Subir fotos.');return;}
   try{camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}}});}
-  catch(e){alert('No se pudo abrir la cámara de la app ('+(e.name==='NotAllowedError'?'falta dar permiso a la cámara':e.message)+'). Se abrirá la cámara del iPhone.');$('fCam').click();return;}
+  catch(e){alert(e.name==='NotAllowedError'?'Falta dar permiso a la cámara. Cierra la app por completo, ábrela otra vez y acepta el permiso. Si no aparece, en Ajustes del iPhone busca Safari → Cámara.':'No se pudo abrir la cámara ('+e.message+'). Cierra otras apps que la usen y prueba otra vez.');return;}
   const v=$('camV');v.srcObject=camStream;camTomadas=0;nivOn=false;$('camAng').textContent='';$('cam').classList.remove('nivelOk');$('nivVert').classList.add('hide');$('nivPlano').classList.add('hide');
   $('cruzMov').style.transform='';$('hojaMarco').classList.add('hide');$('calCam').classList.add('hide');$('cam').classList.remove('hide');ponerEst(EST);camInfo();
   zoomIni();v.onloadedmetadata=()=>{camAjustar();$('camRes').textContent=Math.round(v.videoWidth*v.videoHeight/1e6)+' MP';};try{await v.play();}catch(e){}
@@ -502,7 +489,7 @@ async function disparar(){const v=$('camV');if(!v.videoWidth)return;const c=docu
   const fl=$('camFlash');fl.style.transition='none';fl.style.opacity='.85';requestAnimationFrame(()=>{fl.style.transition='opacity .3s';fl.style.opacity='0';});
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92)),t=Date.now(),d=new Date(t);
   const f=new File([b],'Camara_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.jpg',{type:'image/jpeg',lastModified:t});
-  camTomadas++;await agregar([f],true,true);camInfo();
+  camTomadas++;await agregar([f],true);camInfo();
   const p=photos[photos.length-1];if(p&&p.cal&&p.cal.prob.length){const cc=$('calCam');
     cc.innerHTML='⚠ '+esc(p.cal.prob.join(' y '))+'.<div class="bt"><button id="ccRep">Repetir</button><button class="pri" id="ccSeg">Seguir así</button></div>';cc.classList.remove('hide');
     $('ccRep').onclick=()=>{photos=photos.filter(x=>x!==p);camTomadas--;cc.classList.add('hide');render();camInfo();};

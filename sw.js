@@ -1,7 +1,7 @@
 /* Service worker: guarda todas las apps en el teléfono para usarlas sin internet */
-const VERSION = '20261215se';
+const VERSION = '20261215ds';
 const FILES = ["./", "fotos.html", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "casagrande.html", "lib/pdf.min.mjs", "lib/pdf.worker.min.mjs", "lugeon.html", "manifest.webmanifest", "pwa.js", "proyectos.js", "sync.js", "lib/firebase.js", "reporte.html", "relevo.html", "plantillas/relevo.xlsx", "sarta.html", "soplado.html", "index.html", "perm.html", "perm-motor.js", "plantillas/cht.xlsx", "plantillas/fht.xlsx", "plantillas/pt.xlsx", "tema.css", "fonts/roboto-latin-400-normal.woff2", "fonts/roboto-latin-500-normal.woff2", "fonts/roboto-latin-700-normal.woff2"];
-const PUBLICADA = '2026-12-15T07:58:20-05:00';
+const PUBLICADA = '2026-12-15T08:36:51-05:00';
 const CACHE = 'apps-campo-' + VERSION;
 
 self.addEventListener('install', e => {
