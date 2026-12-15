@@ -64,6 +64,15 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1px solid va
 #ed .chips button{background:#24211F;color:#F2EFEC;border:1px solid #34302C;border-radius:8px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
 #ed .chips button.on{border-color:#ED6631;color:#ED6631}
 #ed input[type=text]{background:#24211F;color:#F2EFEC;border-color:#34302C}
+/* previsualizar con zoom */
+#ver{position:fixed;inset:0;background:#000;z-index:75;display:flex;flex-direction:column;color:#F2EFEC;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.verTop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}.verTop b{font-size:15px;text-align:center}.verTop span{min-width:56px;text-align:right;font-size:14px;color:#C9C4BD}
+.verTop button{background:none;border:0;color:#ED6631;font:inherit;font-size:16px;font-weight:600;padding:6px 0;min-width:56px;text-align:left;cursor:pointer}
+#verArea{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}
+#verImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+.verBot{display:flex;gap:8px;padding:12px 14px 14px;max-width:520px;width:100%;margin:0 auto}
+.verBot button{height:46px;border-radius:12px;border:0;background:#24211F;color:#F2EFEC;font:inherit;font-size:15px;font-weight:600;cursor:pointer;flex:1}.verBot #verGir{flex:2}.verBot button:disabled{opacity:.35}
+.foto{position:relative}.foto .lupa{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.foto .lupa svg{pointer-events:none}
 /* cámara propia con marco y nivel */
 #cam{position:fixed;inset:0;background:#000;z-index:80;display:flex;flex-direction:column;color:#F2EFEC;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #cam .camTop{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:15px;gap:8px}
@@ -138,7 +147,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 <div class="seg" id="segEst"><button data-e="mojado">Testigo mojado</button><button data-e="seco">Testigo seco</button></div>
 <div id="sinSond" class="note hide">Elige el sondaje en <b>Proyectos</b>, arriba, para que las fotos tengan su nombre.</div>
 <div id="otros" class="calAv hide"><span id="otrosTx"></span><button class="btn" id="otrosB">Pasarlas</button></div>
-<div id="sinEsp" class="calAv hide"><span>⚠ No se pudieron guardar dentro de la app. Puede faltar espacio en el teléfono: descárgalas antes de cerrar.</span></div>
+<div id="sinEsp" class="calAv hide"><span>⚠ No hay respaldo de estas fotos (puede faltar espacio en el teléfono). Descárgalas antes de cerrar la app.</span></div>
 <div id="st" class="note"></div>
 </section>
 <div id="list"></div>
@@ -187,11 +196,12 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 <li>Elige el sondaje en <b>Proyectos</b>, arriba.</li>
 <li>Toma las fotos con <b>Cámara app</b> (marco de la caja, nivel y zoom), o usa <b>Subir fotos</b> si ya las tienes en la galería.</li>
 <li>Toma las cajas en orden y en cada foto escribe solo el <b>Hasta</b>. El N° de caja y el Desde siguen solos desde la foto anterior. Si no empiezas en la caja 01, corrige solo la primera foto.</li>
+<li>Todas las fotos quedan en horizontal. Toca <b>Ver</b> para acercar los números de los tacos y revisar que no esté al revés; si lo está, toca <b>Girar 180°</b> y las siguientes saldrán en ese mismo sentido.</li>
 <li>Si hace falta, toca <b>✎ Editar</b> para recortar, enderezar, corregir la perspectiva, la luz o poner el título.</li>
 <li>Para guardar una sola foto, toca <b>Guardar JPG</b> en esa foto. Para guardar todas, usa los botones de abajo: <b>JPG</b> (fotos sueltas) o <b>ZIP</b> (un solo archivo, con carpetas Mojado y Seco).</li>
 <li>En el iPhone elige <b>Guardar en Archivos</b>, no "Guardar imagen": la galería les cambia el nombre.</li>
 </ol>
-<p style="font-size:14px;line-height:1.4;margin:8px 0 0">Las fotos quedan guardadas en la app hasta que las descargas, aunque se cierre. Las ya descargadas se borran de la app la próxima vez que la abres. Si cambias una después de descargarla, vuelve a quedar pendiente.</p>
+<p style="font-size:14px;line-height:1.4;margin:8px 0 0">La app no es un archivo de fotos: solo guarda un respaldo por si se cierra o demoras en descargarlas. Al descargarlas en Archivos, el respaldo se borra la próxima vez que abres la app.</p>
 <h3>Marco de la cámara</h3>
 <ul>
 <li>El borde amarillo es la caja. Las líneas punteadas separan los canales, donde va cada fila de testigo.</li>
@@ -220,12 +230,16 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 </ul>
 <h3>Antes de guardar</h3>
 <ul>
-<li>Revisa que la foto esté nítida (haz zoom en la foto) y que el nombre de cada caja sea correcto.</li>
+<li>Revisa que la foto esté nítida (toca <b>Ver</b> y acerca) y que el nombre de cada caja sea correcto.</li>
 <li>Si la unidad minera o la empresa tiene su propio procedimiento de fotos, ese manda.</li>
 </ul>
 <div class="btns"><button class="btn pri" id="ayCerrar">Cerrar</button></div>
 </div></div>
-<div class="ov hide" id="zoom"><div class="box"><img id="zImg" alt="" style="width:100%;max-height:78vh;object-fit:contain;background:#222;border-radius:6px"><div class="btns"><button class="btn pri" id="zNo">Cerrar</button></div></div></div>
+<div id="ver" class="hide">
+<div class="verTop"><button id="verNo">Cerrar</button><b id="verTit"></b><span id="verN"></span></div>
+<div id="verArea"><img id="verImg" alt="Foto de la caja"></div>
+<div class="verBot"><button id="verAnt" aria-label="Foto anterior">‹</button><button id="verGir">Girar 180°</button><button id="verSig" aria-label="Foto siguiente">›</button></div>
+</div>
 <div class="ov hide" id="rev"><div class="box"><h2>Revisa antes de continuar</h2><ul id="revList"></ul>
 <div class="btns"><button class="btn" id="revBack">Volver a corregir</button><button class="btn pri" id="revGo">Continuar igual</button></div></div></div>
 
@@ -273,7 +287,7 @@ function quitar(k){const p=photos[k],i=photos.findIndex((x,j)=>j>k&&sq(x)===sq(p
   photos.splice(k,1);render();}
 /* ===== las fotos se guardan solas dentro de la app (IndexedDB) hasta que se descargan en Archivos ===== */
 // una foto está descargada si no cambió de nombre, estado ni edición desde que se guardó en Archivos
-function firma(p){return p.est+'|'+(ok(p)?nameOf(p):'')+'|'+JSON.stringify(p.ed||null);}
+function firma(p){return p.est+'|'+(ok(p)?nameOf(p):'')+'|'+JSON.stringify(p.ed||null)+(p.rev?'|r':'');}
 const bajada=p=>!!p.desc&&p.desc===firma(p);
 let BD=null,cargado=false,fallaBD=false,cola=Promise.resolve(),tVol=null,conocidas=new Set(),ultLista='';
 function abrirBD(){return BD=BD||new Promise((si,no)=>{if(!window.indexedDB)return no(new Error('sin almacén'));const r=indexedDB.open('registroFotos',1);
@@ -281,13 +295,13 @@ function abrirBD(){return BD=BD||new Promise((si,no)=>{if(!window.indexedDB)retu
 const pide=r=>new Promise((si,no)=>{r.onsuccess=()=>si(r.result);r.onerror=()=>no(r.error);});
 async function leerBD(st,k){const d=await abrirBD();return pide(d.transaction(st).objectStore(st).get(k));}
 async function txBD(fn){const d=await abrirBD();return new Promise((si,no)=>{const t=d.transaction(['img','mini','lista'],'readwrite');t.oncomplete=()=>si();t.onerror=t.onabort=()=>no(t.error||new Error('no se pudo guardar'));fn(t);});}
-function datosDe(p){return{key:p.key,hole0:p.hole0,t:p.t,time:p.time,exif:p.exif,man:p.man,est:p.est,ed:p.ed||null,fij:p.fij||null,guardada:!!p.guardada,desc:p.desc||'',cal:p.cal||null,calOk:!!p.calOk,nombre:p.file.name,tipo:p.file.type,lm:p.file.lastModified};}
+function datosDe(p){return{key:p.key,hole0:p.hole0,t:p.t,time:p.time,exif:p.exif,man:p.man,est:p.est,ed:p.ed||null,fij:p.fij||null,guardada:!!p.guardada,desc:p.desc||'',cal:p.cal||null,calOk:!!p.calOk,dir:p.dir||0,rev:!!p.rev,nombre:p.file.name,tipo:p.file.type,lm:p.file.lastModified};}
 // la lista se junta con lo que haya guardado otra ventana abierta, para no borrarle nada
 function ponerLista(t){const o=t.objectStore('lista'),mia=photos.filter(p=>p.enBD).map(datosDe),r=o.get('lista');
   r.onsuccess=()=>{o.put((r.result||[]).filter(x=>!conocidas.has(x.key)).concat(mia),'lista');};}
 function volcar(){clearTimeout(tVol);if(!cargado)return cola;
   cola=cola.then(async()=>{let cambio=false;
-    for(const p of [...photos])if(!p.enBD){const b=await p.file.arrayBuffer();conocidas.add(p.key);p.enBD=true;try{await txBD(t=>{t.objectStore('img').put(b,p.key);ponerLista(t);});cambio=true;}catch(e){p.enBD=false;throw e;}}
+    for(const p of [...photos])if(!p.enBD||p.reImg){const antes=p.enBD,b=await p.file.arrayBuffer();conocidas.add(p.key);p.enBD=true;p.reImg=false;try{await txBD(t=>{t.objectStore('img').put(b,p.key);ponerLista(t);});cambio=true;}catch(e){p.enBD=antes;p.reImg=true;throw e;}}
     for(const p of [...photos])if(p.th&&p.thBD!==p.th){const u=p.th,b=await(await fetch(u)).arrayBuffer();await txBD(t=>t.objectStore('mini').put(b,p.key));p.thBD=u;}
     const viva=new Set(photos.map(p=>p.key)),fuera=[...conocidas].filter(k=>!viva.has(k)),js=JSON.stringify(photos.filter(p=>p.enBD).map(datosDe));
     if(fuera.length||js!==ultLista){await txBD(t=>{fuera.forEach(k=>{t.objectStore('img').delete(k);t.objectStore('mini').delete(k);});ponerLista(t);});ultLista=js;}
@@ -300,9 +314,10 @@ async function recuperar(){try{const L=await leerBD('lista','lista')||[],R=[];
     const nuevas=photos;photos=R;calc();for(let k=0;k<photos.length;)if(bajada(photos[k]))quitar(k);else k++;
     const pen=photos,bien=[];
     for(const p of pen){const b=await leerBD('img',p.key);if(!b)continue;p.file=new File([b],p.nombre,{type:p.tipo||'image/jpeg',lastModified:p.lm});
-      const m=await leerBD('mini',p.key);if(m){p.th=URL.createObjectURL(new Blob([m],{type:'image/jpeg'}));p.thBD=p.th;}else p.th=p.ed?await miniatura(p):await thumb(p.file);bien.push(p);}
+      const m=await leerBD('mini',p.key);if(m){p.th=URL.createObjectURL(new Blob([m],{type:'image/jpeg'}));p.thBD=p.th;}else p.th=p.ed?await miniatura(p):await thumb(p.file);
+      try{if(!p.dir&&!p.ed&&await ponerHorizontal(p,await(await fetch(p.th)).blob()))p.th=await thumb(p.file);}catch(e){}bien.push(p);}
     photos=bien.concat(photos===pen?nuevas:photos.filter(p=>!pen.includes(p)).concat(nuevas));cargado=true;render();
-    if(bien.length)$('st').textContent=bien.length===1?'Hay 1 foto sin descargar de la última vez.':'Hay '+bien.length+' fotos sin descargar de la última vez.';
+    if(bien.length)$('st').textContent=bien.length===1?'Recuperé 1 foto que no llegaste a descargar.':'Recuperé '+bien.length+' fotos que no llegaste a descargar.';
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
     volcar();
   }catch(e){console.warn(e);fallaBD=true;render();}}
@@ -330,13 +345,13 @@ function nameOf(p){return 'Caja '+pad(p.box)+'_('+m2(p.D)+' m - '+m2(p.H)+' m)_'
 
 function render(){calc();$('sinSond').classList.toggle('hide',!!$('hole').value.trim());$('bar').classList.toggle('hide',!photos.length);
   $('list').innerHTML=photos.map((p,k)=>`<div class="ph${ok(p)?'':' bad'}" data-k="${k}">
-    <div><img src="${p.th||''}" alt="foto" data-zoom="${k}"><div class="top"><span>${esc(p.time)}</span><span><button class="btn sm" data-edit="${k}">✎ Editar</button> <button class="btn sm" data-up="${k}" title="Subir">↑</button> <button class="btn sm" data-down="${k}" title="Bajar">↓</button> <button class="btn sm" data-del="${k}">Quitar</button></span></div></div>
+    <div><div class="foto"><img src="${p.th||''}" alt="foto" data-zoom="${k}"><button class="lupa" data-zoom="${k}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></svg>Ver</button></div><div class="top"><span>${esc(p.time)}</span><span><button class="btn sm" data-edit="${k}">✎ Editar</button> <button class="btn sm" data-up="${k}" title="Subir">↑</button> <button class="btn sm" data-down="${k}" title="Bajar">↓</button> <button class="btn sm" data-del="${k}">Quitar</button></span></div></div>
     <div><div class="flds">
       <div><label>N° caja</label><input data-f="box" inputmode="numeric" value="${p.box??''}"></div>
       <div><label>Desde (m)</label><input data-f="D" inputmode="decimal" value="${f2(p.D)}" placeholder="sigue solo"></div>
       <div><label>Hasta (m)</label><input data-f="H" inputmode="decimal" value="${f2(p.H)}" placeholder="escribe"></div></div>
       <div data-inf>${infoHtml(p,k)}</div></div></div>`).join('');barra();avisos();persistir();}
-function infoHtml(p,k){return`<div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div><div style="margin-top:6px"><button class="estChip${p.est==='mojado'?' moj':''}" data-est="${k}" title="Cambiar seco o mojado">${p.est==='mojado'?'Mojado':'Seco'} ⇄</button> <span class="enApp${bajada(p)?' si':''}">${p.ed?'Editada · ':''}${bajada(p)?'✓ Descargada':p.enBD?(p.ed?'guardada en la app':'Guardada en la app · sin descargar'):''}</span></div>
+function infoHtml(p,k){return`<div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div><div style="margin-top:6px"><button class="estChip${p.est==='mojado'?' moj':''}" data-est="${k}" title="Cambiar seco o mojado">${p.est==='mojado'?'Mojado':'Seco'} ⇄</button> <span class="enApp${bajada(p)?' si':''}">${p.ed?'Editada · ':''}${bajada(p)?'✓ Descargada':'Sin descargar'}</span></div>
       ${p.cal&&p.cal.prob.length&&!p.calOk?`<div class="calAv"><span>⚠ ${esc(p.cal.prob.join(' y '))}</span><button class="btn" data-calok="${k}">Está bien</button></div>`:''}${p.msg.map(x=>'<div class="msg">⚠ '+esc(x)+'</div>').join('')}
       <div class="btns">${ok(p)?`<button class="btn sm" data-dl="${k}">Guardar JPG</button>`:''}</div>`;}
 function barra(){$('bZip').classList.toggle('hide',photos.length<2);$('bAll').textContent=photos.length<2?'Guardar JPG':'Todas en JPG';$('bZip').textContent='Todas en ZIP';}
@@ -352,25 +367,62 @@ $('list').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.f
   setTimeout(()=>{const n=document.querySelectorAll('[data-f="H"]')[k+1];if(n)n.focus();},0);});
 $('list').addEventListener('click',e=>{const d=e.target.dataset;
   if(d.edit!==undefined){abrirEditor(photos[+d.edit]);return;}
-  if(d.zoom!==undefined){const p=photos[+d.zoom];(async()=>{const u=URL.createObjectURL(await fotoFinal(p));$('zImg').src=u;$('zImg').dataset.u=u;$('zoom').classList.remove('hide');})();}
+  if(d.zoom!==undefined)abrirVer(photos[+d.zoom]);
   else if(d.up!==undefined){const k=+d.up;if(k>0){[photos[k-1],photos[k]]=[photos[k],photos[k-1]];render();}}
   else if(d.down!==undefined){const k=+d.down;if(k<photos.length-1){[photos[k+1],photos[k]]=[photos[k],photos[k+1]];render();}}
   else if(d.del!==undefined){if(bajada(photos[+d.del])||confirm('Esta foto aún no está descargada en Archivos. ¿Quitarla?'))quitar(+d.del);}
   else if(d.dl!==undefined)guardar([photos[+d.dl]],'jpg');
   else if(d.est!==undefined){const p=photos[+d.est];p.est=p.est==='mojado'?'seco':'mojado';render();}
   else if(d.calok!==undefined){photos[+d.calok].calOk=true;render();}});
-$('zNo').addEventListener('click',()=>{$('zoom').classList.add('hide');URL.revokeObjectURL($('zImg').dataset.u||'');$('zImg').src='';});
-$('zoom').addEventListener('click',e=>{if(e.target.id==='zoom')$('zNo').click();});
+/* previsualizar: pellizcar, arrastrar y doble toque; girar 180° si salió al revés */
+let VP=null,VU='',vz=1,vx=0,vy=0,vOcup=false;
+function vPinta(){const A=$('verArea'),W=A.clientWidth,H=A.clientHeight;vz=Math.max(1,Math.min(8,vz));vx=Math.min(0,Math.max(W-W*vz,vx));vy=Math.min(0,Math.max(H-H*vz,vy));$('verImg').style.transform='translate('+vx+'px,'+vy+'px) scale('+vz+')';}
+function vZoom(z,x,y){const n=Math.max(1,Math.min(8,z)),k=n/vz;vx=x-(x-vx)*k;vy=y-(y-vy)*k;vz=n;vPinta();}
+async function abrirVer(p){const k=photos.indexOf(p);if(k<0)return;VP=p;vz=1;vx=vy=0;vPinta();$('verTit').textContent='Caja '+(p.box!=null?pad(p.box):'?')+(p.D!=null?' · '+f2(p.D)+(p.H!=null?' a '+f2(p.H):'')+' m':'');
+  $('verN').textContent=(k+1)+' de '+photos.length;$('verAnt').disabled=k===0;$('verSig').disabled=k===photos.length-1;$('verImg').src=p.th||'';$('ver').classList.remove('hide');document.body.style.overflow='hidden';
+  try{const u=URL.createObjectURL(await fotoFinal(p));if(VP!==p){URL.revokeObjectURL(u);return;}if(VU)URL.revokeObjectURL(VU);VU=u;$('verImg').src=u;}catch(e){}}
+function cerrarVer(){VP=null;$('ver').classList.add('hide');document.body.style.overflow='';$('verImg').removeAttribute('src');if(VU){URL.revokeObjectURL(VU);VU='';}}
+$('verNo').addEventListener('click',cerrarVer);
+$('verAnt').addEventListener('click',()=>{const k=photos.indexOf(VP);if(k>0&&!vOcup)abrirVer(photos[k-1]);});
+$('verSig').addEventListener('click',()=>{const k=photos.indexOf(VP);if(k<photos.length-1&&!vOcup)abrirVer(photos[k+1]);});
+$('verGir').addEventListener('click',async()=>{const p=VP;if(!p||vOcup)return;vOcup=true;$('verGir').textContent='Girando…';try{await voltear(p);render();if(VP===p)await abrirVer(p);}catch(e){alert('No se pudo girar: '+e.message);}vOcup=false;$('verGir').textContent='Girar 180°';});
+(()=>{const A=$('verArea'),pt=e=>{const r=A.getBoundingClientRect();return[...e.touches].map(t=>[t.clientX-r.left,t.clientY-r.top]);};let g=null,tap=0,mov=false;
+  const doble=(x,y)=>vz>1.05?vZoom(1,x,y):vZoom(3,x,y);
+  const ini=e=>{const q=pt(e);g=q.length>1?{d:Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]),x:(q[0][0]+q[1][0])/2,y:(q[0][1]+q[1][1])/2,z:vz}:q.length?{x:q[0][0],y:q[0][1]}:null;};
+  A.addEventListener('touchstart',e=>{e.preventDefault();if(e.touches.length===1)mov=false;else mov=true;ini(e);},{passive:false});
+  A.addEventListener('touchmove',e=>{e.preventDefault();const q=pt(e);if(!g)return;if(q.length>1&&g.d){const x=(q[0][0]+q[1][0])/2,y=(q[0][1]+q[1][1])/2;vx+=x-g.x;vy+=y-g.y;g.x=x;g.y=y;vZoom(g.z*Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1])/g.d,x,y);}
+    else if(q.length===1&&!g.d){const x=q[0][0],y=q[0][1];if(Math.hypot(x-g.x,y-g.y)>6)mov=true;if(mov){vx+=x-g.x;vy+=y-g.y;g.x=x;g.y=y;vPinta();}}},{passive:false});
+  A.addEventListener('touchend',e=>{if(!e.touches.length&&!mov&&g){const n=Date.now();if(n-tap<320){doble(g.x,g.y);tap=0;}else tap=n;}ini(e);});
+  // en la computadora: rueda, doble clic y arrastrar
+  A.addEventListener('wheel',e=>{e.preventDefault();const r=A.getBoundingClientRect();vZoom(vz*Math.exp(-e.deltaY*0.002),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+  A.addEventListener('dblclick',e=>{const r=A.getBoundingClientRect();doble(e.clientX-r.left,e.clientY-r.top);});
+  let m=null;A.addEventListener('mousedown',e=>{m=[e.clientX,e.clientY];e.preventDefault();});window.addEventListener('mousemove',e=>{if(!m)return;vx+=e.clientX-m[0];vy+=e.clientY-m[1];m=[e.clientX,e.clientY];vPinta();});window.addEventListener('mouseup',()=>{m=null;});
+  window.addEventListener('resize',()=>{if(VP)vPinta();});})();
+/* las fotos siempre quedan en horizontal. Sentido del giro: 3 = lo de arriba pasa a la izquierda, 1 = a la derecha.
+   Si una sale al revés y se gira, las siguientes usan ese mismo sentido */
+const giroDe=()=>lsJ('fotosGiro',3)===1?1:3;
+function lienzoGirado(im,w,h,q){const s=Math.min(1,Math.sqrt(16e6/(w*h))),c=document.createElement('canvas'),imp=q%2===1;c.width=Math.round((imp?h:w)*s);c.height=Math.round((imp?w:h)*s);
+  const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(q*Math.PI/2);g.scale(s,s);g.drawImage(im,-w/2,-h/2,w,h);return c;}
+async function archivoGirado(f,q){const{im,u}=await cargarImg(f),c=lienzoGirado(im,im.naturalWidth,im.naturalHeight,q);URL.revokeObjectURL(u);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.95));
+  if(!b)throw new Error('falta memoria');return new File([b],f.name.replace(/\.[a-z0-9]+$/i,'')+'.jpg',{type:'image/jpeg',lastModified:f.lastModified});}
+function cambiarArchivo(p,f){p.file=f;p.reImg=true;p.conv=p.fin=null;}
+async function ponerHorizontal(p,vista){if(p.dir||p.ed)return false;try{const{im,u}=await cargarImg(vista||p.file),alta=im.naturalHeight>im.naturalWidth;URL.revokeObjectURL(u);if(!alta)return false;
+  const q=giroDe();p.base={f:p.file,q};cambiarArchivo(p,await archivoGirado(p.file,q));p.dir=q;return true;}catch(e){return false;}}
+async function voltear(p){if(p.ed){const{im,u}=await cargarImg(p.file),e=p.ed,[W,H]=marco(e,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u);
+    e.rot=(e.rot+2)%4;e.pv=-(e.pv||0);e.ph=-(e.ph||0);if(e.crop)e.crop={x:W-e.crop.x-e.crop.w,y:H-e.crop.y-e.crop.h,w:e.crop.w,h:e.crop.h};p.fin=null;}
+  else{const b=p.base||{f:p.file,q:0},q=(b.q+2)%4,f=q?await archivoGirado(b.f,q):b.f;p.base={f:b.f,q};cambiarArchivo(p,f);p.rev=!p.rev;}// siempre desde la original, para no perder calidad
+  if(p.dir){p.dir=p.dir===1?3:1;lsP('fotosGiro',p.dir);}
+  p.th=p.ed?await miniatura(p):await thumb(p.file);}
 ['hole','box0','d0'].forEach(id=>$(id).addEventListener('input',()=>{saveSet();render();}));
 $('bClr').addEventListener('click',()=>{const f=photos.filter(p=>!bajada(p)).length;if(photos.length&&!confirm('¿Quitar todas las fotos?'+(f?' '+(f===1?'Hay 1':'Hay '+f)+' sin descargar en Archivos.':'')))return;photos=[];render();$('st').textContent='';});
 
 $('fIn').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';agregar(fs);});
-async function agregar(fs,sinFoco){if(!fs.length)return;$('st').textContent='Cargando '+fs.length+' foto(s)…';
-  const nw=[];for(const f of fs){const d=await exifDate(f);nw.push({key:Date.now().toString(36)+'-'+(++uid)+'-'+Math.random().toString(36).slice(2,7),hole0:$('hole').value.trim(),file:f,t:d??f.lastModified,exif:d!=null,th:'',man:{},est:EST});}
+async function agregar(fs,sinFoco,dir){if(!fs.length)return;$('st').textContent='Cargando '+fs.length+' foto(s)…';
+  const nw=[];for(const f of fs){const d=await exifDate(f);nw.push({key:Date.now().toString(36)+'-'+(++uid)+'-'+Math.random().toString(36).slice(2,7),hole0:$('hole').value.trim(),file:f,t:d??f.lastModified,exif:d!=null,th:'',man:{},est:EST,dir:dir||0});}
   nw.sort((a,b)=>a.t-b.t||a.file.name.localeCompare(b.file.name,undefined,{numeric:true}));
   nw.forEach(p=>{const d=new Date(p.t);p.time=pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());});
   photos=photos.concat(nw);render();volcar();// primero se guardan dentro de la app
-  for(const p of nw){p.th=await thumb(p.file);p.cal=await calidad(p.file);}render();
+  for(const p of nw){await ponerHorizontal(p);p.th=await thumb(p.file);p.cal=await calidad(p.file);}render();
   if(sinFoco)return;
   const n0=nw[0],u0=!photos.some(p=>!nw.includes(p)&&sq(p)===sq(n0))&&ultimaCaja(n0.hole,n0.est),sg=u0?' Sigue de la caja '+pad(u0.box-1)+', la última que guardaste; si no es así, corrige solo la primera foto.':'';
   $('st').textContent=photos.length+(photos.length===1?' foto':' fotos')+'. Escribe el Hasta de cada caja (Enter pasa a la siguiente).'+sg;
@@ -530,12 +582,13 @@ function cerrarCamara(){window.removeEventListener('deviceorientation',nivel);if
   if(camTomadas){const k=photos.length-camTomadas,c=document.querySelector('.ph[data-k="'+k+'"]');
     $('st').textContent=camTomadas+' foto(s) tomada(s). Escribe el Hasta de cada caja y luego ✎ Editar o Guardar JPG.';
     if(c){c.scrollIntoView({block:'center'});const h=c.querySelector('[data-f="H"]');if(h&&!h.value)h.focus();}}}
-async function disparar(){const v=$('camV');if(!v.videoWidth)return;const c=document.createElement('canvas'),z=camHW?1:camZ,vw=v.videoWidth,vh=v.videoHeight,sw=Math.round(vw/z),sh=Math.round(vh/z);
+async function disparar(){const v=$('camV');if(!v.videoWidth)return;let c=document.createElement('canvas'),dir=0;const z=camHW?1:camZ,vw=v.videoWidth,vh=v.videoHeight,sw=Math.round(vw/z),sh=Math.round(vh/z);
   c.width=sw;c.height=sh;c.getContext('2d').drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,sw,sh);
+  if(sh>sw){dir=giroDe();c=lienzoGirado(c,sw,sh,dir);}// siempre horizontal
   const fl=$('camFlash');fl.style.transition='none';fl.style.opacity='.85';requestAnimationFrame(()=>{fl.style.transition='opacity .3s';fl.style.opacity='0';});
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92)),t=Date.now(),d=new Date(t);
   const f=new File([b],'Camara_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.jpg',{type:'image/jpeg',lastModified:t});
-  camTomadas++;await agregar([f],true);camInfo();
+  camTomadas++;await agregar([f],true,dir);camInfo();
   const p=photos[photos.length-1];if(p&&p.cal&&p.cal.prob.length){const cc=$('calCam');
     cc.innerHTML='⚠ '+esc(p.cal.prob.join(' y '))+'.<div class="bt"><button id="ccRep">Repetir</button><button class="pri" id="ccSeg">Seguir así</button></div>';cc.classList.remove('hide');
     $('ccRep').onclick=()=>{photos=photos.filter(x=>x!==p);camTomadas--;cc.classList.add('hide');render();camInfo();};
