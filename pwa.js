@@ -36,29 +36,46 @@
   // Avance de la descarga de una versión nueva (lo manda sw.js)
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
     var d = e.data; if (!d || d.tipo !== 'progreso') return;
-    var p = Math.round(d.hechos / d.total * 100), t = document.getElementById('pwaPct'), b = document.getElementById('pwaBarra');
+    var p = Math.round(d.hechos / d.total * 100);
+    if (document.getElementById('pwaVid')) return animCarga(p);
+    var t = document.getElementById('pwaPct'), b = document.getElementById('pwaBarra');
     if (t) t.textContent = p + '%'; if (b) b.style.width = p + '%';
-    animCarga(p);
   });
 
-  // Animación de la perforadora durante la descarga: avanza con el % y al 100% ya está perforando
-  var ANIM = { np: 56, nl: 16, cols: 8, rows: 9, cur: 0, meta: 0, corre: false, t0: 0 };
-  function cuadro(el, i) {
-    var c = i % ANIM.cols, r = Math.floor(i / ANIM.cols);
-    el.style.backgroundPosition = (c / (ANIM.cols - 1) * 100) + '% ' + (r / (ANIM.rows - 1) * 100) + '%';
+  // Animación de la perforadora durante la descarga (img/carga.mp4, 16 s):
+  // 0–50 % el camión avanza con la barra (su centro va en el borde naranja), 50–100 % baja patas y levanta el mástil,
+  // al 100 % perfora en bucle (12–16 s del video) hasta que la app se recarga.
+  var ANIM = { cur: 0, meta: 0, corre: false, url: null, bucle: false };
+  function tiempoCarga(p) { return p <= 50 ? p / 50 * 7.5 : 7.5 + (p - 50) / 50 * 4.5; }
+  function videoCarga(v) {
+    if (!v) return;
+    v.muted = true;
+    v.addEventListener('loadeddata', function () { if (!ANIM.bucle) v.play().then(function () { if (!ANIM.bucle) v.pause(); }).catch(function () {}); }, { once: true });
+    if (ANIM.url) { v.src = ANIM.url; return; }
+    fetch('img/carga.mp4').then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+      .then(function (bl) { ANIM.url = URL.createObjectURL(bl); v.src = ANIM.url; }).catch(function () {});
   }
   function animCarga(p) {
-    ANIM.meta = Math.min(1, p / 100) * (ANIM.np - 1);
+    ANIM.meta = Math.max(ANIM.meta, Math.min(100, p));
     if (ANIM.corre) return;
     ANIM.corre = true;
-    (function paso(ts) {
-      var el = document.getElementById('pwaAnim');
-      if (!el) { ANIM.corre = false; ANIM.cur = 0; return; }
-      if (ANIM.cur < ANIM.meta) ANIM.cur = Math.min(ANIM.meta, ANIM.cur + Math.max(0.12, (ANIM.meta - ANIM.cur) * 0.08));
-      if (ANIM.cur >= ANIM.np - 1) { if (!ANIM.t0) ANIM.t0 = ts; cuadro(el, ANIM.np + Math.floor((ts - ANIM.t0) / 125) % ANIM.nl); }
-      else cuadro(el, Math.round(ANIM.cur));
+    (function paso() {
+      var v = document.getElementById('pwaVid');
+      if (!v) { ANIM.corre = false; ANIM.cur = 0; ANIM.meta = 0; ANIM.bucle = false; return; }
+      if (ANIM.cur < ANIM.meta) ANIM.cur = Math.min(ANIM.meta, ANIM.cur + Math.max(0.15, (ANIM.meta - ANIM.cur) * 0.06));
+      var b = document.getElementById('pwaBarra'), t = document.getElementById('pwaPct');
+      if (b) b.style.width = ANIM.cur + '%'; if (t) t.textContent = Math.floor(ANIM.cur) + '%';
+      if (v.readyState >= 1) {
+        if (ANIM.cur >= 100) {
+          if (!ANIM.bucle) { ANIM.bucle = true; v.currentTime = 12; v.play().catch(function () {}); }
+          else if (v.ended || v.currentTime >= 15.9) { v.currentTime = 12; v.play().catch(function () {}); }
+        } else {
+          var tt = tiempoCarga(ANIM.cur);
+          if (!v.seeking && Math.abs(v.currentTime - tt) > 0.045) v.currentTime = tt;
+        }
+      }
       requestAnimationFrame(paso);
-    })(0);
+    })();
   }
 
   // 2. Barra de arriba y menú ☰ (en la app instalada no hay barra del navegador)
@@ -210,8 +227,12 @@
     document.body.appendChild(v); setTimeout(function () { if (v.parentNode) v.remove(); }, 5000);
   }
   function actualizar() {
-    panel('<div id="pwaAnim" style="width:100%;aspect-ratio:16/9;border-radius:10px;margin-bottom:12px;background:url(img/carga.webp) 0 0/800% auto no-repeat"></div><b>Descargando la versión nueva… <span id="pwaPct">0%</span></b><br>No cierres la app. Se recargará sola al llegar al 100%.<div style="height:8px;background:var(--line,#E2DDDB);border-radius:99px;overflow:hidden;margin-top:10px"><div id="pwaBarra" style="height:100%;width:0;background:#ED6631;transition:width .2s"></div></div>');
-    ANIM.cur = 0; ANIM.t0 = 0; animCarga(0);
+    panel('<div id="pwaAnimBox" style="position:relative;width:100%;aspect-ratio:720/290;background:#fff;border-radius:12px;overflow:hidden;margin-bottom:12px">' +
+      '<video id="pwaVid" muted playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block"></video>' +
+      '<div style="position:absolute;left:0;right:0;top:83%;height:7px;background:#E2DDDB;overflow:hidden"><div id="pwaBarra" style="height:100%;width:0;background:#ED6631"></div></div>' +
+      '<span id="pwaPct" style="position:absolute;top:8px;right:12px;font:700 24px Roboto,Arial,sans-serif;color:#3A3A3A">0%</span></div>' +
+      '<b>Descargando la versión nueva…</b><br>No cierres la app. Se recargará sola al llegar al 100%.');
+    ANIM.cur = 0; ANIM.meta = 0; ANIM.bucle = false; videoCarga(document.getElementById('pwaVid')); animCarga(0);
     try { sessionStorage.setItem('pwaActualizado', '1'); } catch (e) {}
     if (!('serviceWorker' in navigator)) return location.reload();
     navigator.serviceWorker.getRegistration().then(function (reg) {
