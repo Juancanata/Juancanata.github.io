@@ -55,11 +55,10 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 <section class="card">
 <h2 id="tit">Avance</h2>
 <div id="avance"></div>
-<details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:600">Programa de avance (m por turno y ensayos)</summary>
-<div class="hint">Metros programados por turno según la profundidad (cambia a más profundidad) y cuántos turnos toma cada ensayo. Deja "Hasta" vacío en la última fila para que llegue al final.</div>
+<h3>Avance programado por turno</h3>
+<div class="hint">Metros por turno (cambia con la profundidad) y turnos que toma cada ensayo. Deja "Hasta" vacío en la última fila.</div>
 <div id="ritmo"></div>
 <div class="btns"><button class="btn sm" id="tAdd">+ Fila</button></div>
-</details>
 </section>
 
 <section class="card">
@@ -69,11 +68,7 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 <div class="scroll"><table id="ensProx"></table></div>
 <details id="ensDet" style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:600" id="ensSum">Ver todos los tramos</summary>
 <div class="scroll"><table id="ensTab"></table></div></details>
-<details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:600">Regla de los ensayos (cada cuántos metros)</summary>
-<div class="hint">Un ensayo por tramo. Deja "Hasta" vacío en la última fila para que llegue hasta el final del sondaje.</div>
-<div id="regla"></div>
-<div class="btns"><button class="btn sm" id="rAdd">+ Fila</button><button class="btn sm" id="rDef">Volver a 5 · 10 · 20 m</button></div>
-</details>
+
 <div class="note">Lugeon de preferencia; Lefranc en suelo o en tramos fracturados; ensayo de descarga si se encuentra un acuífero. Si un tramo no se pudo ensayar (litología o nivel de agua), márcalo como "No se realizó".</div>
 </section>
 
@@ -136,20 +131,7 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
   COD=String(SON.codigo||'').trim().toUpperCase();cargarCfg();
   const rep=datosRep(),prog=num(rep&&rep.R.prog)||num(SON.prof)||null,prof=rep?rep.prof:0;
   $('tit').textContent='Avance · '+(SON.codigo||'sondaje');
-  // 1. avance
-  let h='';
-  if(!rep)h='<div class="alerta">Todavía no hay reportes de este sondaje. Carga o llena un reporte diario de <b>'+esc(COD||'este sondaje')+'</b> y aquí aparecerá el avance.</div>';
-  else{const pc=prog?Math.min(100,prof/prog*100):null,S=rep.serie;
-    const av=[];for(let i=1;i<S.length;i++)av.push(Math.max(0,S[i].prof-S[i-1].prof));const ult=av.slice(-6),prom=ult.length?ult.reduce((a,b)=>a+b,0)/ult.length:0;
-    const falta=prog?Math.max(0,prog-prof):null,nT=prom>0&&falta!==null?Math.ceil(falta/prom):null,last=S[S.length-1],ld=last&&pDMY(last.fecha);
-    const fin=nT!==null&&ld?sumarTurnos(ld,last.turno,nT):null;
-    h='<div class="big">'+f2(prof)+' m'+(prog?' <span style="font-size:15px;font-weight:400;color:var(--muted)">de '+f2(prog)+' m programados</span>':'')+'</div>'+
-      (pc!==null?'<div class="barra"><div style="width:'+pc.toFixed(1)+'%"></div></div><div class="hint">'+pc.toFixed(1)+' % de avance · faltan '+f2(falta)+' m</div>':'<div class="hint">Falta la profundidad programada (llénala en los datos del sondaje).</div>')+
-      '<div class="kpis"><div class="kpi"><span>Promedio por turno</span><b>'+(ult.length?f2(prom)+' m':'—')+'</b><span>últimos '+ult.length+' turnos</span></div>'+
-      '<div class="kpi"><span>Turnos para terminar</span><b>'+(nT!==null?(nT===0?'Terminado':'~'+nT):'—')+'</b><span>'+(nT?'≈ '+f1(nT/2)+' días':'al ritmo actual')+'</span></div>'+
-      '<div class="kpi"><span>Término estimado</span><b>'+(fin&&nT>0?fTxt(fin.d,fin.t).split(' · ')[0]:'—')+'</b><span>'+(fin&&nT>0?fTxt(fin.d,fin.t).split(' · ')[1]:'')+'</span></div></div>'+
-      (prom===0&&prog&&falta>0?'<div class="alerta">Sin avance en los últimos turnos: no se puede estimar el término.</div>':'')+'<div id="vsProg"></div>';}
-  $('avance').innerHTML=h;
+  // 1. avance (se pinta más abajo, cuando ya se conocen los ensayos)
   // 2. ensayos
   const P=prog?programa(prog):[],H=hechos(rep),filas=[];let nH=0,nNo=0,nPen=0,prox=null;
   P.forEach(([a,b])=>{const k=a+'-'+b;const e=H.find(x=>{const ov=Math.min(b,x.h)-Math.max(a,x.d);return ov>0&&ov>=Math.min(b-a,x.h-x.d)*0.5;});
@@ -163,18 +145,22 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
       '<div class="kpi"><span>Próximo</span><b>'+(prox?f2(prox[0])+'–'+f2(prox[1])+' m':'—')+'</b><span>'+(prox?(prox[1]-prof<=0.01?'listo para ensayar':'faltan '+f2(prox[1]-prof)+' m'+(prom>0?' · ~'+Math.ceil((prox[1]-prof)/prom)+' turno(s)':'')):'')+'</span></div></div>';
     if(nPen)r+='<div class="alerta">Hay '+nPen+' tramo(s) ya perforado(s) sin ensayo. Si no se pudo ensayar, márcalo como "No se realizó".</div>';}
   $('ensRes').innerHTML=r;
-  // comparación con el programa (m por turno + turnos por ensayo)
-  if(rep&&prog&&$('vsProg')){const tE=num(CFG.tEns)||0,S0=rep.serie,first=S0[0],fd=first&&pDMY(first.fecha);
-    const ensHasta=x=>filas.filter(f=>f.b<=x+1e-6&&f.est!=='no').length;
-    const totP=turnosMetros(0,prog)+filas.filter(f=>f.est!=='no').length*tE;
-    const debia=turnosMetros(0,prof)+ensHasta(prof)*tE,usados=S0.length,dif=usados-debia;
-    const restP=turnosMetros(prof,prog)+filas.filter(f=>(f.est==='fut'||f.est==='pen')).length*tE;
-    const finP=fd?sumarTurnos(fd,first.turno,Math.ceil(totP)-1):null;
-    let v='<div class="kpis"><div class="kpi"><span>Programa total</span><b>'+Math.ceil(totP)+' turnos</b><span>'+(finP?'termina '+fTxt(finP.d,finP.t).split(' · ')[0]:'')+'</span></div>'+
-      '<div class="kpi"><span>Faltan según programa</span><b>'+Math.ceil(restP)+' turnos</b><span>avance + ensayos</span></div>'+
-      '<div class="kpi"><span>Llevas</span><b>'+usados+' turnos</b><span>programa: '+f1(debia)+' para '+f2(prof)+' m</span></div></div>';
-    v+=Math.abs(dif)<0.5?'<div class="okbox">✓ Vas al día con el programa.</div>':dif>0?'<div class="alerta">Vas <b>'+f1(dif)+' turno(s) atrasado</b> respecto al programa.</div>':'<div class="okbox">Vas <b>'+f1(-dif)+' turno(s) adelantado</b> respecto al programa.</div>';
-    $('vsProg').innerHTML=v;}
+  // 1. avance: profundidad, promedio por turno, turnos y fecha para terminar (si aún no hay reportes, según el programa)
+  {const tE=num(CFG.tEns)||0,S0=rep?rep.serie:[],pc=prog?Math.min(100,prof/prog*100):null,falta=prog?Math.max(0,prog-prof):null;
+    const restP=prog?turnosMetros(prof,prog)+filas.filter(f=>f.est==='fut'||f.est==='pen').length*tE:null;
+    const real=prom>0&&falta!==null,nT=real?Math.ceil(falta/prom):(restP!==null?Math.ceil(restP):null);
+    const last=S0[S0.length-1],hoy=new Date(),base=last&&pDMY(last.fecha)?{d:pDMY(last.fecha),t:last.turno}:{d:new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()),t:hoy.getHours()>=7&&hoy.getHours()<19?'TN':'TD'};
+    const fin=nT?sumarTurnos(base.d,base.t,nT):null;
+    let h='<div class="big">'+f2(prof)+' m'+(prog?' <span style="font-size:15px;font-weight:400;color:var(--muted)">de '+f2(prog)+' m programados</span>':'')+'</div>'+
+      (pc!==null?'<div class="barra"><div style="width:'+pc.toFixed(1)+'%"></div></div><div class="hint">'+pc.toFixed(1)+' % de avance · faltan '+f2(falta)+' m</div>':'<div class="hint">Falta la profundidad programada (llénala en los datos del sondaje).</div>')+
+      '<div class="kpis"><div class="kpi"><span>Promedio por turno</span><b>'+(pr.length?f2(prom)+' m':'—')+'</b><span>'+(pr.length?'últimos '+pr.length+' turnos':'sin reportes aún')+'</span></div>'+
+      '<div class="kpi"><span>Turnos para terminar</span><b>'+(nT!==null?(nT===0?'Terminado':'~'+nT):'—')+'</b><span>'+(nT?'≈ '+f1(nT/2)+' días · '+(real?'ritmo real':'según programa'):'')+'</span></div>'+
+      '<div class="kpi"><span>Término estimado</span><b>'+(fin&&nT>0?fTxt(fin.d,fin.t).split(' · ')[0]:'—')+'</b><span>'+(fin&&nT>0?fTxt(fin.d,fin.t).split(' · ')[1]:'')+'</span></div></div>';
+    if(!rep)h+='<div class="hint">Todavía no hay reportes de '+esc(COD||'este sondaje')+': se estima con el avance programado. Al cargar un reporte diario se usa el avance real.</div>';
+    else if(pr.length&&prom===0&&falta>0)h+='<div class="alerta">Sin avance en los últimos turnos.</div>';
+    if(rep&&prog&&S0.length){const debia=turnosMetros(0,prof)+filas.filter(f=>f.b<=prof+1e-6&&f.est!=='no').length*tE,dif=S0.length-debia;
+      h+=Math.abs(dif)<0.5?'<div class="okbox">✓ Vas al día con el avance programado.</div>':dif>0?'<div class="alerta">Vas <b>'+f1(dif)+' turno(s) atrasado</b> respecto al avance programado.</div>':'<div class="okbox">Vas <b>'+f1(-dif)+' turno(s) adelantado</b> respecto al avance programado.</div>';}
+    $('avance').innerHTML=h;}
   // programa de avance editable
   $('ritmo').innerHTML='<div class="regla" style="font-size:12px;color:var(--muted);margin-top:6px"><span>Desde (m)</span><span>Hasta (m)</span><span>m por turno</span></div>'+CFG.ritmo.map((x,i)=>'<div class="regla" style="margin-top:4px"><input data-t="'+i+'-0" inputmode="decimal" value="'+esc(x[0])+'"><input data-t="'+i+'-1" inputmode="decimal" value="'+esc(x[1])+'" placeholder="final"><input data-t="'+i+'-2" inputmode="decimal" value="'+esc(x[2])+'"></div>').join('')+
     '<label>Turnos por ensayo</label><input data-tens="1" inputmode="decimal" value="'+esc(CFG.tEns)+'" style="max-width:120px">';
@@ -187,8 +173,8 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
   $('ensProx').innerHTML=sig.length?cab+sig.map(f=>fila(f).replace('<td>'+ET.fut+'</td>','<td>'+ET.fut+'<div class="hint">'+(f.b-prof<=0.01?'listo':'faltan '+f2(f.b-prof)+' m')+(prom>0&&f.b-prof>0.01?' · ~'+Math.ceil((f.b-prof)/prom)+' turno(s)':'')+'</div></td>')).join(''):'<tr><td class="hint">'+(prog?'No quedan ensayos por ejecutar.':'—')+'</td></tr>';
   $('ensTab').innerHTML=filas.length?cab+filas.map(fila).join(''):'';
   $('ensSum').textContent='Ver todos los tramos ('+filas.length+': '+nH+' hechos, '+nPen+' pendientes, '+nNo+' no realizados)';
-  // regla
-  $('regla').innerHTML='<div class="regla" style="font-size:12px;color:var(--muted);margin-top:6px"><span>Desde (m)</span><span>Hasta (m)</span><span>Cada (m)</span></div>'+CFG.regla.map((x,i)=>'<div class="regla" style="margin-top:4px"><input data-r="'+i+'-0" inputmode="decimal" value="'+esc(x[0])+'"><input data-r="'+i+'-1" inputmode="decimal" value="'+esc(x[1])+'" placeholder="final"><input data-r="'+i+'-2" inputmode="decimal" value="'+esc(x[2])+'"></div>').join('');
+  // regla (sin pantalla: 5 · 10 · 20 m)
+  if($('regla'))$('regla').innerHTML='<div class="regla" style="font-size:12px;color:var(--muted);margin-top:6px"><span>Desde (m)</span><span>Hasta (m)</span><span>Cada (m)</span></div>'+CFG.regla.map((x,i)=>'<div class="regla" style="margin-top:4px"><input data-r="'+i+'-0" inputmode="decimal" value="'+esc(x[0])+'"><input data-r="'+i+'-1" inputmode="decimal" value="'+esc(x[1])+'" placeholder="final"><input data-r="'+i+'-2" inputmode="decimal" value="'+esc(x[2])+'"></div>').join('');
   // 3. materiales para la instalación y tubería abandonada
   const CA=get('estado_casa_'+COD,null);let m='';
   if(!CA||!CA.mats||!CA.mats.length)m='<div class="hint">Cuando cargues el diseño del piezómetro <b>'+esc(COD)+'</b> en la app Piezómetro Casagrande, aquí verás el total del diseño, lo echado, lo que falta y si tu stock alcanza.</div>';
