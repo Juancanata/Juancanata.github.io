@@ -55,6 +55,11 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 <section class="card">
 <h2 id="tit">Avance</h2>
 <div id="avance"></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:600">Programa de avance (m por turno y ensayos)</summary>
+<div class="hint">Metros programados por turno según la profundidad (cambia a más profundidad) y cuántos turnos toma cada ensayo. Deja "Hasta" vacío en la última fila para que llegue al final.</div>
+<div id="ritmo"></div>
+<div class="btns"><button class="btn sm" id="tAdd">+ Fila</button></div>
+</details>
 </section>
 
 <section class="card">
@@ -88,7 +93,7 @@ const f2=x=>(Math.round(x*100)/100).toFixed(2),f1=x=>(Math.round(x*10)/10).toFix
 const REGLA0=[[0,50,5],[50,150,10],[150,'',20]];
 let SON=null,COD='',CFG=null,VER_TODO=false;
 const cfgKey=()=>'estado_cfg_'+SON.id;
-function cargarCfg(){CFG=get(cfgKey(),null)||{};if(!CFG.regla)CFG.regla=REGLA0.map(r=>r.slice());if(!CFG.no)CFG.no={};if(!CFG.stock)CFG.stock={};}
+function cargarCfg(){CFG=get(cfgKey(),null)||{};if(!CFG.regla)CFG.regla=REGLA0.map(r=>r.slice());if(!CFG.no)CFG.no={};if(!CFG.stock)CFG.stock={};if(!CFG.ritmo)CFG.ritmo=[[0,'',10]];if(CFG.tEns==null)CFG.tEns=1;}
 function guardarCfg(){put(cfgKey(),CFG);}
 
 /* ---------- fechas de turno ---------- */
@@ -106,6 +111,8 @@ function datosRep(){const R=get('estado_rep_'+COD,null);if(!R)return null;
   const cas={};R.rows.forEach(r=>gC.forEach(i=>{const d=num(r.vals[2*i]),h=num(r.vals[2*i+1]);if(h===null)return;const k=R.groups[i].name||'Casing';const c=cas[k]||(cas[k]={d:d!==null?d:0,h:0});if(d!==null&&d<c.d)c.d=d;if(h>c.h)c.h=h;}));
   return{R,serie,prof,cas};}
 
+/* ---------- programa de avance: m por turno (por tramos) + turnos por ensayo ---------- */
+function turnosMetros(a,b){let t=0;CFG.ritmo.forEach(r=>{const x=num(r[0])||0,y=num(r[1])!==null?num(r[1]):Infinity,v=num(r[2]);if(!v||v<=0)return;const ov=Math.min(b,y)-Math.max(a,x);if(ov>0)t+=ov/v;});return t;}
 /* ---------- ensayos ---------- */
 function programa(prog){const T=[];CFG.regla.forEach(r=>{const a=num(r[0])||0,b=num(r[1])!==null?num(r[1]):prog,c=num(r[2]);if(!c||c<=0||!b)return;
   for(let x=a;x<b-1e-6;x+=c)T.push([+x.toFixed(2),+Math.min(x+c,b,prog||Infinity).toFixed(2)]);});
@@ -136,7 +143,7 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
       '<div class="kpis"><div class="kpi"><span>Promedio por turno</span><b>'+(ult.length?f2(prom)+' m':'—')+'</b><span>últimos '+ult.length+' turnos</span></div>'+
       '<div class="kpi"><span>Turnos para terminar</span><b>'+(nT!==null?(nT===0?'Terminado':'~'+nT):'—')+'</b><span>'+(nT?'≈ '+f1(nT/2)+' días':'al ritmo actual')+'</span></div>'+
       '<div class="kpi"><span>Término estimado</span><b>'+(fin&&nT>0?fTxt(fin.d,fin.t).split(' · ')[0]:'—')+'</b><span>'+(fin&&nT>0?fTxt(fin.d,fin.t).split(' · ')[1]:'')+'</span></div></div>'+
-      (prom===0&&prog&&falta>0?'<div class="alerta">Sin avance en los últimos turnos: no se puede estimar el término.</div>':'');}
+      (prom===0&&prog&&falta>0?'<div class="alerta">Sin avance en los últimos turnos: no se puede estimar el término.</div>':'')+'<div id="vsProg"></div>';}
   $('avance').innerHTML=h;
   // 2. ensayos
   const P=prog?programa(prog):[],H=hechos(rep),filas=[];let nH=0,nNo=0,nPen=0,prox=null;
@@ -151,6 +158,21 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
       '<div class="kpi"><span>Próximo</span><b>'+(prox?f2(prox[0])+'–'+f2(prox[1])+' m':'—')+'</b><span>'+(prox?(prox[1]-prof<=0.01?'listo para ensayar':'faltan '+f2(prox[1]-prof)+' m'+(prom>0?' · ~'+Math.ceil((prox[1]-prof)/prom)+' turno(s)':'')):'')+'</span></div></div>';
     if(nPen)r+='<div class="alerta">Hay '+nPen+' tramo(s) ya perforado(s) sin ensayo. Si no se pudo ensayar, márcalo como "No se realizó".</div>';}
   $('ensRes').innerHTML=r;
+  // comparación con el programa (m por turno + turnos por ensayo)
+  if(rep&&prog&&$('vsProg')){const tE=num(CFG.tEns)||0,S0=rep.serie,first=S0[0],fd=first&&pDMY(first.fecha);
+    const ensHasta=x=>filas.filter(f=>f.b<=x+1e-6&&f.est!=='no').length;
+    const totP=turnosMetros(0,prog)+filas.filter(f=>f.est!=='no').length*tE;
+    const debia=turnosMetros(0,prof)+ensHasta(prof)*tE,usados=S0.length,dif=usados-debia;
+    const restP=turnosMetros(prof,prog)+filas.filter(f=>(f.est==='fut'||f.est==='pen')).length*tE;
+    const finP=fd?sumarTurnos(fd,first.turno,Math.ceil(totP)-1):null;
+    let v='<div class="kpis"><div class="kpi"><span>Programa total</span><b>'+Math.ceil(totP)+' turnos</b><span>'+(finP?'termina '+fTxt(finP.d,finP.t).split(' · ')[0]:'')+'</span></div>'+
+      '<div class="kpi"><span>Faltan según programa</span><b>'+Math.ceil(restP)+' turnos</b><span>avance + ensayos</span></div>'+
+      '<div class="kpi"><span>Llevas</span><b>'+usados+' turnos</b><span>programa: '+f1(debia)+' para '+f2(prof)+' m</span></div></div>';
+    v+=Math.abs(dif)<0.5?'<div class="okbox">✓ Vas al día con el programa.</div>':dif>0?'<div class="alerta">Vas <b>'+f1(dif)+' turno(s) atrasado</b> respecto al programa.</div>':'<div class="okbox">Vas <b>'+f1(-dif)+' turno(s) adelantado</b> respecto al programa.</div>';
+    $('vsProg').innerHTML=v;}
+  // programa de avance editable
+  $('ritmo').innerHTML='<div class="regla" style="font-size:12px;color:var(--muted);margin-top:6px"><span>Desde (m)</span><span>Hasta (m)</span><span>m por turno</span></div>'+CFG.ritmo.map((x,i)=>'<div class="regla" style="margin-top:4px"><input data-t="'+i+'-0" inputmode="decimal" value="'+esc(x[0])+'"><input data-t="'+i+'-1" inputmode="decimal" value="'+esc(x[1])+'" placeholder="final"><input data-t="'+i+'-2" inputmode="decimal" value="'+esc(x[2])+'"></div>').join('')+
+    '<label>Turnos por ensayo</label><input data-tens="1" inputmode="decimal" value="'+esc(CFG.tEns)+'" style="max-width:120px">';
   const ET={ok:'<span class="est ok">Hecho</span>',pen:'<span class="est pen">Pendiente</span>',no:'<span class="est no">No se realizó</span>',fut:'<span class="est fut">Por perforar</span>'};
   let nf=0;const vis=filas.filter(f=>f.est!=='fut'||VER_TODO||(nf++<3)),oc=filas.length-vis.length;
   const tr=(a,b)=>'<span style="white-space:nowrap">'+(+a.toFixed(2))+' – '+(+b.toFixed(2))+'</span>';
@@ -181,10 +203,13 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.no!==undefined&&t.value){CFG.no[t.dataset.no]=t.value;guardarCfg();pintar();}
   else if(t.dataset.r!==undefined){const [i,j]=t.dataset.r.split('-').map(Number);CFG.regla[i][j]=t.value.trim();guardarCfg();pintar();}
+  else if(t.dataset.t!==undefined){const [i,j]=t.dataset.t.split('-').map(Number);CFG.ritmo[i][j]=t.value.trim();guardarCfg();pintar();}
+  else if(t.dataset.tens!==undefined){CFG.tEns=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.stk!==undefined){CFG.stock[t.dataset.stk]=t.value.trim();guardarCfg();pintar();}});
 document.addEventListener('click',e=>{const t=e.target;
   if(t.dataset.si!==undefined){delete CFG.no[t.dataset.si];guardarCfg();pintar();}
   else if(t.id==='verTodo'){VER_TODO=!VER_TODO;pintar();}
+  else if(t.id==='tAdd'){const L=CFG.ritmo[CFG.ritmo.length-1];if(L&&!String(L[1]).trim())L[1]='';CFG.ritmo.push([L&&L[1]?L[1]:'','',5]);guardarCfg();pintar();}
   else if(t.id==='rAdd'){const L=CFG.regla[CFG.regla.length-1];CFG.regla.push([L&&L[1]?L[1]:'','',L?L[2]:10]);guardarCfg();pintar();}
   else if(t.id==='rDef'){CFG.regla=REGLA0.map(r=>r.slice());guardarCfg();pintar();}});
 function arrancar(){if(window.Proyectos&&Proyectos.activo){pintar();if(Proyectos.alCambiar)Proyectos.alCambiar(()=>pintar());}else setTimeout(arrancar,150);}
