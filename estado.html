@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>try{document.documentElement.dataset.tema=localStorage.getItem("tema")||"auto"}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estado del sondaje</title>
+<style>
+:root{--fg:#1d1d1f;--muted:#666;--line:#d6d6d6;--card:#fff;--bg:#f5f6f8;--pri:#1a5fa5}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--fg);font-size:15px}
+main{max-width:900px;margin:0 auto;padding:8px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:14px;margin:14px 0 6px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+input,select{width:100%;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--fg)}
+.btn{display:inline-block;font:inherit;font-size:15px;padding:9px 14px;border:1px solid var(--pri);border-radius:7px;background:var(--card);color:var(--pri);cursor:pointer;text-align:center}
+.btn.pri{background:var(--pri);color:#fff}.btn.sm{padding:5px 10px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px}.note{font-size:13px;color:var(--muted);margin-top:8px}
+.big{font-size:26px;font-weight:700;line-height:1.1}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpi span{display:block;font-size:12px;color:var(--muted)}.kpi b{font-size:17px}
+.barra{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.barra div{height:100%;background:#ED6631;border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--muted);text-align:left;font-weight:600;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+.est{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.est.ok{color:var(--ok,#1E6B34);background:var(--okbg,#E6F4EA);border-color:transparent}
+.est.pen{color:var(--warn,#7A4300);background:var(--warnbg,#FFF1D6);border-color:transparent}
+.est.no{color:var(--muted)}
+.est.fut{color:var(--muted)}
+tr.prox td{background:var(--accbg,#FDE7DC)}
+.alerta{border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;background:var(--warnbg,#FFF1D6);color:var(--warn,#7A4300)}
+.okbox{border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;background:var(--okbg,#E6F4EA);color:var(--ok,#1E6B34)}
+.regla{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px}
+.scroll{overflow-x:auto}
+.hide{display:none!important}
+.sel{width:auto;font-size:13px;padding:3px 6px}
+input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
+@media (max-width:560px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:16px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="tema.css">
+</head>
+<body>
+<main>
+<div id="sinSon" class="card hide"><h2>Estado del sondaje</h2><p>Elige un sondaje arriba (botón del proyecto) para ver su avance, ensayos y materiales.</p></div>
+
+<div id="app" class="hide">
+<section class="card">
+<h2 id="tit">Avance</h2>
+<div id="avance"></div>
+</section>
+
+<section class="card">
+<h2>Ensayos de permeabilidad</h2>
+<div id="ensRes"></div>
+<div class="scroll"><table id="ensTab"></table></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:600">Regla de los ensayos (cada cuántos metros)</summary>
+<div class="hint">Un ensayo por tramo. Deja "Hasta" vacío en la última fila para que llegue hasta el final del sondaje.</div>
+<div id="regla"></div>
+<div class="btns"><button class="btn sm" id="rAdd">+ Fila</button><button class="btn sm" id="rDef">Volver a 5 · 10 · 20 m</button></div>
+</details>
+<div class="note">Lugeon de preferencia; Lefranc en suelo o en tramos fracturados; ensayo de descarga si se encuentra un acuífero. Si un tramo no se pudo ensayar (litología o nivel de agua), márcalo como "No se realizó".</div>
+</section>
+
+<section class="card">
+<h2>Casing y materiales</h2>
+<div id="casing"></div>
+<div id="mats"></div>
+</section>
+
+<div class="note" id="fuente"></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){alert('No se pudo guardar (memoria del teléfono llena).');}};
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const num=v=>{if(v==null||String(v).trim()==='')return null;const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x;};
+const f2=x=>(Math.round(x*100)/100).toFixed(2),f1=x=>(Math.round(x*10)/10).toFixed(1),f0=x=>String(Math.round(x));
+const REGLA0=[[0,50,5],[50,150,10],[150,'',20]];
+let SON=null,COD='',CFG=null,VER_TODO=false;
+const cfgKey=()=>'estado_cfg_'+SON.id;
+function cargarCfg(){CFG=get(cfgKey(),null)||{};if(!CFG.regla)CFG.regla=REGLA0.map(r=>r.slice());if(!CFG.no)CFG.no={};if(!CFG.stock)CFG.stock={};}
+function guardarCfg(){put(cfgKey(),CFG);}
+
+/* ---------- fechas de turno ---------- */
+function pDMY(s){const m=String(s||'').match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(!m)return null;const y=+m[3]<100?2000+(+m[3]):+m[3];return new Date(y,+m[2]-1,+m[1]);}
+function sumarTurnos(fecha,turno,n){const d=new Date(fecha);let t=turno;for(let i=0;i<n;i++){if(t==='TD')t='TN';else{t='TD';d.setDate(d.getDate()+1);}}return{d,t};}
+const fTxt=(d,t)=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' · turno '+(t==='TD'?'día':'noche');
+
+/* ---------- datos del reporte diario ---------- */
+function datosRep(){const R=get('estado_rep_'+COD,null);if(!R)return null;
+  R.rows=(R.rows||[]).filter(r=>r.fecha&&r.vals.some(v=>num(v)!==null));
+  const gP=[],gC=[];R.groups.forEach((g,i)=>{if(/casing|revest|entub/i.test(g.cat)||/casing|revest/i.test(g.name))gC.push(i);else if(/perf/i.test(g.cat))gP.push(i);});
+  // profundidad perforada al final de cada turno
+  const serie=[];let prof=0;
+  R.rows.forEach(r=>{gP.forEach(i=>{const h=num(r.vals[2*i+1]);if(h!==null&&h>prof)prof=h;});serie.push({fecha:r.fecha,turno:r.turno,prof});});
+  const cas={};R.rows.forEach(r=>gC.forEach(i=>{const d=num(r.vals[2*i]),h=num(r.vals[2*i+1]);if(h===null)return;const k=R.groups[i].name||'Casing';const c=cas[k]||(cas[k]={d:d!==null?d:0,h:0});if(d!==null&&d<c.d)c.d=d;if(h>c.h)c.h=h;}));
+  return{R,serie,prof,cas};}
+
+/* ---------- ensayos ---------- */
+function programa(prog){const T=[];CFG.regla.forEach(r=>{const a=num(r[0])||0,b=num(r[1])!==null?num(r[1]):prog,c=num(r[2]);if(!c||c<=0||!b)return;
+  for(let x=a;x<b-1e-6;x+=c)T.push([+x.toFixed(2),+Math.min(x+c,b,prog||Infinity).toFixed(2)]);});
+  return T.filter(t=>t[1]>t[0]&&(!prog||t[0]<prog-1e-6));}
+function hechos(rep){const L=[];
+  (rep&&rep.R.ens||[]).forEach(e=>L.push({tipo:e.tipo,d:e.d,h:e.h,de:'reporte'}));
+  get('lug_'+SON.id,[]).forEach(e=>{const d=num(e.desde),h=num(e.hasta);if(d!==null&&h!==null)L.push({tipo:'Lugeon',d,h,de:'app'});});
+  get('perm_'+SON.id,[]).forEach(e=>{const d=num(e.desde),h=num(e.hasta);if(d!==null&&h!==null)L.push({tipo:'Lefranc '+String(e.tipo||'').toUpperCase(),d,h,de:'app'});});
+  return L;}
+function tipoCorto(t){t=String(t||'');return /lug|packer/i.test(t)?'Lugeon':/lef|cht|fht/i.test(t)?'Lefranc':/desc|bombeo|pump/i.test(t)?'Descarga':t;}
+
+/* ---------- pintar ---------- */
+function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null;
+  if(!SON){$('sinSon').classList.remove('hide');$('app').classList.add('hide');return;}
+  $('sinSon').classList.add('hide');$('app').classList.remove('hide');
+  COD=String(SON.codigo||'').trim().toUpperCase();cargarCfg();
+  const rep=datosRep(),prog=num(rep&&rep.R.prog)||num(SON.prof)||null,prof=rep?rep.prof:0;
+  $('tit').textContent='Avance · '+(SON.codigo||'sondaje');
+  // 1. avance
+  let h='';
+  if(!rep)h='<div class="alerta">Todavía no hay reportes de este sondaje. Carga o llena un reporte diario de <b>'+esc(COD||'este sondaje')+'</b> y aquí aparecerá el avance.</div>';
+  else{const pc=prog?Math.min(100,prof/prog*100):null,S=rep.serie;
+    const av=[];for(let i=1;i<S.length;i++)av.push(Math.max(0,S[i].prof-S[i-1].prof));const ult=av.slice(-6),prom=ult.length?ult.reduce((a,b)=>a+b,0)/ult.length:0;
+    const falta=prog?Math.max(0,prog-prof):null,nT=prom>0&&falta!==null?Math.ceil(falta/prom):null,last=S[S.length-1],ld=last&&pDMY(last.fecha);
+    const fin=nT!==null&&ld?sumarTurnos(ld,last.turno,nT):null;
+    h='<div class="big">'+f2(prof)+' m'+(prog?' <span style="font-size:15px;font-weight:400;color:var(--muted)">de '+f2(prog)+' m programados</span>':'')+'</div>'+
+      (pc!==null?'<div class="barra"><div style="width:'+pc.toFixed(1)+'%"></div></div><div class="hint">'+pc.toFixed(1)+' % de avance · faltan '+f2(falta)+' m</div>':'<div class="hint">Falta la profundidad programada (llénala en los datos del sondaje).</div>')+
+      '<div class="kpis"><div class="kpi"><span>Promedio por turno</span><b>'+(ult.length?f2(prom)+' m':'—')+'</b><span>últimos '+ult.length+' turnos</span></div>'+
+      '<div class="kpi"><span>Turnos para terminar</span><b>'+(nT!==null?(nT===0?'Terminado':'~'+nT):'—')+'</b><span>'+(nT?'≈ '+f1(nT/2)+' días':'al ritmo actual')+'</span></div>'+
+      '<div class="kpi"><span>Término estimado</span><b>'+(fin&&nT>0?fTxt(fin.d,fin.t).split(' · ')[0]:'—')+'</b><span>'+(fin&&nT>0?fTxt(fin.d,fin.t).split(' · ')[1]:'')+'</span></div></div>'+
+      (prom===0&&prog&&falta>0?'<div class="alerta">Sin avance en los últimos turnos: no se puede estimar el término.</div>':'');}
+  $('avance').innerHTML=h;
+  // 2. ensayos
+  const P=prog?programa(prog):[],H=hechos(rep),filas=[];let nH=0,nNo=0,nPen=0,prox=null;
+  P.forEach(([a,b])=>{const k=a+'-'+b;const e=H.find(x=>{const ov=Math.min(b,x.h)-Math.max(a,x.d);return ov>0&&ov>=Math.min(b-a,x.h-x.d)*0.5;});
+    let est;if(e){est='ok';nH++;}else if(CFG.no[k]){est='no';nNo++;}else if(b<=prof+1e-6){est='pen';nPen++;}else{est='fut';if(!prox)prox=[a,b];}
+    filas.push({a,b,k,e,est});});
+  const S=rep?rep.serie:[],ult=[];for(let i=1;i<S.length;i++)ult.push(Math.max(0,S[i].prof-S[i-1].prof));const pr=ult.slice(-6),prom=pr.length?pr.reduce((x,y)=>x+y,0)/pr.length:0;
+  let r='';
+  if(!prog)r='<div class="hint">Falta la profundidad programada para armar el programa de ensayos.</div>';
+  else{r='<div class="kpis"><div class="kpi"><span>Hechos</span><b>'+nH+' de '+(P.length-nNo)+'</b><span>'+(nNo?nNo+' no se realizaron':'programados')+'</span></div>'+
+      '<div class="kpi"><span>Pendientes atrás</span><b>'+nPen+'</b><span>tramos ya perforados</span></div>'+
+      '<div class="kpi"><span>Próximo</span><b>'+(prox?f2(prox[0])+'–'+f2(prox[1])+' m':'—')+'</b><span>'+(prox?(prox[1]-prof<=0.01?'listo para ensayar':'faltan '+f2(prox[1]-prof)+' m'+(prom>0?' · ~'+Math.ceil((prox[1]-prof)/prom)+' turno(s)':'')):'')+'</span></div></div>';
+    if(nPen)r+='<div class="alerta">Hay '+nPen+' tramo(s) ya perforado(s) sin ensayo. Si no se pudo ensayar, márcalo como "No se realizó".</div>';}
+  $('ensRes').innerHTML=r;
+  const ET={ok:'<span class="est ok">Hecho</span>',pen:'<span class="est pen">Pendiente</span>',no:'<span class="est no">No se realizó</span>',fut:'<span class="est fut">Por perforar</span>'};
+  let nf=0;const vis=filas.filter(f=>f.est!=='fut'||VER_TODO||(nf++<3)),oc=filas.length-vis.length;
+  const tr=(a,b)=>'<span style="white-space:nowrap">'+(+a.toFixed(2))+' – '+(+b.toFixed(2))+'</span>';
+  $('ensTab').innerHTML=filas.length?'<tr><th>Tramo (m)</th><th>Estado</th><th>Ensayo</th><th></th></tr>'+vis.map(f=>'<tr'+(prox&&f.a===prox[0]?' class="prox"':'')+'><td>'+tr(f.a,f.b)+'</td><td>'+ET[f.est]+'</td><td>'+(f.e?esc(tipoCorto(f.e.tipo))+' <span class="hint">'+f2(f.e.d)+'–'+f2(f.e.h)+'</span>':(f.est==='no'?esc(CFG.no[f.k]):''))+'</td><td class="n">'+
+    (f.est==='pen'?'<select class="sel" data-no="'+f.k+'"><option value="">No se realizó…</option><option>Litología</option><option>Nivel de agua</option><option>Otro motivo</option></select>':f.est==='no'?'<button class="btn sm" data-si="'+f.k+'">Deshacer</button>':'')+'</td></tr>').join('')+(oc||VER_TODO?'<tr><td colspan="4" style="border:0;padding-top:8px"><button class="btn sm" id="verTodo">'+(VER_TODO?'Ver menos':'Ver los '+oc+' tramos que faltan perforar')+'</button></td></tr>':''):'';
+  // regla
+  $('regla').innerHTML='<div class="regla" style="font-size:12px;color:var(--muted);margin-top:6px"><span>Desde (m)</span><span>Hasta (m)</span><span>Cada (m)</span></div>'+CFG.regla.map((x,i)=>'<div class="regla" style="margin-top:4px"><input data-r="'+i+'-0" inputmode="decimal" value="'+esc(x[0])+'"><input data-r="'+i+'-1" inputmode="decimal" value="'+esc(x[1])+'" placeholder="final"><input data-r="'+i+'-2" inputmode="decimal" value="'+esc(x[2])+'"></div>').join('');
+  // 3. casing y materiales
+  let c='';
+  if(rep&&Object.keys(rep.cas).length)c='<h3 style="margin-top:0">Casing instalado</h3><table><tr><th>Casing</th><th class="n">Tramo</th><th class="n">Largo</th></tr>'+Object.entries(rep.cas).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="n">'+f2(v.d)+' – '+f2(v.h)+' m</td><td class="n">'+f2(v.h-v.d)+' m</td></tr>').join('')+'</table>';
+  else c='<div class="hint">Sin casing registrado en los reportes.</div>';
+  $('casing').innerHTML=c;
+  const CA=get('estado_casa_'+COD,null);let m='';
+  if(!CA||!CA.mats||!CA.mats.length)m='<h3>Materiales de la instalación</h3><div class="hint">Cuando cargues el diseño del piezómetro <b>'+esc(COD)+'</b> en la app Piezómetro Casagrande, aquí verás el total del diseño, lo echado, lo que falta y si tu stock alcanza.</div>';
+  else{const sacoL=k=>['filtro','relleno'].includes(k)?CA.sacoG:['bent','chips'].includes(k)?CA.sacoB:null;const al=[];
+    m='<h3>Materiales de la instalación</h3><div class="scroll"><table><tr><th>Material</th><th class="n">Diseño</th><th class="n">Echado</th><th class="n">Falta</th><th class="n">Stock en campo (sacos)</th></tr>'+CA.mats.map(x=>{const sl=sacoL(x.k),fs=sl?x.fal/sl:null,st=num(CFG.stock[x.k]);
+      if(sl&&st!==null&&fs>st+1e-6)al.push('<b>'+esc(x.n)+'</b>: faltan '+f1(fs)+' sacos y tienes '+f0(st)+'. Pide al menos <b>'+Math.ceil(fs-st)+' saco(s)</b>.');
+      return '<tr><td>'+esc(x.n)+'</td><td class="n">'+f0(x.tot)+' L</td><td class="n">'+(x.ech?f0(x.ech)+' L':'—')+'</td><td class="n"><b>'+f0(x.fal)+' L</b>'+(sl?'<div class="hint">'+f1(fs)+' sacos</div>':'')+'</td><td class="n">'+(sl?'<input class="stk" data-stk="'+x.k+'" inputmode="decimal" value="'+esc(CFG.stock[x.k]==null?'':CFG.stock[x.k])+'" placeholder="—">':'—')+'</td></tr>';}).join('')+'</table></div>';
+    const fal=CA.mats.filter(x=>sacoL(x.k)&&num(CFG.stock[x.k])===null);
+    m+=al.length?'<div class="alerta">Hay que hacer pedido:<br>'+al.join('<br>')+'</div>':(fal.length?'<div class="hint">Anota los sacos que tienes en campo para que la app te avise si alcanzan.</div>':'<div class="okbox">✓ El stock alcanza para terminar la instalación.</div>');
+    const pv={};(CA.piez||[]).forEach(p=>{if(p.b)pv[p.t||'PVC']=(pv[p.t||'PVC']||0)+p.b;});
+    if(Object.keys(pv).length)m+='<h3>Tubería del piezómetro (diseño)</h3><table>'+Object.entries(pv).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="n">'+f2(v)+' m</td><td class="n">≈ '+Math.ceil(v/3)+' tubos de 3 m</td></tr>').join('')+'</table>';
+    m+='<div class="hint">Datos de la app Piezómetro Casagrande (con sus pérdidas y tamaños de saco: grava '+CA.sacoG+' L, bentonita '+CA.sacoB+' L).</div>';}
+  $('mats').innerHTML=m;
+  $('fuente').textContent=rep?'Último reporte leído: N° '+(rep.R.n||'—')+' del '+rep.R.fecha+' ('+(rep.R.turno==='TD'?'día':'noche')+'). Se actualiza solo cada vez que cargas o llenas un reporte diario de este sondaje.':'';}
+
+/* ---------- eventos ---------- */
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.no!==undefined&&t.value){CFG.no[t.dataset.no]=t.value;guardarCfg();pintar();}
+  else if(t.dataset.r!==undefined){const [i,j]=t.dataset.r.split('-').map(Number);CFG.regla[i][j]=t.value.trim();guardarCfg();pintar();}
+  else if(t.dataset.stk!==undefined){CFG.stock[t.dataset.stk]=t.value.trim();guardarCfg();pintar();}});
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.si!==undefined){delete CFG.no[t.dataset.si];guardarCfg();pintar();}
+  else if(t.id==='verTodo'){VER_TODO=!VER_TODO;pintar();}
+  else if(t.id==='rAdd'){const L=CFG.regla[CFG.regla.length-1];CFG.regla.push([L&&L[1]?L[1]:'','',L?L[2]:10]);guardarCfg();pintar();}
+  else if(t.id==='rDef'){CFG.regla=REGLA0.map(r=>r.slice());guardarCfg();pintar();}});
+function arrancar(){if(window.Proyectos&&Proyectos.activo){pintar();if(Proyectos.alCambiar)Proyectos.alCambiar(()=>pintar());}else setTimeout(arrancar,150);}
+arrancar();
+window.addEventListener('pageshow',()=>{if(window.Proyectos&&Proyectos.activo)pintar();});
+window.addEventListener('storage',()=>{if(SON)pintar();});
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>
