@@ -772,8 +772,8 @@ function guardarEstado(){try{if(!SRC||SRC.flashOnly||!SRC.acc)return;const t=tar
   const prev=(()=>{try{return JSON.parse(localStorage.getItem('estado_rep_'+H)||'null');}catch(e){return null;}})(),NA={};
   ((prev&&prev.na)||[]).forEach(x=>NA[x.fecha+'|'+x.turno+'|'+x.k]=x);
   const addNA=(fe,tu,k,a)=>{if(!fe||!a||!String(a[0]||'').trim())return;NA[fe+'|'+tu+'|'+k]={fecha:fe,turno:tu,k,v:a[0],h:a[1]||'',p:a[2]||''};};
-  try{if(!SRC.blank&&SRC.meta&&SRC.meta.date){const T=findTables(),fd=dmy(SRC.meta.date,'/',true);['TD','TN'].forEach(tu=>{if(fd===f&&tu===t.turno)return;const o=parseObs(obsCell(T.obs,tu));addNA(fd,tu,'Nai',o.nai);addNA(fd,tu,'Naf',o.naf);});}}catch(e){}
-  if(f){if(!$('naiNo').checked)addNA(f,t.turno,'Nai',[$('naiV').value.trim(),$('naiH').value.trim(),$('naiP').value.trim()]);if(!$('nafNo').checked)addNA(f,t.turno,'Naf',[$('nafV').value.trim(),$('nafH').value.trim(),$('nafP').value.trim()]);}
+  try{if(!SRC.blank&&SRC.meta&&SRC.meta.date){const T=findTables(),fd=dmy(SRC.meta.date,'/',true);['TD','TN'].forEach(tu=>{if(fd===f&&tu===t.turno)return;const o=parseObs(obsCell(T.obs,tu));addNA(fd,tu,'Nai',o.nai);addNA(fd,tu,'Naf',o.naf);if(!o.retNo)addNA(fd,tu,'Ret',[o.ret]);});}}catch(e){}
+  if(f){if(!$('naiNo').checked)addNA(f,t.turno,'Nai',[$('naiV').value.trim(),$('naiH').value.trim(),$('naiP').value.trim()]);if(!$('nafNo').checked)addNA(f,t.turno,'Naf',[$('nafV').value.trim(),$('nafH').value.trim(),$('nafP').value.trim()]);if(!$('retNo').checked)addNA(f,t.turno,'Ret',[$('ret').value.trim()]);}
   const groups=SRC.acc.groups.map((g,i)=>({cat:g.cat||'',name:($$tipo(i)||g.name).replace(/\s*\(m\)\s*$/i,'')}));
   const ens=[];Object.values(GEN).forEach(G=>{if(baseK(G.k)!=='perm')return;G.tables.forEach(st=>{const c=st.M.cols,tp=cg(c,/^tipo/i),cod=cg(c,/c[oó]digo/i),d=cg(c,RE.d),h=cg(c,RE.h);
     const add=v=>{const g=k=>k===undefined?'':String(v[k]||'').trim(),dd=parseFloat(g(d)),hh=parseFloat(g(h));if(isNaN(dd)||isNaN(hh))return;ens.push({tipo:g(tp)||g(cod)||'Ensayo',d:dd,h:hh});};
