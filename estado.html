@@ -298,7 +298,7 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
     const NA=NAall.filter(x=>x.k!=='Ret').concat(get('estado_nalog_'+COD,[]).map(x=>({fecha:x.fecha,turno:x.turno,k:'Log',v:x.v,vn:num(x.v),pn:num(x.p),h:'',ret:num(x.ret)}))).filter(x=>x.vn!==null).sort((a,b)=>ordT(a)-ordT(b));
     let w='';
     if(!NA.length)w='<div class="hint">Sin lecturas de nivel de agua todavía. Salen de los Nai y Naf de cada reporte diario.</div>';
-    else{const u=NA[NA.length-1];w='<div class="big" style="font-size:22px">'+f2(u.vn)+' mbnt</div><div class="hint">Último '+u.k+' · '+esc(u.fecha)+' '+(u.turno==='TD'?'día':'noche')+(u.pn!==null?' · pozo a '+f2(u.pn)+' m':'')+'</div>';
+    else{const u=NA[NA.length-1];w='<div class="big" style="font-size:22px">'+f2(u.vn)+' mbnt</div><div class="hint">Último '+(u.k==='Log'?'nivel (logueo)':u.k)+' · '+esc(u.fecha)+' '+(u.turno==='TD'?'día':'noche')+(u.pn!==null?' · pozo a '+f2(u.pn)+' m':'')+'</div>';
       w+=graficoAgua(rep?rep.serie:[],NA,RET);
       const det=[];for(let i=1;i<NA.length;i++){const a=NA[i-1],b=NA[i];if(a.pn!==null&&b.pn!==null&&b.pn>a.pn+0.01&&a.vn-b.vn>=2)det.push({d:a.pn,h:b.pn,sube:a.vn-b.vn,de:a.vn,a:b.vn});}
       const art=NA.filter(x=>x.vn<0),rb=RET.filter(x=>x.vn<30);
