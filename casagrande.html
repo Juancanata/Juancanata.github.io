@@ -157,36 +157,14 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <pattern id="gv2" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#D3D1C7"/><circle cx="2.5" cy="2.5" r="1.2" fill="#5F5E5A"/><circle cx="6.5" cy="6" r="1.2" fill="#5F5E5A"/></pattern>
 <pattern id="bt" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#8C6A3F"/><circle cx="4" cy="4" r="2" fill="#5b4428"/></pattern></defs>
 <g id="maqF" transform="translate(91.5,10) scale(0.55)">
-<rect x="145" y="320" width="31" height="47" fill="url(#mz)"/>
-<rect x="182" y="320" width="16" height="47" fill="url(#mz)"/>
-<g fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
-<g id="maqM">
-<rect x="138" y="10" width="58" height="10" rx="2"/>
-<line x1="145" y1="20" x2="145" y2="367"/>
-<line x1="190" y1="20" x2="190" y2="320"/>
-<path d="M176 148 H160 V175 H176 M182 148 H206 V175 H182"/>
-<path d="M168 175 V190 H176 M182 190 H192 V175"/>
-<rect x="193" y="122" width="12" height="26" rx="2"/>
-<line x1="191" y1="122" x2="207" y2="122"/>
-<rect x="171" y="128" width="16" height="14" rx="2"/>
+<g id="cgF"><image href="img/maq_frontal.webp" x="80.8" y="8.4" width="195" height="396.4"/></g>
+<g id="cgL" style="display:none">
+<g transform="translate(358,0) scale(-1,1)"><image href="img/maq_camion.webp" x="-102.16" y="291.64" width="281.9" height="109.44"/></g>
+<polygon id="cgSup" points="0,0" fill="#4a4a4a" stroke="#222" stroke-width="1"/>
+<line id="cgRod" x1="0" y1="0" x2="0" y2="0" stroke="#cfcfcf" stroke-width="3.5" stroke-linecap="round"/>
+<g id="maqM"><g transform="translate(358,0) scale(-1,1)"><image href="img/maq_mastil.webp" x="141.92" y="190.84" width="61.2" height="216"/></g></g>
 </g>
-<path d="M145 320 H176 M182 320 H198 V367"/>
-<rect x="102" y="320" width="34" height="73" rx="2"/>
-<line x1="106" y1="393" x2="106" y2="400"/>
-<line x1="132" y1="393" x2="132" y2="400"/>
-<circle cx="110" cy="330" r="4"/><circle cx="119" cy="330" r="4"/><circle cx="128" cy="330" r="4"/>
-<circle cx="110" cy="346" r="2"/><circle cx="119" cy="346" r="2"/><circle cx="128" cy="346" r="2"/>
-<line x1="110" y1="358" x2="110" y2="366"/><line x1="119" y1="358" x2="119" y2="366"/><line x1="128" y1="358" x2="128" y2="366"/>
-<rect x="68" y="371" width="20" height="4" rx="2"/>
-<line x1="78" y1="375" x2="78" y2="389"/>
-<ellipse cx="78" cy="389" rx="9" ry="2"/>
-<path d="M78 391 Q70 393 68 400 M78 391 Q86 393 88 400 M78 391 Q75 395 74 400 M78 391 Q81 395 82 400"/>
-<path d="M138 400 V367 H176 M182 367 H290 V400"/>
-<line x1="138" y1="367" x2="118" y2="400"/><line x1="144" y1="375" x2="128" y2="400"/><line x1="125" y1="388" x2="135" y2="388"/>
-<line x1="138" y1="367" x2="138" y2="342"/><line x1="138" y1="342" x2="118" y2="375"/>
-<line x1="290" y1="367" x2="310" y2="400"/><line x1="284" y1="375" x2="300" y2="400"/><line x1="293" y1="388" x2="303" y2="388"/>
-<line x1="290" y1="367" x2="290" y2="342"/><line x1="290" y1="342" x2="310" y2="375"/>
-</g></g>
+</g>
 <g id="pozo"></g>
 </svg>
 <div class="note">Esquema a lo largo del sondaje (no a escala horizontal). Profundidades medidas por la línea del pozo.</div>
@@ -530,7 +508,11 @@ function draw(g){G.innerHTML='';const yG=230,fondo=g.fondo,step=fondo<50?5:fondo
  const a=g.sen<1?90-Math.abs(g.inc):0,ar=a*Math.PI/180,sa=Math.sin(ar),ca=Math.cos(ar);
  const X=a?285:190,k=a?Math.min(630/(dMax*ca),190/(dMax*sa)):630/dMax,LX=a?302:247,y=m=>yG+m*k;
  const pt=(m,o)=>[X+o*ca-m*k*sa,yG+o*sa+m*k*ca];
- const mq=$('maqF');if(mq)mq.setAttribute('transform','translate('+(X-98.45)+',10) scale(0.55)');const mm=$('maqM');if(mm)mm.setAttribute('transform',a?'rotate('+a+' 179 400)':'');
+ const mq=$('maqF');if(mq)mq.setAttribute('transform','translate('+(X-98.45)+',10) scale(0.55)');const mm=$('maqM');if(mm)mm.setAttribute('transform',a?'rotate('+a+' 179 400)':'');const cF=$('cgF'),cL=$('cgL');if(cF&&cL){cF.style.display=a?'none':'';cL.style.display=a?'':'none';
+ if(a){const rot=(px,py)=>{const dx=px-179,dy=py-400;return[179+dx*ca-dy*sa,400+dx*sa+dy*ca];};
+  const b0=[228,334.8],t0=rot(206,248),mid=[b0[0]+(t0[0]-b0[0])*0.55,b0[1]+(t0[1]-b0[1])*0.55],L0=Math.hypot(t0[0]-b0[0],t0[1]-b0[1]),qx=-(t0[1]-b0[1])/L0*5,qy=(t0[0]-b0[0])/L0*5;
+  $('cgSup').setAttribute('points',`${b0[0]+qx},${b0[1]+qy} ${mid[0]+qx},${mid[1]+qy} ${mid[0]-qx},${mid[1]-qy} ${b0[0]-qx},${b0[1]-qy}`);
+  const r=$('cgRod');r.setAttribute('x1',mid[0]);r.setAttribute('y1',mid[1]);r.setAttribute('x2',t0[0]);r.setAttribute('y2',t0[1]);}}
  el('line',{x1:10,x2:530,y1:yG,y2:yG,stroke:BR,'stroke-width':1.5});for(let x=24;x<530;x+=26){if(x>X-25&&x<X+25)continue;el('line',{x1:x,x2:x-7,y1:yG,y2:yG+7,stroke:BR,'stroke-width':0.6});}
  const C=el('g',{transform:'rotate('+a+' '+X+' '+yG+')'});
  const Tt=techoAct();g.zon.forEach(z=>{const b=Math.min(z.b,fondo);if(b<=z.a)return;const cut=Tt===null?z.a:Math.min(Math.max(Tt,z.a),b);
