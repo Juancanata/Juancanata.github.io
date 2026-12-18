@@ -65,7 +65,10 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 <section class="card">
 <h2>Ensayos de permeabilidad</h2>
 <div id="ensRes"></div>
-<div class="scroll"><table id="ensTab"></table></div>
+<h3>Próximos ensayos a ejecutar</h3>
+<div class="scroll"><table id="ensProx"></table></div>
+<details id="ensDet" style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:600" id="ensSum">Ver todos los tramos</summary>
+<div class="scroll"><table id="ensTab"></table></div></details>
 <details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:600">Regla de los ensayos (cada cuántos metros)</summary>
 <div class="hint">Un ensayo por tramo. Deja "Hasta" vacío en la última fila para que llegue hasta el final del sondaje.</div>
 <div id="regla"></div>
@@ -75,9 +78,9 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 </section>
 
 <section class="card">
-<h2>Casing y materiales</h2>
-<div id="casing"></div>
+<h2>Materiales para instalación de piezómetros</h2>
 <div id="mats"></div>
+<div id="aband"></div>
 </section>
 
 <div class="note" id="fuente"></div>
@@ -90,10 +93,11 @@ const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){alert(
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const num=v=>{if(v==null||String(v).trim()==='')return null;const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x;};
 const f2=x=>(Math.round(x*100)/100).toFixed(2),f1=x=>(Math.round(x*10)/10).toFixed(1),f0=x=>String(Math.round(x));
+const TUBS=['HWT','HW','PWT','PW','NW','HQ','NQ','PQ','BQ','PVC','Otra'],MOTS=['Terreno inestable','Tubería atrapada','Otro motivo'];
 const REGLA0=[[0,50,5],[50,150,10],[150,'',20]];
-let SON=null,COD='',CFG=null,VER_TODO=false;
+let SON=null,COD='',CFG=null;
 const cfgKey=()=>'estado_cfg_'+SON.id;
-function cargarCfg(){CFG=get(cfgKey(),null)||{};if(!CFG.regla)CFG.regla=REGLA0.map(r=>r.slice());if(!CFG.no)CFG.no={};if(!CFG.stock)CFG.stock={};if(!CFG.ritmo)CFG.ritmo=[[0,'',10]];if(CFG.tEns==null)CFG.tEns=1;}
+function cargarCfg(){CFG=get(cfgKey(),null)||{};if(!CFG.regla)CFG.regla=REGLA0.map(r=>r.slice());if(!CFG.no)CFG.no={};if(!CFG.stock)CFG.stock={};if(!CFG.aband)CFG.aband=[];if(!CFG.ritmo)CFG.ritmo=[[0,'',10]];if(CFG.tEns==null)CFG.tEns=1;}
 function guardarCfg(){put(cfgKey(),CFG);}
 
 /* ---------- fechas de turno ---------- */
@@ -125,6 +129,7 @@ function hechos(rep){const L=[];
 function tipoCorto(t){t=String(t||'');return /lug|packer/i.test(t)?'Lugeon':/lef|cht|fht/i.test(t)?'Lefranc':/desc|bombeo|pump/i.test(t)?'Descarga':t;}
 
 /* ---------- pintar ---------- */
+window.pintarYa=()=>pintar();
 function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null;
   if(!SON){$('sinSon').classList.remove('hide');$('app').classList.add('hide');return;}
   $('sinSon').classList.add('hide');$('app').classList.remove('hide');
@@ -174,21 +179,21 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
   $('ritmo').innerHTML='<div class="regla" style="font-size:12px;color:var(--muted);margin-top:6px"><span>Desde (m)</span><span>Hasta (m)</span><span>m por turno</span></div>'+CFG.ritmo.map((x,i)=>'<div class="regla" style="margin-top:4px"><input data-t="'+i+'-0" inputmode="decimal" value="'+esc(x[0])+'"><input data-t="'+i+'-1" inputmode="decimal" value="'+esc(x[1])+'" placeholder="final"><input data-t="'+i+'-2" inputmode="decimal" value="'+esc(x[2])+'"></div>').join('')+
     '<label>Turnos por ensayo</label><input data-tens="1" inputmode="decimal" value="'+esc(CFG.tEns)+'" style="max-width:120px">';
   const ET={ok:'<span class="est ok">Hecho</span>',pen:'<span class="est pen">Pendiente</span>',no:'<span class="est no">No se realizó</span>',fut:'<span class="est fut">Por perforar</span>'};
-  let nf=0;const vis=filas.filter(f=>f.est!=='fut'||VER_TODO||(nf++<3)),oc=filas.length-vis.length;
   const tr=(a,b)=>'<span style="white-space:nowrap">'+(+a.toFixed(2))+' – '+(+b.toFixed(2))+'</span>';
-  $('ensTab').innerHTML=filas.length?'<tr><th>Tramo (m)</th><th>Estado</th><th>Ensayo</th><th></th></tr>'+vis.map(f=>'<tr'+(prox&&f.a===prox[0]?' class="prox"':'')+'><td>'+tr(f.a,f.b)+'</td><td>'+ET[f.est]+'</td><td>'+(f.e?esc(tipoCorto(f.e.tipo))+' <span class="hint">'+f2(f.e.d)+'–'+f2(f.e.h)+'</span>':(f.est==='no'?esc(CFG.no[f.k]):''))+'</td><td class="n">'+
-    (f.est==='pen'?'<select class="sel" data-no="'+f.k+'"><option value="">No se realizó…</option><option>Litología</option><option>Nivel de agua</option><option>Otro motivo</option></select>':f.est==='no'?'<button class="btn sm" data-si="'+f.k+'">Deshacer</button>':'')+'</td></tr>').join('')+(oc||VER_TODO?'<tr><td colspan="4" style="border:0;padding-top:8px"><button class="btn sm" id="verTodo">'+(VER_TODO?'Ver menos':'Ver los '+oc+' tramos que faltan perforar')+'</button></td></tr>':''):'';
+  const fila=f=>'<tr'+(prox&&f.a===prox[0]?' class="prox"':'')+'><td>'+tr(f.a,f.b)+'</td><td>'+ET[f.est]+'</td><td>'+(f.e?esc(tipoCorto(f.e.tipo))+' <span class="hint">'+f2(f.e.d)+'–'+f2(f.e.h)+'</span>':(f.est==='no'?esc(CFG.no[f.k]):''))+'</td><td class="n">'+
+    (f.est==='pen'?'<select class="sel" data-no="'+f.k+'"><option value="">No se realizó…</option><option>Litología</option><option>Nivel de agua</option><option>Otro motivo</option></select>':f.est==='no'?'<button class="btn sm" data-si="'+f.k+'">Deshacer</button>':'')+'</td></tr>';
+  const cab='<tr><th>Tramo (m)</th><th>Estado</th><th>Ensayo</th><th></th></tr>';
+  const sig=filas.filter(f=>f.est==='fut').slice(0,3);
+  $('ensProx').innerHTML=sig.length?cab+sig.map(f=>fila(f).replace('<td>'+ET.fut+'</td>','<td>'+ET.fut+'<div class="hint">'+(f.b-prof<=0.01?'listo':'faltan '+f2(f.b-prof)+' m')+(prom>0&&f.b-prof>0.01?' · ~'+Math.ceil((f.b-prof)/prom)+' turno(s)':'')+'</div></td>')).join(''):'<tr><td class="hint">'+(prog?'No quedan ensayos por ejecutar.':'—')+'</td></tr>';
+  $('ensTab').innerHTML=filas.length?cab+filas.map(fila).join(''):'';
+  $('ensSum').textContent='Ver todos los tramos ('+filas.length+': '+nH+' hechos, '+nPen+' pendientes, '+nNo+' no realizados)';
   // regla
   $('regla').innerHTML='<div class="regla" style="font-size:12px;color:var(--muted);margin-top:6px"><span>Desde (m)</span><span>Hasta (m)</span><span>Cada (m)</span></div>'+CFG.regla.map((x,i)=>'<div class="regla" style="margin-top:4px"><input data-r="'+i+'-0" inputmode="decimal" value="'+esc(x[0])+'"><input data-r="'+i+'-1" inputmode="decimal" value="'+esc(x[1])+'" placeholder="final"><input data-r="'+i+'-2" inputmode="decimal" value="'+esc(x[2])+'"></div>').join('');
-  // 3. casing y materiales
-  let c='';
-  if(rep&&Object.keys(rep.cas).length)c='<h3 style="margin-top:0">Casing instalado</h3><table><tr><th>Casing</th><th class="n">Tramo</th><th class="n">Largo</th></tr>'+Object.entries(rep.cas).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="n">'+f2(v.d)+' – '+f2(v.h)+' m</td><td class="n">'+f2(v.h-v.d)+' m</td></tr>').join('')+'</table>';
-  else c='<div class="hint">Sin casing registrado en los reportes.</div>';
-  $('casing').innerHTML=c;
+  // 3. materiales para la instalación y tubería abandonada
   const CA=get('estado_casa_'+COD,null);let m='';
-  if(!CA||!CA.mats||!CA.mats.length)m='<h3>Materiales de la instalación</h3><div class="hint">Cuando cargues el diseño del piezómetro <b>'+esc(COD)+'</b> en la app Piezómetro Casagrande, aquí verás el total del diseño, lo echado, lo que falta y si tu stock alcanza.</div>';
+  if(!CA||!CA.mats||!CA.mats.length)m='<div class="hint">Cuando cargues el diseño del piezómetro <b>'+esc(COD)+'</b> en la app Piezómetro Casagrande, aquí verás el total del diseño, lo echado, lo que falta y si tu stock alcanza.</div>';
   else{const sacoL=k=>['filtro','relleno'].includes(k)?CA.sacoG:['bent','chips'].includes(k)?CA.sacoB:null;const al=[];
-    m='<h3>Materiales de la instalación</h3><div class="scroll"><table><tr><th>Material</th><th class="n">Diseño</th><th class="n">Echado</th><th class="n">Falta</th><th class="n">Stock en campo (sacos)</th></tr>'+CA.mats.map(x=>{const sl=sacoL(x.k),fs=sl?x.fal/sl:null,st=num(CFG.stock[x.k]);
+    m='<div class="scroll"><table><tr><th>Material</th><th class="n">Diseño</th><th class="n">Echado</th><th class="n">Falta</th><th class="n">Stock en campo (sacos)</th></tr>'+CA.mats.map(x=>{const sl=sacoL(x.k),fs=sl?x.fal/sl:null,st=num(CFG.stock[x.k]);
       if(sl&&st!==null&&fs>st+1e-6)al.push('<b>'+esc(x.n)+'</b>: faltan '+f1(fs)+' sacos y tienes '+f0(st)+'. Pide al menos <b>'+Math.ceil(fs-st)+' saco(s)</b>.');
       return '<tr><td>'+esc(x.n)+'</td><td class="n">'+f0(x.tot)+' L</td><td class="n">'+(x.ech?f0(x.ech)+' L':'—')+'</td><td class="n"><b>'+f0(x.fal)+' L</b>'+(sl?'<div class="hint">'+f1(fs)+' sacos</div>':'')+'</td><td class="n">'+(sl?'<input class="stk" data-stk="'+x.k+'" inputmode="decimal" value="'+esc(CFG.stock[x.k]==null?'':CFG.stock[x.k])+'" placeholder="—">':'—')+'</td></tr>';}).join('')+'</table></div>';
     const fal=CA.mats.filter(x=>sacoL(x.k)&&num(CFG.stock[x.k])===null);
@@ -197,18 +202,32 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
     if(Object.keys(pv).length)m+='<h3>Tubería del piezómetro (diseño)</h3><table>'+Object.entries(pv).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="n">'+f2(v)+' m</td><td class="n">≈ '+Math.ceil(v/3)+' tubos de 3 m</td></tr>').join('')+'</table>';
     m+='<div class="hint">Datos de la app Piezómetro Casagrande (con sus pérdidas y tamaños de saco: grava '+CA.sacoG+' L, bentonita '+CA.sacoB+' L).</div>';}
   $('mats').innerHTML=m;
+  // tubería abandonada en el pozo (casing que se deja por terreno inestable, tubería atrapada, etc.)
+  const AB=CFG.aband||[];let a='<h3>Tubería abandonada en el pozo</h3><div class="hint">El casing normalmente se saca para instalar; anótalo aquí solo si se deja (terreno inestable) o si alguna tubería quedó atrapada.</div>';
+  if(AB.length){const tot={};AB.forEach(x=>{const d=num(x.d),h=num(x.h);if(d!==null&&h!==null&&h>d)tot[x.t||'Tubería']=(tot[x.t||'Tubería']||0)+h-d;});
+    a+='<div class="scroll"><table><tr><th>Tubería</th><th>Desde (m)</th><th>Hasta (m)</th><th>Motivo</th><th></th></tr>'+AB.map((x,i)=>'<tr><td><select class="sel" data-ab="'+i+'-t">'+TUBS.map(o=>'<option'+(o===x.t?' selected':'')+'>'+o+'</option>').join('')+'</select></td><td><input class="stk" data-ab="'+i+'-d" inputmode="decimal" value="'+esc(x.d)+'"></td><td><input class="stk" data-ab="'+i+'-h" inputmode="decimal" value="'+esc(x.h)+'"></td><td><select class="sel" data-ab="'+i+'-m">'+MOTS.map(o=>'<option'+(o===x.m?' selected':'')+'>'+o+'</option>').join('')+'</select></td><td class="n"><button class="btn sm" data-abx="'+i+'">×</button></td></tr>').join('')+'</table></div>'+
+      '<div class="hint">Total: '+Object.entries(tot).map(([k,v])=>esc(k)+' '+f2(v)+' m').join(' · ')+'</div>';}
+  const sugC=rep?Object.entries(rep.cas).filter(([k,v])=>!AB.some(x=>x.t===k&&num(x.h)===+v.h.toFixed(2))):[];
+  a+='<div class="btns"><button class="btn sm" id="abAdd">+ Tubería abandonada</button>'+sugC.map(([k,v])=>'<button class="btn sm" data-abc="'+esc(k)+'|'+f2(v.d)+'|'+f2(v.h)+'">Se deja el casing '+esc(k)+' ('+f2(v.d)+'–'+f2(v.h)+' m)</button>').join('')+'</div>';
+  $('aband').innerHTML=a;
   $('fuente').textContent=rep?'Último reporte leído: N° '+(rep.R.n||'—')+' del '+rep.R.fecha+' ('+(rep.R.turno==='TD'?'día':'noche')+'). Se actualiza solo cada vez que cargas o llenas un reporte diario de este sondaje.':'';}
 
 /* ---------- eventos ---------- */
-document.addEventListener('change',e=>{const t=e.target;
+// al cambiar un campo se guarda; la pantalla se redibuja cuando ya no estás escribiendo en otro campo
+const repintar=()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.tagName==='INPUT'&&a.closest('main')))pintar();},0);
+document.addEventListener('focusout',e=>{if(e.target.tagName==='INPUT'&&e.target.closest('main'))repintar();});
+document.addEventListener('change',e=>{const t=e.target,pintar=t.tagName==='INPUT'?repintar:window.pintarYa;
   if(t.dataset.no!==undefined&&t.value){CFG.no[t.dataset.no]=t.value;guardarCfg();pintar();}
   else if(t.dataset.r!==undefined){const [i,j]=t.dataset.r.split('-').map(Number);CFG.regla[i][j]=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.t!==undefined){const [i,j]=t.dataset.t.split('-').map(Number);CFG.ritmo[i][j]=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.tens!==undefined){CFG.tEns=t.value.trim();guardarCfg();pintar();}
+  else if(t.dataset.ab!==undefined){const [i,k]=t.dataset.ab.split('-');CFG.aband[+i][k]=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.stk!==undefined){CFG.stock[t.dataset.stk]=t.value.trim();guardarCfg();pintar();}});
 document.addEventListener('click',e=>{const t=e.target;
   if(t.dataset.si!==undefined){delete CFG.no[t.dataset.si];guardarCfg();pintar();}
-  else if(t.id==='verTodo'){VER_TODO=!VER_TODO;pintar();}
+  else if(t.id==='abAdd'){CFG.aband.push({t:'HWT',d:'0',h:'',m:'Terreno inestable'});guardarCfg();pintar();}
+  else if(t.dataset.abc!==undefined){const [k,d,h]=t.dataset.abc.split('|');CFG.aband.push({t:TUBS.includes(k)?k:'Otra',d,h,m:'Terreno inestable'});guardarCfg();pintar();}
+  else if(t.dataset.abx!==undefined){CFG.aband.splice(+t.dataset.abx,1);guardarCfg();pintar();}
   else if(t.id==='tAdd'){const L=CFG.ritmo[CFG.ritmo.length-1];if(L&&!String(L[1]).trim())L[1]='';CFG.ritmo.push([L&&L[1]?L[1]:'','',5]);guardarCfg();pintar();}
   else if(t.id==='rAdd'){const L=CFG.regla[CFG.regla.length-1];CFG.regla.push([L&&L[1]?L[1]:'','',L?L[2]:10]);guardarCfg();pintar();}
   else if(t.id==='rDef'){CFG.regla=REGLA0.map(r=>r.slice());guardarCfg();pintar();}});
