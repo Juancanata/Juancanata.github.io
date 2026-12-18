@@ -480,15 +480,17 @@ function compartir(fs){return navigator.share({files:fs}).then(()=>true,e=>{if(e
     $('listoSi').onclick=()=>{$('listoOv').classList.add('hide');navigator.share({files:fs}).then(()=>res(true),x=>{if(x&&x.name!=='AbortError')alert('No se pudo guardar: '+x.message);res(false);});};});});}
 async function entregar(fs){if(esIOS&&(enApp||fs.length>1)&&navigator.canShare&&navigator.canShare({files:fs}))return compartir(fs);
   for(let i=0;i<fs.length;i++){if(i)await new Promise(r=>setTimeout(r,400));bajar(fs[i],fs[i].name);}return true;}
-async function guardar(list,modo){if(window.Proyectos&&Proyectos.nombrar&&!await Proyectos.nombrar(oNom(list[0])))return;render();try{const n=list.length;$('st').textContent='Preparando '+n+(n===1?' foto…':' fotos…');let fs;
-    if(modo==='zip'){const zs=[],so=[...new Set(list.map(p=>p.hole))];for(const p of list)zs.push(await fileOf(p,so.length>1?p.hole+'/':''));const bx=list.map(p=>p.box);
+async function guardar(list,modo){if(window.Proyectos&&Proyectos.nombrar&&!await Proyectos.nombrar(oNom(list[0])))return;render();const A=n0=>n0>1&&window.campoAnim?window.campoAnim:null,AN=A(list.length);try{const n=list.length;$('st').textContent='Preparando '+n+(n===1?' foto…':' fotos…');let fs;
+    if(AN)AN.abrir('Preparando '+n+' fotos…',modo==='zip'?'Armando el ZIP con las carpetas Mojado y Seco.':'Pasándolas a JPG con su nombre.');
+    if(modo==='zip'){const zs=[],so=[...new Set(list.map(p=>p.hole))];for(let i=0;i<n;i++){zs.push(await fileOf(list[i],so.length>1?list[i].hole+'/':''));if(AN)AN.pct(Math.round((i+1)/n*90));}const bx=list.map(p=>p.box);
       fs=[new File([await hacerZip(zs)],so.length>1?'Registro fotográfico '+so.join(' y ')+'.zip':'Registro fotográfico '+so[0]+' (cajas '+pad(Math.min(...bx))+' a '+pad(Math.max(...bx))+').zip',{type:'application/zip'})];}
-    else{const nm=nombresJpg(list);fs=[];for(let i=0;i<n;i++)fs.push(new File([await fotoFinal(list[i])],nm[i],{type:'image/jpeg'}));}
+    else{const nm=nombresJpg(list);fs=[];for(let i=0;i<n;i++){fs.push(new File([await fotoFinal(list[i])],nm[i],{type:'image/jpeg'}));if(AN)AN.pct(Math.round((i+1)/n*95));}}
+    if(AN)await AN.cerrar(700);
     if(esIOS&&enApp)$('st').textContent=modo==='zip'?'Elige "Guardar en Archivos".':AV_GAL;
     if(!await entregar(fs)){$('st').textContent='No se guardó.';return;}
     marcarGuardadas(list);
     $('st').textContent=modo==='zip'?'ZIP guardado, con las fotos en las carpetas Mojado y Seco.':n===1?'Foto guardada en JPG.':n+' fotos guardadas en JPG.';}
-  catch(e){$('st').textContent='';alert('No se pudo guardar: '+e.message);}}
+  catch(e){if(AN)await AN.cerrar(0);$('st').textContent='';alert('No se pudo guardar: '+e.message);}}
 function revisar(){calc();const W=[],seen={},ant={};
   photos.forEach((p,k)=>{const n='Foto '+(k+1)+' ('+p.est+')';if(!ok(p))W.push(n+': faltan datos o el Hasta no es mayor que el Desde (no se incluirá).');
     if(p.cal&&p.cal.prob.length&&!p.calOk)W.push(n+': '+p.cal.prob.join(' y ').toLowerCase()+'.');

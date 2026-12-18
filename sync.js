@@ -154,7 +154,10 @@
         await cargarLib(); var r = await fb.signInWithEmailAndPassword(auth, em, pw); usuario = r.user;
         put('sync_on', true); put('sync_email', em);
         b.textContent = 'Sincronizando…';
-        var res = await sincronizar({ prog: function (p) { b.textContent = 'Sincronizando… ' + p + '%'; } });
+        var A = window.campoAnim; if (A) A.abrir('Sincronizando…', 'Primera sincronización de esta cuenta.');
+        try { var res = await sincronizar({ prog: function (p) { b.textContent = 'Sincronizando… ' + p + '%'; if (A) A.pct(p); } }); }
+        catch (e2) { if (A) await A.cerrar(0); throw e2; }
+        if (A) await A.cerrar();
         f.remove();
         aviso('Listo: ' + res.bajados + ' datos bajados, ' + res.subidos + ' subidos.');
         if (res.bajados) setTimeout(function () { location.reload(); }, 900);
@@ -170,18 +173,20 @@
     };
   }
   async function sincAhora() {
-    avisoPct('Sincronizando…', 0);
+    var A = window.campoAnim, extra = typeof window.campoSyncExtra === 'function';
+    if (A) A.abrir('Sincronizando…', 'Subiendo y bajando datos entre tus equipos.'); else avisoPct('Sincronizando…', 0);
     try {
-      var r = await sincronizar({ prog: function (p) { avisoPct('Sincronizando…', p); } });
-      if (r.sinSenal) { aviso('Sin señal. Se sincroniza cuando vuelva.', 5000); return; }
+      var r = await sincronizar({ prog: function (p) { if (A) A.pct(extra ? Math.round(p * 0.8) : p); else avisoPct('Sincronizando…', p); } });
+      if (r.sinSenal) { if (A) await A.cerrar(0); aviso('Sin señal. Se sincroniza cuando vuelva.', 5000); return; }
       // la página puede tener datos grandes aparte (p. ej. reporte diario con su Word y fotos)
       var x = null;
-      if (typeof window.campoSyncExtra === 'function') { avisoPct('Revisando reportes y fotos…', 100); try { x = await window.campoSyncExtra(); } catch (e) { x = { err: e.message || String(e) }; } }
+      if (extra) { if (A) { A.texto('Sincronizando…', 'Revisando reportes y fotos…'); A.pct(90); } else avisoPct('Revisando reportes y fotos…', 100); try { x = await window.campoSyncExtra(); } catch (e) { x = { err: e.message || String(e) }; } }
       var b = r.bajados + (x && x.bajados || 0), s = r.subidos + (x && x.subidos || 0), er = [estado.err, x && x.err].filter(Boolean).join(' ');
+      if (A) await A.cerrar();
       aviso('Listo: ' + b + ' bajados, ' + s + ' subidos.' + (er ? ' ' + er : ''), er ? 8000 : 5000);
       if (r.bajados && !window.campoSyncNoRecargar) setTimeout(function () { location.reload(); }, 900);
     }
-    catch (e) { aviso('No se pudo sincronizar: ' + estado.err, 6000); }
+    catch (e) { if (A) await A.cerrar(0); aviso('No se pudo sincronizar: ' + estado.err, 6000); }
   }
   function cuenta() {
     var em = get('sync_email', '');

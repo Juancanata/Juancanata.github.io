@@ -875,10 +875,12 @@ $('bSave').addEventListener('click',async()=>{if(!SRC||SRC.flashOnly)return;if(!
   try{await idb('readwrite',s=>s.put(rec));toast('Avance guardado');}catch(e){alert('No se pudo guardar: '+(e&&e.message||e));return;}
   const n=await nube();if(n){try{toast('Avance guardado · subiendo a la nube… 0%',60000);await leerRem(n);const m=REM[rec.id];
       if(choca(rec,m)&&!confirm('En otro equipo hay una versión más nueva de este reporte ('+fHora(m.at)+'). ¿Reemplazarla con la tuya?')){toast('Guardado solo en este equipo');avisoOtra(m);listSaved();return;}
-      while(subiendo)await new Promise(r=>setTimeout(r,200));subiendo=true;
-      try{await subirNube(n,rec,p=>toast('Avance guardado · subiendo a la nube… '+p+'%',60000));}finally{subiendo=false;}
+      while(subiendo)await new Promise(r=>setTimeout(r,200));subiendo=true;const A=window.campoAnim,nf=photos.filter(p=>p.file).length;
+      if(A)A.abrir('Subiendo a la nube…','El reporte'+(nf?' y '+nf+' foto'+(nf>1?'s':''):'')+'. No cierres la app.');
+      try{await subirNube(n,rec,p=>A?A.pct(p):toast('Avance guardado · subiendo a la nube… '+p+'%',60000));}catch(e){if(A)await A.cerrar(0);throw e;}finally{subiendo=false;}
       if(campoSync.avisarOtros)await campoSync.avisarOtros();const v=$('otraVer');if(v)v.remove();
-      toast('Avance guardado en este equipo y en la nube ☁️ ('+photos.filter(p=>p.file).length+' foto(s))',4000);}
+      if(A)await A.cerrar();
+      toast('Avance guardado en este equipo y en la nube ☁️ ('+nf+' foto(s))',4000);}
     catch(e){console.error(e);ERR[rec.id]=e.message||String(e);toast('Guardado solo en este equipo (no se subió a la nube): '+(e.message||e),8000);}}
   else if(JSON.parse(localStorage.getItem('sync_on')||'false'))toast('Guardado en este equipo. Sin señal: se sube a la nube cuando vuelva.',5000);
   listSaved();});

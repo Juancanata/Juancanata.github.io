@@ -37,7 +37,9 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
     var d = e.data; if (!d || d.tipo !== 'progreso') return;
     var p = Math.round(d.hechos / d.total * 100);
-    if (document.getElementById('pwaVid')) return animCarga(p);
+    // primera instalación (todavía no hay versión guardada): también se muestra la animación
+    if (!document.getElementById('pwaVid') && !navigator.serviceWorker.controller && p < 100) window.campoAnim.abrir('Guardando las apps en el teléfono…', 'Deja esta página abierta unos segundos.');
+    if (document.getElementById('pwaVid')) { animCarga(p); if (p >= 100 && !navigator.serviceWorker.controller) window.campoAnim.cerrar(); return; }
     var t = document.getElementById('pwaPct'), b = document.getElementById('pwaBarra');
     if (t) t.textContent = p + '%'; if (b) b.style.width = p + '%';
   });
@@ -45,7 +47,7 @@
   // Animación de la perforadora durante la descarga (img/carga.mp4, 16 s):
   // 0–50 % el camión avanza con la barra (su centro va en el borde naranja), 50–100 % baja patas y levanta el mástil,
   // al 100 % perfora en bucle (12–16 s del video) hasta que la app se recarga.
-  var ANIM = { cur: 0, meta: 0, corre: false, url: null, bucle: false };
+  var ANIM = { cur: 0, meta: 0, corre: false, url: null, bucle: false, tb: 0, fin: -1, alCerrar: null };
   function tiempoCarga(p) { return p <= 50 ? p / 50 * 7.5 : 7.5 + (p - 50) / 50 * 4.5; }
   function videoCarga(v) {
     if (!v) return;
@@ -60,14 +62,27 @@
     if (ANIM.corre) return;
     ANIM.corre = true;
     (function paso() {
-      var v = document.getElementById('pwaVid');
-      if (!v) { ANIM.corre = false; ANIM.cur = 0; ANIM.meta = 0; ANIM.bucle = false; return; }
+      var v = document.getElementById('pwaVid'), ahora = performance.now();
+      if (!v) { ANIM.corre = false; ANIM.cur = 0; ANIM.meta = 0; ANIM.bucle = false; ANIM.fin = -1; if (ANIM.alCerrar) { ANIM.alCerrar(); ANIM.alCerrar = null; } return; }
+      if (ANIM.fin >= 0 && ANIM.cur >= 100 && (v.readyState < 1 || (ANIM.tb && ahora - ANIM.tb >= ANIM.fin))) { var pp = document.getElementById('pwaPanel'); if (pp) pp.remove(); requestAnimationFrame(paso); return; }
       if (ANIM.cur < ANIM.meta) ANIM.cur = Math.min(ANIM.meta, ANIM.cur + Math.max(0.15, (ANIM.meta - ANIM.cur) * 0.06));
       var b = document.getElementById('pwaBarra'), t = document.getElementById('pwaPct');
       if (b) b.style.width = ANIM.cur + '%'; if (t) t.textContent = Math.floor(ANIM.cur) + '%';
+      // 0–50 %: el camión es una imagen que se mueve con la barra (su centro en el borde naranja) y gira las ruedas
+      var cam = document.getElementById('pwaCam'), manejando = ANIM.cur < 50;
+      if (cam) {
+        cam.style.display = manejando ? '' : 'none'; v.style.visibility = manejando ? 'hidden' : 'visible';
+        if (manejando) {
+          cam.style.left = (ANIM.cur - 23.24) + '%';
+          if (ANIM.cur !== ANIM.prev && ahora - (ANIM.tr || 0) > 50) { ANIM.rueda = ((ANIM.rueda || 0) + 1) % 6; ANIM.tr = ahora; cam.style.backgroundPosition = (ANIM.rueda * 20) + '% 0'; }
+          ANIM.prev = ANIM.cur;
+          if (v.readyState >= 1 && !v.seeking && Math.abs(v.currentTime - 7.5) > 0.05) v.currentTime = 7.5;
+          requestAnimationFrame(paso); return;
+        }
+      }
       if (v.readyState >= 1) {
         if (ANIM.cur >= 100) {
-          if (!ANIM.bucle) { ANIM.bucle = true; v.currentTime = 12; v.play().catch(function () {}); }
+          if (!ANIM.bucle) { ANIM.bucle = true; ANIM.tb = ahora; v.currentTime = 12; v.play().catch(function () {}); }
           else if (v.ended || v.currentTime >= 15.9) { v.currentTime = 12; v.play().catch(function () {}); }
         } else {
           var tt = tiempoCarga(ANIM.cur);
@@ -77,6 +92,31 @@
       requestAnimationFrame(paso);
     })();
   }
+
+  // Para usar la animación en cualquier carga: campoAnim.abrir(título, texto) → .pct(0–100) → await .cerrar()
+  // cerrar() llega al 100 %, perfora un momento y se cierra; cerrar(0) cierra al toque (p. ej. si hubo un error)
+  window.campoAnim = {
+    abrir: function (titulo, texto) {
+      panel('<div id="pwaAnimBox" style="position:relative;width:100%;aspect-ratio:720/290;background:#fff;border-radius:12px;overflow:hidden;margin-bottom:12px">' +
+        '<video id="pwaVid" muted playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;visibility:hidden"></video>' +
+        '<div id="pwaCam" style="position:absolute;top:0;height:100%;width:46.875%;left:-23.24%;background:url(img/carga_camion.webp) 0 0/600% 100% no-repeat"></div>' +
+        '<div style="position:absolute;left:0;right:0;top:83%;height:7px;background:#E2DDDB;overflow:hidden"><div id="pwaBarra" style="height:100%;width:0;background:#ED6631"></div></div>' +
+        '<span id="pwaPct" style="position:absolute;top:8px;right:12px;font:700 24px Roboto,Arial,sans-serif;color:#3A3A3A">0%</span></div>' +
+        '<b id="pwaAnimTit"></b><br><span id="pwaAnimTx"></span>');
+      document.getElementById('pwaAnimTit').textContent = titulo || 'Cargando…';
+      document.getElementById('pwaAnimTx').textContent = texto || '';
+      if (ANIM.alCerrar) { ANIM.alCerrar(); ANIM.alCerrar = null; }
+      ANIM.cur = 0; ANIM.meta = 0; ANIM.bucle = false; ANIM.tb = 0; ANIM.fin = -1;
+      videoCarga(document.getElementById('pwaVid')); animCarga(0);
+    },
+    pct: function (p) { if (document.getElementById('pwaVid')) animCarga(p); },
+    texto: function (titulo, texto) { var a = document.getElementById('pwaAnimTit'), b = document.getElementById('pwaAnimTx'); if (a && titulo) a.textContent = titulo; if (b && texto != null) b.textContent = texto; },
+    cerrar: function (ms) {
+      if (!document.getElementById('pwaVid')) return Promise.resolve();
+      if (ms === 0) { var pp = document.getElementById('pwaPanel'); if (pp) pp.remove(); return Promise.resolve(); }
+      return new Promise(function (res) { var prev = ANIM.alCerrar; ANIM.alCerrar = function () { if (prev) prev(); res(); }; ANIM.fin = ms == null ? 1300 : ms; animCarga(100); });
+    }
+  };
 
   // 2. Barra de arriba y menú ☰ (en la app instalada no hay barra del navegador)
   var esInicio = /\/(index\.html)?$/.test(location.pathname);
@@ -227,12 +267,7 @@
     document.body.appendChild(v); setTimeout(function () { if (v.parentNode) v.remove(); }, 5000);
   }
   function actualizar() {
-    panel('<div id="pwaAnimBox" style="position:relative;width:100%;aspect-ratio:720/290;background:#fff;border-radius:12px;overflow:hidden;margin-bottom:12px">' +
-      '<video id="pwaVid" muted playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block"></video>' +
-      '<div style="position:absolute;left:0;right:0;top:83%;height:7px;background:#E2DDDB;overflow:hidden"><div id="pwaBarra" style="height:100%;width:0;background:#ED6631"></div></div>' +
-      '<span id="pwaPct" style="position:absolute;top:8px;right:12px;font:700 24px Roboto,Arial,sans-serif;color:#3A3A3A">0%</span></div>' +
-      '<b>Descargando la versión nueva…</b><br>No cierres la app. Se recargará sola al llegar al 100%.');
-    ANIM.cur = 0; ANIM.meta = 0; ANIM.bucle = false; videoCarga(document.getElementById('pwaVid')); animCarga(0);
+    window.campoAnim.abrir('Descargando la versión nueva…', 'No cierres la app. Se recargará sola al llegar al 100%.');
     try { sessionStorage.setItem('pwaActualizado', '1'); } catch (e) {}
     if (!('serviceWorker' in navigator)) return location.reload();
     navigator.serviceWorker.getRegistration().then(function (reg) {
