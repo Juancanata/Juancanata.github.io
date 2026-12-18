@@ -79,6 +79,10 @@ textarea{resize:vertical}
 .hChip{font-size:12.5px;padding:3px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
 .hChip.sb{border-color:#ED6631}
 .hTot{width:100%;font-size:13px;margin-top:2px}.hTot.ok{color:var(--ok,#1E6B34)}.hTot.warn{color:var(--warn,#7A4300)}
+#actSug{margin:-2px 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+#actSug .sgTit{font-size:11.5px;color:var(--muted);padding:6px 10px 2px}
+#actSug .sg{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 10px;font:14px/1.35 inherit;color:var(--fg);cursor:pointer}
+#actSug .sg:first-of-type{border-top:0}#actSug .sg span{color:var(--muted);font-size:12px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="tema.css">
@@ -706,6 +710,30 @@ $('actBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   // reajuste: la siguiente empieza donde terminó la anterior; si era la primera o la última se conserva el inicio o el fin del turno
   if(prev&&next)next[0]=prev[1];else if(next)next[0]=d[0];else if(prev)prev[1]=d[1];
   actRows.splice(i,1);renderActs();saveDraft();});
+/* actividades frecuentes: al escribir sugiere las que ya usaste en reportes anteriores */
+const normT=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+let ACT_HIST=null;
+async function cargarHistAct(){const c={};const add=t=>{t=String(t||'').trim().replace(/\s+/g,' ');if(t.length<4)return;const k=normT(t);if(!c[k])c[k]={t,n:0};c[k].n++;};
+  try{const a=await idb('readonly',st=>st.getAll());a.forEach(r=>{const d=r&&r.draft;(d&&d.acts||[]).forEach(x=>add(x&&x[2]));});}catch(e){}
+  ((SRC&&SRC.actBase)||[]).forEach(x=>add(x[2]));ACT_HIST=c;}
+function sugAct(q,actual){if(!ACT_HIST)return[];const w=normT(q).split(' ').filter(Boolean);if(!w.length||normT(q).length<2)return[];const qa=normT(actual);
+  return Object.values(ACT_HIST).filter(o=>{const k=normT(o.t);return k!==qa&&w.every(p=>k.includes(p));})
+    .sort((a,b)=>(normT(b.t).startsWith(w[0])-normT(a.t).startsWith(w[0]))||b.n-a.n).slice(0,5);}
+function rangoAcc(re){if(!SRC||!SRC.acc)return null;const v=[...document.querySelectorAll('[data-acc]')].map(e=>e.value.trim());let d=NaN,h=NaN;
+  SRC.acc.groups.forEach((g,i)=>{const ok=re.source==='perf'?(/perf/i.test(g.cat||'')&&!/casing|revest/i.test(g.cat||'')):(re.test(g.cat||'')||re.test(g.name||''));if(!ok)return;
+    const dd=parseFloat(v[2*i]),hh=parseFloat(v[2*i+1]);if(!isNaN(dd)&&!isNaN(hh)&&hh>dd){d=isNaN(d)?dd:Math.min(d,dd);h=isNaN(h)?hh:Math.max(h,hh);}});return isNaN(d)?null:[d,h];}
+function usarSug(ta,t){// si es perforación o casing, pone los metros del acumulado de tu turno
+  const r=/perfor/i.test(t)?rangoAcc(/perf/):/casing|revest|entub/i.test(t)?rangoAcc(/casing|revest|entub/i):null;
+  if(r)t=t.replace(/(\d+(?:[.,]\d+)?)\s*m?\s*(a|al|hasta|-|–)\s*(\d+(?:[.,]\d+)?)\s*m(?![a-zA-Z])/i,(m0,a,sep,b)=>r[0].toFixed(2)+' '+sep+' '+r[1].toFixed(2)+' m');
+  ta.value=t;ta.dispatchEvent(new Event('input',{bubbles:true}));quitarSug();ta.focus();}
+function quitarSug(){const o=$('actSug');if(o)o.remove();}
+function mostrarSug(ta){quitarSug();const L=sugAct(ta.value,ta.value);if(!L.length)return;const box=document.createElement('div');box.id='actSug';
+  box.innerHTML='<div class="sgTit">Usadas antes · toca para completar</div>'+L.map((o,i)=>'<button type="button" class="sg" data-s="'+i+'">'+esc(o.t)+(o.n>1?' <span>×'+o.n+'</span>':'')+'</button>').join('');
+  box.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-s]');if(!b)return;e.preventDefault();usarSug(ta,L[+b.dataset.s].t);});
+  ta.closest('.act').insertAdjacentElement('afterend',box);}
+$('actBox').addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA'&&!ACT_HIST)cargarHistAct();});
+$('actBox').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA'){if(!ACT_HIST)cargarHistAct().then(()=>mostrarSug(e.target));else mostrarSug(e.target);}});
+$('actBox').addEventListener('focusout',e=>{if(e.target.tagName==='TEXTAREA')setTimeout(()=>{if(!document.activeElement||document.activeElement.tagName!=='TEXTAREA'||!document.activeElement.closest('#actBox'))quitarSug();},150);});
 $('actBox').addEventListener('input',()=>{clearTimeout(window._hrT);window._hrT=setTimeout(horasRes,250);});
 $('actAdd').addEventListener('click',()=>{const l=actRows[actRows.length-1],nw=[l&&l[1]?l[1]:'','',''];ACTED.add(nw);actRows.push(nw);renderActs();const ins=$('actBox').querySelectorAll('.act');ins[ins.length-1].querySelector('[data-k="2"]').focus();saveDraft();});
 $('actBase').addEventListener('click',()=>{if(!SRC||!SRC.actBase||!SRC.actBase.length){alert('El reporte cargado no tiene actividades en este turno.');return;}
