@@ -156,20 +156,30 @@ async function readXlsx(buf,conNA){const get=await unzipX(buf),XP=x=>new DOMPars
   const rm={},rl=await get('xl/_rels/workbook.xml.rels');if(rl)for(const r of TN(XP(rl),'Relationship'))rm[r.getAttribute('Id')]=r.getAttribute('Target');
   const sst=[],ss=await get('xl/sharedStrings.xml');if(ss)for(const si of TN(XP(ss),'si'))sst.push([...TN(si,'t')].map(t=>t.textContent).join(''));
   const sh=[...TN(wb,'sheet')].map(x=>{const id=x.getAttribute('r:id')||x.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let t=rm[id]||'';t=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'');return{name:x.getAttribute('name'),path:t};});
-  if(conNA){NA_LOG=[];for(const x of sh){if(!/nivel|agua|fre[aá]t/i.test(x.name))continue;const xml=await get(x.path);if(xml){NA_LOG=leerHojaNA(sheetRows(XP(xml),sst));if(NA_LOG.length){NA_LOG.hoja=x.name;break;}}}}
+  if(conNA){NA_LOG={na:[],ret:[]};for(const x of sh){if(!/^na$|nivel|agua|fre[aá]t/i.test(x.name.trim()))continue;const xml=await get(x.path);if(xml){const r=leerHojaNA(sheetRows(XP(xml),sst));if(r.na.length||r.ret.length){NA_LOG=r;break;}}}}
   sh.sort((a,b)=>(/sondaje|logueo|geotec/i.test(b.name)?1:0)-(/sondaje|logueo|geotec/i.test(a.name)?1:0));
   for(const x of sh){const xml=await get(x.path);if(!xml)continue;const r=tableToRuns(sheetRows(XP(xml),sst));if(r.header&&r.runs.length)return{...r,sheet:x.name};}
   for(const x of sh){const xml=await get(x.path);if(!xml)continue;const r=tableToRuns(sheetRows(XP(xml),sst));if(r.runs.length)return{...r,sheet:x.name};}
   return{runs:[]};}
-/* hoja de niveles de agua del logueo (si la trae): fecha, profundidad del pozo, nivel y retorno */
-let NA_LOG=[];
-function xlFecha(v){if(typeof v==='number'&&v>20000){const d=new Date(Math.round((v-25569)*86400000));return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear();}return String(v??'').trim();}
-function leerHojaNA(rows){let h=-1,m={};for(let i=0;i<Math.min(rows.length,15);i++){const r=(rows[i]||[]).map(c=>String(c??'').toLowerCase());
-    const fi=r.findIndex(c=>/fecha/.test(c)),ni=r.findIndex(c=>/nivel|n\.?\s?a\.?\b|mbnt|fre[aá]t/.test(c)&&!/fecha/.test(c));
-    if(fi>=0&&ni>=0){h=i;m={f:fi,n:ni,p:r.findIndex(c=>/prof|sondaje|pozo/.test(c)&&!/nivel/.test(c)),r:r.findIndex(c=>/retorno|return/.test(c)),t:r.findIndex(c=>/turno|guardia/.test(c))};break;}}
-  if(h<0)return[];const out=[];for(let i=h+1;i<rows.length;i++){const c=rows[i]||[],v=numv(c[m.n]);if(isNaN(v))continue;
-    out.push({fecha:xlFecha(c[m.f]),turno:m.t>=0&&/noche|n/i.test(String(c[m.t]||''))?'TN':'TD',v,p:m.p>=0?numv(c[m.p]):NaN,ret:m.r>=0?numv(c[m.r]):NaN});}
-  return out;}
+/* hoja "NA" del logueo: niveles de agua (prof. del pozo, nivel mbnt, turno, fecha, hora) y retorno por tramo (desde, hasta, %) */
+let NA_LOG={na:[],ret:[]};
+const dmyTxt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+function leerHojaNA(rows){let h=-1,m=null;
+  for(let i=0;i<Math.min(rows.length,10);i++){const r=(rows[i]||[]).map(c=>String(c??'').toLowerCase());const ni=r.findIndex(c=>/nivel de agua|mbnt/.test(c));
+    if(ni>=0){h=i;m={p:r.findIndex(c=>/profundidad|fondo/.test(c)),n:ni,t:r.findIndex(c=>/^turno/.test(c.trim())),f:r.findIndex(c=>/fecha/.test(c)),hr:r.findIndex(c=>/hora/.test(c)),d:r.findIndex(c=>/^desde/.test(c.trim())),h:r.findIndex(c=>/^hasta/.test(c.trim()))};
+      m.pc=m.h>=0?m.h+1:-1;break;}}
+  if(!m)return{na:[],ret:[]};
+  const na=[],ret=[];let prev=null;
+  const fecha=v=>{if(typeof v==='number'&&v>20000){const d=new Date(Math.round((v-25569)*86400000)),dd=d.getUTCDate(),mm=d.getUTCMonth()+1,yy=d.getUTCFullYear();
+      const a=new Date(yy,mm-1,dd),b=dd<=12?new Date(yy,dd-1,mm):null;let r=a;
+      if(b&&prev){const da=Math.abs(a-prev),db=Math.abs(b-prev);if(db<da)r=b;}else if(b&&!prev)r=b;return r;}   // Excel a veces lo guarda como mes/día
+    const t=String(v??'').trim().match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(!t)return null;const y=+t[3]<100?2000+(+t[3]):+t[3];return new Date(y,+t[2]-1,+t[1]);};
+  const hora=v=>typeof v==='number'?(()=>{const mi=Math.round((v%1)*1440);return String(Math.floor(mi/60)).padStart(2,'0')+':'+String(mi%60).padStart(2,'0');})():String(v??'').trim();
+  for(let i=h+1;i<rows.length;i++){const c=rows[i]||[],v=numv(c[m.n]);
+    if(!isNaN(v)){const f=m.f>=0?fecha(c[m.f]):null;if(f)prev=f;const tu=/^n/i.test(String(c[m.t]??'').trim())?'TN':'TD';
+      if(prev)na.push({fecha:dmyTxt(prev),turno:tu,hora:m.hr>=0?hora(c[m.hr]):'',v,p:numv(c[m.p])});}
+    if(m.d>=0){const d=numv(c[m.d]),hh=numv(c[m.h]),pc=numv(c[m.pc]);if(!isNaN(d)&&!isNaN(hh)&&hh>d&&!isNaN(pc))ret.push({d,h:hh,pct:pc});}}
+  return{na,ret};}
 /* ---------- fechas de turno ---------- */
 function pDMY(s){const m=String(s||'').match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(!m)return null;const y=+m[3]<100?2000+(+m[3]):+m[3];return new Date(y,+m[2]-1,+m[1]);}
 function sumarTurnos(fecha,turno,n){const d=new Date(fecha);let t=turno;for(let i=0;i<n;i++){if(t==='TD')t='TN';else{t='TD';d.setDate(d.getDate()+1);}}return{d,t};}
@@ -213,33 +223,42 @@ function hechos(rep){const L=[];
   return L;}
 function tipoCorto(t){t=String(t||'');return /lug|packer/i.test(t)?'Lugeon':/lef|cht|fht/i.test(t)?'Lefranc':/desc|bombeo|pump/i.test(t)?'Descarga':t;}
 
+function naLog(){const L=get('estado_nalog_'+COD,null);const arr=Array.isArray(L)?L:((L&&L.na)||[]);const cnt={};
+  // Nai = al inicio del turno (noche 19–24 h, día 7–12 h); Naf = al final (noche 0–7 h, día 12–19 h). Sin hora: el primero del turno es Nai
+  return arr.map(x=>{const m=String(x.hora||'').match(/^(\d{1,2}):(\d{2})/),hh=m?(+m[1])+(+m[2])/60:null;let k,fe=x.fecha,tu=x.turno;
+    if(hh!==null){if(hh>=19||hh<7){tu='TN';k=hh>=19?'Nai':'Naf';if(hh<7){const d=pDMY(fe);if(d){const p=new Date(d);p.setDate(p.getDate()-1);const kk=dmyTxt(p)+'|TN';if(cnt[kk])fe=dmyTxt(p);}}}else{tu='TD';k=hh<12?'Nai':'Naf';}}
+    else{const kk=fe+'|'+tu;k=cnt[kk]?'Naf':'Nai';}
+    cnt[fe+'|'+tu]=(cnt[fe+'|'+tu]||0)+1;return{fecha:fe,turno:tu,k,de:'log',v:x.v,vn:num(x.v),pn:num(x.p),h:x.hora||''};});}
+function retLog(){const L=get('estado_nalog_'+COD,null);return(L&&!Array.isArray(L)&&L.ret)||[];}
 /* ---------- gráfico: profundidad del pozo, nivel de agua y retorno en el tiempo ---------- */
-function graficoAgua(serie,NA,RET){const T={},key=x=>{const d=pDMY(x.fecha);return d?d.getTime()+(x.turno==='TN'?1:0):null;};
-  const ent=(x)=>{const k=key(x);if(k===null)return null;return T[k]||(T[k]={k,fecha:x.fecha,turno:x.turno,prof:null,na:null,ret:null});};
+function graficoAgua(serie,NA,RET,RL){const T={},key=x=>{const d=pDMY(x.fecha);return d?d.getTime()+(x.turno==='TN'?1:0):null;};
+  const ent=(x)=>{const k=key(x);if(k===null)return null;return T[k]||(T[k]={k,fecha:x.fecha,turno:x.turno,prof:null,na:null,naf:null,ret:null});};
   serie.forEach(x=>{const e=ent(x);if(e)e.prof=x.prof;});
-  NA.forEach(x=>{const e=ent(x);if(!e)return;if(x.k==='Naf'||e.na===null||x.k==='Log'&&e.na===null)e.na=x.vn;if(e.prof===null&&x.pn!==null)e.prof=x.pn;if(x.ret!=null&&!isNaN(x.ret)&&e.ret===null)e.ret=x.ret;});
+  NA.forEach(x=>{const e=ent(x);if(!e)return;if(x.k==='Naf')e.naf=x.vn;else e.na=x.vn;if(x.pn!==null&&(e.prof===null||x.pn>e.prof))e.prof=x.pn;});
   RET.forEach(x=>{const e=ent(x);if(e)e.ret=x.vn;});
-  const P=Object.values(T).sort((a,b)=>a.k-b.k);if(P.length<2||!P.some(p=>p.na!==null))return '';
+  const P=Object.values(T).sort((a,b)=>a.k-b.k);if(P.length<2||!P.some(p=>p.na!==null||p.naf!==null))return '';
+  // retorno del logueo (por tramo): se pone en el turno que llegó a esa profundidad
+  (RL||[]).forEach(r=>{const e=P.find(p=>p.prof!==null&&Math.abs(p.prof-r.h)<=0.05);if(e&&e.ret===null)e.ret=r.pct;});
   const W=640,L=46,R=14,top=14,H=190,rb=44,gap=26,x=i=>L+(P.length===1?0:i*(W-L-R)/(P.length-1));
-  const mx=Math.max(...P.map(p=>Math.max(p.prof||0,p.na||0)),1),st=mx<=20?5:mx<=60?10:mx<=150?25:50,D=Math.ceil(mx/st)*st,y=v=>top+v/D*H;
+  const mx=Math.max(...P.map(p=>Math.max(p.prof||0,p.na||0,p.naf||0)),1),st=mx<=20?5:mx<=60?10:mx<=150?25:50,D=Math.ceil(mx/st)*st,y=v=>top+v/D*H;
   let g='';for(let v=0;v<=D+1e-6;v+=st)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" font-size="11" text-anchor="end" fill="var(--muted)">'+v+'</text>';
   const line=(k,col,dash)=>{const pts=P.map((p,i)=>p[k]===null?null:[x(i),y(p[k])]).filter(Boolean);if(!pts.length)return '';return '<polyline fill="none" stroke="'+col+'" stroke-width="2.2"'+(dash?' stroke-dasharray="5 4"':'')+' points="'+pts.map(q=>q.join(',')).join(' ')+'"/>'+pts.map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="'+col+'"/>').join('');};
-  g+=line('prof','#8a8a8a',true)+line('na','#2F7FD1',false);
+  g+=line('prof','#8a8a8a',true)+P.map((p,i)=>p.naf===null?'':'<circle cx="'+x(i)+'" cy="'+y(p.naf)+'" r="2.6" fill="#9CC3EC"/>').join('')+line('na','#2F7FD1',false);
   const y0=top+H+gap,bw=Math.max(3,Math.min(18,(W-L-R)/P.length*0.6));
   g+='<text x="'+(L-6)+'" y="'+(y0+8)+'" font-size="10" text-anchor="end" fill="var(--muted)">100%</text><text x="'+(L-6)+'" y="'+(y0+rb)+'" font-size="10" text-anchor="end" fill="var(--muted)">0</text><line x1="'+L+'" x2="'+(W-R)+'" y1="'+(y0+rb)+'" y2="'+(y0+rb)+'" stroke="var(--line)"/>';
   P.forEach((p,i)=>{if(p.ret===null||isNaN(p.ret))return;const hh=Math.max(1,Math.min(100,p.ret)/100*rb);g+='<rect x="'+(x(i)-bw/2)+'" y="'+(y0+rb-hh)+'" width="'+bw+'" height="'+hh+'" fill="#ED6631" rx="2"><title>'+p.fecha+' '+(p.turno==='TD'?'día':'noche')+': '+p.ret+' %</title></rect>';});
-  const cada=Math.max(1,Math.ceil(P.length/7));P.forEach((p,i)=>{if(i%cada&&i!==P.length-1)return;g+='<text x="'+x(i)+'" y="'+(y0+rb+15)+'" font-size="10.5" text-anchor="'+(i===P.length-1&&P.length>1?'end':i===0?'start':'middle')+'" fill="var(--muted)">'+String(p.fecha).slice(0,5)+(p.turno==='TN'?' N':' D')+'</text>';});
+  const cada=Math.max(1,Math.ceil(P.length/7));P.forEach((p,i)=>{if(i%cada&&i!==P.length-1)return;if(i!==P.length-1&&i>0&&x(P.length-1)-x(i)<56)return;g+='<text x="'+x(i)+'" y="'+(y0+rb+15)+'" font-size="10.5" text-anchor="'+(i===P.length-1&&P.length>1?'end':i===0?'start':'middle')+'" fill="var(--muted)">'+String(p.fecha).slice(0,5)+(p.turno==='TN'?' N':' D')+'</text>';});
   const Ht=y0+rb+22;
   return '<div style="margin-top:10px"><svg viewBox="0 0 '+W+' '+Ht+'" width="100%" role="img" aria-label="Nivel de agua y profundidad del pozo por turno">'+g+'</svg>'+
-    '<div class="hint" style="display:flex;gap:14px;flex-wrap:wrap"><span><b style="color:#2F7FD1">●—</b> Nivel de agua (mbnt)</span><span><b style="color:#8a8a8a">- -</b> Profundidad del pozo (m)</span><span><b style="color:#ED6631">▮</b> Retorno de agua (%)</span></div>'+
-    '<div class="hint">Si el nivel sube (la línea azul va hacia arriba) mientras el pozo avanza, hay aporte de agua; si cae junto con un retorno bajo, el agua se pierde en la formación.</div></div>';}
+    '<div class="hint" style="display:flex;gap:14px;flex-wrap:wrap"><span><b style="color:#2F7FD1">●—</b> Nai (mbnt)</span><span><b style="color:#9CC3EC">●</b> Naf</span><span><b style="color:#8a8a8a">- -</b> Profundidad del pozo (m)</span><span><b style="color:#ED6631">▮</b> Retorno de agua (%)</span></div>'+
+    '<div class="hint">El Naf sale más arriba por el agua de perforación; la tendencia se lee con el Nai. Si el Nai sube mientras el pozo avanza, hay aporte de agua; si baja junto con un retorno bajo, el agua se pierde en la formación.</div></div>';}
 /* ---------- pintar ---------- */
 window.pintarYa=()=>pintar();
 function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null;
   if(!SON){$('sinSon').classList.remove('hide');$('app').classList.add('hide');return;}
   $('sinSon').classList.add('hide');$('app').classList.remove('hide');
   COD=String(SON.codigo||'').trim().toUpperCase();cargarCfg();
-  const rep=datosRep(),prog=num(rep&&rep.R.prog)||num(SON.prof)||null,prof=rep?rep.prof:0;
+  const rep=datosRep(),prog=num(rep&&rep.R.prog)||num(SON.prof)||null,LGp=logRuns(),prof=rep?rep.prof:Math.max(0,...(LGp?LGp.runs.map(r=>r.b):[]),...naLog().map(x=>x.pn||0));
   $('tit').textContent='Avance · '+(SON.codigo||'sondaje');
   {const LG0=logRuns(),NL=get('estado_nalog_'+COD,[]);$('logBox').innerHTML=(LG0?'Logueo: '+LG0.runs.length+' corridas (de '+esc(LG0.de)+'), hasta '+f2(Math.max(...LG0.runs.map(r=>r.b)))+' m.':'Sin logueo: el ensayo se sugiere solo con la litología del reporte.')+(NL.length?' Niveles del logueo: '+NL.length+'.':'')+
     ' <label class="btn sm" style="margin-left:4px">'+(LG0?'Actualizar':'Cargar')+' logueo (.xlsx)<input type="file" id="logIn" accept=".xlsx" style="display:none"></label>';}
@@ -261,8 +280,8 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
   $('ensRes').innerHTML=r;
   // 1. avance: profundidad, promedio por turno, turnos y fecha para terminar (si aún no hay reportes, según el programa)
   {const tE=num(CFG.tEns)||0,S0=rep?rep.serie:[],pc=prog?Math.min(100,prof/prog*100):null,falta=prog?Math.max(0,prog-prof):null;
-    const restP=prog?turnosMetros(prof,prog)+filas.filter(f=>f.est==='fut'||f.est==='pen').length*tE:null;
-    const real=prom>0&&falta!==null,nT=real?Math.ceil(falta/prom):(restP!==null?Math.ceil(restP):null);
+    const restP=prog?(falta<=0.01?0:turnosMetros(prof,prog)+filas.filter(f=>f.est==='fut').length*tE):null;
+    const real=prom>0&&falta!==null,nT=falta!==null&&falta<=0.01?0:real?Math.ceil(falta/prom):(restP!==null?Math.ceil(restP):null);
     const last=S0[S0.length-1],hoy=new Date(),base=last&&pDMY(last.fecha)?{d:pDMY(last.fecha),t:last.turno}:{d:new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()),t:hoy.getHours()>=7&&hoy.getHours()<19?'TN':'TD'};
     const fin=nT?sumarTurnos(base.d,base.t,nT):null;
     let h='<div class="big">'+f2(prof)+' m'+(prog?' <span style="font-size:15px;font-weight:400;color:var(--muted)">de '+f2(prog)+' m programados</span>':'')+'</div>'+
@@ -291,21 +310,26 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
   $('ensSum').textContent='Ver todos los tramos ('+filas.length+': '+nH+' hechos, '+nPen+' pendientes, '+nNo+' no realizados)';
   // regla (sin pantalla: 5 · 10 · 20 m)
   if($('regla'))$('regla').innerHTML='<div class="regla" style="font-size:12px;color:var(--muted);margin-top:6px"><span>Desde (m)</span><span>Hasta (m)</span><span>Cada (m)</span></div>'+CFG.regla.map((x,i)=>'<div class="regla" style="margin-top:4px"><input data-r="'+i+'-0" inputmode="decimal" value="'+esc(x[0])+'"><input data-r="'+i+'-1" inputmode="decimal" value="'+esc(x[1])+'" placeholder="final"><input data-r="'+i+'-2" inputmode="decimal" value="'+esc(x[2])+'"></div>').join('');
-  // niveles de agua (de los reportes) e interpretación
+  // niveles de agua (reportes + hoja NA del logueo) e interpretación
   {const ordT=x=>{const d=pDMY(x.fecha);return (d?d.getTime():0)+(x.turno==='TN'?43200000:0)+(x.k==='Naf'?1:0);};
     const NAall=((rep&&rep.R.na)||[]).map(x=>({...x,vn:num(x.v),pn:num(x.p)})).filter(x=>x.vn!==null);
-    const RET=NAall.filter(x=>x.k==='Ret');
-    const NA=NAall.filter(x=>x.k!=='Ret').concat(get('estado_nalog_'+COD,[]).map(x=>({fecha:x.fecha,turno:x.turno,k:'Log',v:x.v,vn:num(x.v),pn:num(x.p),h:'',ret:num(x.ret)}))).filter(x=>x.vn!==null).sort((a,b)=>ordT(a)-ordT(b));
+    const RET=NAall.filter(x=>x.k==='Ret'),RL=retLog(),visto={};
+    const NA=NAall.filter(x=>x.k!=='Ret').concat(naLog()).filter(x=>{if(x.vn===null)return false;const k=x.fecha+'|'+x.turno+'|'+x.k;if(visto[k])return false;visto[k]=1;return true;}).sort((a,b)=>ordT(a)-ordT(b));
+    const NAI=NA.filter(x=>x.k==='Nai');
     let w='';
-    if(!NA.length)w='<div class="hint">Sin lecturas de nivel de agua todavía. Salen de los Nai y Naf de cada reporte diario.</div>';
-    else{const u=NA[NA.length-1];w='<div class="big" style="font-size:22px">'+f2(u.vn)+' mbnt</div><div class="hint">Último '+(u.k==='Log'?'nivel (logueo)':u.k)+' · '+esc(u.fecha)+' '+(u.turno==='TD'?'día':'noche')+(u.pn!==null?' · pozo a '+f2(u.pn)+' m':'')+'</div>';
-      w+=graficoAgua(rep?rep.serie:[],NA,RET);
-      const det=[];for(let i=1;i<NA.length;i++){const a=NA[i-1],b=NA[i];if(a.pn!==null&&b.pn!==null&&b.pn>a.pn+0.01&&a.vn-b.vn>=2)det.push({d:a.pn,h:b.pn,sube:a.vn-b.vn,de:a.vn,a:b.vn});}
-      const art=NA.filter(x=>x.vn<0),rb=RET.filter(x=>x.vn<30);
-      if(rb.length)w+='<div class="hint">Retorno bajo (&lt; 30 %): '+rb.map(x=>esc(x.fecha)+' '+(x.turno==='TD'?'D':'N')+' '+f0(x.vn)+' %').join(', ')+': posible pérdida de agua en la formación.</div>';
-      if(det.length||art.length)w+='<div class="alerta">'+det.map(x=>'El nivel subió <b>'+f2(x.sube)+' m</b> ('+f2(x.de)+' → '+f2(x.a)+' mbnt) al perforar de '+f2(x.d)+' a '+f2(x.h)+' m: posible aporte de agua (acuífero) en ese tramo.').join('<br>')+(art.length?(det.length?'<br>':'')+'Nivel sobre el terreno ('+art.map(x=>f2(x.vn)).join(', ')+' mbnt): agua a presión.':'')+'</div>';
+    if(!NA.length)w='<div class="hint">Sin lecturas de nivel de agua todavía. Salen de los Nai y Naf de cada reporte diario y de la hoja NA del logueo.</div>';
+    else{const u=NAI.length?NAI[NAI.length-1]:NA[NA.length-1];w='<div class="big" style="font-size:22px">'+f2(u.vn)+' mbnt</div><div class="hint">Último '+u.k+' · '+esc(u.fecha)+' '+(u.turno==='TD'?'día':'noche')+(u.pn!==null?' · pozo a '+f2(u.pn)+' m':'')+'</div>';
+      w+=graficoAgua(rep?rep.serie:[],NA,RET,RL);
+      // subidas del nivel: solo se comparan los Nai (el Naf está influido por el agua de perforación)
+      const det=[];for(let i=1;i<NAI.length;i++){const a=NAI[i-1],b=NAI[i];if(a.pn!==null&&b.pn!==null&&b.pn>a.pn+0.01&&a.vn-b.vn>=5)det.push({d:a.pn,h:b.pn,sube:a.vn-b.vn,de:a.vn,a:b.vn});}
+      const art=NA.filter(x=>x.vn<0);
+      // retorno bajo (< 30 %) por tramos de profundidad (logueo) y por turno (reportes)
+      const zr=[];RL.filter(x=>x.pct<30).sort((a,b)=>a.d-b.d).forEach(x=>{const z=zr[zr.length-1];if(z&&x.d-z.h<=0.05){z.h=Math.max(z.h,x.h);z.min=Math.min(z.min,x.pct);}else zr.push({d:x.d,h:x.h,min:x.pct});});
+      if(zr.length)w+='<div class="hint">Retorno bajo (&lt; 30 %) en: '+zr.map(z=>f2(z.d)+'–'+f2(z.h)+' m').join(', ')+'. Posible pérdida de agua hacia la formación (tramos permeables).</div>';
+      const rb=RET.filter(x=>x.vn<30);if(rb.length)w+='<div class="hint">Retorno bajo en los reportes: '+rb.map(x=>esc(x.fecha)+' '+(x.turno==='TD'?'D':'N')+' '+f0(x.vn)+' %').join(', ')+'.</div>';
+      if(det.length||art.length)w+='<div class="alerta">'+(det.length?'<b>Posible aporte de agua (acuífero)</b>: el Nai subió 5 m o más al perforar estos tramos:<ul style="margin:6px 0 0;padding-left:18px">'+det.map(x=>'<li>'+f2(x.d)+'–'+f2(x.h)+' m: subió '+f2(x.sube)+' m ('+f2(x.de)+' → '+f2(x.a)+' mbnt)</li>').join('')+'</ul>':'')+(art.length?(det.length?'<br>':'')+'Nivel sobre el terreno ('+art.map(x=>f2(x.vn)).join(', ')+' mbnt): agua a presión.':'')+'</div>';
       w+='<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px;font-weight:600">Ver las '+NA.length+' lecturas</summary><div class="scroll"><table><tr><th>Fecha</th><th>Turno</th><th></th><th class="n">mbnt</th><th class="n">Pozo a (m)</th><th class="n">Hora</th></tr>'+
-        NA.slice().reverse().map(x=>'<tr><td>'+esc(x.fecha)+'</td><td>'+(x.turno==='TD'?'Día':'Noche')+'</td><td>'+(x.k==='Log'?'Logueo':x.k)+'</td><td class="n">'+f2(x.vn)+'</td><td class="n">'+(x.pn!==null?f2(x.pn):'—')+'</td><td class="n">'+esc(x.h)+'</td></tr>').join('')+'</table></div></details>';
+        NA.slice().reverse().map(x=>'<tr><td>'+esc(x.fecha)+'</td><td>'+(x.turno==='TD'?'Día':'Noche')+'</td><td>'+x.k+(x.de==='log'?' <span class="hint">logueo</span>':'')+'</td><td class="n">'+f2(x.vn)+'</td><td class="n">'+(x.pn!==null?f2(x.pn):'—')+'</td><td class="n">'+esc(x.h)+'</td></tr>').join('')+'</table></div></details>';
       CFG._det=det;}
     const AQ=CFG.acuif;
     w+='<h3>Acuíferos / agua a presión</h3><div class="hint">Anota los tramos donde salió agua a presión por la tubería o el casing (ahí se hace el ensayo de descarga).</div>';
@@ -362,8 +386,8 @@ document.addEventListener('click',e=>{const t=e.target;
 document.addEventListener('change',async e=>{if(e.target.id!=='logIn'||!e.target.files[0])return;const f=e.target.files[0];
   try{const r=await readXlsx(await f.arrayBuffer(),true);if(!r.runs||!r.runs.length)throw new Error('No se encontraron corridas con RQD o recuperación.');
     put('estado_log_'+COD,{file:f.name,de:f.name,runs:r.runs.map(x=>({a:x.a,b:x.b,rec:x.rec,rqd:x.rqd,f:x.f?1:0}))});
-    if(NA_LOG.length)put('estado_nalog_'+COD,NA_LOG.map(x=>({fecha:x.fecha,turno:x.turno,v:x.v,p:isNaN(x.p)?null:x.p,ret:isNaN(x.ret)?null:x.ret})));
-    alert('Logueo cargado: '+r.runs.length+' corridas'+(r.hole&&r.hole.toUpperCase()!==COD?' (ojo: el archivo dice '+r.hole+')':'')+(NA_LOG.length?' y '+NA_LOG.length+' niveles de agua.':'.'));pintar();}
+    if(NA_LOG.na.length||NA_LOG.ret.length)put('estado_nalog_'+COD,{na:NA_LOG.na.map(x=>({fecha:x.fecha,turno:x.turno,hora:x.hora,v:x.v,p:isNaN(x.p)?null:x.p})),ret:NA_LOG.ret});
+    alert('Logueo cargado: '+r.runs.length+' corridas'+(r.hole&&r.hole.toUpperCase()!==COD?' (ojo: el archivo dice '+r.hole+')':'')+(NA_LOG.na.length?', '+NA_LOG.na.length+' niveles de agua y '+NA_LOG.ret.length+' tramos de retorno.':'.'));pintar();}
   catch(err){alert('No se pudo leer el logueo: '+(err.message||err));}e.target.value='';});
 function arrancar(){if(window.Proyectos&&Proyectos.activo){pintar();if(Proyectos.alCambiar)Proyectos.alCambiar(()=>pintar());}else setTimeout(arrancar,150);}
 arrancar();
