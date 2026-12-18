@@ -46,7 +46,8 @@ tr.cl{cursor:pointer}tr.cl:active td{background:var(--soft,#f3f3f3)}
 .nav{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;width:36px;height:34px;font-size:18px;cursor:pointer}
 .help table{font-size:13px}.help td,.help th{padding:5px 4px;vertical-align:top}.help td:first-child{font-weight:700;white-space:nowrap;color:var(--pri)}
 .help img{width:100%;background:#fff;border-radius:8px}
-.pdfv img{width:100%;display:block;margin-bottom:8px;background:#fff;touch-action:pinch-zoom}
+.pdfv img{width:100%;display:block;margin-bottom:8px;background:#fff;border-radius:6px;touch-action:pinch-zoom}
+.help h3{margin:10px 0 4px}.help ul{padding-left:18px;margin:4px 0}.help li{margin:3px 0;line-height:1.35}
 .ilin input,.ilin select{font-size:15px;padding:5px 6px}
 .ilin td{padding:3px 2px}
 .del{border:0;background:none;color:var(--bad,#B3261E);font-size:20px;cursor:pointer;padding:0 4px}
@@ -108,9 +109,10 @@ tr.cl{cursor:pointer}tr.cl:active td{background:var(--soft,#f3f3f3)}
 
 <section class="card">
 <h2>Cartas de ayuda</h2>
+<div class="btns"><button class="btn" data-carta="roca">Cartilla de roca</button><button class="btn" data-carta="suelo">Cartilla de suelos</button><button class="btn" data-help="guia">Guía de logueo</button></div>
 <div id="ayudas" class="btns"></div>
-<h3>Manual y cartillas (PDF)</h3>
-<div class="hint">Se guardan solo en este equipo, no se publican.</div>
+<h3>Otros PDF</h3>
+<div class="hint">Se guardan solo en este equipo.</div>
 <div id="pdfs"></div>
 <div class="btns"><label class="btn" for="inPdf">+ Agregar PDF</label></div>
 <input type="file" id="inPdf" accept="application/pdf,.pdf" class="hide" multiple>
@@ -465,6 +467,27 @@ function refrescarTr(){if(!ED||ED.tipo!=='tr')return;const t=D.suelo.tramos[ED.i
 /* ---------- Ayudas (cartas) ---------- */
 const T=(rows,hd)=>'<table>'+(hd?'<tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr>':'')+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
 const HELP={
+ guia:['Guía de logueo (conceptos)','<h3>Roca, por corrida</h3><ul>'+
+  '<li><b>Diámetro</b>: línea de perforación medida con vernier (HQ, HQ3, PQ…).</li>'+
+  '<li><b>Recuperación</b>: testigo entre tacos. Corrida máx. 3 m; recuperación ≤ 100 %; testigo e intervalo solo difieren hasta 10 %.</li>'+
+  '<li><b>Roca intacta</b>: corrida competente sin fracturas naturales ni discontinuidades.</li>'+
+  '<li><b>Fractura natural</b>: tiene relleno, plano continuo y bordes suaves (arcilla, cuarzo, óxidos, minerales metálicos). La mecánica es irregular y fresca: no cuenta, salvo para el grado de rotura.</li>'+
+  '<li><b>RQD</b>: trozos > 10 cm entre fracturas naturales / corrida. Cuenta la roca rota mecánicamente si se reconstruye; no cuentan los tramos con fracturas paralelas al eje ni los R0–R1.</li>'+
+  '<li><b>Fragmentos</b>: completos (limitados por fracturas naturales o tramos fracturados), los de más de 10 cm y el mayor de ellos.</li>'+
+  '<li><b>LRF</b>: tramos que no se pueden reconstruir (se suman). <b>FRF</b> = Σ(LRF/5) + n.º de tramos.</li>'+
+  '<li><b>Resistencia</b> R0–R6 con uña, navaja y martillo (mín. 5 pruebas). <b>Alteración</b> 1–6.</li>'+
+  '<li><b>Grado de rotura</b> 1–15: todas las roturas; se promedia sobre la recuperación, salvo gouge (A).</li>'+
+  '<li><b>Estado de la roca</b>: solo sin fracturas contadas: 0–6 no competente, 22–25 competente.</li>'+
+  '<li><b>Clase estructural</b> 1–5: confianza de que es falla (1 la más alta).</li>'+
+  '<li><b>Comentarios</b>: lo que la corrida tenga y no esté en los campos.</li></ul>'+
+  '<h3>Estructuras</h3><ul>'+
+  '<li><b>Tipo</b>: JS, SJ, B, CT, FT, CF, BZ, SZ, P, JP.</li>'+
+  '<li><b>Estado</b> (RMR 76) mín. y máx., <b>rugosidad</b>, <b>relleno</b> y su cantidad.</li>'+
+  '<li><b>Profundidad</b>: desde el taco de inicio de la corrida.</li>'+
+  '<li><b>Alfa</b> 0–90° (goniómetro), <b>beta</b> 0–360° horario desde la línea de orientación (cinta), <b>lado</b> y <b>confiabilidad</b> de la orientación.</li>'+
+  '<li><b>JRC</b> con peine de Barton (obligatorio), <b>Jr</b>, <b>Ja</b>, <b>Jw</b> del sistema Q.</li>'+
+  '<li><b>Intemperismo</b> FR a RS y <b>apertura</b> (valoración).</li></ul>'+
+  '<p>Usa las cartillas para ver las tablas completas.</p>'],
  rec:['Recuperación y diámetro','<p>Mide el testigo recuperado entre tacos. La corrida no debe pasar de 3 m y la recuperación nunca pasa de 100 %. El testigo medido solo puede diferir 10 % del intervalo perforado: evalúa con criterio las zonas muy fracturadas.</p>'+T([['AQ','27.0'],['BQ','36.4'],['NQ','47.6'],['HQ','63.5'],['PQ','85.0'],['SQ','102.0'],['NQ3','45.1'],['HQ3','61.1'],['PQ3','83.1'],['DCD','33.52']],['Línea','Diámetro (mm)'])],
  rqd:['RQD (Deere)','<p>Suma de los trozos de más de 10 cm limitados por fracturas naturales, dividida por la corrida.</p><ul><li>Fractura natural: tiene relleno, plano continuo y bordes suaves.</li><li>La roca rota mecánicamente sí cuenta si se puede reconstruir; si no, se descuenta.</li><li>No cuentan los tramos con fracturas paralelas al eje ni los tramos R0–R1.</li></ul>'],
  lrf:['LRF y FRF','<p><b>LRF</b>: suma de los tramos totalmente fracturados o alterados que no se pueden reconstruir (si hay varios, se suman).</p><p><b>FRF</b> = Σ(LRF / 5) + n, donde n es el número de tramos LRF: se asigna una fractura cada 5 cm.</p><p>Si no hay tramos fracturados, pon LRF 0 y # tramos 0.</p>'],
@@ -499,6 +522,10 @@ const HELP={
  color:['Color','<p>Letra del color + tono: M marrón, G gris, V verde, A amarillo; o oscuro, m medio, c claro. Ej.: Mo = marrón oscuro, Gc = gris claro.</p>'],
  desc:['Orden de la descripción','<ol><li>Tipo de suelo</li><li>Símbolo SUCS</li><li>Color</li><li>Consistencia o densidad</li><li>Humedad</li><li>Tamaño de grano (%)</li><li>Cementación</li><li>Plasticidad</li><li>Misceláneos</li></ol><p>Ej.: Arena mal gradada con limo y grava (SP-SM), color marrón claro, húmedo, arena (60%), grava (30%), limo (10%), medio denso, cementación moderada, plasticidad baja.</p>']};
 const AYUDA_R=['resist','alt','intemp','rotura','estado','jrc','jr','ja','jw','ap','rqd','lrf'],AYUDA_S=['sucs','densidad','plast','humedad','grano','desc'];
+const CARTAS={roca:['Cartilla de logueo de roca',['img/cartilla_roca_1.webp','img/cartilla_roca_2.webp']],suelo:['Cartilla de suelos',['img/cartilla_suelos_1.webp','img/cartilla_suelos_2.webp']]};
+function verCarta(k){const c=CARTAS[k];if(!c)return;const ov=document.createElement('div');ov.className='ov';ov.style.zIndex=70;
+  ov.innerHTML='<div class="sheet"><div class="sh"><b>'+esc(c[0])+'</b><button class="x" aria-label="Cerrar">×</button></div><div class="pdfv">'+c[1].map(u=>'<img src="'+u+'" alt="'+esc(c[0])+'">').join('')+'<div class="hint">Pellizca para hacer zoom.</div></div></div>';
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.classList.contains('x'))ov.remove();});}
 function pintarAyudas(){$('ayudas').innerHTML=(TAB==='roca'?AYUDA_R:AYUDA_S).map(k=>'<button class="btn sm" data-help="'+k+'">'+esc(HELP[k][0].split(' (')[0])+'</button>').join('');}
 function verAyuda(k){const h=HELP[k];if(!h)return;const ov=document.createElement('div');ov.className='ov';ov.style.zIndex=70;
   ov.innerHTML='<div class="sheet help"><div class="sh"><b>'+esc(h[0])+'</b><button class="x" aria-label="Cerrar">×</button></div><div class="card">'+h[1]+'</div></div>';
@@ -535,7 +562,8 @@ document.addEventListener('change',async e=>{const el=e.target;
       await idbPut('tpl_'+tipo,{name:f.name,buf:await f.arrayBuffer(),at:Date.now(),fijo:1});if(r.lito&&r.lito.length){LITO=r.lito;put('logueo_lito',LITO);}pintarTpl();const k=pedirTpl;pedirTpl=null;if(k&&tipo===TAB)k();}
     catch(err){alert('No se pudo usar ese formato: '+(err.message||err));}el.value='';return;}
   if(el.id==='inPdf'&&el.files.length){let L=[];try{L=(await idbGet('pdfs'))||[];}catch(x){}for(const f of el.files){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);await idbPut('pdf_'+id,await f.arrayBuffer());L.push({id,name:f.name.replace(/\.pdf$/i,'')});}await idbPut('pdfs',L);el.value='';pintarPdfs();return;}});
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-help],[data-close],[data-back],[data-mv],[data-run],[data-tr],[data-est],[data-qi],[data-tab],[data-set],[data-fill],[data-pdel],[data-ndel],[data-pdf],[data-pdfdel],button,a,.sug');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-carta],[data-help],[data-close],[data-back],[data-mv],[data-run],[data-tr],[data-est],[data-qi],[data-tab],[data-set],[data-fill],[data-pdel],[data-ndel],[data-pdf],[data-pdfdel],button,a,.sug');if(!t)return;
+  if(t.dataset.carta){verCarta(t.dataset.carta);return;}
   if(t.dataset.help){e.preventDefault();verAyuda(t.dataset.help);return;}
   if(t.dataset.pdfdel){e.stopPropagation();if(!confirm('¿Quitar este PDF del equipo?'))return;let L=(await idbGet('pdfs'))||[];L=L.filter(x=>x.id!==t.dataset.pdfdel);await idbPut('pdfs',L);await idbDel('pdf_'+t.dataset.pdfdel);pintarPdfs();return;}
   if(t.dataset.pdf){verPdf(t.dataset.pdf);return;}
