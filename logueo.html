@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>try{document.documentElement.dataset.tema=localStorage.getItem("tema")||"auto"}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logueo geotécnico</title>
+<style>
+:root{--fg:#1d1d1f;--muted:#666;--line:#d6d6d6;--card:#fff;--bg:#f5f6f8;--pri:#1a5fa5}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--fg);font-size:15px}
+main{max-width:900px;margin:0 auto;padding:8px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:14px;margin:16px 0 6px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--fg)}
+textarea{resize:vertical;line-height:1.35}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:15px;padding:9px 14px;min-height:40px;border:1px solid var(--pri);border-radius:10px;background:var(--card);color:var(--pri);cursor:pointer;text-align:center}
+.btn.pri{background:var(--pri);color:#fff}.btn.sm{padding:5px 10px;font-size:14px;min-height:34px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btns .btn{flex:1 1 150px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;font:inherit;font-size:15px;padding:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--muted);text-align:left;font-weight:600;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.cl{cursor:pointer}tr.cl:active td{background:var(--soft,#f3f3f3)}
+.scroll{overflow-x:auto}.hide{display:none!important}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.chip.err{color:var(--bad,#B3261E);background:var(--badbg,#FDECEA)}.chip.av{color:var(--warn,#7A4300);background:var(--warnbg,#FFF1D6)}.chip.ok{color:var(--ok,#1E6B34);background:var(--okbg,#E6F4EA)}
+.qa{list-style:none;margin:8px 0 0;padding:0}.qa li{padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.35;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+.qa li .chip{flex:none;margin-top:1px}
+.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.calc div{border:1px solid var(--line);border-radius:8px;padding:6px 8px}.calc span{display:block;font-size:11.5px;color:var(--muted)}.calc b{font-size:15px}
+.lbl{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.q{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font:700 13px Roboto,Arial,sans-serif;cursor:pointer;padding:0;line-height:20px}
+.sug{font-size:12.5px;color:var(--pri);margin-top:3px;cursor:pointer}
+.est{border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:8px;cursor:pointer;font-size:14px;line-height:1.35}
+.est small{color:var(--muted)}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:14px 14px 0 0;padding:0 14px 40px;-webkit-overflow-scrolling:touch}
+.sh{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 0 8px}
+.sh b{flex:1;font-size:17px}.x{border:0;background:none;font-size:26px;color:var(--muted);cursor:pointer;padding:0 4px;line-height:1}
+.nav{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;width:36px;height:34px;font-size:18px;cursor:pointer}
+.help table{font-size:13px}.help td,.help th{padding:5px 4px;vertical-align:top}.help td:first-child{font-weight:700;white-space:nowrap;color:var(--pri)}
+.help img{width:100%;background:#fff;border-radius:8px}
+.pdfv img{width:100%;display:block;margin-bottom:8px;background:#fff;touch-action:pinch-zoom}
+.ilin input,.ilin select{font-size:15px;padding:5px 6px}
+.ilin td{padding:3px 2px}
+.del{border:0;background:none;color:var(--bad,#B3261E);font-size:20px;cursor:pointer;padding:0 4px}
+@media (max-width:560px){.g3{grid-template-columns:1fr 1fr}.calc{grid-template-columns:1fr 1fr}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="tema.css">
+</head>
+<body>
+<main>
+<div id="sinSon" class="card hide"><h2>Logueo geotécnico</h2><p>Elige un sondaje arriba (botón del proyecto) para loguear o revisar su logueo.</p></div>
+
+<div id="app" class="hide">
+<section class="card">
+<h2 id="tit">Logueo geotécnico</h2>
+<div class="tabs" id="tabs"><button data-tab="roca">Roca</button><button data-tab="suelo">Suelo</button></div>
+<div class="btns">
+<label class="btn" for="inLog">Cargar logueo (.xlsx)</label>
+<button class="btn pri" id="bExp">Descargar Excel</button>
+</div>
+<input type="file" id="inLog" accept=".xlsx,.xlsm" class="hide">
+<input type="file" id="inTpl" accept=".xlsx,.xlsm" class="hide">
+<div class="hint" id="tplInfo"></div>
+<div id="nomLin"></div>
+</section>
+
+<section class="card" id="cQA">
+<h2>Revisión (QA/QC)</h2>
+<div id="qaRes"></div>
+<ul class="qa" id="qaList"></ul>
+<div class="btns hide" id="qaMasB"><button class="btn sm" id="qaMas">Ver todas</button></div>
+</section>
+
+<section class="card" id="cRoca">
+<h2>Corridas</h2>
+<div class="scroll"><table id="tRoca"></table></div>
+<div class="btns"><button class="btn" id="addRun">+ Nueva corrida</button></div>
+</section>
+
+<section class="card" id="cSuelo">
+<h2>Tramos de suelo</h2>
+<div class="scroll"><table id="tSuelo"></table></div>
+<div class="btns"><button class="btn" id="addTr">+ Nuevo tramo</button></div>
+</section>
+
+<section class="card" id="cPar">
+<h2>Parámetros de perforación</h2>
+<div class="hint">RPM del cabezal, tiempo (min), empuje (psi) y torque (psi) por tramo perforado.</div>
+<div class="scroll"><table class="ilin" id="tPar"></table></div>
+<div class="btns"><button class="btn" id="addPar">+ Fila</button></div>
+</section>
+
+<section class="card" id="cNA">
+<h2>Niveles de agua y retorno</h2>
+<div class="hint">Profundidad del fondo, nivel de agua (mbnt), turno, fecha, hora y retorno de agua (%) hasta esa profundidad.</div>
+<div class="scroll"><table class="ilin" id="tNA"></table></div>
+<div class="btns"><button class="btn" id="addNA">+ Fila</button></div>
+</section>
+
+<section class="card">
+<h2>Cartas de ayuda</h2>
+<div id="ayudas" class="btns"></div>
+<h3>Manual y cartillas (PDF)</h3>
+<div class="hint">Se guardan solo en este equipo, no se publican.</div>
+<div id="pdfs"></div>
+<div class="btns"><label class="btn" for="inPdf">+ Agregar PDF</label></div>
+<input type="file" id="inPdf" accept="application/pdf,.pdf" class="hide" multiple>
+</section>
+</div>
+</main>
+
+<script src="logueo-motor.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){alert('No se pudo guardar en el equipo: '+e.message);}};
+const N=v=>{if(v===null||v===undefined||v==='')return null;const x=typeof v==='number'?v:parseFloat(String(v).replace(',','.'));return isFinite(x)?x:null;};
+const f2=v=>v==null||v===''?'':(+v).toFixed(2);
+const f0=v=>v==null||v===''||!isFinite(v)?'—':Math.round(v);
+const vac=v=>v===null||v===undefined||v==='';
+
+/* ---------- Listas del formato ---------- */
+const DIAMS=['AQ','BQ','NQ','HQ','PQ','SQ','NQ3','HQ3','PQ3','DCD'];
+const RES=[[0,'R0 · rayado por la uña'],[1,'R1 · deleznable con el martillo'],[2,'R2 · se desconcha con navaja'],[3,'R3 · un golpe firme la rompe'],[4,'R4 · más de un golpe'],[5,'R5 · muchos golpes'],[6,'R6 · solo esquirlas']];
+const ALT=[[1,'1 · Inalterado'],[2,'2 · Ligera'],[3,'3 · Moderada'],[4,'4 · Alta'],[5,'5 · Completa'],[6,'6 · Suelo residual']];
+const INT=[['FR','FR · Fresca'],['SW','SW · Ligeramente intemperizada'],['MW','MW · Moderadamente'],['HW','HW · Altamente'],['CW','CW · Totalmente'],['RS','RS · Suelo residual']];
+const ROT=[[1,'1 · A- gouge, pocos fragmentos'],[2,'2 · A gouge y roca molida'],[3,'3 · A+ roca molida, poco gouge'],[4,'4 · B- roca molida sin gouge'],[5,'5 · B fragmentos < 5 cm'],[6,'6 · B+ roturas < 5 cm'],[7,'7 · C- 5 a 7.5 cm'],[8,'8 · C 7.5 cm'],[9,'9 · C+ 7.5 a 10 cm'],[10,'10 · D- 10 a 15 cm'],[11,'11 · D 15 cm'],[12,'12 · D+ 15 a 20 cm'],[13,'13 · E- 20 a 30 cm'],[14,'14 · E 30 a 60 cm'],[15,'15 · E+ > 60 cm']];
+const JN=[['A','A · 0.5–1 masivo'],['B','B · 2 un set'],['C','C · 3 un set + aleatorias'],['D','D · 4 dos sets'],['E','E · 6 dos sets + aleatorias'],['F','F · 9 tres sets'],['G','G · 12 tres sets + aleatorias'],['H','H · 15 cuatro o más sets'],['J','J · 20 desintegrado']];
+const DUR=[['H1','H1 · Extremadamente dura'],['H2','H2 · Muy dura'],['H3','H3 · Dura'],['H4','H4 · Moderadamente dura'],['H5','H5 · Moderadamente suave'],['H6','H6 · Suave']];
+const ASL=[[0,'0 → 6 · roca no competente'],[22,'22 → 25 · competente, sin discontinuidades']];
+const CLASE=[['Clase 1','Clase 1 · falla con relleno (gouge, brecha)'],['Clase 2','Clase 2 · plano estriado'],['Clase 3','Clase 3 · muy fracturada cerca de falla'],['Clase 4','Clase 4 · fracturamiento mecánico'],['Clase 5','Clase 5 · degradada, sin fricción']];
+const TIPOS=[['Juego de Diaclasas','JS · Juego de diaclasas'],['Diaclasa Simple','SJ · Diaclasa simple'],['Estratificacion','B · Estratificación'],['Contacto','CT · Contacto'],['Falla','FT · Falla'],['Contacto Fallado','CF · Contacto fallado'],['Zona Ruptura','BZ · Zona de ruptura'],['Zona Cizallamiento','SZ · Zona de cizallamiento'],['Plegamiento','P · Plegamiento'],['Diaclasas Plegadas','JP · Diaclasas plegadas']];
+const TCOD=Object.fromEntries(TIPOS.map(t=>[t[0],t[1].split(' ·')[0]]));
+const ESTADO=[[0,'0 → 6 · lisas, abertura > 5 mm o relleno blando'],[6,'6 → 9 · lisas abiertas 1–5 mm, relleno de arcilla'],[9,'9 → 12 · lisas, paredes alteradas, relleno limoso'],[12,'12 → 16 · lig. rugosas, < 1 mm, paredes alteradas'],[16,'16 → 20 · lig. rugosas, < 1 mm, paredes sanas'],[20,'20 → 22 · lig. rugosas, < 1 mm, relleno duro'],[22,'22 → 25 · rugosas, no continuas, rellenos duros']];
+const RUG=[[0,'0 · Suave'],[1,'1 · Ondulada'],[3,'3 · Ligeramente rugosa'],[4,'4 · Rugosa'],[5,'5 · Muy rugosa']];
+const FORMA=[['Pl','Pl · Planar'],['Wa','Wa · Ondulado'],['St','St · Escalonado'],['Ir','Ir · Irregular']];
+const JRC=[0,2,4,6,8,10,12,14,16,18].map(v=>[v,v+' – '+(v+2)]);
+const JR=[['A','A · 4 discontinuas'],['B','B · 3 rugosas onduladas'],['C','C · 2 lisas onduladas'],['D','D · 1.5 lustrosas onduladas'],['E','E · 1.5 rugosas planares'],['F','F · 1 lisas planares'],['G','G · 0.5 lustrosas planares'],['H','H · 1 zona arcillosa sin contacto'],['J','J · 1 zona arenosa sin contacto']];
+const RELL=['Ninguno','Oxido','Sulfuro','Arcilla','Cuarzo','Calcita','Brecha','Panizo','Clorita','Varios','Otros'].map(x=>[x,x]);
+const CANT=[['No','No · Ninguno'],['Su','Su · Pátina'],['Sp','Sp · Puntual'],['Pa','Pa · Parcial'],['Fi','Fi · Lleno']];
+const AP=[[5,'5 · 0 mm (cerrada)'],[4,'4 · < 0.1 mm'],[3,'3 · 0.1 a 1.0 mm'],[1,'1 · 1.0 a 5.0 mm'],[0,'0 · > 5.0 mm']];
+const JA=[['A1','A1 · 0.75 relleno duro (cuarzo, carbonato)'],['B1','B1 · 1 paredes frescas'],['C1','C1 · 2 ligeramente alteradas'],['D1','D1 · 3 friccionales sin ablandar'],['E1','E1 · 4 alteradas, arcilla/clorita'],['F1','F1 · 4 arenosas < 5 mm'],['F2','F2 · 8 arenosas > 5 mm'],['G1','G1 · 6 arcilla dura < 5 mm'],['G2','G2 · 10 arcilla dura > 5 mm'],['H1','H1 · 8 arcilla blanda < 5 mm'],['H2','H2 · 12 arcilla blanda > 5 mm'],['J1','J1 · 12 expansiva < 5 mm'],['J2','J2 · 20 expansiva > 5 mm']];
+const JW=[['A','A · 1.0 seco o < 5 L/min'],['B','B · 0.66 flujo medio'],['C','C · 0.5 gran flujo, sin relleno'],['D','D · 0.33 gran flujo, lava rellenos'],['E','E · 0.2–0.1 excepcional, disminuye'],['F','F · 0.1–0.05 excepcional, constante']];
+const LADO=[['D','D · derecha'],['I','I · izquierda']];
+const CONF=[['Bueno','Bueno · < 10°'],['Regular','Regular · 10–30°'],['Malo','Malo · > 30°']];
+const TR4=[['AU','AV','AW'],['AX','AY','AZ'],['BA','BB','BC'],['BD','BE','BF']];
+// suelo
+const DENS=[['MS','MS · Muy suelto'],['S','S · Suelto'],['Md','Md · Medio denso'],['D','D · Denso / Duro'],['MD','MD · Muy denso / Muy duro'],['MB','MB · Muy blando'],['B','B · Blando'],['CM','CM · Consistencia media'],['C','C · Consistente'],['MC','MC · Muy consistente']];
+const ANG=[['A','A · Anguloso'],['SA','SA · Subanguloso'],['SR','SR · Subredondeado'],['R','R · Redondeado']];
+const ESF=[['E','E · Esférico'],['O','O · Ovalado'],['T','T · Tabular'],['A','A · Alargado']];
+const RUGS=[['R','R · Rugoso'],['A','A · Áspero'],['L','L · Liso']];
+const PLAS=[['N','N · Nula'],['B','B · Baja'],['M','M · Media'],['A','A · Alta']];
+const HUM=[['S','S · Seco'],['LH','LH · Lig. húmedo'],['H','H · Húmedo'],['MH','MH · Muy húmedo'],['M','M · Mojado']];
+const CEM=[['D','D · Débil'],['M','M · Moderada'],['F','F · Fuerte']];
+const HCL=[['N','N · Nula'],['D','D · Débil'],['M','M · Moderada'],['F','F · Fuerte']];
+const SUCS=['GW','GP','GM','GC','GW-GM','GW-GC','GP-GM','GP-GC','GC-GM','SW','SP','SM','SC','SW-SM','SW-SC','SP-SM','SP-SC','SC-SM','ML','CL','CL-ML','OL','MH','CH','OH','PT'].map(x=>[x,x]);
+const COLB={M:'marrón',G:'gris',V:'verde',A:'amarillo',N:'negro',R:'rojizo',B:'blanco',P:'pardo'},COLT={o:'oscuro',m:'medio',c:'claro'};
+
+/* ---------- Estado ---------- */
+let SON=null,ID='',COD='',D=null,TAB='roca',LITO=[],QA_ALL=false,DIRTY=0;
+function nuevo(){return{roca:{corridas:[]},suelo:{tramos:[]},na:[],params:[],meta:{}};}
+function cargar(){D=get('logueo_'+ID,null)||nuevo();D.roca=D.roca||{corridas:[]};D.suelo=D.suelo||{tramos:[]};D.na=D.na||[];D.params=D.params||[];D.meta=D.meta||{};LITO=get('logueo_lito',[]);}
+let tGuard=null;
+function guardar(ya){clearTimeout(tGuard);const f=()=>{D.at=Date.now();put('logueo_'+ID,D);exportarEstado();};if(ya)f();else tGuard=setTimeout(f,600);}
+// el estado del sondaje usa el logueo (RQD, recuperación, fallas, niveles y retorno)
+function exportarEstado(){if(!COD)return;const cs=D.roca.corridas;
+  if(cs.length)put('estado_log_'+COD,{file:'App de logueo',de:'App de logueo',runs:cs.filter(c=>N(c.v.D)!=null&&N(c.v.E)!=null).map(c=>{const k=calc(c);return{a:N(c.v.D),b:N(c.v.E),rec:k.rec==null?null:+k.rec.toFixed(1),rqd:k.rqd==null?null:+k.rqd.toFixed(1),f:esFalla(c)?1:0};})});
+  if(D.na.length){let pp=0;const ret=[];D.na.forEach(x=>{if(x.ret!=null&&x.p!=null)ret.push({d:pp,h:x.p,pct:x.ret});if(x.p!=null)pp=x.p;});
+    put('estado_nalog_'+COD,{na:D.na.filter(x=>x.v!=null).map(x=>({fecha:x.f||'',turno:x.t||'',hora:x.h||'',v:x.v,p:x.p})),ret});}}
+function esFalla(c){return(c.est||[]).some(e=>/Falla|Cizall/.test(e.BG||''))||TR4.some(t=>/Clase [12]/.test(c.v[t[0]]||''))||(N(c.v.AF)!=null&&N(c.v.AF)<=3);}
+
+/* ---------- Cálculos de una corrida ---------- */
+function calc(c){const v=c.v,d=N(v.D),h=N(v.E),L=d!=null&&h!=null?(h-d)*100:null,N_=N(v.N),R=N(v.R),T=N(v.T),AR=N(v.AR),AH=N(v.AH);
+  const frf=T==null?null:(T===0&&(AR==null)?null:T/5+(AR||0));
+  const nf=(AH||0)+(frf||0);
+  return{L,rec:N_!=null&&L?N_/L*100:null,rqd:R!=null&&L?R/L*100:null,frf,tot:frf==null&&AH==null?null:nf,intacta:d==null?'':(!(c.est||[]).length&&!T?'Si':'No')};}
+function sugRotura(c){const k=calc(c),rec=N(c.v.N);if(rec==null||rec<=0)return null;const nf=(N(c.v.AH)||0)+(k.frf||0),L=rec/(nf+1);
+  return L>=20?(L>60?15:L>30?14:13):L>=10?(L<14?10:L<16?11:12):L>=5?(L<7?7:L<8.5?8:9):L>=1?6:4;}
+function espCod(cm){if(cm==null)return'';return cm>201?'EW':cm>61?'W':cm>21?'M':cm>6?'C':cm>2?'VC':'EX';}
+function jrDeJrc(j){if(j==null)return null;return j<2?'G':j<6?'F':j<8?'E':j<10?'D':j<12?'C':j<16?'B':'A';}
+function rugDeJrc(j){if(j==null)return null;return j<2?0:j<6?1:j<12?3:j<16?4:5;}
+
+/* ---------- QA/QC ---------- */
+const ok=v=>!vac(v);
+function qaRoca(){const out=[],cs=D.roca.corridas,lit=new Set(LITO.map(x=>x[0]));let prevH=null,prevBO=null;
+  const add=(i,e,lvl,msg)=>out.push({i,e,lvl,msg});
+  cs.forEach((c,i)=>{const v=c.v,d=N(v.D),h=N(v.E),k=calc(c),est=c.est||[];
+    if(d==null||h==null){add(i,-1,'err','Falta desde o hasta.');return;}
+    if(h<=d)add(i,-1,'err','Hasta debe ser mayor que desde.');
+    if(h-d>3.0001)add(i,-1,'err','Corrida de '+(h-d).toFixed(2)+' m: el máximo es 3 m.');
+    if(prevH!=null&&Math.abs(prevH-d)>0.005)add(i,-1,d>prevH?'av':'err',d>prevH?'Hueco de '+(d-prevH).toFixed(2)+' m con la corrida anterior (termina en '+f2(prevH)+').':'Se superpone con la corrida anterior (termina en '+f2(prevH)+').');
+    prevH=h;
+    const rec=N(v.N),R=N(v.R),T=N(v.T),AR=N(v.AR),L=k.L;
+    if(rec==null)add(i,-1,'err','Falta la recuperación (cm).');
+    else if(rec>L+0.5)add(i,-1,'err','Recuperación '+rec+' cm mayor que la corrida ('+f0(L)+' cm): no puede pasar de 100 %.');
+    if(R==null&&v.R!=='-')add(i,-1,'err','Falta el RQD (cm).');
+    if(R!=null&&rec!=null&&R>rec+0.5)add(i,-1,'err','RQD ('+R+' cm) mayor que la recuperación ('+rec+' cm).');
+    if(T!=null&&rec!=null&&T>rec+0.5)add(i,-1,'err','LRF ('+T+' cm) mayor que la recuperación.');
+    if(R!=null&&T!=null&&rec!=null&&R+T>rec+0.5)add(i,-1,'av','RQD + LRF ('+(R+T)+' cm) pasa la recuperación ('+rec+' cm).');
+    if(T!=null&&AR==null)add(i,-1,'err','Falta el # de tramos LRF (pon 0 si no hay tramos fracturados).');
+    if(T>0&&AR===0)add(i,-1,'err','Hay LRF pero el # de tramos LRF es 0.');
+    if(!T&&AR>0)add(i,-1,'av','# de tramos LRF = '+AR+' pero LRF = 0.');
+    const W=N(v.W),V=N(v.V),X=N(v.X);
+    if(W!=null&&V!=null&&W>V)add(i,-1,'err','Fragmentos > 10 cm ('+W+') mayor que fragmentos completos ('+V+').');
+    if(R>0&&W===0)add(i,-1,'av','Hay RQD pero 0 fragmentos > 10 cm.');
+    if(R===0&&W>0)add(i,-1,'av','Hay fragmentos > 10 cm pero el RQD es 0.');
+    if(X!=null&&X<10&&W>0)add(i,-1,'av','El fragmento mayor ('+X+' cm) debería medir más de 10 cm.');
+    if(X!=null&&R!=null&&X>R+0.5)add(i,-1,'av','El fragmento mayor ('+X+' cm) es más largo que el RQD.');
+    const Y=N(v.Y),Z=N(v.Z),AC=N(v.AC),AD=N(v.AD);
+    if(Y!=null&&Z!=null&&Y>Z)add(i,-1,'err','Resistencia mín. mayor que la máx.');
+    if(AC!=null&&AD!=null&&AC>AD)add(i,-1,'err','Alteración mín. mayor que la máx.');
+    if(Z!=null&&Z<=1&&R>0)add(i,-1,'av','Roca R0–R1: el manual no cuenta esos tramos en el RQD.');
+    const rI={FR:1,SW:2,MW:3,HW:4,CW:5,RS:6}[v.AE];if(rI&&AC!=null&&AD!=null&&(rI<AC-1||rI>AD+1))add(i,-1,'av','Intemperismo '+v.AE+' no coincide con la alteración '+AC+'–'+AD+'.');
+    const AF=N(v.AF),sg=sugRotura(c);
+    if(AF!=null&&sg!=null&&AF>=sg+3)add(i,-1,'av','Grado de rotura '+AF+' muy alto para las fracturas contadas (sugerido ~'+sg+').');
+    if(AF!=null&&AF<=3&&!est.some(e=>/Falla|Cizall|Ruptura/.test(e.BG||''))&&!TR4.some(t=>/Clase [123]/.test(v[t[0]]||'')))add(i,-1,'av','Grado de rotura A (gouge): registra la falla o zona de cizalla y su clase.');
+    const AH=N(v.AH);
+    if(AH!=null&&AH!==est.length)add(i,-1,'av','# total de estructuras = '+AH+', pero hay '+est.length+' estructura(s) registrada(s).');
+    if(AH==null&&est.length)add(i,-1,'av','Falta el # total de estructuras (hay '+est.length+' registradas).');
+    const sinFr=!est.length&&!AH;
+    if(sinFr&&vac(v.AS))add(i,-1,'av','Sin fracturas naturales contadas: indica el estado mín. (0 no competente o 22 competente).');
+    if(!sinFr&&!vac(v.AS))add(i,-1,'av','Estado mín./máx. de la roca solo se llena si no hay fracturas naturales contadas.');
+    [['H','el código de roca'],['L','el diámetro'],['Y','la resistencia'],['AC','la alteración'],['AE','el intemperismo'],['AF','el grado de rotura'],['AG','el Jn'],['B','quién logueó'],['CF','la observación']].forEach(([cc,t])=>{if(vac(v[cc]))add(i,-1,'av','Falta '+t+'.');});
+    if(ok(v.H)&&lit.size&&!lit.has(String(v.H).trim()))add(i,-1,'av','Código de roca "'+v.H+'" no está en la tabla de litología.');
+    if(ok(v.L)&&DIAMS.indexOf(String(v.L))<0)add(i,-1,'av','Diámetro "'+v.L+'" no es una línea conocida.');
+    TR4.forEach((t,j)=>{const cl=v[t[0]],a=N(v[t[1]]),b=N(v[t[2]]);if(!ok(cl)&&a==null&&b==null)return;
+      if(!ok(cl)||a==null||b==null){add(i,-1,'err','Tramo '+(j+1)+' de clase incompleto (clase, desde y hasta).');return;}
+      if(a>=b)add(i,-1,'err','Tramo '+(j+1)+': desde debe ser menor que hasta.');
+      if(a<d-0.005||b>h+0.005)add(i,-1,'err','Tramo '+(j+1)+' ('+f2(a)+'–'+f2(b)+') fuera de la corrida.');});
+    let pbn=-1;
+    est.forEach((e,j)=>{const BN=N(e.BN),tag='Estructura '+(j+1)+': ';
+      if(!ok(e.BG))add(i,j,'err',tag+'falta el tipo.');
+      if(BN==null)add(i,j,'err',tag+'falta la profundidad relativa (cm).');else{if(BN<0||BN>L+0.5)add(i,j,'err',tag+'profundidad '+BN+' cm fuera de la corrida (0–'+f0(L)+' cm).');if(BN<pbn)add(i,j,'av',tag+'no está en orden de profundidad.');pbn=BN;}
+      const al=N(e.BR),be=N(e.BS);
+      if(al!=null&&(al<0||al>90))add(i,j,'err',tag+'alfa debe estar entre 0 y 90°.');
+      if(be!=null&&(be<0||be>360))add(i,j,'err',tag+'beta debe estar entre 0 y 360°.');
+      if(be!=null&&(!ok(e.BT)||!ok(e.BU)))add(i,j,'av',tag+'con beta, indica el lado y la confiabilidad.');
+      const r1=N(e.BV),r2=N(e.BW),jrc=N(e.BY);
+      if(r1!=null&&r2!=null&&r1>r2)add(i,j,'err',tag+'rugosidad mín. mayor que la máx.');
+      if(jrc!=null&&ok(e.CA)&&!/[HJ]/.test(e.CA)&&jrDeJrc(jrc)!==e.CA)add(i,j,'av',tag+'JRC '+jrc+'–'+(jrc+2)+' corresponde a Jr '+jrDeJrc(jrc)+', no '+e.CA+'.');
+      if(jrc!=null&&r1!=null&&r2!=null){const rr=rugDeJrc(jrc);if(rr<r1||rr>r2)add(i,j,'av',tag+'JRC '+jrc+'–'+(jrc+2)+' corresponde a rugosidad '+rr+', no '+r1+'–'+r2+'.');}
+      const rel=[e.BJ,e.BK,e.BL].filter(ok),blando=rel.some(x=>/Arcilla|Panizo/.test(x));
+      if(rel.indexOf('Ninguno')>=0&&/Pa|Fi/.test(e.BM||''))add(i,j,'av',tag+'relleno "Ninguno" con cantidad '+e.BM+'.');
+      if(e.BM==='No'&&rel.some(x=>x!=='Ninguno'))add(i,j,'av',tag+'cantidad de relleno "No" pero tiene relleno.');
+      const ap=N(e.CC),ja=e.CB||'';
+      if(/2$/.test(ja)&&ap!=null&&ap!==0)add(i,j,'av',tag+'Ja '+ja+' es para relleno > 5 mm, pero la apertura es < 5 mm.');
+      if(/^[FGHJ]1$/.test(ja)&&ap===0)add(i,j,'av',tag+'apertura > 5 mm: el Ja debería terminar en 2.');
+      if(/^(A1|B1)$/.test(ja)&&blando)add(i,j,'av',tag+'Ja '+ja+' (sin relleno blando) pero el relleno es arcilla o panizo.');
+      const st=N(e.BH);
+      if(st!=null&&st>=12&&ap!=null&&ap<=1)add(i,j,'av',tag+'estado '+st+' es para separación < 1 mm, pero la apertura es ≥ 1 mm.');
+      if(st===0&&ap!=null&&ap>=3&&!blando)add(i,j,'av',tag+'estado 0 es para abertura > 5 mm o relleno blando.');
+      if(/Falla|Cizall/.test(e.BG||'')&&!TR4.some(t=>ok(v[t[0]])))add(i,j,'av',tag+e.BG+' sin tramo de clase estructural.');
+      [['BH','el estado'],['BV','la rugosidad'],['BY','el JRC'],['CA','el Jr'],['CB','el Ja'],['CC','la apertura'],['BR','el alfa']].forEach(([cc,t])=>{if(vac(e[cc]))add(i,j,'av',tag+'falta '+t+'.');});
+    });
+  });
+  return out;}
+function qaSuelo(){const out=[],ts=D.suelo.tramos;let prevH=null;const add=(i,lvl,msg)=>out.push({i,e:-1,lvl,msg});
+  ts.forEach((t,i)=>{const d=N(t.B),h=N(t.C);if(d==null||h==null){add(i,'err','Falta desde o hasta.');return;}
+    if(h<=d)add(i,'err','Hasta debe ser mayor que desde.');
+    if(prevH!=null&&Math.abs(prevH-d)>0.005)add(i,d>prevH?'av':'err',d>prevH?'Hueco de '+(d-prevH).toFixed(2)+' m con el tramo anterior.':'Se superpone con el tramo anterior.');prevH=h;
+    const F=N(t.F);if(F==null)add(i,'err','Falta la recuperación (m).');else if(F>h-d+0.005)add(i,'err','Recuperación '+F+' m mayor que el tramo ('+(h-d).toFixed(2)+' m).');
+    const p=['Q','R','S','T'].map(k=>N(t[k])),s=p.reduce((a,b)=>a+(b||0),0);
+    if(p.some(x=>x!=null)&&Math.abs(s-100)>2)add(i,'av','Los porcentajes suman '+s+' %.');
+    const sg=sugSucs(t);if(sg&&ok(t.W)&&String(t.W)!=='-'&&sg.fam&&sg.fam.indexOf(String(t.W)[0])<0)add(i,'av','SUCS '+t.W+' no coincide con los porcentajes (sugerido '+sg.s+').');
+    if(String(t.X||'')!==''&&String(t.W||'')==='-')return;
+    [['H','densidad/consistencia'],['M','humedad'],['W','el SUCS'],['X','la descripción']].forEach(([k,tx])=>{if(vac(t[k]))add(i,'av','Falta '+tx+'.');});});
+  return out;}
+
+/* ---------- SUCS y descripción de suelo ---------- */
+function sugSucs(t){const G=N(t.R)||0,S=N(t.S)||0,F=N(t.T),B=N(t.Q)||0,pl=String(t.L||'').split('/')[0];if(F==null)return null;
+  if(F>50){const s=pl==='A'?'CH':pl==='M'?'CL':'ML';return{s,fam:s[0]==='C'?'C':'M'};}
+  const g=G+B>S?'G':'S',fino=pl==='M'||pl==='A'?'C':'M';
+  if(F<5)return{s:g+'P',fam:g};if(F<=12)return{s:g+'P-'+g+fino,fam:g};return{s:g+fino,fam:g};}
+function nombreSuelo(t){const s=String(t.W||'').trim(),G=(N(t.R)||0)+(N(t.Q)||0),S=N(t.S)||0;if(!s||s==='-')return'';
+  const fn={ML:'Limo',CL:'Arcilla pobre',MH:'Limo elástico',CH:'Arcilla grasa','CL-ML':'Arcilla limosa',OL:'Limo orgánico',OH:'Arcilla orgánica',PT:'Turba'};
+  if(fn[s]){let n=fn[s];const gr=G+S;if(gr>=30){const pre=S>=G?'arenos':'gravos',fem=/Arcilla/.test(n);n+=' '+pre+(fem?'a':'o');const otro=S>=G?G:S;if(otro>=15)n+=' con '+(S>=G?'grava':'arena');}else if(gr>=15)n+=' con '+(S>=G?'arena':'grava');return n;}
+  const base=s.split('-')[0],dual=s.split('-')[1],G1=base[0]==='G',nom=(G1?'Grava ':'Arena ')+({W:'bien gradada',P:'mal gradada',M:G1?'limosa':'limosa',C:G1?'arcillosa':'arcillosa'}[base[1]]||'');
+  let n=nom;if(dual)n+=' con '+(dual[1]==='M'?'limo':'arcilla');const otro=G1?S:G;if(otro>=15)n+=(dual?' y ':' con ')+(G1?'arena':'grava');return n;}
+const DESC={MS:'muy suelto',S:'suelto',Md:'medio denso',D:'denso',MD:'muy denso',MB:'muy blando',B:'blando',CM:'de consistencia media',C:'consistente',MC:'muy consistente'};
+const HUMT={S:'seco',LH:'ligeramente húmedo',H:'húmedo',MH:'muy húmedo',M:'mojado'},CEMT={D:'débil',M:'moderada',F:'fuerte'},PLT={N:'nula',B:'baja',M:'media',A:'alta'};
+const dos=(v,T)=>String(v||'').split('/').map(x=>T[x.trim()]).filter(Boolean).join(' a ');
+function colorTxt(c){c=String(c||'').trim();if(!c||c==='-')return'';const b=COLB[c[0]],t=COLT[c[1]];return b?b+(t?' '+t:''):c;}
+function descSuelo(t){const n=nombreSuelo(t);if(!n)return'';const p=[n+' ('+t.W+')'];const col=colorTxt(t.N);if(col)p.push('color '+col);
+  const de=dos(t.H,DESC);if(de)p.push(de);const hu=dos(t.M,HUMT);if(hu)p.push(hu);
+  const fw=String(t.W||''),fin=/^C|^[GS][WPC]?-?[GS]?C$|^[GS]C/.test(fw)&&!/^[GS].M$|^[GS]M/.test(fw)?'arcilla':(/^(ML|MH|OL|[GS]M|[GS].-[GS]M)$/.test(fw)?'limo':'finos');
+  const pc=[['T',fin],['S','arena'],['R','grava'],['Q','bolones']].map(([k,nm])=>[N(t[k]),nm]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]+' ('+x[0]+'%)');if(pc.length)p.push(pc.join(', '));
+  const ce=dos(t.U,CEMT);if(ce)p.push('cementación '+ce);const pl=dos(t.L,PLT);if(pl)p.push('plasticidad '+pl);return p.join(', ')+'.';}
+function descRoca(c){const v=c.v,li=LITO.find(x=>x[0]===String(v.H||'').trim()),p=[];
+  if(li&&li[1]&&!/^null$/i.test(li[0]))p.push(li[1].trim());
+  const it={FR:'fresca',SW:'ligeramente meteorizada',MW:'moderadamente meteorizada',HW:'altamente meteorizada',CW:'completamente meteorizada',RS:'suelo residual'}[v.AE];if(it)p.push(it);
+  const rw=r=>['muy baja','muy baja','baja','moderada','alta','muy alta','extremadamente alta'][r];const y=N(v.Y),z=N(v.Z);
+  if(y!=null){const a=rw(y),b=z!=null?rw(z):a;p.push((a===b?a:a+' a '+b)+' resistencia');}
+  const rel=[...new Set((c.est||[]).flatMap(e=>[e.BJ,e.BK,e.BL]).filter(x=>x&&x!=='Ninguno').map(x=>({Oxido:'óxido',Sulfuro:'sulfuros',Arcilla:'arcilla',Cuarzo:'cuarzo',Calcita:'calcita',Brecha:'brecha',Panizo:'panizo',Clorita:'clorita'}[x]||x.toLowerCase())))];
+  if(rel.length)p.push('juntas rellenas de '+(rel.length>1?rel.slice(0,-1).join(', ')+' y '+rel[rel.length-1]:rel[0]));
+  if(TR4.some(t=>/Clase 4/.test(v[t[0]]||'')))p.push('presenta fracturamiento mecánico');
+  if(!p.length)return'';let s=p.join(', ')+'.';return s[0].toUpperCase()+s.slice(1);}
+
+/* ---------- Pantalla principal ---------- */
+function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null;
+  if(!SON){$('sinSon').classList.remove('hide');$('app').classList.add('hide');return;}
+  $('sinSon').classList.add('hide');$('app').classList.remove('hide');
+  ID=Proyectos.activoId();COD=String(SON.codigo||'').trim();cargar();
+  if(!D._tab)TAB=D.roca.corridas.length||!D.suelo.tramos.length?'roca':'suelo';else TAB=D._tab;
+  $('tit').textContent='Logueo · '+(COD||'sondaje');pintarTodo();}
+function pintarTodo(){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
+  const r=TAB==='roca';['cRoca','cPar','cNA'].forEach(id=>$(id).classList.toggle('hide',!r));$('cSuelo').classList.toggle('hide',r);
+  pintarTpl();pintarQA();if(r){pintarRoca();pintarPar();pintarNA();}else pintarSuelo();pintarAyudas();pintarPdfs();pintarNombre();}
+function filtroQA(){return TAB==='roca'?qaRoca():qaSuelo();}
+function pintarQA(){const q=filtroQA(),ne=q.filter(x=>x.lvl==='err').length,na=q.length-ne,n=TAB==='roca'?D.roca.corridas.length:D.suelo.tramos.length;
+  $('qaRes').innerHTML=!n?'<div class="hint">Carga el logueo del logueador o agrega '+(TAB==='roca'?'corridas':'tramos')+' para revisarlo.</div>':
+    (q.length?'<span class="chip err">'+ne+' error'+(ne===1?'':'es')+'</span> <span class="chip av">'+na+' aviso'+(na===1?'':'s')+'</span>':'<span class="chip ok">Sin observaciones</span>')+' <span class="hint">en '+n+' '+(TAB==='roca'?'corridas':'tramos')+'</span>';
+  const rg=i=>{const o=TAB==='roca'?D.roca.corridas[i].v:D.suelo.tramos[i];return f2(TAB==='roca'?o.D:o.B)+'–'+f2(TAB==='roca'?o.E:o.C);};
+  const G={};q.forEach(x=>{const k=clave(x.msg)+'|'+x.lvl;(G[k]=G[k]||{k,lvl:x.lvl,it:[]}).it.push(x);});
+  const L=Object.values(G).sort((a,b)=>(a.lvl===b.lvl?0:a.lvl==='err'?-1:1)||b.it.length-a.it.length),M=QA_ALL?L:L.slice(0,10),uni=TAB==='roca'?'corridas':'tramos';
+  $('qaList').innerHTML=M.map(g=>{const x=g.it[0],ch='<span class="chip '+g.lvl+'">'+(g.lvl==='err'?'Error':'Aviso')+'</span>';
+    if(g.it.length===1)return'<li data-qi="'+x.i+'" data-qe="'+x.e+'">'+ch+'<span><b>'+rg(x.i)+' m</b> · '+esc(x.msg)+'</span></li>';
+    const est=/^Estructura \d+: /.test(x.msg),tit=(est?'estructura: ':'')+x.msg.replace(/^Estructura \d+: /,'').replace(/\s*\([^)]*\)/g,'').replace(/\.\./g,'.').replace(/\d+(\.\d+)?/g,'…');
+    return'<li style="display:block;cursor:default"><details><summary style="cursor:pointer;display:flex;gap:8px;align-items:flex-start">'+ch+'<span><b>'+g.it.length+' '+uni+'</b> · '+esc(tit[0].toUpperCase()+tit.slice(1))+'</span></summary>'+
+      (/^Falta quién logueó/.test(x.msg)?'<div class="btns"><button class="btn sm" id="fixB">Completar con las iniciales de la corrida anterior</button></div>':'')+
+      '<ul class="qa">'+g.it.map(y=>'<li data-qi="'+y.i+'" data-qe="'+y.e+'"><span><b>'+rg(y.i)+' m</b> · '+esc(y.msg)+'</span></li>').join('')+'</ul></details></li>';}).join('');
+  $('qaMasB').classList.toggle('hide',L.length<=10);$('qaMas').textContent=QA_ALL?'Ver menos':'Ver todas ('+L.length+' tipos)';}
+function clave(m){return m.replace(/^Estructura \d+: /,'E:').replace(/"[^"]*"/g,'""').replace(/\s*\([^)]*\)/g,'').replace(/\d+(\.\d+)?/g,'#');}
+function marca(i){const q=filtroQA().filter(x=>x.i===i);if(!q.length)return'<span class="chip ok">✓</span>';const e=q.some(x=>x.lvl==='err');return'<span class="chip '+(e?'err':'av')+'">'+q.length+'</span>';}
+function pintarRoca(){const cs=D.roca.corridas;
+  $('tRoca').innerHTML=cs.length?'<tr><th>Desde–Hasta</th><th class="n">Rec %</th><th class="n">RQD %</th><th class="n">Estr.</th><th>Roca</th><th class="n">Rev.</th></tr>'+cs.map((c,i)=>{const k=calc(c);return'<tr class="cl" data-run="'+i+'"><td>'+f2(c.v.D)+'–'+f2(c.v.E)+'</td><td class="n">'+f0(k.rec)+'</td><td class="n">'+f0(k.rqd)+'</td><td class="n">'+(c.est||[]).length+'</td><td>'+esc(c.v.H||'')+'</td><td class="n">'+marca(i)+'</td></tr>';}).join(''):'<tr><td class="hint">Aún no hay corridas.</td></tr>';}
+function pintarSuelo(){const ts=D.suelo.tramos;
+  $('tSuelo').innerHTML=ts.length?'<tr><th>Desde–Hasta</th><th class="n">Rec %</th><th>SUCS</th><th>Caja</th><th class="n">Rev.</th></tr>'+ts.map((t,i)=>{const d=N(t.B),h=N(t.C),F=N(t.F);return'<tr class="cl" data-tr="'+i+'"><td>'+f2(d)+'–'+f2(h)+'</td><td class="n">'+(F!=null&&h>d?f0(F/(h-d)*100):'—')+'</td><td>'+esc(t.W||'')+'</td><td>'+esc(t.E||'')+'</td><td class="n">'+marca(i)+'</td></tr>';}).join(''):'<tr><td class="hint">Aún no hay tramos.</td></tr>';}
+function inp(v,a,ty){return'<input '+a+' value="'+esc(v==null?'':v)+'"'+(ty==='num'?' inputmode="decimal"':'')+'>';}
+function pintarPar(){const P=D.params;
+  $('tPar').innerHTML=P.length?'<tr><th>Desde</th><th>Hasta</th><th>RPM</th><th>Tiempo</th><th>Empuje</th><th>Torque</th><th></th></tr>'+P.map((p,i)=>'<tr>'+['d','h','rpm','t','emp','tor'].map(k=>'<td>'+inp(p[k],'data-par="'+i+'" data-k="'+k+'"','num')+'</td>').join('')+'<td><button class="del" data-pdel="'+i+'" aria-label="Quitar">×</button></td></tr>').join(''):'<tr><td class="hint">Sin filas.</td></tr>';}
+function pintarNA(){const A=D.na;
+  $('tNA').innerHTML=A.length?'<tr><th>Prof.</th><th>Nivel</th><th>Turno</th><th>Fecha</th><th>Hora</th><th>Ret. %</th><th></th></tr>'+A.map((x,i)=>'<tr>'+[['p','num'],['v','num'],['t','sel'],['f','txt'],['h','txt'],['ret','num']].map(([k,ty])=>'<td>'+(ty==='sel'?'<select data-na="'+i+'" data-k="t"><option></option><option'+(x.t==='D'?' selected':'')+'>D</option><option'+(x.t==='N'?' selected':'')+'>N</option></select>':inp(x[k],'data-na="'+i+'" data-k="'+k+'"'+(k==='f'?' placeholder="dd/mm/aaaa"':k==='h'?' placeholder="hh:mm"':''),ty))+'</td>').join('')+'<td><button class="del" data-ndel="'+i+'" aria-label="Quitar">×</button></td></tr>').join(''):'<tr><td class="hint">Sin lecturas.</td></tr>';}
+
+/* ---------- Formatos (plantillas) guardados en el equipo ---------- */
+let IDBP=null;
+function idb(){return IDBP=IDBP||new Promise((ok,ko)=>{if(!window.indexedDB)return ko(new Error('sin almacén'));const r=indexedDB.open('logueo',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});}
+async function idbGet(k){const db=await idb();return new Promise((ok,ko)=>{const q=db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error);});}
+async function idbPut(k,v){const db=await idb();return new Promise((ok,ko)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error);});}
+async function idbDel(k){const db=await idb();return new Promise((ok,ko)=>{const t=db.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error);});}
+async function pintarTpl(){let t=null;try{t=await idbGet('tpl_'+TAB);}catch(e){}
+  $('tplInfo').innerHTML=(t?'Formato: <b>'+esc(t.name)+'</b> (en este equipo). ':'Aún no hay formato en este equipo: se usará el primer logueo que cargues. ')+'<a href="#" id="cambTpl" style="color:var(--pri)">'+(t?'Cambiar formato':'Elegir formato')+'</a>';}
+function oNom(){const t=TAB==='roca',now=new Date(),z=x=>String(x).padStart(2,'0'),fe=now.getFullYear()+'-'+z(now.getMonth()+1)+'-'+z(now.getDate()),tu=now.getHours()>=7&&now.getHours()<19?'D':'N';
+  return t?{clave:'LOGUEO_ROCA',ext:'.xlsx',titulo:'logueos de roca',actual:'Logueo_Geomecánico_'+(COD||'sondaje')+'_'+z(now.getDate())+'-'+z(now.getMonth()+1)+'-'+String(now.getFullYear()).slice(2)+'_T'+tu+'.xlsx',necesita:[['fecha'],['turno']],c:{cod:COD,fecha:fe,turno:tu}}
+    :{clave:'LOGUEO_SUELO',ext:'.xlsx',titulo:'registros en suelo',actual:(COD||'sondaje')+'_Registro_en_Suelo.xlsx',necesita:[],c:{cod:COD}};}
+function pintarNombre(){if(window.Proyectos&&Proyectos.lineaNombre)Proyectos.lineaNombre($('nomLin'),oNom());}
+
+/* ---------- Cargar el logueo del logueador ---------- */
+async function cargarLogueo(file){let r;try{r=await LogMotor.leer(await file.arrayBuffer());}catch(e){alert('No se pudo leer el logueo: '+(e.message||e));return;}
+  const tipo=r.roca?'roca':'suelo',cod=String((r.roca||r.suelo).cod||'').trim();
+  if(cod&&COD&&cod.toUpperCase()!==COD.toUpperCase()&&!confirm('El archivo es del sondaje '+cod+' y estás en '+COD+'. ¿Cargarlo igual?'))return;
+  const hay=tipo==='roca'?D.roca.corridas.length:D.suelo.tramos.length;
+  if(hay&&!confirm('Este sondaje ya tiene '+hay+(tipo==='roca'?' corridas':' tramos')+' en la app. ¿Reemplazarlos por los del archivo?'))return;
+  if(tipo==='roca'){D.roca={corridas:r.roca.corridas.map(c=>{delete c._fila;(c.est||[]).forEach(e=>delete e._fila);return c;}),anio:r.roca.anio};if(r.na)D.na=r.na;if(r.params)D.params=r.params;}
+  else D.suelo={tramos:r.suelo.tramos.map(t=>{delete t._fila;return t;})};
+  if(r.lito&&r.lito.length){LITO=r.lito;put('logueo_lito',LITO);}
+  D.meta.de=file.name;D.meta.cargado=Date.now();
+  try{const t=await idbGet('tpl_'+tipo);if(!t||!t.fijo)await idbPut('tpl_'+tipo,{name:file.name,buf:await file.arrayBuffer(),at:Date.now()});}catch(e){}
+  TAB=tipo;D._tab=tipo;guardar(true);pintarTodo();
+  const q=filtroQA(),ne=q.filter(x=>x.lvl==='err').length;
+  alert('Logueo cargado: '+(tipo==='roca'?D.roca.corridas.length+' corridas':D.suelo.tramos.length+' tramos')+'. Revisión: '+ne+' errores y '+(q.length-ne)+' avisos.');
+  $('cQA').scrollIntoView({behavior:'smooth'});}
+
+/* ---------- Descargar el Excel ---------- */
+let pedirTpl=null;
+async function exportar(){const tipo=TAB,n=tipo==='roca'?D.roca.corridas.length:D.suelo.tramos.length;if(!n){alert('No hay datos para descargar.');return;}
+  let t=null;try{t=await idbGet('tpl_'+tipo);}catch(e){}
+  if(!t){alert('Elige el formato Excel de '+(tipo==='roca'?'logueo de roca':'registro en suelo')+' (puede ser un logueo anterior: sus datos se reemplazan).');pedirTpl=()=>exportar();$('inTpl').click();return;}
+  const q=filtroQA(),ne=q.filter(x=>x.lvl==='err').length;if(ne&&!confirm('La revisión tiene '+ne+' error(es). ¿Descargar igual?'))return;
+  const nm=window.Proyectos&&Proyectos.nombrar?await Proyectos.nombrar(oNom()):oNom().actual;if(!nm)return;pintarNombre();
+  const b=$('bExp');b.disabled=true;b.textContent='Generando…';
+  try{const blob=tipo==='roca'?await LogMotor.escribirRoca(t.buf,{roca:D.roca,na:D.na,params:D.params,cod:COD,anio:D.roca.anio||new Date().getFullYear()}):await LogMotor.escribirSuelo(t.buf,{suelo:D.suelo,cod:COD});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+  catch(e){alert('No se pudo generar el Excel: '+(e.message||e));console.error(e);}
+  b.disabled=false;b.textContent='Descargar Excel';}
+
+/* ---------- Editor ---------- */
+let ED=null; // {tipo:'run'|'tr', i, ov}
+function opts(list,val,vacio){const s=val==null?'':String(val);let h=vacio===false?'':'<option value=""></option>',hit=s==='';
+  list.forEach(o=>{const v=String(o[0]);if(v===s)hit=true;h+='<option value="'+esc(v)+'"'+(v===s?' selected':'')+'>'+esc(o[1])+'</option>';});
+  if(!hit)h+='<option value="'+esc(s)+'" selected>'+esc(s)+' (no está en la lista)</option>';return h;}
+function campo(o,k,l,ty,list,help,extra){const v=o[k];const lb='<div class="lbl"><label>'+l+'</label>'+(help?'<button class="q" data-help="'+help+'" aria-label="Ayuda">?</button>':'')+'</div>';
+  let c;if(ty==='sel')c='<select data-k="'+k+'"'+(list[0]&&typeof list[0][0]==='number'?' data-num="1"':'')+'>'+opts(list,v)+'</select>';
+  else if(ty==='area')c='<textarea data-k="'+k+'" rows="3">'+esc(v==null?'':v)+'</textarea>';
+  else if(ty==='num')c='<input data-k="'+k+'" data-num="1" inputmode="decimal" value="'+esc(v==null?'':typeof v==='number'?Number(v.toPrecision(10)):v)+'">';
+  else c='<input data-k="'+k+'" value="'+esc(v==null?'':v)+'"'+(extra||'')+'>';
+  return'<div>'+lb+c+'</div>';}
+function abrirHoja(html){cerrarHoja(true);const ov=document.createElement('div');ov.className='ov';ov.innerHTML='<div class="sheet">'+html+'</div>';document.body.appendChild(ov);document.body.style.overflow='hidden';
+  ov.addEventListener('click',e=>{if(e.target===ov)cerrarHoja();});return ov;}
+function cerrarHoja(silencio){document.querySelectorAll('.ov').forEach(o=>o.remove());document.body.style.overflow='';if(!silencio&&ED){if(ED.tipo==='run'||ED.tipo==='est')ordenar();ED=null;guardar(true);pintarTodo();}}
+function ordenar(){D.roca.corridas.forEach(c=>{if(c.est&&c.est.length>1)c.est.sort((a,b)=>(N(a.BN)??1e9)-(N(b.BN)??1e9));});D.roca.corridas.sort((a,b)=>(N(a.v.D)??1e9)-(N(b.v.D)??1e9));}
+
+function abrirRun(i,ej){const c=D.roca.corridas[i];if(!c)return;ED={tipo:'run',i};const v=c.v;
+  const h='<div class="sh"><button class="nav" data-mv="-1" aria-label="Anterior">‹</button><b>Corrida '+f2(v.D)+'–'+f2(v.E)+' m</b><button class="nav" data-mv="1" aria-label="Siguiente">›</button><button class="x" data-close="1" aria-label="Cerrar">×</button></div>'+
+  '<div id="edQA"></div>'+
+  '<div class="card" data-o="run"><h2>Corrida</h2><div class="g2">'+campo(v,'D','Desde (m)','num')+campo(v,'E','Hasta (m)','num')+campo(v,'L','Diámetro','sel',DIAMS.map(x=>[x,x]),'rec')+campo(v,'B','Logueado por (iniciales)','txt')+'</div>'+
+    campo(v,'H','Código de roca','txt','', '', ' list="dlLito" autocapitalize="characters" autocomplete="off"')+'<div class="hint" id="litDesc"></div>'+
+    '<div class="calc" id="calcBox"></div></div>'+
+  '<div class="card" data-o="run"><h2>Recuperación, RQD y fragmentos</h2><div class="g2">'+campo(v,'N','Recuperación (cm)','num',0,'rec')+campo(v,'R','RQD (cm)','num',0,'rqd')+campo(v,'T','LRF (cm)','num',0,'lrf')+campo(v,'AR','# tramos LRF','num',0,'lrf')+
+    campo(v,'V','# fragmentos completos','num',0,'frag')+campo(v,'W','# fragmentos > 10 cm','num',0,'frag')+campo(v,'X','Fragmento mayor (cm)','num',0,'frag')+campo(v,'AH','# estructuras (sin LRF)','num',0,'frag')+'</div><div class="sug" id="sugAH"></div></div>'+
+  '<div class="card" data-o="run"><h2>Roca</h2><div class="g2">'+campo(v,'Y','Resistencia mín.','sel',RES,'resist')+campo(v,'Z','Resistencia máx.','sel',RES,'resist')+campo(v,'AC','Alteración mín.','sel',ALT,'alt')+campo(v,'AD','Alteración máx.','sel',ALT,'alt')+
+    campo(v,'AE','Intemperismo','sel',INT,'intemp')+campo(v,'AA','Dureza','sel',DUR,'dureza')+campo(v,'AF','Grado de rotura','sel',ROT,'rotura')+campo(v,'AG','Jn (sets)','sel',JN,'jn')+'</div><div class="sug" id="sugAF"></div>'+
+    campo(v,'AS','Estado de la roca (solo si no hay fracturas)','sel',ASL,'estroca')+'</div>'+
+  '<div class="card" data-o="run"><h2>Clase estructural (tramos)</h2><div class="hint">Zonas de falla o fracturamiento dentro de la corrida (profundidad absoluta en m).</div>'+
+    TR4.map((t,j)=>'<div class="g3">'+campo(v,t[0],'Tramo '+(j+1),'sel',CLASE,j?'':'clase')+campo(v,t[1],'Desde (m)','num')+campo(v,t[2],'Hasta (m)','num')+'</div>').join('')+'</div>'+
+  '<div class="card"><h2>Estructuras</h2><div id="estList"></div><div class="btns"><button class="btn" id="addEst">+ Estructura</button></div></div>'+
+  '<div class="card" data-o="run"><h2>Observaciones</h2>'+campo(v,'CF','Descripción de la corrida','area')+'<div class="sug" id="sugCF">Armar descripción con los datos</div></div>'+
+  '<div class="btns"><button class="btn" id="delRun">Borrar corrida</button><button class="btn pri" data-close="1">Listo</button></div>'+
+  '<datalist id="dlLito">'+LITO.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('')+'</datalist>';
+  const ov=abrirHoja(h);refrescarRun();if(ej!=null&&ej>=0)setTimeout(()=>abrirEst(i,ej),50);return ov;}
+function refrescarRun(){if(!ED||ED.tipo!=='run')return;const c=D.roca.corridas[ED.i],v=c.v,k=calc(c),box=$('calcBox');if(!box)return;
+  box.innerHTML=[['Corrida',k.L==null?'—':f0(k.L)+' cm'],['Recuperación',k.rec==null?'—':f0(k.rec)+' %'],['RQD',k.rqd==null?'—':f0(k.rqd)+' %'],['FRF (LRF/5 + tramos)',k.frf==null?'—':+k.frf.toFixed(1)],['Total estructuras',k.tot==null?'—':+k.tot.toFixed(1)],['Roca intacta',k.intacta||'—']].map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
+  const li=LITO.find(x=>x[0]===String(v.H||'').trim());$('litDesc').textContent=li?li[1]:(v.H&&LITO.length?'No está en la tabla de litología.':'');
+  const sg=sugRotura(c);$('sugAF').innerHTML=sg!=null?'Sugerido por las fracturas contadas: <b>'+sg+'</b> (incluye también las roturas de la perforación)':'';
+  const ne=(c.est||[]).length;$('sugAH').innerHTML=ne&&N(v.AH)!==ne?'Registraste '+ne+' estructura(s): <u data-set="AH" data-val="'+ne+'">usar '+ne+'</u>':'';
+  $('estList').innerHTML=(c.est||[]).map((e,j)=>{const ab=N(e.BN)!=null&&N(v.D)!=null?N(v.D)+N(e.BN)/100:null;
+    return'<div class="est" data-est="'+j+'"><b>'+(j+1)+'. '+esc(e.BG||'Sin tipo')+'</b> '+marcaEst(ED.i,j)+'<br><small>'+[N(e.BN)!=null?e.BN+' cm ('+f2(ab)+' m)':'',e.BR!=null?'α '+e.BR+'°':'',e.BY!=null?'JRC '+e.BY+'–'+(N(e.BY)+2):'',[e.BJ,e.BK,e.BL].filter(Boolean).join(', '),e.CB?'Ja '+e.CB:''].filter(Boolean).join(' · ')+'</small></div>';}).join('')||'<div class="hint">Sin estructuras.</div>';
+  const q=qaRoca().filter(x=>x.i===ED.i&&x.e<0);$('edQA').innerHTML=q.length?'<div class="card"><ul class="qa" style="margin:0">'+q.map(x=>'<li><span class="chip '+x.lvl+'">'+(x.lvl==='err'?'Error':'Aviso')+'</span><span>'+esc(x.msg)+'</span></li>').join('')+'</ul></div>':'';}
+function marcaEst(i,j){const q=qaRoca().filter(x=>x.i===i&&x.e===j);return q.length?'<span class="chip '+(q.some(x=>x.lvl==='err')?'err':'av')+'">'+q.length+'</span>':'';}
+function abrirEst(i,j){const c=D.roca.corridas[i],e=c.est[j];if(!e)return;ED={tipo:'est',i,j};const L=calc(c).L;
+  const h='<div class="sh"><b>Estructura '+(j+1)+' · corrida '+f2(c.v.D)+'–'+f2(c.v.E)+'</b><button class="x" data-back="1" aria-label="Volver">×</button></div><div id="edQA"></div>'+
+  '<div class="card" data-o="est"><div class="g2">'+campo(e,'BG','Tipo','sel',TIPOS,'tipo')+campo(e,'BN','Prof. relativa desde el taco (cm)','num',0,'prof')+'</div><div class="hint" id="absTx"></div>'+
+    '<div class="g2">'+campo(e,'BR','Alfa (0–90°)','num',0,'alfa')+campo(e,'BS','Beta (0–360°)','num',0,'alfa')+campo(e,'BT','Lado','sel',LADO,'alfa')+campo(e,'BU','Confiabilidad','sel',CONF,'alfa')+'</div></div>'+
+  '<div class="card" data-o="est"><h2>Superficie</h2><div class="g2">'+campo(e,'BY','JRC (peine de Barton)','sel',JRC,'jrc')+campo(e,'CA','Jr','sel',JR,'jr')+campo(e,'BV','Rugosidad mín.','sel',RUG,'rug')+campo(e,'BW','Rugosidad máx.','sel',RUG,'rug')+campo(e,'BX','Forma de la unión','sel',FORMA,'forma')+campo(e,'BH','Estado (mín.; el máx. sale solo)','sel',ESTADO,'estado')+'</div><div class="sug" id="sugJ"></div></div>'+
+  '<div class="card" data-o="est"><h2>Relleno y agua</h2><div class="g3">'+campo(e,'BJ','Relleno 1','sel',RELL,'relleno')+campo(e,'BK','Relleno 2','sel',RELL)+campo(e,'BL','Relleno 3','sel',RELL)+'</div><div class="g2">'+campo(e,'BM','Cantidad de relleno','sel',CANT,'cant')+campo(e,'CC','Apertura (valoración)','sel',AP,'ap')+campo(e,'CB','Ja','sel',JA,'ja')+campo(e,'CD','Jw','sel',JW,'jw')+'</div><div class="sug" id="sugJa"></div></div>'+
+  '<div class="btns"><button class="btn" id="delEst">Borrar estructura</button><button class="btn pri" data-back="1">Listo</button></div>';
+  abrirHoja(h);refrescarEst();}
+function refrescarEst(){if(!ED||ED.tipo!=='est')return;const c=D.roca.corridas[ED.i],e=c.est[ED.j],v=c.v;
+  const ab=N(e.BN)!=null&&N(v.D)!=null?N(v.D)+N(e.BN)/100:null;let prev=null;
+  D.roca.corridas.forEach((cc,ii)=>(cc.est||[]).forEach((ee,jj)=>{const a=N(ee.BN)!=null?N(cc.v.D)+N(ee.BN)/100:null;if(a!=null&&ab!=null&&a<ab-1e-9&&(prev==null||a>prev))prev=a;}));
+  const esp=ab!=null&&prev!=null?(ab-prev)*100:null;
+  $('absTx').textContent=ab!=null?'Profundidad absoluta: '+f2(ab)+' m'+(esp!=null?' · espaciamiento con la anterior: '+f0(esp)+' cm ('+espCod(esp)+')':''):'';
+  const j=N(e.BY),sJ=[];if(j!=null){sJ.push('JRC '+j+'–'+(j+2)+' → Jr <b>'+jrDeJrc(j)+'</b>, rugosidad <b>'+rugDeJrc(j)+'</b>');}
+  $('sugJ').innerHTML=sJ.length?sJ.join('')+(e.CA!==jrDeJrc(j)||N(e.BV)!==rugDeJrc(j)?' · <u data-fill="jrc">aplicar</u>':''):'';
+  const ap=N(e.CC);$('sugJa').innerHTML=ap!=null&&e.CB&&/^[FGHJ]/.test(e.CB)&&((ap===0)!==/2$/.test(e.CB))?'Con apertura '+(ap===0?'> 5 mm':'< 5 mm')+' el Ja sería <b>'+e.CB[0]+(ap===0?'2':'1')+'</b> · <u data-fill="ja">aplicar</u>':'';
+  const q=qaRoca().filter(x=>x.i===ED.i&&x.e===ED.j);$('edQA').innerHTML=q.length?'<div class="card"><ul class="qa" style="margin:0">'+q.map(x=>'<li><span class="chip '+x.lvl+'">'+(x.lvl==='err'?'Error':'Aviso')+'</span><span>'+esc(x.msg.replace(/^Estructura \d+: /,''))+'</span></li>').join('')+'</ul></div>':'';}
+
+function abrirTr(i){const t=D.suelo.tramos[i];if(!t)return;ED={tipo:'tr',i};
+  const s2=(k,l,list,help)=>{const p=String(t[k]||'').split('/');return'<div><div class="lbl"><label>'+l+'</label>'+(help?'<button class="q" data-help="'+help+'" aria-label="Ayuda">?</button>':'')+'</div><div class="g2"><select data-k2="'+k+'" data-p="0">'+opts(list,p[0]||'')+'</select><select data-k2="'+k+'" data-p="1">'+opts(list,p[1]||'')+'</select></div></div>';};
+  const h='<div class="sh"><button class="nav" data-mv="-1" aria-label="Anterior">‹</button><b>Tramo '+f2(t.B)+'–'+f2(t.C)+' m</b><button class="nav" data-mv="1" aria-label="Siguiente">›</button><button class="x" data-close="1" aria-label="Cerrar">×</button></div><div id="edQA"></div>'+
+  '<div class="card" data-o="tr"><div class="g2">'+campo(t,'B','Desde (m)','num')+campo(t,'C','Hasta (m)','num')+campo(t,'E','Caja','txt')+campo(t,'F','Recuperación (m)','num')+'</div><div class="hint" id="trCalc"></div></div>'+
+  '<div class="card" data-o="tr"><h2>Granulometría (%)</h2><div class="g2">'+campo(t,'Q','% Bolones','num',0,'grano')+campo(t,'R','% Grava','num',0,'grano')+campo(t,'S','% Arena','num',0,'grano')+campo(t,'T','% Finos','num',0,'grano')+campo(t,'O','T. máx. bolón (cm)','txt')+campo(t,'P','T. máx. grava (cm)','txt')+'</div><div class="hint" id="sumP"></div></div>'+
+  '<div class="card" data-o="tr"><h2>Características</h2><div class="hint">Si es un rango (ej. S/Md), elige el segundo valor a la derecha.</div>'+s2('H','Densidad / consistencia',DENS,'densidad')+s2('I','Angularidad',ANG,'grano')+s2('J','Esfericidad',ESF)+s2('K','Rugosidad',RUGS)+s2('L','Plasticidad',PLAS,'plast')+s2('M','Humedad',HUM,'humedad')+s2('U','Cementación',CEM,'cem')+s2('V','Reacción al HCl',HCL,'cem')+
+    '<div class="g2">'+campo(t,'N','Color (ej. Mo, Gc)','txt',0,'color',' list="dlCol" autocomplete="off"')+campo(t,'W','SUCS','sel',SUCS,'sucs')+'</div><div class="sug" id="sugS"></div></div>'+
+  '<div class="card" data-o="tr"><h2>Descripción litológica</h2>'+campo(t,'X','Descripción','area',0,'desc')+'<div class="sug" id="sugX">Armar descripción con los datos (orden de la cartilla)</div></div>'+
+  '<div class="btns"><button class="btn" id="delTr">Borrar tramo</button><button class="btn pri" data-close="1">Listo</button></div>'+
+  '<datalist id="dlCol">'+['Mo','Mm','Mc','Go','Gm','Gc','Vo','Vm','Vc','Ao','Am','Ac','N','B'].map(x=>'<option value="'+x+'">'+esc(colorTxt(x))+'</option>').join('')+'</datalist>';
+  abrirHoja(h);refrescarTr();}
+function refrescarTr(){if(!ED||ED.tipo!=='tr')return;const t=D.suelo.tramos[ED.i],d=N(t.B),h=N(t.C),F=N(t.F);
+  $('trCalc').textContent=d!=null&&h!=null?'Corrida '+(h-d).toFixed(2)+' m'+(F!=null&&h>d?' · recuperación '+f0(F/(h-d)*100)+' %':''):'';
+  const p=['Q','R','S','T'].map(k=>N(t[k])),s=p.reduce((a,b)=>a+(b||0),0);$('sumP').textContent=p.some(x=>x!=null)?'Suma: '+s+' %':'';
+  const sg=sugSucs(t);$('sugS').innerHTML=sg?'Sugerido por % y plasticidad: <b>'+sg.s+'</b>'+(sg.s[1]==='P'&&sg.s.length<=5?' (W si está bien gradada)':'')+(t.W!==sg.s?' · <u data-fill="sucs">aplicar</u>':''):'';
+  const q=qaSuelo().filter(x=>x.i===ED.i);$('edQA').innerHTML=q.length?'<div class="card"><ul class="qa" style="margin:0">'+q.map(x=>'<li><span class="chip '+x.lvl+'">'+(x.lvl==='err'?'Error':'Aviso')+'</span><span>'+esc(x.msg)+'</span></li>').join('')+'</ul></div>':'';}
+
+/* ---------- Ayudas (cartas) ---------- */
+const T=(rows,hd)=>'<table>'+(hd?'<tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr>':'')+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+const HELP={
+ rec:['Recuperación y diámetro','<p>Mide el testigo recuperado entre tacos. La corrida no debe pasar de 3 m y la recuperación nunca pasa de 100 %. El testigo medido solo puede diferir 10 % del intervalo perforado: evalúa con criterio las zonas muy fracturadas.</p>'+T([['AQ','27.0'],['BQ','36.4'],['NQ','47.6'],['HQ','63.5'],['PQ','85.0'],['SQ','102.0'],['NQ3','45.1'],['HQ3','61.1'],['PQ3','83.1'],['DCD','33.52']],['Línea','Diámetro (mm)'])],
+ rqd:['RQD (Deere)','<p>Suma de los trozos de más de 10 cm limitados por fracturas naturales, dividida por la corrida.</p><ul><li>Fractura natural: tiene relleno, plano continuo y bordes suaves.</li><li>La roca rota mecánicamente sí cuenta si se puede reconstruir; si no, se descuenta.</li><li>No cuentan los tramos con fracturas paralelas al eje ni los tramos R0–R1.</li></ul>'],
+ lrf:['LRF y FRF','<p><b>LRF</b>: suma de los tramos totalmente fracturados o alterados que no se pueden reconstruir (si hay varios, se suman).</p><p><b>FRF</b> = Σ(LRF / 5) + n, donde n es el número de tramos LRF: se asigna una fractura cada 5 cm.</p><p>Si no hay tramos fracturados, pon LRF 0 y # tramos 0.</p>'],
+ frag:['Fragmentos y estructuras','<ul><li><b>Fragmentos completos</b>: limitados por fracturas naturales o tramos fracturados (no por fracturas mecánicas). Deben formar la circunferencia del testigo.</li><li><b>Fragmentos > 10 cm</b>: los mismos, pero de más de 10 cm.</li><li><b>Fragmento mayor</b>: el más largo de los de más de 10 cm.</li><li><b># estructuras</b>: estructuras naturales contadas (zonas fracturadas, fallas, diaclasas). Debe ser igual a las estructuras registradas abajo.</li></ul>'],
+ resist:['Resistencia de la roca intacta (ISRM)','<p>Raya con la uña, luego con la navaja y golpea con el martillo, mínimo 5 veces a lo largo de la corrida.</p>'+T([['R0','Rayado por la uña'],['R1','Deleznable bajo golpes fuertes con la punta del martillo; se desconcha con navaja'],['R2','Se desconcha con dificultad con navaja; marcas poco profundas con la punta del martillo'],['R3','No se raya con navaja; se rompe con un golpe firme'],['R4','Más de un golpe de martillo para romperla'],['R5','Muchos golpes de martillo'],['R6','Solo se rompen esquirlas con el martillo']])],
+ dureza:['Dureza','<p>El formato acepta H1 a H6.</p>'+T([['H1','Extremadamente dura: se raya con navaja o cuchillo afilado; se astilla con golpes repetidos'],['H2','Muy dura: no se raya con navaja; se rompe con golpes repetidos'],['H3','Dura: se raya con navaja con dificultad (presión fuerte)'],['H4','Moderadamente dura: se raya con navaja con presión ligera o moderada'],['H5','Moderadamente suave: ranura de 2 mm con navaja y presión moderada'],['H6','Suave: se excava fácilmente con navaja; se raya con la uña'],['H7','Muy suave: se indenta con la uña o se talla con navaja']])],
+ alt:['Alteración','<p>Se registra mínimo y máximo.</p>'+T([['1','Inalterado: sin signos de alteración'],['2','Ligera: decoloración en las superficies'],['3','Moderada: menos de la mitad descompuesto'],['4','Alta: más de la mitad descompuesto'],['5','Completa: todo descompuesto, se ve la estructura original'],['6','Suelo residual: estructura destruida']])],
+ intemp:['Grado de intemperismo','<p>Debe ser coherente con la alteración (FR ≈ 1, SW ≈ 2, MW ≈ 3, HW ≈ 4, CW ≈ 5, RS ≈ 6).</p>'+T([['FR','Fresca: sin signos de intemperismo'],['SW','Ligera: decoloración en las discontinuidades; menos del 5 % alterado'],['MW','Moderada: menos del 50 % descompuesto'],['HW','Alta: más del 50 % descompuesto a suelo'],['CW','Total: 100 % a suelo, estructura original intacta'],['RS','Suelo residual: estructura destruida']])],
+ rotura:['Grado de rotura','<p>Incluye todas las roturas, naturales y de la perforación. Se promedia sobre la recuperación, salvo la categoría A (gouge), que se registra aparte con especial cuidado (fallas y cizallas).</p>'+T([['1–3 (A)','Gouge y roca molida (< 1–2 cm)'],['4–6 (B)','Roca molida o rota, fragmentos < 5 cm'],['7–9 (C)','Espaciamiento 5 a 10 cm'],['10–12 (D)','Espaciamiento 10 a 20 cm'],['13–15 (E)','Espaciamiento > 20 cm (13: 20–30, 14: 30–60, 15: > 60)']])],
+ jn:['Jn (número de sets)',T(JN.map(x=>[x[0],x[1].slice(4)]))],
+ estroca:['Estado de la roca','<p>Solo si no se registran fracturas naturales en la corrida:</p>'+T([['0 → 6','Roca no competente (por alteración o fracturamiento)'],['22 → 25','Roca competente, sin discontinuidades']])+'<p>Cualquier otro caso queda en blanco.</p>'],
+ clase:['Clase estructural','<p>Confianza de que el tramo es una falla: 1 es la más alta.</p>'+T(CLASE.map(x=>[x[0].replace('Clase ',''),x[1].split('· ')[1]]))],
+ tipo:['Tipo de estructura',T(TIPOS.map(x=>[x[1].split(' ·')[0],x[1].split('· ')[1]]))+'<p>Diaclasa simple: fractura sin movimiento. Juego: familia con buzamiento y relleno similares. Contacto: separa litologías distintas. Falla: hay desplazamiento.</p>'],
+ prof:['Profundidad de la estructura','<p>Distancia en cm desde el taco de inicio de la corrida. La app calcula la profundidad absoluta y el espaciamiento con la estructura anterior.</p>'+T([['EW','> 201 cm'],['W','61–201 cm'],['M','21–61 cm'],['C','6–21 cm'],['VC','2–6 cm'],['EX','< 2 cm']],['Código','Espaciamiento'])],
+ alfa:['Alfa, beta, lado y confiabilidad','<ul><li><b>Alfa</b> (0–90°): entre el eje del testigo y la máxima pendiente; con goniómetro.</li><li><b>Beta</b> (0–360°): desde la línea de orientación, en sentido horario; con cinta graduada.</li><li><b>Lado</b>: derecha o izquierda de la línea de orientación.</li></ul>'+T([['Bueno','< 10° entre corridas'],['Regular','10–30°'],['Malo','> 30°']],['Confiabilidad','Diferencia de marcas'])],
+ jrc:['JRC (peine de Barton, obligatorio)','<img src="img/jrc_perfiles.webp" alt="Perfiles de rugosidad JRC">'+T([['0–2','Suave (0)','G · 0.5'],['2–6','Ondulante (1)','F · 1'],['6–8','Lig. rugoso (3)','E · 1.5'],['8–10','Lig. rugoso (3)','D · 1.5'],['10–12','Lig. rugoso (3)','C · 2'],['12–16','Rugosa (4)','B · 3'],['16–20','Muy rugosa (5)','A · 4']],['JRC','RMR','Jr'])+'<p>En el formato, el JRC máx. es el mín. + 2.</p>'],
+ jr:['Jr (rugosidad de juntas)',T(JR.map(x=>[x[0],x[1].slice(4)]))+'<p>A–G: contacto entre paredes. H–J: sin contacto (zona arcillosa o arenosa).</p>'],
+ rug:['Rugosidad',T(RUG.map(x=>[x[0],x[1].slice(4)]))],
+ forma:['Forma de la unión',T(FORMA.map(x=>[x[0],x[1].slice(5)]))],
+ estado:['Estado de las estructuras (RMR 76)',T(ESTADO.map(x=>[x[1].split(' · ')[0],x[1].split(' · ')[1]]))],
+ relleno:['Relleno',T([['N','Ninguno'],['X','Óxido'],['S','Sulfuro'],['C','Arcilla'],['Q','Cuarzo'],['Cc','Calcita'],['B','Brecha'],['G','Panizo'],['Cl','Clorita'],['V','Varios'],['O','Otros']])],
+ cant:['Cantidad de relleno',T([['No','Sin relleno'],['Su','Pátina: capa muy delgada'],['Sp','Puntual: en puntos'],['Pa','Parcial: ocupa parte'],['Fi','Lleno: totalmente relleno']])],
+ ap:['Apertura (valoración)','<p>El formato pide la valoración, no los mm.</p>'+T([['0 mm','5'],['< 0.1 mm','4'],['0.1 – 1.0 mm','3'],['1.0 – 5.0 mm','1'],['> 5.0 mm','0']],['Apertura','Valoración'])],
+ ja:['Ja (alteración de juntas)',T(JA.map(x=>[x[0],x[1].slice(5)]))+'<p>F a J: termina en 1 si el relleno tiene menos de 5 mm y en 2 si tiene más.</p>'],
+ jw:['Jw (agua en las juntas)',T(JW.map(x=>[x[0],x[1].slice(4)]))],
+ sucs:['Clasificación SUCS','<ul><li>> 50 % finos: ML, CL, MH, CH (LL 50 y línea A).</li><li>Gravas o arenas con < 5 % finos: GW, GP, SW, SP.</li><li>5–12 % finos: símbolo dual (GP-GM, SW-SC…) y "con limo" o "con arcilla".</li><li>≥ 12 % finos: GM, GC, SM, SC.</li><li>Grava si % grava > % arena; arena si no.</li></ul>'],
+ densidad:['Densidad y consistencia',T([['MS / MB','Muy suelto / muy blando'],['S / B','Suelto / blando'],['Md / CM','Medio denso / consistencia media'],['D / C','Denso / consistente'],['MD / MC','Muy denso / muy consistente']],['Código','Gravas y arenas / limos y arcillas'])+'<p>Prueba de campo (finos): se penetra varios cm con el pulgar (muy blando) … la uña no deja marca (duro).</p>'],
+ plast:['Plasticidad','<p>Gusano de 3 mm:</p>'+T([['N','No se forma el gusano'],['B','Apenas se forma'],['M','Se forma con facilidad, no se vuelve a formar'],['A','Toma tiempo; se vuelve a enrollar']])],
+ humedad:['Humedad',T([['S','Seco al tacto'],['LH','Ligeramente húmedo'],['H','Húmedo, cerca del óptimo'],['MH','Muy húmedo'],['M','Mojado, agua visible']])],
+ grano:['Tamaño de grano y % ',T([['Bloques','> 300 mm'],['Bolones','75–300 mm'],['Grava gruesa','19–75 mm'],['Grava fina','4.75–19 mm'],['Arena gruesa','2–4.75 mm'],['Arena media','0.425–2 mm'],['Arena fina','0.075–0.425 mm'],['Finos','< 0.075 mm']])+T([['Traza','< 5 %'],['Escaso','5–10 %'],['Poco','15–25 %'],['Mediano','30–45 %'],['Mayormente','50–100 %']],['Término','%'])+'<p>Angularidad: A anguloso, SA subanguloso, SR subredondeado, R redondeado.</p>'],
+ cem:['Cementación y HCl',T([['D','Débil: se desmorona con poca presión'],['M','Moderada: se rompe con presión considerable'],['F','Fuerte: no se rompe con los dedos']],['Cementación',''])+T([['N','Sin reacción'],['D','Burbujas lentas'],['F','Reacción violenta']],['HCl',''])],
+ color:['Color','<p>Letra del color + tono: M marrón, G gris, V verde, A amarillo; o oscuro, m medio, c claro. Ej.: Mo = marrón oscuro, Gc = gris claro.</p>'],
+ desc:['Orden de la descripción','<ol><li>Tipo de suelo</li><li>Símbolo SUCS</li><li>Color</li><li>Consistencia o densidad</li><li>Humedad</li><li>Tamaño de grano (%)</li><li>Cementación</li><li>Plasticidad</li><li>Misceláneos</li></ol><p>Ej.: Arena mal gradada con limo y grava (SP-SM), color marrón claro, húmedo, arena (60%), grava (30%), limo (10%), medio denso, cementación moderada, plasticidad baja.</p>']};
+const AYUDA_R=['resist','alt','intemp','rotura','estado','jrc','jr','ja','jw','ap','rqd','lrf'],AYUDA_S=['sucs','densidad','plast','humedad','grano','desc'];
+function pintarAyudas(){$('ayudas').innerHTML=(TAB==='roca'?AYUDA_R:AYUDA_S).map(k=>'<button class="btn sm" data-help="'+k+'">'+esc(HELP[k][0].split(' (')[0])+'</button>').join('');}
+function verAyuda(k){const h=HELP[k];if(!h)return;const ov=document.createElement('div');ov.className='ov';ov.style.zIndex=70;
+  ov.innerHTML='<div class="sheet help"><div class="sh"><b>'+esc(h[0])+'</b><button class="x" aria-label="Cerrar">×</button></div><div class="card">'+h[1]+'</div></div>';
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.classList.contains('x'))ov.remove();});}
+
+/* ---------- PDF del manual y cartillas (solo en el equipo) ---------- */
+async function pintarPdfs(){let L=[];try{L=(await idbGet('pdfs'))||[];}catch(e){}
+  $('pdfs').innerHTML=L.length?'<table>'+L.map(p=>'<tr class="cl" data-pdf="'+p.id+'"><td>'+esc(p.name)+'</td><td class="n"><button class="del" data-pdfdel="'+p.id+'" aria-label="Quitar">×</button></td></tr>').join('')+'</table>':'<div class="hint">Aún no hay PDF.</div>';}
+let PDFLIB=null;
+async function pdfLib(){if(PDFLIB)return PDFLIB;const m=await import('./lib/pdf.min.mjs');m.GlobalWorkerOptions.workerSrc=new URL('./lib/pdf.worker.min.mjs',location.href).href;return PDFLIB=m;}
+async function verPdf(id){const L=(await idbGet('pdfs'))||[],p=L.find(x=>x.id===id),buf=await idbGet('pdf_'+id);if(!p||!buf)return;
+  const ov=document.createElement('div');ov.className='ov';ov.style.zIndex=70;ov.innerHTML='<div class="sheet"><div class="sh"><b>'+esc(p.name)+'</b><button class="x" aria-label="Cerrar">×</button></div><div class="pdfv" id="pdfv"><div class="hint">Abriendo…</div></div></div>';
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.classList.contains('x'))ov.remove();});
+  try{const lib=await pdfLib(),doc=await lib.getDocument({data:new Uint8Array(buf.slice(0))}).promise,box=ov.querySelector('#pdfv');box.innerHTML='';
+    for(let k=1;k<=doc.numPages;k++){const pg=await doc.getPage(k),vp0=pg.getViewport({scale:1}),sc=Math.min(3,(Math.min(760,innerWidth)*2)/vp0.width),vp=pg.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+      await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;const im=new Image();im.src=cv.toDataURL('image/jpeg',.85);box.appendChild(im);}}
+  catch(e){ov.querySelector('#pdfv').innerHTML='<div class="hint">No se pudo abrir el PDF: '+esc(e.message||e)+'</div>';}}
+
+/* ---------- Eventos ---------- */
+function objEd(){if(!ED)return null;if(ED.tipo==='run')return D.roca.corridas[ED.i].v;if(ED.tipo==='est')return D.roca.corridas[ED.i].est[ED.j];if(ED.tipo==='tr')return D.suelo.tramos[ED.i];return null;}
+function refrescar(){if(!ED)return;if(ED.tipo==='run')refrescarRun();else if(ED.tipo==='est')refrescarEst();else refrescarTr();}
+function valor(el){const v=el.value.trim();if(v==='')return null;if(el.dataset.num){const x=N(v);return x==null?(v==='-'?'-':v):x;}return v;}
+document.addEventListener('input',e=>{const el=e.target;
+  if(el.dataset.k&&el.closest('.sheet')&&!el.dataset.k2){const o=objEd();if(!o)return;const v=valor(el);if(v==null)delete o[el.dataset.k];else o[el.dataset.k]=el.dataset.k==='H'?String(v).toUpperCase():v;guardar();if(el.tagName!=='SELECT')clearTimeout(refrescar.t),refrescar.t=setTimeout(refrescar,350);else refrescar();return;}
+  if(el.dataset.par!==undefined){const p=D.params[+el.dataset.par],x=N(el.value);if(el.value.trim()==='')p[el.dataset.k]=null;else p[el.dataset.k]=x!=null?x:el.value.trim();guardar();return;}
+  if(el.dataset.na!==undefined){const x=D.na[+el.dataset.na],k=el.dataset.k;if(k==='p'||k==='v'||k==='ret')x[k]=N(el.value);else x[k]=el.value.trim();guardar();return;}});
+document.addEventListener('change',async e=>{const el=e.target;
+  if(el.dataset.k2){const o=objEd();const sel=el.closest('.g2').querySelectorAll('select'),a=sel[0].value,b=sel[1].value,v=[a,b].filter(Boolean).join('/');if(v)o[el.dataset.k2]=v;else delete o[el.dataset.k2];guardar();refrescar();return;}
+  if(el.dataset.k&&el.closest('.sheet')){refrescar();return;}
+  if(el.dataset.na!==undefined&&el.tagName==='SELECT'){D.na[+el.dataset.na].t=el.value;guardar();return;}
+  if(el.dataset.par!==undefined||el.dataset.na!==undefined){pintarQA();return;}
+  if(el.id==='inLog'&&el.files[0]){await cargarLogueo(el.files[0]);el.value='';return;}
+  if(el.id==='inTpl'&&el.files[0]){const f=el.files[0];try{const r=await LogMotor.leer(await f.arrayBuffer());const tipo=r.roca?'roca':'suelo';if(tipo!==TAB&&!confirm('Este formato es de '+tipo+'. ¿Guardarlo como formato de '+tipo+'?')){el.value='';return;}
+      await idbPut('tpl_'+tipo,{name:f.name,buf:await f.arrayBuffer(),at:Date.now(),fijo:1});if(r.lito&&r.lito.length){LITO=r.lito;put('logueo_lito',LITO);}pintarTpl();const k=pedirTpl;pedirTpl=null;if(k&&tipo===TAB)k();}
+    catch(err){alert('No se pudo usar ese formato: '+(err.message||err));}el.value='';return;}
+  if(el.id==='inPdf'&&el.files.length){let L=[];try{L=(await idbGet('pdfs'))||[];}catch(x){}for(const f of el.files){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);await idbPut('pdf_'+id,await f.arrayBuffer());L.push({id,name:f.name.replace(/\.pdf$/i,'')});}await idbPut('pdfs',L);el.value='';pintarPdfs();return;}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-help],[data-close],[data-back],[data-mv],[data-run],[data-tr],[data-est],[data-qi],[data-tab],[data-set],[data-fill],[data-pdel],[data-ndel],[data-pdf],[data-pdfdel],button,a,.sug');if(!t)return;
+  if(t.dataset.help){e.preventDefault();verAyuda(t.dataset.help);return;}
+  if(t.dataset.pdfdel){e.stopPropagation();if(!confirm('¿Quitar este PDF del equipo?'))return;let L=(await idbGet('pdfs'))||[];L=L.filter(x=>x.id!==t.dataset.pdfdel);await idbPut('pdfs',L);await idbDel('pdf_'+t.dataset.pdfdel);pintarPdfs();return;}
+  if(t.dataset.pdf){verPdf(t.dataset.pdf);return;}
+  if(t.dataset.tab){TAB=t.dataset.tab;D._tab=TAB;QA_ALL=false;guardar();pintarTodo();return;}
+  if(t.dataset.close){cerrarHoja();return;}
+  if(t.dataset.back){const i=ED.i;ordenar0(i);cerrarHoja(true);guardar(true);abrirRun(i);return;}
+  if(t.dataset.mv){const d=+t.dataset.mv;if(ED.tipo==='run'){ordenar0(ED.i);const i=ED.i+d;if(i>=0&&i<D.roca.corridas.length){guardar(true);abrirRun(i);}}else if(ED.tipo==='tr'){const i=ED.i+d;if(i>=0&&i<D.suelo.tramos.length){guardar(true);abrirTr(i);}}return;}
+  if(t.dataset.run){abrirRun(+t.dataset.run);return;}
+  if(t.dataset.tr){abrirTr(+t.dataset.tr);return;}
+  if(t.dataset.est){abrirEst(ED.i,+t.dataset.est);return;}
+  if(t.dataset.qi!==undefined){const i=+t.dataset.qi,j=+t.dataset.qe;if(TAB==='roca')abrirRun(i,j);else abrirTr(i);return;}
+  if(t.dataset.set){const o=objEd();o[t.dataset.set]=N(t.dataset.val);guardar();const el=document.querySelector('.sheet [data-k="'+t.dataset.set+'"]');if(el)el.value=t.dataset.val;refrescar();return;}
+  if(t.dataset.fill){const o=objEd();if(t.dataset.fill==='jrc'){const j=N(o.BY),r=rugDeJrc(j);o.CA=jrDeJrc(j);o.BV=r;if(N(o.BW)==null||N(o.BW)<r)o.BW=r;}
+    else if(t.dataset.fill==='ja'){o.CB=o.CB[0]+(N(o.CC)===0?'2':'1');}else if(t.dataset.fill==='sucs'){o.W=sugSucs(o).s;}
+    guardar();const i=ED.i,j=ED.j;if(ED.tipo==='est')abrirEst(i,j);else abrirTr(i);return;}
+  if(t.id==='sugCF'){const c=D.roca.corridas[ED.i],s=descRoca(c);if(!s){alert('Llena primero el código de roca, el intemperismo o la resistencia.');return;}if(c.v.CF&&!confirm('¿Reemplazar la observación actual?\n\nNueva: '+s))return;c.v.CF=s;document.querySelector('.sheet [data-k="CF"]').value=s;guardar();refrescar();return;}
+  if(t.id==='sugX'){const o=D.suelo.tramos[ED.i],s=descSuelo(o);if(!s){alert('Elige primero el SUCS.');return;}if(o.X&&!confirm('¿Reemplazar la descripción actual?\n\nNueva: '+s))return;o.X=s;document.querySelector('.sheet [data-k="X"]').value=s;guardar();refrescar();return;}
+  if(t.id==='cambTpl'){e.preventDefault();pedirTpl=null;$('inTpl').click();return;}
+  if(t.id==='bExp'){exportar();return;}
+  if(t.id==='qaMas'){QA_ALL=!QA_ALL;pintarQA();return;}
+  if(t.id==='fixB'){let u=null,nn=0;D.roca.corridas.forEach(c=>{if(!vac(c.v.B))u=c.v.B;else if(u){c.v.B=u;nn++;}});guardar(true);pintarTodo();alert(nn?'Se completaron '+nn+' corridas.':'No hay iniciales anteriores para copiar.');return;}
+  if(t.id==='addRun'){const cs=D.roca.corridas,u=cs[cs.length-1],v={};if(u){v.D=N(u.v.E);['L','B','H'].forEach(k=>{if(u.v[k]!=null)v[k]=u.v[k];});}else v.D=0;cs.push({v,est:[]});guardar(true);pintarTodo();abrirRun(cs.length-1);return;}
+  if(t.id==='addTr'){const ts=D.suelo.tramos,u=ts[ts.length-1],o={B:u?N(u.C):0};if(u&&u.E!=null)o.E=u.E;ts.push(o);guardar(true);pintarTodo();abrirTr(ts.length-1);return;}
+  if(t.id==='addEst'){const c=D.roca.corridas[ED.i],u=c.est[c.est.length-1],e2={};if(u)['BG','BH','BV','BW','BX','BY','CA','CB','CC','CD','BJ','BM','BU','BT'].forEach(k=>{if(u[k]!=null)e2[k]=u[k];});else e2.CD='A';c.est.push(e2);guardar();abrirEst(ED.i,c.est.length-1);return;}
+  if(t.id==='delRun'){if(!confirm('¿Borrar esta corrida y sus estructuras?'))return;D.roca.corridas.splice(ED.i,1);ED=null;cerrarHoja(true);guardar(true);pintarTodo();return;}
+  if(t.id==='delTr'){if(!confirm('¿Borrar este tramo?'))return;D.suelo.tramos.splice(ED.i,1);ED=null;cerrarHoja(true);guardar(true);pintarTodo();return;}
+  if(t.id==='delEst'){if(!confirm('¿Borrar esta estructura?'))return;const i=ED.i;D.roca.corridas[i].est.splice(ED.j,1);cerrarHoja(true);guardar(true);abrirRun(i);return;}
+  if(t.id==='addPar'){const u=D.params[D.params.length-1],cs=D.roca.corridas;D.params.push({d:u?u.h:(cs[0]?N(cs[0].v.D):0),h:null,rpm:u?u.rpm:null,t:null,emp:u?u.emp:null,tor:u?u.tor:null});guardar();pintarPar();return;}
+  if(t.dataset.pdel){D.params.splice(+t.dataset.pdel,1);guardar();pintarPar();return;}
+  if(t.id==='addNA'){const u=D.na[D.na.length-1],now=new Date(),z=x=>String(x).padStart(2,'0');D.na.push({p:u?u.p:null,v:null,t:now.getHours()>=7&&now.getHours()<19?'D':'N',f:z(now.getDate())+'/'+z(now.getMonth()+1)+'/'+now.getFullYear(),h:z(now.getHours())+':'+z(now.getMinutes()),ret:null});guardar();pintarNA();return;}
+  if(t.dataset.ndel){D.na.splice(+t.dataset.ndel,1);guardar();pintarNA();return;}});
+function ordenar0(i){const c=D.roca.corridas[i];if(c&&c.est&&c.est.length>1)c.est.sort((a,b)=>(N(a.BN)??1e9)-(N(b.BN)??1e9));}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.ov')){const ovs=document.querySelectorAll('.ov');const top=ovs[ovs.length-1];if(top.style.zIndex==='70')top.remove();else cerrarHoja();}});
+
+function arrancar(){if(window.Proyectos&&Proyectos.activo){pintar();if(Proyectos.alCambiar)Proyectos.alCambiar(()=>{cerrarHoja(true);ED=null;pintar();});}else setTimeout(arrancar,150);}
+arrancar();
+window.addEventListener('pageshow',()=>{if(window.Proyectos&&Proyectos.activo&&!ED)pintar();});
+window.addEventListener('storage',()=>{if(SON&&!ED)pintar();});
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>
