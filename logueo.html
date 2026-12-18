@@ -141,7 +141,7 @@ const ROT=[[1,'1 · A- gouge, pocos fragmentos'],[2,'2 · A gouge y roca molida'
 const JN=[['A','A · 0.5–1 masivo'],['B','B · 2 un set'],['C','C · 3 un set + aleatorias'],['D','D · 4 dos sets'],['E','E · 6 dos sets + aleatorias'],['F','F · 9 tres sets'],['G','G · 12 tres sets + aleatorias'],['H','H · 15 cuatro o más sets'],['J','J · 20 desintegrado']];
 const DUR=[['H1','H1 · Extremadamente dura'],['H2','H2 · Muy dura'],['H3','H3 · Dura'],['H4','H4 · Moderadamente dura'],['H5','H5 · Moderadamente suave'],['H6','H6 · Suave']];
 const ASL=[[0,'0 → 6 · roca no competente'],[22,'22 → 25 · competente, sin discontinuidades']];
-const CLASE=[['Clase 1','Clase 1 · falla con relleno (gouge, brecha)'],['Clase 2','Clase 2 · plano estriado'],['Clase 3','Clase 3 · muy fracturada cerca de falla'],['Clase 4','Clase 4 · fracturamiento mecánico'],['Clase 5','Clase 5 · degradada, sin fricción']];
+const CLASE=[['Clase 1','Clase 1 · falla con relleno (gouge, brecha)'],['Clase 2','Clase 2 · plano estriado o con desplazamiento'],['Clase 3','Clase 3 · muy fracturada cerca de falla'],['Clase 4','Clase 4 · fracturamiento mecánico'],['Clase 5','Clase 5 · degradada, sin fricción']];
 const TIPOS=[['Juego de Diaclasas','JS · Juego de diaclasas'],['Diaclasa Simple','SJ · Diaclasa simple'],['Estratificacion','B · Estratificación'],['Contacto','CT · Contacto'],['Falla','FT · Falla'],['Contacto Fallado','CF · Contacto fallado'],['Zona Ruptura','BZ · Zona de ruptura'],['Zona Cizallamiento','SZ · Zona de cizallamiento'],['Plegamiento','P · Plegamiento'],['Diaclasas Plegadas','JP · Diaclasas plegadas']];
 const TCOD=Object.fromEntries(TIPOS.map(t=>[t[0],t[1].split(' ·')[0]]));
 const ESTADO=[[0,'0 → 6 · lisas, abertura > 5 mm o relleno blando'],[6,'6 → 9 · lisas abiertas 1–5 mm, relleno de arcilla'],[9,'9 → 12 · lisas, paredes alteradas, relleno limoso'],[12,'12 → 16 · lig. rugosas, < 1 mm, paredes alteradas'],[16,'16 → 20 · lig. rugosas, < 1 mm, paredes sanas'],[20,'20 → 22 · lig. rugosas, < 1 mm, relleno duro'],[22,'22 → 25 · rugosas, no continuas, rellenos duros']];
@@ -190,6 +190,7 @@ function calc(c){const v=c.v,d=N(v.D),h=N(v.E),L=d!=null&&h!=null?(h-d)*100:null
 function sugRotura(c){const k=calc(c),rec=N(c.v.N);if(rec==null||rec<=0)return null;const nf=(N(c.v.AH)||0)+(k.frf||0),L=rec/(nf+1);
   return L>=20?(L>60?15:L>30?14:13):L>=10?(L<14?10:L<16?11:12):L>=5?(L<7?7:L<8.5?8:9):L>=1?6:4;}
 function espCod(cm){if(cm==null)return'';return cm>201?'EW':cm>61?'W':cm>21?'M':cm>6?'C':cm>2?'VC':'EX';}
+const JRVAL={A:4,B:3,C:2,D:1.5,E:1.5,F:1,G:0.5},JRV=[0.5,1,1.5,2,3,4];
 function jrDeJrc(j){if(j==null)return null;return j<2?'G':j<6?'F':j<8?'E':j<10?'D':j<12?'C':j<16?'B':'A';}
 function rugDeJrc(j){if(j==null)return null;return j<2?0:j<6?1:j<12?3:j<16?4:5;}
 
@@ -223,7 +224,6 @@ function qaRoca(){const out=[],cs=D.roca.corridas,lit=new Set(LITO.map(x=>x[0]))
     if(Y!=null&&Z!=null&&Y>Z)add(i,-1,'err','Resistencia mín. mayor que la máx.');
     if(AC!=null&&AD!=null&&AC>AD)add(i,-1,'err','Alteración mín. mayor que la máx.');
     if(Z!=null&&Z<=1&&R>0)add(i,-1,'av','Roca R0–R1: el manual no cuenta esos tramos en el RQD.');
-    const rI={FR:1,SW:2,MW:3,HW:4,CW:5,RS:6}[v.AE];if(rI&&AC!=null&&AD!=null&&(rI<AC-1||rI>AD+1))add(i,-1,'av','Intemperismo '+v.AE+' no coincide con la alteración '+AC+'–'+AD+'.');
     const AF=N(v.AF),sg=sugRotura(c);
     if(AF!=null&&sg!=null&&AF>=sg+3)add(i,-1,'av','Grado de rotura '+AF+' muy alto para las fracturas contadas (sugerido ~'+sg+').');
     if(AF!=null&&AF<=3&&!est.some(e=>/Falla|Cizall|Ruptura/.test(e.BG||''))&&!TR4.some(t=>/Clase [123]/.test(v[t[0]]||'')))add(i,-1,'av','Grado de rotura A (gouge): registra la falla o zona de cizalla y su clase.');
@@ -250,7 +250,7 @@ function qaRoca(){const out=[],cs=D.roca.corridas,lit=new Set(LITO.map(x=>x[0]))
       if(be!=null&&(!ok(e.BT)||!ok(e.BU)))add(i,j,'av',tag+'con beta, indica el lado y la confiabilidad.');
       const r1=N(e.BV),r2=N(e.BW),jrc=N(e.BY);
       if(r1!=null&&r2!=null&&r1>r2)add(i,j,'err',tag+'rugosidad mín. mayor que la máx.');
-      if(jrc!=null&&ok(e.CA)&&!/[HJ]/.test(e.CA)&&jrDeJrc(jrc)!==e.CA)add(i,j,'av',tag+'JRC '+jrc+'–'+(jrc+2)+' corresponde a Jr '+jrDeJrc(jrc)+', no '+e.CA+'.');
+      if(jrc!=null&&ok(e.CA)&&!/[HJ]/.test(e.CA)&&Math.abs(JRV.indexOf(JRVAL[e.CA])-JRV.indexOf(JRVAL[jrDeJrc(jrc)]))>=2)add(i,j,'av',tag+'JRC '+jrc+'–'+(jrc+2)+' suele ir con Jr '+jrDeJrc(jrc)+' ('+JRVAL[jrDeJrc(jrc)]+'), no '+e.CA+' ('+JRVAL[e.CA]+'): revisa la forma y la superficie.');
       if(jrc!=null&&r1!=null&&r2!=null){const rr=rugDeJrc(jrc);if(rr<r1||rr>r2)add(i,j,'av',tag+'JRC '+jrc+'–'+(jrc+2)+' corresponde a rugosidad '+rr+', no '+r1+'–'+r2+'.');}
       const rel=[e.BJ,e.BK,e.BL].filter(ok),blando=rel.some(x=>/Arcilla|Panizo/.test(x));
       if(rel.indexOf('Ninguno')>=0&&/Pa|Fi/.test(e.BM||''))add(i,j,'av',tag+'relleno "Ninguno" con cantidad '+e.BM+'.');
@@ -280,11 +280,11 @@ function qaSuelo(){const out=[],ts=D.suelo.tramos;let prevH=null;const add=(i,lv
   return out;}
 
 /* ---------- SUCS y descripción de suelo ---------- */
-function sugSucs(t){const G=N(t.R)||0,S=N(t.S)||0,F=N(t.T),B=N(t.Q)||0,pl=String(t.L||'').split('/')[0];if(F==null)return null;
-  if(F>50){const s=pl==='A'?'CH':pl==='M'?'CL':'ML';return{s,fam:s[0]==='C'?'C':'M'};}
-  const g=G+B>S?'G':'S',fino=pl==='M'||pl==='A'?'C':'M';
-  if(F<5)return{s:g+'P',fam:g};if(F<=12)return{s:g+'P-'+g+fino,fam:g};return{s:g+fino,fam:g};}
-function nombreSuelo(t){const s=String(t.W||'').trim(),G=(N(t.R)||0)+(N(t.Q)||0),S=N(t.S)||0;if(!s||s==='-')return'';
+function sugSucs(t){const G=N(t.R)||0,S=N(t.S)||0,F=N(t.T),pl=String(t.L||'').split('/')[0];if(F==null)return null;
+  if(F>50){const s=pl==='A'?'CH o MH':pl==='M'?'CL':pl==='B'?'ML o CL':'ML';return{s,fam:'MCOP',uno:s.length<=2};}
+  const g=G>S?'G':'S',fino=pl==='M'||pl==='A'?'C':'M';
+  if(F<=5)return{s:g+'P',fam:g,uno:1};if(F<12)return{s:g+'P-'+g+fino,fam:g,uno:1};return{s:g+fino,fam:g,uno:1};}
+function nombreSuelo(t){const s=String(t.W||'').trim(),G=N(t.R)||0,S=N(t.S)||0;if(!s||s==='-')return'';
   const fn={ML:'Limo',CL:'Arcilla pobre',MH:'Limo elástico',CH:'Arcilla grasa','CL-ML':'Arcilla limosa',OL:'Limo orgánico',OH:'Arcilla orgánica',PT:'Turba'};
   if(fn[s]){let n=fn[s];const gr=G+S;if(gr>=30){const pre=S>=G?'arenos':'gravos',fem=/Arcilla/.test(n);n+=' '+pre+(fem?'a':'o');const otro=S>=G?G:S;if(otro>=15)n+=' con '+(S>=G?'grava':'arena');}else if(gr>=15)n+=' con '+(S>=G?'arena':'grava');return n;}
   const base=s.split('-')[0],dual=s.split('-')[1],G1=base[0]==='G',nom=(G1?'Grava ':'Arena ')+({W:'bien gradada',P:'mal gradada',M:G1?'limosa':'limosa',C:G1?'arcillosa':'arcillosa'}[base[1]]||'');
@@ -294,7 +294,7 @@ const HUMT={S:'seco',LH:'ligeramente húmedo',H:'húmedo',MH:'muy húmedo',M:'mo
 const dos=(v,T)=>String(v||'').split('/').map(x=>T[x.trim()]).filter(Boolean).join(' a ');
 function colorTxt(c){c=String(c||'').trim();if(!c||c==='-')return'';const b=COLB[c[0]],t=COLT[c[1]];return b?b+(t?' '+t:''):c;}
 function descSuelo(t){const n=nombreSuelo(t);if(!n)return'';const p=[n+' ('+t.W+')'];const col=colorTxt(t.N);if(col)p.push('color '+col);
-  const de=dos(t.H,DESC);if(de)p.push(de);const hu=dos(t.M,HUMT);if(hu)p.push(hu);
+  const fino=N(t.T)>50,de=dos(t.H,fino?Object.assign({},DESC,{D:'duro',MD:'muy duro'}):DESC);if(de)p.push(de);const hu=dos(t.M,HUMT);if(hu)p.push(hu);
   const fw=String(t.W||''),fin=/^C|^[GS][WPC]?-?[GS]?C$|^[GS]C/.test(fw)&&!/^[GS].M$|^[GS]M/.test(fw)?'arcilla':(/^(ML|MH|OL|[GS]M|[GS].-[GS]M)$/.test(fw)?'limo':'finos');
   const pc=[['T',fin],['S','arena'],['R','grava'],['Q','bolones']].map(([k,nm])=>[N(t[k]),nm]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]+' ('+x[0]+'%)');if(pc.length)p.push(pc.join(', '));
   const ce=dos(t.U,CEMT);if(ce)p.push('cementación '+ce);const pl=dos(t.L,PLT);if(pl)p.push('plasticidad '+pl);return p.join(', ')+'.';}
@@ -442,7 +442,7 @@ function refrescarEst(){if(!ED||ED.tipo!=='est')return;const c=D.roca.corridas[E
   D.roca.corridas.forEach((cc,ii)=>(cc.est||[]).forEach((ee,jj)=>{const a=N(ee.BN)!=null?N(cc.v.D)+N(ee.BN)/100:null;if(a!=null&&ab!=null&&a<ab-1e-9&&(prev==null||a>prev))prev=a;}));
   const esp=ab!=null&&prev!=null?(ab-prev)*100:null;
   $('absTx').textContent=ab!=null?'Profundidad absoluta: '+f2(ab)+' m'+(esp!=null?' · espaciamiento con la anterior: '+f0(esp)+' cm ('+espCod(esp)+')':''):'';
-  const j=N(e.BY),sJ=[];if(j!=null){sJ.push('JRC '+j+'–'+(j+2)+' → Jr <b>'+jrDeJrc(j)+'</b>, rugosidad <b>'+rugDeJrc(j)+'</b>');}
+  const j=N(e.BY),sJ=[];if(j!=null){sJ.push('Tabla JRC del resumen: JRC '+j+'–'+(j+2)+' → Jr <b>'+jrDeJrc(j)+'</b>, rugosidad <b>'+rugDeJrc(j)+'</b>');}
   $('sugJ').innerHTML=sJ.length?sJ.join('')+(e.CA!==jrDeJrc(j)||N(e.BV)!==rugDeJrc(j)?' · <u data-fill="jrc">aplicar</u>':''):'';
   const ap=N(e.CC);$('sugJa').innerHTML=ap!=null&&e.CB&&/^[FGHJ]/.test(e.CB)&&((ap===0)!==/2$/.test(e.CB))?'Con apertura '+(ap===0?'> 5 mm':'< 5 mm')+' el Ja sería <b>'+e.CB[0]+(ap===0?'2':'1')+'</b> · <u data-fill="ja">aplicar</u>':'';
   const q=qaRoca().filter(x=>x.i===ED.i&&x.e===ED.j);$('edQA').innerHTML=q.length?'<div class="card"><ul class="qa" style="margin:0">'+q.map(x=>'<li><span class="chip '+x.lvl+'">'+(x.lvl==='err'?'Error':'Aviso')+'</span><span>'+esc(x.msg.replace(/^Estructura \d+: /,''))+'</span></li>').join('')+'</ul></div>':'';}
@@ -461,7 +461,7 @@ function abrirTr(i){const t=D.suelo.tramos[i];if(!t)return;ED={tipo:'tr',i};
 function refrescarTr(){if(!ED||ED.tipo!=='tr')return;const t=D.suelo.tramos[ED.i],d=N(t.B),h=N(t.C),F=N(t.F);
   $('trCalc').textContent=d!=null&&h!=null?'Corrida '+(h-d).toFixed(2)+' m'+(F!=null&&h>d?' · recuperación '+f0(F/(h-d)*100)+' %':''):'';
   const p=['Q','R','S','T'].map(k=>N(t[k])),s=p.reduce((a,b)=>a+(b||0),0);$('sumP').textContent=p.some(x=>x!=null)?'Suma: '+s+' %':'';
-  const sg=sugSucs(t);$('sugS').innerHTML=sg?'Sugerido por % y plasticidad: <b>'+sg.s+'</b>'+(sg.s[1]==='P'&&sg.s.length<=5?' (W si está bien gradada)':'')+(t.W!==sg.s?' · <u data-fill="sucs">aplicar</u>':''):'';
+  const sg=sugSucs(t);$('sugS').innerHTML=sg?'Sugerido por % y plasticidad: <b>'+sg.s+'</b>'+(sg.s[1]==='P'&&sg.s.length<=5?' (W si está bien gradada)':'')+(sg.uno&&t.W!==sg.s?' · <u data-fill="sucs">aplicar</u>':''):'';
   const q=qaSuelo().filter(x=>x.i===ED.i);$('edQA').innerHTML=q.length?'<div class="card"><ul class="qa" style="margin:0">'+q.map(x=>'<li><span class="chip '+x.lvl+'">'+(x.lvl==='err'?'Error':'Aviso')+'</span><span>'+esc(x.msg)+'</span></li>').join('')+'</ul></div>':'';}
 
 /* ---------- Ayudas (cartas) ---------- */
@@ -471,7 +471,7 @@ const HELP={
   '<li><b>Diámetro</b>: línea de perforación medida con vernier (HQ, HQ3, PQ…).</li>'+
   '<li><b>Recuperación</b>: testigo entre tacos. Corrida máx. 3 m; recuperación ≤ 100 %; testigo e intervalo solo difieren hasta 10 %.</li>'+
   '<li><b>Roca intacta</b>: corrida competente sin fracturas naturales ni discontinuidades.</li>'+
-  '<li><b>Fractura natural</b>: tiene relleno, plano continuo y bordes suaves (arcilla, cuarzo, óxidos, minerales metálicos). La mecánica es irregular y fresca: no cuenta, salvo para el grado de rotura.</li>'+
+  '<li><b>Fractura natural</b>: tiene relleno, plano continuo y bordes suaves (arcilla, cuarzo, óxidos, minerales metálicos). Las roturas mecánicas no limitan los fragmentos; si el testigo no se puede reconstruir, ese tramo va como LRF. En el grado de rotura entran todas las roturas.</li>'+
   '<li><b>RQD</b>: trozos > 10 cm entre fracturas naturales / corrida. Cuenta la roca rota mecánicamente si se reconstruye; no cuentan los tramos con fracturas paralelas al eje ni los R0–R1.</li>'+
   '<li><b>Fragmentos</b>: completos (limitados por fracturas naturales o tramos fracturados), los de más de 10 cm y el mayor de ellos.</li>'+
   '<li><b>LRF</b>: tramos que no se pueden reconstruir (se suman). <b>FRF</b> = Σ(LRF/5) + n.º de tramos.</li>'+
@@ -491,33 +491,33 @@ const HELP={
  rec:['Recuperación y diámetro','<p>Mide el testigo recuperado entre tacos. La corrida no debe pasar de 3 m y la recuperación nunca pasa de 100 %. El testigo medido solo puede diferir 10 % del intervalo perforado: evalúa con criterio las zonas muy fracturadas.</p>'+T([['AQ','27.0'],['BQ','36.4'],['NQ','47.6'],['HQ','63.5'],['PQ','85.0'],['SQ','102.0'],['NQ3','45.1'],['HQ3','61.1'],['PQ3','83.1'],['DCD','33.52']],['Línea','Diámetro (mm)'])],
  rqd:['RQD (Deere)','<p>Suma de los trozos de más de 10 cm limitados por fracturas naturales, dividida por la corrida.</p><ul><li>Fractura natural: tiene relleno, plano continuo y bordes suaves.</li><li>La roca rota mecánicamente sí cuenta si se puede reconstruir; si no, se descuenta.</li><li>No cuentan los tramos con fracturas paralelas al eje ni los tramos R0–R1.</li></ul>'],
  lrf:['LRF y FRF','<p><b>LRF</b>: suma de los tramos totalmente fracturados o alterados que no se pueden reconstruir (si hay varios, se suman).</p><p><b>FRF</b> = Σ(LRF / 5) + n, donde n es el número de tramos LRF: se asigna una fractura cada 5 cm.</p><p>Si no hay tramos fracturados, pon LRF 0 y # tramos 0.</p>'],
- frag:['Fragmentos y estructuras','<ul><li><b>Fragmentos completos</b>: limitados por fracturas naturales o tramos fracturados (no por fracturas mecánicas). Deben formar la circunferencia del testigo.</li><li><b>Fragmentos > 10 cm</b>: los mismos, pero de más de 10 cm.</li><li><b>Fragmento mayor</b>: el más largo de los de más de 10 cm.</li><li><b># estructuras</b>: estructuras naturales contadas (zonas fracturadas, fallas, diaclasas). Debe ser igual a las estructuras registradas abajo.</li></ul>'],
+ frag:['Fragmentos y estructuras','<ul><li><b>Fragmentos completos</b>: limitados por fracturas naturales o tramos fracturados (no por fracturas mecánicas). Deben formar la circunferencia del testigo.</li><li><b>Fragmentos > 10 cm</b>: los mismos, pero de más de 10 cm.</li><li><b>Fragmento mayor</b>: el más largo de los de más de 10 cm.</li><li><b># estructuras</b>: número de fracturas naturales o discontinuidades de la corrida (zonas fracturadas, fallas, diaclasas). Revisa que coincida con las estructuras que registras abajo.</li></ul>'],
  resist:['Resistencia de la roca intacta (ISRM)','<p>Raya con la uña, luego con la navaja y golpea con el martillo, mínimo 5 veces a lo largo de la corrida.</p>'+T([['R0','Rayado por la uña'],['R1','Deleznable bajo golpes fuertes con la punta del martillo; se desconcha con navaja'],['R2','Se desconcha con dificultad con navaja; marcas poco profundas con la punta del martillo'],['R3','No se raya con navaja; se rompe con un golpe firme'],['R4','Más de un golpe de martillo para romperla'],['R5','Muchos golpes de martillo'],['R6','Solo se rompen esquirlas con el martillo']])],
  dureza:['Dureza','<p>El formato acepta H1 a H6.</p>'+T([['H1','Extremadamente dura: se raya con navaja o cuchillo afilado; se astilla con golpes repetidos'],['H2','Muy dura: no se raya con navaja; se rompe con golpes repetidos'],['H3','Dura: se raya con navaja con dificultad (presión fuerte)'],['H4','Moderadamente dura: se raya con navaja con presión ligera o moderada'],['H5','Moderadamente suave: ranura de 2 mm con navaja y presión moderada'],['H6','Suave: se excava fácilmente con navaja; se raya con la uña'],['H7','Muy suave: se indenta con la uña o se talla con navaja']])],
  alt:['Alteración','<p>Se registra mínimo y máximo.</p>'+T([['1','Inalterado: sin signos de alteración'],['2','Ligera: decoloración en las superficies'],['3','Moderada: menos de la mitad descompuesto'],['4','Alta: más de la mitad descompuesto'],['5','Completa: todo descompuesto, se ve la estructura original'],['6','Suelo residual: estructura destruida']])],
- intemp:['Grado de intemperismo','<p>Debe ser coherente con la alteración (FR ≈ 1, SW ≈ 2, MW ≈ 3, HW ≈ 4, CW ≈ 5, RS ≈ 6).</p>'+T([['FR','Fresca: sin signos de intemperismo'],['SW','Ligera: decoloración en las discontinuidades; menos del 5 % alterado'],['MW','Moderada: menos del 50 % descompuesto'],['HW','Alta: más del 50 % descompuesto a suelo'],['CW','Total: 100 % a suelo, estructura original intacta'],['RS','Suelo residual: estructura destruida']])],
+ intemp:['Grado de intemperismo',T([['FR','Fresca: sin signos de intemperismo'],['SW','Ligera: decoloración en las discontinuidades; menos del 5 % alterado'],['MW','Moderada: menos del 50 % descompuesto'],['HW','Alta: más del 50 % descompuesto a suelo'],['CW','Total: 100 % a suelo, estructura original intacta'],['RS','Suelo residual: estructura destruida']])],
  rotura:['Grado de rotura','<p>Incluye todas las roturas, naturales y de la perforación. Se promedia sobre la recuperación, salvo la categoría A (gouge), que se registra aparte con especial cuidado (fallas y cizallas).</p>'+T([['1–3 (A)','Gouge y roca molida (< 1–2 cm)'],['4–6 (B)','Roca molida o rota, fragmentos < 5 cm'],['7–9 (C)','Espaciamiento 5 a 10 cm'],['10–12 (D)','Espaciamiento 10 a 20 cm'],['13–15 (E)','Espaciamiento > 20 cm (13: 20–30, 14: 30–60, 15: > 60)']])],
  jn:['Jn (número de sets)',T(JN.map(x=>[x[0],x[1].slice(4)]))],
  estroca:['Estado de la roca','<p>Solo si no se registran fracturas naturales en la corrida:</p>'+T([['0 → 6','Roca no competente (por alteración o fracturamiento)'],['22 → 25','Roca competente, sin discontinuidades']])+'<p>Cualquier otro caso queda en blanco.</p>'],
  clase:['Clase estructural','<p>Confianza de que el tramo es una falla: 1 es la más alta.</p>'+T(CLASE.map(x=>[x[0].replace('Clase ',''),x[1].split('· ')[1]]))],
  tipo:['Tipo de estructura',T(TIPOS.map(x=>[x[1].split(' ·')[0],x[1].split('· ')[1]]))+'<p>Diaclasa simple: fractura sin movimiento. Juego: familia con buzamiento y relleno similares. Contacto: separa litologías distintas. Falla: hay desplazamiento.</p>'],
  prof:['Profundidad de la estructura','<p>Distancia en cm desde el taco de inicio de la corrida. La app calcula la profundidad absoluta y el espaciamiento con la estructura anterior.</p>'+T([['EW','> 201 cm'],['W','61–201 cm'],['M','21–61 cm'],['C','6–21 cm'],['VC','2–6 cm'],['EX','< 2 cm']],['Código','Espaciamiento'])],
- alfa:['Alfa, beta, lado y confiabilidad','<ul><li><b>Alfa</b> (0–90°): entre el eje del testigo y la máxima pendiente; con goniómetro.</li><li><b>Beta</b> (0–360°): desde la línea de orientación, en sentido horario; con cinta graduada.</li><li><b>Lado</b>: derecha o izquierda de la línea de orientación.</li></ul>'+T([['Bueno','< 10° entre corridas'],['Regular','10–30°'],['Malo','> 30°']],['Confiabilidad','Diferencia de marcas'])],
+ alfa:['Alfa, beta, lado y confiabilidad','<ul><li><b>Alfa</b> (0–90°): entre el eje del testigo y la máxima pendiente; con goniómetro, transportador o inclinómetro de testigos.</li><li><b>Beta</b> (0–360°): desde la línea de orientación, en sentido horario; con cinta graduada.</li><li><b>Lado</b>: derecha o izquierda de la línea de orientación.</li></ul>'+T([['Bueno','< 10° entre corridas'],['Regular','10–30°'],['Malo','> 30°']],['Confiabilidad','Diferencia de marcas'])],
  jrc:['JRC (peine de Barton, obligatorio)','<img src="img/jrc_perfiles.webp" alt="Perfiles de rugosidad JRC">'+T([['0–2','Suave (0)','G · 0.5'],['2–6','Ondulante (1)','F · 1'],['6–8','Lig. rugoso (3)','E · 1.5'],['8–10','Lig. rugoso (3)','D · 1.5'],['10–12','Lig. rugoso (3)','C · 2'],['12–16','Rugosa (4)','B · 3'],['16–20','Muy rugosa (5)','A · 4']],['JRC','RMR','Jr'])+'<p>En el formato, el JRC máx. es el mín. + 2.</p>'],
- jr:['Jr (rugosidad de juntas)',T(JR.map(x=>[x[0],x[1].slice(4)]))+'<p>A–G: contacto entre paredes. H–J: sin contacto (zona arcillosa o arenosa).</p>'],
+ jr:['Jr (rugosidad de juntas)',T(JR.map(x=>[x[0],x[1].slice(4)]))+'<p>A–G: contacto entre paredes (la descripción va de pequeña escala a escala intermedia). H–J: sin contacto (zona arcillosa o arenosa). El formato usa estas letras.</p><p><b>Forma y superficie (sistema Q)</b></p>'+T([['Planar pulida / espejo','0.5','0.5'],['Planar lisa','1','1.5'],['Planar áspera','1.5','2.5'],['Ondulada pulida / espejo','1.5','7'],['Ondulada suave','2','11'],['Ondulada áspera','3','14'],['Escalonada pulida / espejo','2','11'],['Escalonada suave','3','14'],['Escalonada irregular','4','20']],['Junta','Jr','JRC'])],
  rug:['Rugosidad',T(RUG.map(x=>[x[0],x[1].slice(4)]))],
  forma:['Forma de la unión',T(FORMA.map(x=>[x[0],x[1].slice(5)]))],
  estado:['Estado de las estructuras (RMR 76)',T(ESTADO.map(x=>[x[1].split(' · ')[0],x[1].split(' · ')[1]]))],
  relleno:['Relleno',T([['N','Ninguno'],['X','Óxido'],['S','Sulfuro'],['C','Arcilla'],['Q','Cuarzo'],['Cc','Calcita'],['B','Brecha'],['G','Panizo'],['Cl','Clorita'],['V','Varios'],['O','Otros']])],
  cant:['Cantidad de relleno',T([['No','Sin relleno'],['Su','Pátina: capa muy delgada'],['Sp','Puntual: en puntos'],['Pa','Parcial: ocupa parte'],['Fi','Lleno: totalmente relleno']])],
- ap:['Apertura (valoración)','<p>El formato pide la valoración, no los mm.</p>'+T([['0 mm','5'],['< 0.1 mm','4'],['0.1 – 1.0 mm','3'],['1.0 – 5.0 mm','1'],['> 5.0 mm','0']],['Apertura','Valoración'])],
+ ap:['Apertura (valoración)','<p>Se mide la abertura de las paredes en mm (con o sin relleno), pero el formato pide la valoración de esta tabla.</p>'+T([['0 mm','5'],['< 0.1 mm','4'],['0.1 – 1.0 mm','3'],['1.0 – 5.0 mm','1'],['> 5.0 mm','0']],['Apertura','Valoración'])],
  ja:['Ja (alteración de juntas)',T(JA.map(x=>[x[0],x[1].slice(5)]))+'<p>F a J: termina en 1 si el relleno tiene menos de 5 mm y en 2 si tiene más.</p>'],
  jw:['Jw (agua en las juntas)',T(JW.map(x=>[x[0],x[1].slice(4)]))],
- sucs:['Clasificación SUCS','<ul><li>> 50 % finos: ML, CL, MH, CH (LL 50 y línea A).</li><li>Gravas o arenas con < 5 % finos: GW, GP, SW, SP.</li><li>5–12 % finos: símbolo dual (GP-GM, SW-SC…) y "con limo" o "con arcilla".</li><li>≥ 12 % finos: GM, GC, SM, SC.</li><li>Grava si % grava > % arena; arena si no.</li></ul>'],
+ sucs:['Clasificación SUCS','<ul><li>> 50 % finos: ML, CL, MH, CH (LL 50 y línea A). ML: limo de ligera plasticidad; CL: arcilla de plasticidad baja a media; CH: alta plasticidad; MH: limo elástico.</li><li>Gravas o arenas con ≤ 5 % finos: GW, GP, SW, SP.</li><li>Más de 5 % y menos de 12 % finos: símbolo dual (GP-GM, SW-SC…) y "con limo" o "con arcilla".</li><li>≥ 12 % finos: GM, GC, SM, SC.</li><li>Grava si % grava > % arena; arena si no.</li></ul>'],
  densidad:['Densidad y consistencia',T([['MS / MB','Muy suelto / muy blando'],['S / B','Suelto / blando'],['Md / CM','Medio denso / consistencia media'],['D / C','Denso / consistente'],['MD / MC','Muy denso / muy consistente']],['Código','Gravas y arenas / limos y arcillas'])+'<p>Prueba de campo (finos): se penetra varios cm con el pulgar (muy blando) … la uña no deja marca (duro).</p>'],
  plast:['Plasticidad','<p>Gusano de 3 mm:</p>'+T([['N','No se forma el gusano'],['B','Apenas se forma'],['M','Se forma con facilidad, no se vuelve a formar'],['A','Toma tiempo; se vuelve a enrollar']])],
- humedad:['Humedad',T([['S','Seco al tacto'],['LH','Ligeramente húmedo'],['H','Húmedo, cerca del óptimo'],['MH','Muy húmedo'],['M','Mojado, agua visible']])],
- grano:['Tamaño de grano y % ',T([['Bloques','> 300 mm'],['Bolones','75–300 mm'],['Grava gruesa','19–75 mm'],['Grava fina','4.75–19 mm'],['Arena gruesa','2–4.75 mm'],['Arena media','0.425–2 mm'],['Arena fina','0.075–0.425 mm'],['Finos','< 0.075 mm']])+T([['Traza','< 5 %'],['Escaso','5–10 %'],['Poco','15–25 %'],['Mediano','30–45 %'],['Mayormente','50–100 %']],['Término','%'])+'<p>Angularidad: A anguloso, SA subanguloso, SR subredondeado, R redondeado.</p>'],
+ humedad:['Humedad',T([['S','Seco al tacto'],['LH','Ligeramente húmedo: debajo del contenido óptimo'],['H','Húmedo: cerca del óptimo'],['MH','Muy húmedo: encima del óptimo'],['M','Mojado o saturado: agua visible']])],
+ grano:['Tamaño de grano y %','<p><b>Cartilla (ASTM)</b></p>'+T([['Bloques','> 300 mm (> 12")'],['Bolones','75–300 mm (3–12")'],['Grava gruesa','19–75 mm (¾–3")'],['Grava fina','4.75–19 mm'],['Arena gruesa','2–4.75 mm'],['Arena media','0.425–2 mm'],['Arena fina','0.075–0.425 mm'],['Finos (limo/arcilla)','< 0.075 mm']])+'<p><b>Leyenda del formato de registro en suelo</b></p>'+T([['Arena gruesa','2–5 mm'],['Arena media','0.4–2 mm'],['Arena fina','< 0.4 mm'],['Grava gruesa','2–7 cm'],['Grava fina (gravilla)','0.5–2 cm'],['Bolones','7–30 cm'],['Bloques','> 30 cm']])+T([['Traza','< 5 %'],['Escaso','5–10 %'],['Poco','15–25 %'],['Mediano','30–45 %'],['Mayormente','50–100 %']],['Término','%'])+'<p>Angularidad: A anguloso, SA subanguloso, SR subredondeado, R redondeado.</p>'],
  cem:['Cementación y HCl',T([['D','Débil: se desmorona con poca presión'],['M','Moderada: se rompe con presión considerable'],['F','Fuerte: no se rompe con los dedos']],['Cementación',''])+T([['N','Sin reacción'],['D','Burbujas lentas'],['F','Reacción violenta']],['HCl',''])],
  color:['Color','<p>Letra del color + tono: M marrón, G gris, V verde, A amarillo; o oscuro, m medio, c claro. Ej.: Mo = marrón oscuro, Gc = gris claro.</p>'],
  desc:['Orden de la descripción','<ol><li>Tipo de suelo</li><li>Símbolo SUCS</li><li>Color</li><li>Consistencia o densidad</li><li>Humedad</li><li>Tamaño de grano (%)</li><li>Cementación</li><li>Plasticidad</li><li>Misceláneos</li></ol><p>Ej.: Arena mal gradada con limo y grava (SP-SM), color marrón claro, húmedo, arena (60%), grava (30%), limo (10%), medio denso, cementación moderada, plasticidad baja.</p>']};
