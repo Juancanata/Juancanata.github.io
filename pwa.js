@@ -38,7 +38,28 @@
     var d = e.data; if (!d || d.tipo !== 'progreso') return;
     var p = Math.round(d.hechos / d.total * 100), t = document.getElementById('pwaPct'), b = document.getElementById('pwaBarra');
     if (t) t.textContent = p + '%'; if (b) b.style.width = p + '%';
+    animCarga(p);
   });
+
+  // Animación de la perforadora durante la descarga: avanza con el % y al 100% ya está perforando
+  var ANIM = { np: 56, nl: 16, cols: 8, rows: 9, cur: 0, meta: 0, corre: false, t0: 0 };
+  function cuadro(el, i) {
+    var c = i % ANIM.cols, r = Math.floor(i / ANIM.cols);
+    el.style.backgroundPosition = (c / (ANIM.cols - 1) * 100) + '% ' + (r / (ANIM.rows - 1) * 100) + '%';
+  }
+  function animCarga(p) {
+    ANIM.meta = Math.min(1, p / 100) * (ANIM.np - 1);
+    if (ANIM.corre) return;
+    ANIM.corre = true;
+    (function paso(ts) {
+      var el = document.getElementById('pwaAnim');
+      if (!el) { ANIM.corre = false; ANIM.cur = 0; return; }
+      if (ANIM.cur < ANIM.meta) ANIM.cur = Math.min(ANIM.meta, ANIM.cur + Math.max(0.12, (ANIM.meta - ANIM.cur) * 0.08));
+      if (ANIM.cur >= ANIM.np - 1) { if (!ANIM.t0) ANIM.t0 = ts; cuadro(el, ANIM.np + Math.floor((ts - ANIM.t0) / 125) % ANIM.nl); }
+      else cuadro(el, Math.round(ANIM.cur));
+      requestAnimationFrame(paso);
+    })(0);
+  }
 
   // 2. Barra de arriba y menú ☰ (en la app instalada no hay barra del navegador)
   var esInicio = /\/(index\.html)?$/.test(location.pathname);
@@ -189,7 +210,8 @@
     document.body.appendChild(v); setTimeout(function () { if (v.parentNode) v.remove(); }, 5000);
   }
   function actualizar() {
-    panel('<b>Descargando la versión nueva… <span id="pwaPct">0%</span></b><br>No cierres la app. Se recargará sola al llegar al 100%.<div style="height:8px;background:var(--line,#E2DDDB);border-radius:99px;overflow:hidden;margin-top:10px"><div id="pwaBarra" style="height:100%;width:0;background:#ED6631;transition:width .2s"></div></div>');
+    panel('<div id="pwaAnim" style="width:100%;aspect-ratio:16/9;border-radius:10px;margin-bottom:12px;background:url(img/carga.webp) 0 0/800% auto no-repeat"></div><b>Descargando la versión nueva… <span id="pwaPct">0%</span></b><br>No cierres la app. Se recargará sola al llegar al 100%.<div style="height:8px;background:var(--line,#E2DDDB);border-radius:99px;overflow:hidden;margin-top:10px"><div id="pwaBarra" style="height:100%;width:0;background:#ED6631;transition:width .2s"></div></div>');
+    ANIM.cur = 0; ANIM.t0 = 0; animCarga(0);
     try { sessionStorage.setItem('pwaActualizado', '1'); } catch (e) {}
     if (!('serviceWorker' in navigator)) return location.reload();
     navigator.serviceWorker.getRegistration().then(function (reg) {
