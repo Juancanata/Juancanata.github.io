@@ -73,6 +73,11 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 </section>
 
 <section class="card">
+<h2>Niveles de agua</h2>
+<div id="agua"></div>
+</section>
+
+<section class="card">
 <h2>Materiales para instalación de piezómetros</h2>
 <div id="mats"></div>
 <div id="aband"></div>
@@ -92,8 +97,8 @@ const TUBS=['HWT','HW','PWT','PW','NW','HQ','NQ','PQ','BQ','PVC','Otra'],MOTS=['
 const REGLA0=[[0,50,5],[50,150,10],[150,'',20]];
 let SON=null,COD='',CFG=null;
 const cfgKey=()=>'estado_cfg_'+SON.id;
-function cargarCfg(){CFG=get(cfgKey(),null)||{};if(!CFG.regla)CFG.regla=REGLA0.map(r=>r.slice());if(!CFG.no)CFG.no={};if(!CFG.stock)CFG.stock={};if(!CFG.aband)CFG.aband=[];if(!CFG.ritmo)CFG.ritmo=[[0,'',10]];if(CFG.tEns==null)CFG.tEns=1;}
-function guardarCfg(){put(cfgKey(),CFG);}
+function cargarCfg(){CFG=get(cfgKey(),null)||{};if(!CFG.regla)CFG.regla=REGLA0.map(r=>r.slice());if(!CFG.no)CFG.no={};if(!CFG.stock)CFG.stock={};if(!CFG.aband)CFG.aband=[];if(!CFG.acuif)CFG.acuif=[];if(!CFG.ritmo)CFG.ritmo=[[0,'',10]];if(CFG.tEns==null)CFG.tEns=1;}
+function guardarCfg(){const c=Object.assign({},CFG);delete c._det;put(cfgKey(),c);}
 
 /* ---------- fechas de turno ---------- */
 function pDMY(s){const m=String(s||'').match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(!m)return null;const y=+m[3]<100?2000+(+m[3]):+m[3];return new Date(y,+m[2]-1,+m[1]);}
@@ -112,6 +117,11 @@ function datosRep(){const R=get('estado_rep_'+COD,null);if(!R)return null;
 
 /* ---------- programa de avance: m por turno (por tramos) + turnos por ensayo ---------- */
 function turnosMetros(a,b){let t=0;CFG.ritmo.forEach(r=>{const x=num(r[0])||0,y=num(r[1])!==null?num(r[1]):Infinity,v=num(r[2]);if(!v||v<=0)return;const ov=Math.min(b,y)-Math.max(a,x);if(ov>0)t+=ov/v;});return t;}
+/* ---------- litología → ensayo sugerido ---------- */
+function sugEnsayo(lito){const t=String(lito||'');if(!t.trim())return null;
+  if(/suelo|arcill|arena|grava|limo|relleno|dep[oó]sito|coluvi|aluvi|morren|cuaternari|top ?soil|suelto/i.test(t))return{t:'Lefranc',por:'suelo'};
+  if(/fractur|triturad|brecha|falla|cizall|panizo|craquel|meteoriz|zona de corte/i.test(t))return{t:'Lefranc',por:'tramo fracturado'};
+  return{t:'Lugeon',por:'roca'};}
 /* ---------- ensayos ---------- */
 function programa(prog){const T=[];CFG.regla.forEach(r=>{const a=num(r[0])||0,b=num(r[1])!==null?num(r[1]):prog,c=num(r[2]);if(!c||c<=0||!b)return;
   for(let x=a;x<b-1e-6;x+=c)T.push([+x.toFixed(2),+Math.min(x+c,b,prog||Infinity).toFixed(2)]);});
@@ -138,11 +148,13 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
     let est;if(e){est='ok';nH++;}else if(CFG.no[k]){est='no';nNo++;}else if(b<=prof+1e-6){est='pen';nPen++;}else{est='fut';if(!prox)prox=[a,b];}
     filas.push({a,b,k,e,est});});
   const S=rep?rep.serie:[],ult=[];for(let i=1;i<S.length;i++)ult.push(Math.max(0,S[i].prof-S[i-1].prof));const pr=ult.slice(-6),prom=pr.length?pr.reduce((x,y)=>x+y,0)/pr.length:0;
+  const litoX=rep?((rep.R.rows.slice().reverse().find(x=>String(x.lito||'').trim())||{}).lito||''):'',SGx=sugEnsayo(litoX);
   let r='';
   if(!prog)r='<div class="hint">Falta la profundidad programada para armar el programa de ensayos.</div>';
   else{r='<div class="kpis"><div class="kpi"><span>Hechos</span><b>'+nH+' de '+(P.length-nNo)+'</b><span>'+(nNo?nNo+' no se realizaron':'programados')+'</span></div>'+
       '<div class="kpi"><span>Pendientes atrás</span><b>'+nPen+'</b><span>tramos ya perforados</span></div>'+
-      '<div class="kpi"><span>Próximo</span><b>'+(prox?f2(prox[0])+'–'+f2(prox[1])+' m':'—')+'</b><span>'+(prox?(prox[1]-prof<=0.01?'listo para ensayar':'faltan '+f2(prox[1]-prof)+' m'+(prom>0?' · ~'+Math.ceil((prox[1]-prof)/prom)+' turno(s)':'')):'')+'</span></div></div>';
+      '<div class="kpi"><span>Próximo</span><b>'+(prox?f2(prox[0])+'–'+f2(prox[1])+' m':'—')+'</b><span>'+(prox?(prox[1]-prof<=0.01?'listo para ensayar':'faltan '+f2(prox[1]-prof)+' m'+(prom>0?' · ~'+Math.ceil((prox[1]-prof)/prom)+' turno(s)':'')):'')+'</span></div></div>'+
+      (prox&&SGx?'<div class="okbox" style="background:var(--accbg);color:var(--fg)">Próximo ensayo sugerido: <b>'+SGx.t+'</b>, porque la última litología indica '+SGx.por+' ("'+esc(litoX.slice(0,80))+'"). Si encuentras agua a presión, toca ensayo de descarga.</div>':'');
     if(nPen)r+='<div class="alerta">Hay '+nPen+' tramo(s) ya perforado(s) sin ensayo. Si no se pudo ensayar, márcalo como "No se realizó".</div>';}
   $('ensRes').innerHTML=r;
   // 1. avance: profundidad, promedio por turno, turnos y fecha para terminar (si aún no hay reportes, según el programa)
@@ -170,11 +182,32 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
     (f.est==='pen'?'<select class="sel" data-no="'+f.k+'"><option value="">No se realizó…</option><option>Litología</option><option>Nivel de agua</option><option>Otro motivo</option></select>':f.est==='no'?'<button class="btn sm" data-si="'+f.k+'">Deshacer</button>':'')+'</td></tr>';
   const cab='<tr><th>Tramo (m)</th><th>Estado</th><th>Ensayo</th><th></th></tr>';
   const sig=filas.filter(f=>f.est==='fut').slice(0,3);
-  $('ensProx').innerHTML=sig.length?cab+sig.map(f=>fila(f).replace('<td>'+ET.fut+'</td>','<td>'+ET.fut+'<div class="hint">'+(f.b-prof<=0.01?'listo':'faltan '+f2(f.b-prof)+' m')+(prom>0&&f.b-prof>0.01?' · ~'+Math.ceil((f.b-prof)/prom)+' turno(s)':'')+'</div></td>')).join(''):'<tr><td class="hint">'+(prog?'No quedan ensayos por ejecutar.':'—')+'</td></tr>';
+  const litoU=rep?((rep.R.rows.slice().reverse().find(r=>String(r.lito||'').trim())||{}).lito||''):'',SG=sugEnsayo(litoU);
+  const sugTd=SG?'<td><b>'+SG.t+'</b><div class="hint">sugerido ('+SG.por+')</div></td>':'<td></td>';
+  $('ensProx').innerHTML=sig.length?cab+sig.map(f=>fila(f).replace('</td><td></td><td class="n">','</td>'+sugTd+'<td class="n">').replace('<td>'+ET.fut+'</td>','<td>'+ET.fut+'<div class="hint">'+(f.b-prof<=0.01?'listo':'faltan '+f2(f.b-prof)+' m')+(prom>0&&f.b-prof>0.01?' · ~'+Math.ceil((f.b-prof)/prom)+' turno(s)':'')+'</div></td>')).join(''):'<tr><td class="hint">'+(prog?'No quedan ensayos por ejecutar.':'—')+'</td></tr>';
   $('ensTab').innerHTML=filas.length?cab+filas.map(fila).join(''):'';
   $('ensSum').textContent='Ver todos los tramos ('+filas.length+': '+nH+' hechos, '+nPen+' pendientes, '+nNo+' no realizados)';
   // regla (sin pantalla: 5 · 10 · 20 m)
   if($('regla'))$('regla').innerHTML='<div class="regla" style="font-size:12px;color:var(--muted);margin-top:6px"><span>Desde (m)</span><span>Hasta (m)</span><span>Cada (m)</span></div>'+CFG.regla.map((x,i)=>'<div class="regla" style="margin-top:4px"><input data-r="'+i+'-0" inputmode="decimal" value="'+esc(x[0])+'"><input data-r="'+i+'-1" inputmode="decimal" value="'+esc(x[1])+'" placeholder="final"><input data-r="'+i+'-2" inputmode="decimal" value="'+esc(x[2])+'"></div>').join('');
+  // niveles de agua (de los reportes) e interpretación
+  {const ordT=x=>{const d=pDMY(x.fecha);return (d?d.getTime():0)+(x.turno==='TN'?43200000:0)+(x.k==='Naf'?1:0);};
+    const NA=((rep&&rep.R.na)||[]).map(x=>({...x,vn:num(x.v),pn:num(x.p)})).filter(x=>x.vn!==null).sort((a,b)=>ordT(a)-ordT(b));
+    let w='';
+    if(!NA.length)w='<div class="hint">Sin lecturas de nivel de agua todavía. Salen de los Nai y Naf de cada reporte diario.</div>';
+    else{const u=NA[NA.length-1];w='<div class="big" style="font-size:22px">'+f2(u.vn)+' mbnt</div><div class="hint">Último '+u.k+' · '+esc(u.fecha)+' '+(u.turno==='TD'?'día':'noche')+(u.pn!==null?' · pozo a '+f2(u.pn)+' m':'')+'</div>';
+      const det=[];for(let i=1;i<NA.length;i++){const a=NA[i-1],b=NA[i];if(a.pn!==null&&b.pn!==null&&b.pn>a.pn+0.01&&a.vn-b.vn>=2)det.push({d:a.pn,h:b.pn,sube:a.vn-b.vn,de:a.vn,a:b.vn});}
+      const art=NA.filter(x=>x.vn<0);
+      if(det.length||art.length)w+='<div class="alerta">'+det.map(x=>'El nivel subió <b>'+f2(x.sube)+' m</b> ('+f2(x.de)+' → '+f2(x.a)+' mbnt) al perforar de '+f2(x.d)+' a '+f2(x.h)+' m: posible aporte de agua (acuífero) en ese tramo.').join('<br>')+(art.length?(det.length?'<br>':'')+'Nivel sobre el terreno ('+art.map(x=>f2(x.vn)).join(', ')+' mbnt): agua a presión.':'')+'</div>';
+      w+='<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px;font-weight:600">Ver las '+NA.length+' lecturas</summary><div class="scroll"><table><tr><th>Fecha</th><th>Turno</th><th></th><th class="n">mbnt</th><th class="n">Pozo a (m)</th><th class="n">Hora</th></tr>'+
+        NA.slice().reverse().map(x=>'<tr><td>'+esc(x.fecha)+'</td><td>'+(x.turno==='TD'?'Día':'Noche')+'</td><td>'+x.k+'</td><td class="n">'+f2(x.vn)+'</td><td class="n">'+(x.pn!==null?f2(x.pn):'—')+'</td><td class="n">'+esc(x.h)+'</td></tr>').join('')+'</table></div></details>';
+      CFG._det=det;}
+    const AQ=CFG.acuif;
+    w+='<h3>Acuíferos / agua a presión</h3><div class="hint">Anota los tramos donde salió agua a presión por la tubería o el casing (ahí se hace el ensayo de descarga).</div>';
+    if(AQ.length)w+='<div class="scroll"><table><tr><th>Desde (m)</th><th>Hasta (m)</th><th>Nota</th><th></th></tr>'+AQ.map((x,i)=>'<tr><td><input class="stk" data-aq="'+i+'-d" inputmode="decimal" value="'+esc(x.d)+'"></td><td><input class="stk" data-aq="'+i+'-h" inputmode="decimal" value="'+esc(x.h)+'"></td><td><input data-aq="'+i+'-n" value="'+esc(x.n||'')+'" placeholder="Ej.: sale agua a presión por el casing" style="font-size:14px;padding:4px 6px"></td><td class="n"><button class="btn sm" data-aqx="'+i+'">×</button></td></tr>').join('')+'</table></div>';
+    w+='<div class="btns"><button class="btn sm" id="aqAdd">+ Acuífero</button></div>';
+    const zonas=[...AQ.filter(x=>num(x.d)!==null&&num(x.h)!==null).map(x=>f2(num(x.d))+'–'+f2(num(x.h))+' m (acuífero anotado)'),...((CFG._det||[]).map(x=>f2(x.d)+'–'+f2(x.h)+' m (subida del nivel)'))];
+    if(zonas.length)w+='<div class="okbox" style="background:var(--accbg);color:var(--fg)"><b>Para el diseño del piezómetro:</b> tramos con aporte de agua donde conviene evaluar el sensor o la tubería ranurada: '+zonas.join('; ')+'.</div>';
+    $('agua').innerHTML=w;}
   // 3. materiales para la instalación y tubería abandonada
   const CA=get('estado_casa_'+COD,null);let m='';
   if(!CA||!CA.mats||!CA.mats.length)m='<div class="hint">Cuando cargues el diseño del piezómetro <b>'+esc(COD)+'</b> en la app Piezómetro Casagrande, aquí verás el total del diseño, lo echado, lo que falta y si tu stock alcanza.</div>';
@@ -207,10 +240,13 @@ document.addEventListener('change',e=>{const t=e.target,pintar=t.tagName==='INPU
   else if(t.dataset.r!==undefined){const [i,j]=t.dataset.r.split('-').map(Number);CFG.regla[i][j]=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.t!==undefined){const [i,j]=t.dataset.t.split('-').map(Number);CFG.ritmo[i][j]=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.tens!==undefined){CFG.tEns=t.value.trim();guardarCfg();pintar();}
+  else if(t.dataset.aq!==undefined){const [i,k]=t.dataset.aq.split('-');CFG.acuif[+i][k]=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.ab!==undefined){const [i,k]=t.dataset.ab.split('-');CFG.aband[+i][k]=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.stk!==undefined){CFG.stock[t.dataset.stk]=t.value.trim();guardarCfg();pintar();}});
 document.addEventListener('click',e=>{const t=e.target;
   if(t.dataset.si!==undefined){delete CFG.no[t.dataset.si];guardarCfg();pintar();}
+  else if(t.id==='aqAdd'){CFG.acuif.push({d:'',h:'',n:''});guardarCfg();pintar();}
+  else if(t.dataset.aqx!==undefined){CFG.acuif.splice(+t.dataset.aqx,1);guardarCfg();pintar();}
   else if(t.id==='abAdd'){CFG.aband.push({t:'HWT',d:'0',h:'',m:'Terreno inestable'});guardarCfg();pintar();}
   else if(t.dataset.abc!==undefined){const [k,d,h]=t.dataset.abc.split('|');CFG.aband.push({t:TUBS.includes(k)?k:'Otra',d,h,m:'Terreno inestable'});guardarCfg();pintar();}
   else if(t.dataset.abx!==undefined){CFG.aband.splice(+t.dataset.abx,1);guardarCfg();pintar();}
