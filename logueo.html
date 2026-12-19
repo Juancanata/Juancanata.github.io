@@ -35,7 +35,9 @@ tr.cl{cursor:pointer}tr.cl:active td{background:var(--soft,#f3f3f3)}
 .calc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .calc div{border:1px solid var(--line);border-radius:8px;padding:6px 8px}.calc span{display:block;font-size:11.5px;color:var(--muted)}.calc b{font-size:15px}
 .lbl{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.q{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font:700 13px Roboto,Arial,sans-serif;cursor:pointer;padding:0;line-height:20px}
+.q{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font:700 15px Roboto,Arial,sans-serif;cursor:pointer;padding:0;line-height:26px}
+.lbl[data-help]{cursor:pointer}.lbl[data-help] label{cursor:pointer}
+.help tr.pick{cursor:pointer}.help tr.pick:active td,.help tr.on td{background:var(--accbg,#FDE7DC)}
 .sug{font-size:12.5px;color:var(--pri);margin-top:3px;cursor:pointer}
 .est{border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:8px;cursor:pointer;font-size:14px;line-height:1.35}
 .est small{color:var(--muted)}
@@ -392,7 +394,7 @@ let ED=null; // {tipo:'run'|'tr', i, ov}
 function opts(list,val,vacio){const s=val==null?'':String(val);let h=vacio===false?'':'<option value=""></option>',hit=s==='';
   list.forEach(o=>{const v=String(o[0]);if(v===s)hit=true;h+='<option value="'+esc(v)+'"'+(v===s?' selected':'')+'>'+esc(o[1])+'</option>';});
   if(!hit)h+='<option value="'+esc(s)+'" selected>'+esc(s)+' (no está en la lista)</option>';return h;}
-function campo(o,k,l,ty,list,help,extra){const v=o[k];const lb='<div class="lbl"><label>'+l+'</label>'+(help?'<button class="q" data-help="'+help+'" aria-label="Ayuda">?</button>':'')+'</div>';
+function campo(o,k,l,ty,list,help,extra){const v=o[k];const lb='<div class="lbl"'+(help?' data-help="'+help+'" data-hk="'+k+'"':'')+'><label>'+l+'</label>'+(help?'<button class="q" aria-label="Ayuda">?</button>':'')+'</div>';
   let c;if(ty==='sel')c='<select data-k="'+k+'"'+(list[0]&&typeof list[0][0]==='number'?' data-num="1"':'')+'>'+opts(list,v)+'</select>';
   else if(ty==='area')c='<textarea data-k="'+k+'" rows="3">'+esc(v==null?'':v)+'</textarea>';
   else if(ty==='num')c='<input data-k="'+k+'" data-num="1" inputmode="decimal" value="'+esc(v==null?'':typeof v==='number'?Number(v.toPrecision(10)):v)+'">';
@@ -449,7 +451,7 @@ function refrescarEst(){if(!ED||ED.tipo!=='est')return;const c=D.roca.corridas[E
   const q=qaRoca().filter(x=>x.i===ED.i&&x.e===ED.j);$('edQA').innerHTML=q.length?'<div class="card"><ul class="qa" style="margin:0">'+q.map(x=>'<li><span class="chip '+x.lvl+'">'+(x.lvl==='err'?'Error':'Aviso')+'</span><span>'+esc(x.msg.replace(/^Estructura \d+: /,''))+'</span></li>').join('')+'</ul></div>':'';}
 
 function abrirTr(i){const t=D.suelo.tramos[i];if(!t)return;ED={tipo:'tr',i};
-  const s2=(k,l,list,help)=>{const p=String(t[k]||'').split('/');return'<div><div class="lbl"><label>'+l+'</label>'+(help?'<button class="q" data-help="'+help+'" aria-label="Ayuda">?</button>':'')+'</div><div class="g2"><select data-k2="'+k+'" data-p="0">'+opts(list,p[0]||'')+'</select><select data-k2="'+k+'" data-p="1">'+opts(list,p[1]||'')+'</select></div></div>';};
+  const s2=(k,l,list,help)=>{const p=String(t[k]||'').split('/');return'<div><div class="lbl"'+(help?' data-help="'+help+'" data-hk="'+k+'"':'')+'><label>'+l+'</label>'+(help?'<button class="q" aria-label="Ayuda">?</button>':'')+'</div><div class="g2"><select data-k2="'+k+'" data-p="0">'+opts(list,p[0]||'')+'</select><select data-k2="'+k+'" data-p="1">'+opts(list,p[1]||'')+'</select></div></div>';};
   const h='<div class="sh"><button class="nav" data-mv="-1" aria-label="Anterior">‹</button><b>Tramo '+f2(t.B)+'–'+f2(t.C)+' m</b><button class="nav" data-mv="1" aria-label="Siguiente">›</button><button class="x" data-close="1" aria-label="Cerrar">×</button></div><div id="edQA"></div>'+
   '<div class="card" data-o="tr"><div class="g2">'+campo(t,'B','Desde (m)','num',0,'tramoS')+campo(t,'C','Hasta (m)','num',0,'tramoS')+campo(t,'E','Caja','txt',0,'caja')+campo(t,'F','Recuperación (m)','num',0,'recS')+'</div><div class="hint" id="trCalc"></div></div>'+
   '<div class="card" data-o="tr"><h2>Granulometría (%)</h2><div class="g2">'+campo(t,'Q','% Bolones','num',0,'grano')+campo(t,'R','% Grava','num',0,'grano')+campo(t,'S','% Arena','num',0,'grano')+campo(t,'T','% Finos','num',0,'grano')+campo(t,'O','T. máx. bolón (cm)','txt',0,'tmax')+campo(t,'P','T. máx. grava (cm)','txt',0,'tmax')+'</div><div class="hint" id="sumP"></div></div>'+
@@ -615,11 +617,22 @@ const HELP={
  sucs:['Clasificación SUCS',IMG('img/suelo_plas.webp','Carta de plasticidad')+'<ul><li>> 50 % finos: ML, CL, MH, CH (LL 50 y línea A). ML: limo de ligera plasticidad; CL: arcilla de plasticidad baja a media; CH: alta plasticidad; MH: limo elástico.</li><li>Gravas o arenas con ≤ 5 % finos: GW, GP, SW, SP.</li><li>Más de 5 % y menos de 12 % finos: símbolo dual (GP-GM, SW-SC…) y "con limo" o "con arcilla".</li><li>≥ 12 % finos: GM, GC, SM, SC.</li><li>Grava si % grava > % arena; arena si no.</li><li>Si no es suelo (relleno de plataforma), se pone "-".</li></ul>'],
  desc:['Descripción litológica','<ol><li>Tipo de suelo</li><li>Símbolo SUCS</li><li>Color</li><li>Consistencia o densidad</li><li>Humedad</li><li>Tamaño de grano (%)</li><li>Cementación</li><li>Plasticidad</li><li>Misceláneos (estructura, olor, materia orgánica, notas de perforación)</li></ol><p>Ej.: <i>Arena mal gradada con limo y grava (SP-SM), color marrón claro, húmedo, arena (60%), grava (30%), limo (10%), medio denso, cementación moderada, plasticidad baja.</i></p>']};
 function ayudaLito(){return LITO.length?'<p>Código de la tabla de litología del formato. Si no hay litología logueada se usa NULL.</p><input id="litBus" placeholder="Buscar código o roca" style="margin:6px 0">'+'<div id="litTab">'+T(LITO.map(x=>[esc(x[0]),esc(x[1])]))+'</div>':'<p>Código de la tabla de litología del formato. La lista aparece aquí cuando cargas un logueo o un formato de roca.</p>';}
+const sinTilde=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function elegirDesdeAyuda(ov,k,hk){const sh=document.querySelector('.ov .sheet:not(.help)');if(!sh)return;
+  const el=sh.querySelector('[data-k="'+hk+'"],[data-k2="'+hk+'"]');if(!el||el.tagName!=='SELECT')return;
+  const col=k==='ap'?1:0,opts=[...el.options].filter(o=>o.value!=='');let n=0;
+  ov.querySelectorAll('.card table tr').forEach(tr=>{if(!tr.cells.length||tr.cells[0].tagName==='TH')return;const c=tr.cells[col].textContent.trim(),c2=tr.cells[1]?tr.cells[1].textContent.trim():'';
+    const cand=[c,c.split(/[ ·]/)[0],c.split(/[–-]/)[0].trim(),'Clase '+c];
+    const o=opts.find(o=>cand.includes(o.value))||opts.find(o=>o.text.startsWith(c+' ·'))||opts.find(o=>c2&&sinTilde(o.value)===sinTilde(c2.split(':')[0]));
+    if(!o)return;n++;tr.classList.add('pick');if(el.value===o.value)tr.classList.add('on');
+    tr.addEventListener('click',()=>{el.value=o.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));ov.remove();});});
+  if(n){const d=document.createElement('div');d.className='hint';d.style.margin='0 0 8px';d.textContent='Toca una fila para elegirla.';const f=ov.querySelector('.fmt');(f||ov.querySelector('.card').firstChild).after(d);}}
 function pintarAyudas(){$('ayudas').innerHTML=(TAB==='roca'?CAT_R:CAT_S).map(([g,it])=>'<h3>'+g+'</h3><table>'+it.map(([k,n,f])=>'<tr class="cl" data-help="'+k+'"><td>'+n+'</td><td class="hint" style="text-align:right;padding-left:8px">'+f+'</td></tr>').join('')+'</table>').join('');}
-function verAyuda(k){const h=HELP[k];if(!h)return;const ov=document.createElement('div');ov.className='ov';ov.style.zIndex=70;
+function verAyuda(k,hk){const h=HELP[k];if(!h)return;const ov=document.createElement('div');ov.className='ov';ov.style.zIndex=70;
   const fm=(FMT[k]||[]).map(x=>'<div>'+esc(x)+'</div>').join('');
   ov.innerHTML='<div class="sheet help"><div class="sh"><b>'+esc(h[0])+'</b><button class="x" aria-label="Cerrar">×</button></div><div class="card">'+(fm?'<div class="fmt"><b>En el formato</b>'+fm+'</div>':'')+(k==='lito'?ayudaLito():h[1])+'</div></div>';
   document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.classList.contains('x'))ov.remove();});
+  if(hk)elegirDesdeAyuda(ov,k,hk);
   const b=ov.querySelector('#litBus');if(b)b.addEventListener('input',()=>{const q=b.value.trim().toUpperCase();ov.querySelector('#litTab').innerHTML=T(LITO.filter(x=>!q||x[0].toUpperCase().includes(q)||x[1].toUpperCase().includes(q)).map(x=>[esc(x[0]),esc(x[1])]));});}
 
 const CARTAS={roca:['Cartilla de logueo de roca',['img/cartilla_roca_1.webp','img/cartilla_roca_2.webp']],suelo:['Cartilla de suelos',['img/cartilla_suelos_1.webp','img/cartilla_suelos_2.webp']]};
@@ -658,9 +671,10 @@ document.addEventListener('change',async e=>{const el=e.target;
       await idbPut('tpl_'+tipo,{name:f.name,buf:await f.arrayBuffer(),at:Date.now(),fijo:1});if(r.lito&&r.lito.length){LITO=r.lito;put('logueo_lito',LITO);}pintarTpl();const k=pedirTpl;pedirTpl=null;if(k&&tipo===TAB)k();}
     catch(err){alert('No se pudo usar ese formato: '+(err.message||err));}el.value='';return;}
   if(el.id==='inPdf'&&el.files.length){let L=[];try{L=(await idbGet('pdfs'))||[];}catch(x){}for(const f of el.files){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);await idbPut('pdf_'+id,await f.arrayBuffer());L.push({id,name:f.name.replace(/\.pdf$/i,'')});}await idbPut('pdfs',L);el.value='';pintarPdfs();return;}});
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-carta],[data-help],[data-close],[data-back],[data-mv],[data-run],[data-tr],[data-est],[data-qi],[data-tab],[data-set],[data-fill],[data-pdel],[data-ndel],[data-pdf],[data-pdfdel],button,a,.sug');if(!t)return;
+document.addEventListener('click',async e=>{const hh=e.target.closest('[data-help]');if(hh&&!e.target.closest('.help')){e.preventDefault();verAyuda(hh.dataset.help,hh.dataset.hk);return;}
+  const t=e.target.closest('[data-carta],[data-help],[data-close],[data-back],[data-mv],[data-run],[data-tr],[data-est],[data-qi],[data-tab],[data-set],[data-fill],[data-pdel],[data-ndel],[data-pdf],[data-pdfdel],button,a,.sug');if(!t)return;
   if(t.dataset.carta){verCarta(t.dataset.carta);return;}
-  if(t.dataset.help){e.preventDefault();verAyuda(t.dataset.help);return;}
+  if(t.dataset.help){e.preventDefault();verAyuda(t.dataset.help,t.dataset.hk);return;}
   if(t.dataset.pdfdel){e.stopPropagation();if(!confirm('¿Quitar este PDF del equipo?'))return;let L=(await idbGet('pdfs'))||[];L=L.filter(x=>x.id!==t.dataset.pdfdel);await idbPut('pdfs',L);await idbDel('pdf_'+t.dataset.pdfdel);pintarPdfs();return;}
   if(t.dataset.pdf){verPdf(t.dataset.pdf);return;}
   if(t.dataset.tab){TAB=t.dataset.tab;D._tab=TAB;QA_ALL=false;guardar();pintarTodo();return;}
