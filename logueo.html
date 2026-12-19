@@ -112,7 +112,7 @@ tr.cl{cursor:pointer}tr.cl:active td{background:var(--soft,#f3f3f3)}
 
 <section class="card">
 <h2>Cartas de ayuda</h2><div class="hint">Toca un parámetro para ver qué significa y qué pide el formato.</div>
-<div class="btns"><button class="btn" data-carta="roca">Cartilla de roca</button><button class="btn" data-carta="suelo">Cartilla de suelos</button><button class="btn" data-help="guia">Guía de logueo</button></div>
+<div class="btns"><button class="btn" data-carta="roca">Cartilla de roca</button><button class="btn" data-carta="suelo">Cartilla de suelos</button><button class="btn" data-help="guia">Guía de logueo</button><a class="btn" href="manuales.html?m=logueo" style="text-decoration:none">Manual maestro</a></div>
 <div id="ayudas"></div>
 <h3>Otros PDF</h3>
 <div class="hint">Se guardan solo en este equipo.</div>
@@ -124,6 +124,7 @@ tr.cl{cursor:pointer}tr.cl:active td{background:var(--soft,#f3f3f3)}
 </main>
 
 <script src="logueo-motor.js"></script>
+<script src="figuras-logueo.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -467,62 +468,6 @@ function refrescarTr(){if(!ED||ED.tipo!=='tr')return;const t=D.suelo.tramos[ED.i
   const sg=sugSucs(t);$('sugS').innerHTML=sg?'Sugerido por % y plasticidad: <b>'+sg.s+'</b>'+(sg.s[1]==='P'&&sg.s.length<=5?' (W si está bien gradada)':'')+(sg.uno&&t.W!==sg.s?' · <u data-fill="sucs">aplicar</u>':''):'';
   const q=qaSuelo().filter(x=>x.i===ED.i);$('edQA').innerHTML=q.length?'<div class="card"><ul class="qa" style="margin:0">'+q.map(x=>'<li><span class="chip '+x.lvl+'">'+(x.lvl==='err'?'Error':'Aviso')+'</span><span>'+esc(x.msg)+'</span></li>').join('')+'</ul></div>':'';}
 
-/* ---------- Dibujos de ayuda (líneas simples) ---------- */
-const SV=(w,h,b)=>'<svg viewBox="0 0 '+w+' '+h+'" width="100%" style="display:block;margin:8px 0;color:var(--fg)" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" font-family="Roboto,Arial,sans-serif" font-size="9">'+b+'</svg>';
-const TX=(x,y,t,a,s)=>'<text x="'+x+'" y="'+y+'" fill="currentColor" stroke="none"'+(a?' text-anchor="'+a+'"':'')+(s?' font-size="'+s+'"':'')+'>'+t+'</text>';
-function nz(i,s){const v=Math.sin(i*12.9898+s*78.233)*43758.5453;return v-Math.floor(v)-.5;}
-// perfil de una junta: forma pl|wa|st|ir, superficie r rugosa|l lisa|p pulida
-function perfil(f,sup,x0,y0,w,amp,ru,seed){const n=70,P=[];let prev=null;const r=ru!=null?ru:(sup==='r'?2.2:sup==='l'?0.5:0);
-  for(let k=0;k<=n;k++){const t=k/n,x=x0+t*w;let y=0;
-    if(f==='wa')y=Math.sin(t*2*Math.PI)*amp;else if(f==='ir')y=(Math.sin(t*8.3)*.55+Math.sin(t*21)*.35+Math.sin(t*3.1)*.4)*amp;
-    else if(f==='st'){const s=Math.min(2,Math.floor(t*3));y=(1-s)*amp*.9;if(prev!==null&&s!==prev)P.push([x,y0+(1-prev)*amp*.9]);prev=s;}
-    y+=nz(k,(seed||1)+f.length)*r;P.push([x,y0+y]);}
-  let d='M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
-  if(sup==='p'){for(let k=1;k<6;k++){const x=x0+w*k/6;d+=' M'+(x-6)+' '+(y0-5-amp*(f==='st'?0:0))+' l9 0';}}
-  return'<path d="'+d+'"/>';}
-// testigo dividido en trozos: [{l:cm,k:'ok'|'no'|'lrf',m:1 (rotura mecánica dentro)}]
-function testigo(segs,esc,yy,lbl){let x=10,b='<defs><pattern id="ht" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="currentColor" stroke-width="1"/></pattern></defs>';
-  segs.forEach((s,i)=>{const w=s.l*esc;
-    if(s.k==='lrf'){b+='<rect x="'+x+'" y="'+yy+'" width="'+w+'" height="18" fill="url(#ht)" stroke="currentColor" stroke-dasharray="2 2"/>';}
-    else b+='<rect x="'+x+'" y="'+yy+'" width="'+(w-2)+'" height="18" rx="1.5" fill="'+(s.k==='ok'?'var(--okbg,#E6F4EA)':'var(--soft,#eee)')+'"/>';
-    if(s.m)b+='<path d="M'+(x+w/2-2)+' '+yy+' l3 4 -3 4 3 4 -3 3 3 3" stroke-width="1"/>';
-    if(lbl!==false)b+=TX(x+w/2,yy+30,s.l+(s.k==='ok'?' ✓':''),'middle',8.5);x+=w;});
-  return b;}
-const RQD_EJ=[{l:32,k:'ok'},{l:6,k:'no'},{l:24,k:'ok',m:1},{l:8,k:'no'},{l:20,k:'lrf'},{l:45,k:'ok'},{l:15,k:'ok'}];
-const svgRqd=()=>SV(320,78,TX(10,12,'Corrida de 150 cm (cm por trozo):')+testigo(RQD_EJ,2,20)+TX(10,70,'✓ trozo > 10 cm   ▨ LRF   ⌇ rotura mecánica (se reconstruye)',null,8));
-const svgAlfa=()=>SV(320,118,
-  '<rect x="10" y="30" width="150" height="44" rx="4"/><line x1="4" y1="52" x2="168" y2="52" stroke-dasharray="4 3"/>'+TX(10,22,'Vista lateral')+TX(140,66,'eje','middle',8)+
-  '<line x1="62" y1="74" x2="104" y2="30" stroke-width="2"/><path d="M118 52 A 34 34 0 0 0 107 27"/>'+TX(122,40,'α')+TX(85,92,'α: del eje a la junta, 0–90°','middle',8)+
-  '<circle cx="250" cy="58" r="28"/>'+TX(250,14,'Vista desde arriba','middle',8)+'<line x1="250" y1="26" x2="250" y2="34" stroke-width="2.5"/>'+TX(250,24,'0° (línea de orientación)','middle',7)+
-  '<path d="M250 38 A 20 20 0 1 1 232 67"/><path d="M232 67 l1 -6 M232 67 l6 -2"/><circle cx="227" cy="73" r="2.5" fill="currentColor"/>'+TX(250,64,'β','middle')+TX(250,104,'β: horario, 0–360°','middle',8)+TX(250,114,'● máx. pendiente','middle',7));
-const svgJr=()=>{let b='';const F=[['st','Escalonada'],['wa','Ondulada'],['pl','Planar']],S=[['r','Rugosa'],['l','Lisa'],['p','Pulida']],J={st:[4,3,2],wa:[3,2,1.5],pl:[1.5,1,0.5]};
-  S.forEach((s,j)=>b+=TX(95+j*78,12,s[1],'middle',8.5));
-  F.forEach((f,i)=>{b+=TX(4,34+i*34,f[1],null,8.5);S.forEach((s,j)=>{b+=perfil(f[0],s[0],60+j*78,30+i*34,66,6,null,i*3+j)+TX(95+j*78,44+i*34,'Jr '+J[f[0]][j],'middle',8);});});
-  return SV(300,128,b);};
-const svgForma=()=>SV(320,50,[['pl','Pl planar'],['wa','Wa ondulado'],['st','St escalonado'],['ir','Ir irregular']].map((f,i)=>perfil(f[0],'l',8+i*78,20,66,6,null,i)+TX(41+i*78,44,f[1],'middle',8)).join(''));
-const svgRug=()=>SV(320,52,[['pl',0,0.0,'0 suave'],['wa',0.5,5,'1 ondulada'],['ir',1.1,3,'3 lig. rugosa'],['ir',2.4,4,'4 rugosa'],['ir',3.8,5,'5 muy rugosa']].map((r,i)=>perfil(r[0],'l',6+i*63,22,54,r[2],r[1],i+4)+TX(33+i*63,46,r[3],'middle',7.5)).join(''));
-const svgCant=()=>SV(320,54,['No','Su','Sp','Pa','Fi'].map((c,i)=>{const x=8+i*63,w=52;let f='';
-  if(c==='Su')f='<line x1="'+x+'" y1="20" x2="'+(x+w)+'" y2="20" stroke-width="2"/>';if(c==='Sp')f=[8,22,36,46].map(d=>'<circle cx="'+(x+d)+'" cy="20" r="2.4" fill="currentColor"/>').join('');
-  if(c==='Pa')f='<rect x="'+(x+6)+'" y="16" width="22" height="8" fill="currentColor" opacity=".55" stroke="none"/>';if(c==='Fi')f='<rect x="'+x+'" y="16" width="'+w+'" height="8" fill="currentColor" opacity=".55" stroke="none"/>';
-  return'<line x1="'+x+'" y1="15" x2="'+(x+w)+'" y2="15"/><line x1="'+x+'" y1="25" x2="'+(x+w)+'" y2="25"/>'+f+TX(x+w/2,42,c,'middle',9);}).join(''));
-const svgAp=()=>SV(320,56,[[0,'5 · 0 mm'],[0.6,'4 · < 0.1'],[2,'3 · 0.1–1'],[5,'1 · 1–5'],[10,'0 · > 5 mm']].map((a,i)=>{const x=8+i*63,y=18;return'<path d="M'+x+' '+(y-a[0]/2)+' h52 M'+x+' '+(y+a[0]/2+(a[0]?0:0))+' h52"/>'+(a[0]?'':'<path d="M'+x+' '+(y+1.5)+' h52"/>')+TX(x+26,44,a[1],'middle',8);}).join(''));
-const svgRot=()=>{const C=[['A (1–3)',[1,1.5,1,2,1,1.5,2,1,1.5,1]],['B (4–6)',[3,4,2.5,4.5,3.5,4,3]],['C (7–9)',[7,8,6,9,8]],['D (10–12)',[12,15,18,14]],['E (13–15)',[25,40,30]]];let b='';
-  C.forEach((c,i)=>{let x=70;const y=8+i*20;b+=TX(4,y+11,c[0],null,8.5);c[1].forEach(l=>{const w=l*2;b+='<rect x="'+x+'" y="'+y+'" width="'+Math.max(1.5,w-1.6)+'" height="13" rx="1" fill="var(--soft,#eee)"/>';x+=w;});});
-  return SV(320,118,b+TX(70,114,'Trozos dibujados a escala (cm)',null,8));};
-const svgJn=()=>SV(320,72,[['1 set',['h']],['2 sets',['h','v']],['3 sets',['h','v','d']],['4+ sets',['h','v','d','e']],['triturado',['x']]].map((s,i)=>{const x=6+i*63,y=6,w=50;let b='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+w+'"/>';
-  s[1].forEach(k=>{for(let q=1;q<4;q++){const o=q*w/4;if(k==='h')b+='<line x1="'+x+'" y1="'+(y+o)+'" x2="'+(x+w)+'" y2="'+(y+o)+'"/>';if(k==='v')b+='<line x1="'+(x+o)+'" y1="'+y+'" x2="'+(x+o)+'" y2="'+(y+w)+'"/>';if(k==='d')b+='<line x1="'+x+'" y1="'+(y+o)+'" x2="'+(x+o)+'" y2="'+y+'" stroke-dasharray="3 2"/>';if(k==='e')b+='<line x1="'+(x+o)+'" y1="'+(y+w)+'" x2="'+(x+w)+'" y2="'+(y+o)+'" stroke-dasharray="1 2"/>';}
-    if(k==='x')for(let q=0;q<26;q++)b+='<circle cx="'+(x+4+((q*37)%42))+'" cy="'+(y+4+((q*23)%42))+'" r="'+(1+q%3*.6)+'"/>';});
-  return b+TX(x+w/2,y+w+11,s[0],'middle',8.5);}).join(''));
-const svgEsf=()=>SV(320,50,'<circle cx="35" cy="20" r="13"/><ellipse cx="110" cy="20" rx="18" ry="12"/><rect x="168" y="14" width="46" height="12" rx="5"/><rect x="238" y="15" width="70" height="10" rx="5"/>'+[['E esférico',35],['O ovalado',110],['T tabular',191],['A alargado',273]].map(t=>TX(t[1],45,t[0],'middle',8)).join(''));
-const svgTipo=()=>{const cell=(x,lab,inner)=>'<rect x="'+x+'" y="6" width="56" height="30" rx="3"/>'+inner+TX(x+28,48,lab,'middle',8);
-  return SV(320,54,cell(4,'SJ simple','<line x1="22" y1="36" x2="40" y2="6"/>')+cell(68,'JS juego','<line x1="76" y1="36" x2="90" y2="6"/><line x1="90" y1="36" x2="104" y2="6"/><line x1="104" y1="36" x2="118" y2="6"/>')+
-    cell(132,'CT contacto','<rect x="132" y="6" width="28" height="30" fill="currentColor" opacity=".25" stroke="none"/><line x1="160" y1="6" x2="160" y2="36"/>')+
-    cell(196,'FT falla','<line x1="212" y1="36" x2="226" y2="21"/><line x1="230" y1="21" x2="244" y2="6"/><line x1="226" y1="21" x2="230" y2="21" stroke-dasharray="1 1"/><path d="M214 30 l4 -1 M238 12 l4 -1" />')+
-    cell(260,'SZ cizalla','<path d="M262 30 q14 -6 26 -2 t26 -4 M262 22 q14 -6 26 -2 t26 -4 M262 14 q14 -6 26 -2 t26 -4"/>'));};
-const svgEsp=()=>SV(320,40,[['EX',2],['VC',6],['C',21],['M',61],['W',201]].reduce((a,c,i,A)=>{const x=10+i*60;return a+'<line x1="'+x+'" y1="8" x2="'+x+'" y2="22"/>'+TX(x+30,18,c[0],'middle',9)+TX(x,34,(i?A[i-1][1]:0)+'','middle',7.5);},'')+'<line x1="310" y1="8" x2="310" y2="22"/>'+TX(300,34,'201+ cm (EW)','middle',7.5)+'<line x1="10" y1="15" x2="310" y2="15" stroke-dasharray="2 3"/>');
-const svgPct=()=>{let b='';[5,10,20,25,30,40,50].forEach((pc,i)=>{const cx=30+(i%4)*76,cy=34+Math.floor(i/4)*68,r=25,n=Math.round(pc/100*Math.PI*r*r/6);b+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/>'+TX(cx-r,cy-r-3,pc+'%',null,8);
-  for(let k=0;k<n;k++){const a=k*2.39996+nz(k,pc)*.8,d=(r-3.5)*Math.sqrt((k+.5)/n)+nz(k+500,pc)*2,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d,t=nz(k+900,pc)*6;b+='<path d="M'+(x-1.8).toFixed(1)+' '+(y+1.3).toFixed(1)+' l3.6 '+(-.4+t*.1).toFixed(1)+' -1.6 -3.2z" fill="currentColor" stroke="none"/>';}});return SV(320,140,b);};
-const IMG=(src,alt)=>'<img src="'+src+'" alt="'+alt+'" style="width:100%;background:#fff;border-radius:8px;margin:6px 0">';
 
 /* ---------- Ayudas: todas las columnas del formato ---------- */
 const T=(rows,hd)=>'<table>'+(hd?'<tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr>':'')+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>try{document.documentElement.dataset.tema=localStorage.getItem("tema")||"auto"}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuales</title>
+<style>
+:root{--fg:#1d1d1f;--muted:#666;--line:#d6d6d6;--card:#fff;--bg:#f5f6f8;--pri:#1a5fa5}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--fg);font-size:15px}
+main{max-width:900px;margin:0 auto;padding:8px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--fg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:15px;padding:9px 14px;min-height:40px;border:1px solid var(--pri);border-radius:10px;background:var(--card);color:var(--pri);cursor:pointer}
+.btn.pri{background:var(--pri);color:#fff}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btns .btn{flex:1 1 140px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.35}
+.hide{display:none!important}
+.man{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.man:last-child{border-bottom:0}.man .ico{flex:none;width:38px;height:38px;border-radius:9px;background:var(--accbg,#FDE7DC);color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.man b{display:block;font-size:15px}.man span{font-size:12.5px;color:var(--muted)}.man .del{margin-left:auto;border:0;background:none;color:var(--bad,#B3261E);font-size:22px;cursor:pointer}
+/* lector */
+.top{position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center}
+.top .btn{flex:none;padding:7px 11px;min-height:36px;font-size:14px}
+.top input{flex:1;min-width:0;font-size:15px;padding:7px 10px}
+#cuenta{font-size:12px;color:var(--muted);white-space:nowrap}
+.toc a{display:block;padding:7px 2px;color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line);font-size:14.5px}
+.toc a.s{padding-left:16px;font-size:13.5px;color:var(--muted)}
+article{line-height:1.55;font-size:15.5px}
+article h1{font-size:22px;margin:4px 0 4px;line-height:1.25}
+article .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+article h2{font-size:19px;margin:26px 0 8px;padding-top:6px;border-top:2px solid var(--naranja,#ED6631);scroll-margin-top:130px}
+article h3{font-size:16px;margin:18px 0 6px;scroll-margin-top:130px}
+article table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0 12px;display:block;overflow-x:auto}
+article th{text-align:left;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);padding:5px 6px;white-space:nowrap}
+article td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+article td:first-child{font-weight:600;color:var(--pri)}
+article figure{margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:zoom-in}
+article figure img{width:100%;display:block;background:#fff;border-radius:6px}
+article figcaption{font-size:12.5px;color:var(--muted);margin-top:4px}
+article .nota,article .ej{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14.5px}
+article .nota{background:var(--accbg,#FDE7DC)}article .ej{background:var(--okbg,#E6F4EA)}
+article .formula{text-align:center;font-weight:700;font-size:16px;margin:10px 0}
+article dt{font-weight:700;margin-top:8px}article dd{margin:2px 0 0 0;color:var(--fg)}
+article ul.check{list-style:none;padding-left:0}article ul.check li{padding-left:26px;position:relative;margin:5px 0}article ul.check li::before{content:'☐';position:absolute;left:2px;font-size:17px;line-height:1.3}
+article a{color:var(--pri)}
+mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--naranja,#ED6631)}
+.ov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.85);overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:50px 8px 30px}
+.ov .in{background:#fff;color:#000;border-radius:8px;padding:8px;width:100%;max-width:1100px;touch-action:pinch-zoom}
+.ov .in img,.ov .in svg{width:100%;display:block}
+.ov .x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:14px;border:0;background:#fff;color:#000;border-radius:50%;width:36px;height:36px;font-size:22px;cursor:pointer}
+.pdfv img{width:100%;display:block;margin-bottom:8px;background:#fff;border-radius:6px}
+@media print{body{background:#fff}.top,#lista,.pwaBar,#tocBox,.noprint{display:none!important}main{max-width:none;padding:0}article figure{break-inside:avoid;border:0}article h2{break-before:page;border-top:0}article table{display:table}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="tema.css">
+</head>
+<body>
+<main>
+<div id="lista">
+<section class="card">
+<h2>Manuales</h2>
+<div class="hint">Manuales para revisar y consultar en campo, también sin señal.</div>
+<div id="incluidos"></div>
+</section>
+<section class="card">
+<h2>Mis manuales</h2>
+<div class="hint">PDF, Word convertido a PDF, imágenes, texto o HTML. Se guardan en este equipo.</div>
+<div id="propios"></div>
+<div class="btns"><label class="btn" for="inMan">+ Subir manual</label></div>
+<input type="file" id="inMan" class="hide" multiple accept=".pdf,.html,.htm,.md,.txt,image/*,application/pdf">
+</section>
+</div>
+
+<div id="lector" class="hide">
+<div class="top"><button class="btn" id="bVolver">‹ Manuales</button><input id="bus" type="search" placeholder="Buscar en el manual" autocomplete="off"><span id="cuenta"></span><button class="btn hide" id="bSig" aria-label="Siguiente resultado">↓</button></div>
+<section class="card noprint" id="tocBox"><details id="tocDet"><summary style="cursor:pointer;font-weight:700">Índice</summary><div class="toc" id="toc"></div></details>
+<div class="btns"><button class="btn" id="bPrint">Guardar en PDF o imprimir</button></div></section>
+<section class="card"><div id="cont"></div></section>
+</div>
+</main>
+
+<script src="figuras-logueo.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// manuales que vienen con la app
+const INCLUIDOS=[{id:'logueo',t:'Manual maestro de logueo geotécnico',d:'Roca, estructuras y suelos · RQD, Q, RMR, SUCS · formato y app',src:'manuales/logueo.html',ico:'LOG'}];
+
+/* ---------- almacén del equipo ---------- */
+let IDBP=null;
+function idb(){return IDBP=IDBP||new Promise((ok,ko)=>{if(!window.indexedDB)return ko(new Error('sin almacén'));const r=indexedDB.open('manuales',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});}
+async function iget(k){const db=await idb();return new Promise((ok,ko)=>{const q=db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error);});}
+async function iput(k,v){const db=await idb();return new Promise((ok,ko)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error);});}
+async function idel(k){const db=await idb();return new Promise((ok,ko)=>{const t=db.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error);});}
+async function propios(){try{return(await iget('lista'))||[];}catch(e){return[];}}
+
+/* ---------- lista ---------- */
+const TIPO=n=>/\.pdf$/i.test(n)?'PDF':/\.(png|jpe?g|webp|gif|heic)$/i.test(n)?'IMG':/\.html?$/i.test(n)?'HTML':'TXT';
+async function pintarLista(){
+  $('incluidos').innerHTML=INCLUIDOS.map(m=>'<div class="man" data-inc="'+m.id+'"><div class="ico">'+m.ico+'</div><div><b>'+esc(m.t)+'</b><span>'+esc(m.d)+'</span></div></div>').join('');
+  const L=await propios();
+  $('propios').innerHTML=L.length?L.map(m=>'<div class="man" data-pro="'+m.id+'"><div class="ico">'+TIPO(m.name)+'</div><div><b>'+esc(m.t)+'</b><span>'+esc(m.name)+' · '+(m.kb>1024?(m.kb/1024).toFixed(1)+' MB':m.kb+' KB')+'</span></div><button class="del" data-del="'+m.id+'" aria-label="Quitar">×</button></div>').join(''):'<div class="hint" style="margin-top:8px">Aún no has subido manuales.</div>';}
+
+/* ---------- lector ---------- */
+let ACT=null;
+function mostrarLector(si){$('lista').classList.toggle('hide',si);$('lector').classList.toggle('hide',!si);window.scrollTo(0,0);}
+async function abrirIncluido(id,ancla){const m=INCLUIDOS.find(x=>x.id===id);if(!m)return;ACT={tipo:'inc',id};mostrarLector(true);$('cont').innerHTML='<div class="hint">Abriendo…</div>';
+  try{const html=await(await fetch(m.src)).text();$('cont').innerHTML=html;prepararArticulo();history.replaceState(null,'','?m='+id+(ancla?'#'+ancla:''));if(ancla){const el=document.getElementById(ancla);if(el)setTimeout(()=>el.scrollIntoView(),60);}}
+  catch(e){$('cont').innerHTML='<div class="hint">No se pudo abrir el manual: '+esc(e.message)+'</div>';}}
+function prepararArticulo(){const art=$('cont').querySelector('article')||$('cont');
+  art.querySelectorAll('figure[data-fig]').forEach(f=>{const fn=window.FIG&&FIG[f.dataset.fig];if(fn)f.insertAdjacentHTML('afterbegin',fn());});
+  art.querySelectorAll('figure[data-img]').forEach(f=>f.insertAdjacentHTML('afterbegin','<img src="'+f.dataset.img+'" alt="" loading="lazy">'));
+  const hs=[...art.querySelectorAll('h2,h3')];hs.forEach((h,i)=>{if(!h.id)h.id='s'+i;});
+  $('toc').innerHTML=hs.map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'s':'')+'">'+esc(h.textContent)+'</a>').join('');
+  $('tocBox').classList.toggle('hide',!hs.length);$('bus').value='';buscar();}
+async function abrirPropio(id){const L=await propios(),m=L.find(x=>x.id===id);if(!m)return;const buf=await iget('man_'+id);if(!buf){alert('Ese archivo ya no está en este equipo.');return;}
+  ACT={tipo:'pro',id};mostrarLector(true);$('tocBox').classList.add('hide');const t=TIPO(m.name);
+  if(t==='PDF'){$('cont').innerHTML='<h2>'+esc(m.t)+'</h2><div class="pdfv" id="pdfv"><div class="hint">Abriendo…</div></div>';await verPdf(buf);}
+  else if(t==='IMG'){const u=URL.createObjectURL(new Blob([buf]));$('cont').innerHTML='<h2>'+esc(m.t)+'</h2><article><figure><img src="'+u+'"></figure></article>';}
+  else{const tx=new TextDecoder().decode(buf);$('cont').innerHTML=t==='HTML'?'<article>'+limpiarHtml(tx)+'</article>':'<article>'+md(tx)+'</article>';prepararArticulo();}}
+function limpiarHtml(h){const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,iframe,object,embed,link,meta,style').forEach(e=>e.remove());d.querySelectorAll('*').forEach(e=>[...e.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))e.removeAttribute(a.name);}));return d.body.innerHTML;}
+function md(t){const L=esc(t).split(/\r?\n/);let h='',lst=null;const fin=()=>{if(lst){h+='</'+lst+'>';lst=null;}};
+  const inl=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/`(.+?)`/g,'<code>$1</code>');
+  for(let i=0;i<L.length;i++){const l=L[i];let m;
+    if((m=/^(#{1,4})\s+(.*)/.exec(l))){fin();h+='<h'+(m[1].length===1?1:m[1].length===2?2:3)+'>'+inl(m[2])+'</h'+(m[1].length===1?1:m[1].length===2?2:3)+'>';continue;}
+    if(/^\|.*\|$/.test(l.trim())){fin();const rows=[];while(i<L.length&&/^\|.*\|$/.test(L[i].trim())){const r=L[i].trim();if(!/^\|[\s:|-]+\|$/.test(r))rows.push(r.slice(1,-1).split('|').map(c=>inl(c.trim())));i++;}i--;
+      h+='<table>'+rows.map((r,k)=>'<tr>'+r.map(c=>k?'<td>'+c+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('')+'</table>';continue;}
+    if((m=/^\s*[-*]\s+(.*)/.exec(l))){if(lst!=='ul'){fin();h+='<ul>';lst='ul';}h+='<li>'+inl(m[1])+'</li>';continue;}
+    if((m=/^\s*\d+[.)]\s+(.*)/.exec(l))){if(lst!=='ol'){fin();h+='<ol>';lst='ol';}h+='<li>'+inl(m[1])+'</li>';continue;}
+    fin();if(l.trim())h+='<p>'+inl(l)+'</p>';}
+  fin();return h;}
+let PDFLIB=null;
+async function pdfLib(){if(PDFLIB)return PDFLIB;const m=await import('./lib/pdf.min.mjs');m.GlobalWorkerOptions.workerSrc=new URL('./lib/pdf.worker.min.mjs',location.href).href;return PDFLIB=m;}
+async function verPdf(buf){const box=$('pdfv');try{const lib=await pdfLib(),doc=await lib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;box.innerHTML='';
+  for(let k=1;k<=doc.numPages;k++){const pg=await doc.getPage(k),v0=pg.getViewport({scale:1}),sc=Math.min(3,(Math.min(900,innerWidth)*2)/v0.width),vp=pg.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;const im=new Image();im.src=cv.toDataURL('image/jpeg',.85);box.appendChild(im);}}
+  catch(e){box.innerHTML='<div class="hint">No se pudo abrir el PDF: '+esc(e.message||e)+'</div>';}}
+
+/* ---------- búsqueda dentro del manual ---------- */
+let MARCAS=[],POS=-1;
+function quitarMarcas(){$('cont').querySelectorAll('mark').forEach(m=>{m.replaceWith(document.createTextNode(m.textContent));});$('cont').normalize();}
+function sinT(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function buscar(){quitarMarcas();MARCAS=[];POS=-1;const q=sinT($('bus').value.trim());$('cuenta').textContent='';$('bSig').classList.add('hide');if(q.length<2)return;
+  const w=document.createTreeWalker($('cont'),NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('svg,script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{const t=n.nodeValue,s=sinT(t);if(s.length!==t.length)return;let i=s.indexOf(q);if(i<0)return;const fr=document.createDocumentFragment();let last=0;
+    while(i>=0){fr.appendChild(document.createTextNode(t.slice(last,i)));const m=document.createElement('mark');m.textContent=t.slice(i,i+q.length);fr.appendChild(m);MARCAS.push(m);last=i+q.length;i=s.indexOf(q,last);}
+    fr.appendChild(document.createTextNode(t.slice(last)));n.replaceWith(fr);});
+  $('cuenta').textContent=MARCAS.length?MARCAS.length+' resultado'+(MARCAS.length>1?'s':''):'Sin resultados';if(MARCAS.length){$('bSig').classList.remove('hide');sig();}}
+function sig(){if(!MARCAS.length)return;if(POS>=0)MARCAS[POS].classList.remove('on');POS=(POS+1)%MARCAS.length;const m=MARCAS[POS];m.classList.add('on');const d=m.closest('details');if(d)d.open=true;m.scrollIntoView({block:'center'});$('cuenta').textContent=(POS+1)+' de '+MARCAS.length;}
+
+/* ---------- zoom de figuras ---------- */
+function zoom(fig){const im=fig.querySelector('img,svg');if(!im)return;const ov=document.createElement('div');ov.className='ov';ov.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="in">'+im.outerHTML+'</div>';
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.classList.contains('x'))ov.remove();});}
+
+/* ---------- eventos ---------- */
+let tB=null;
+$('bus').addEventListener('input',()=>{clearTimeout(tB);tB=setTimeout(buscar,300);});
+$('bus').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sig();}});
+document.addEventListener('click',async e=>{const t=e.target;
+  const del=t.closest('[data-del]');if(del){e.stopPropagation();if(!confirm('¿Quitar este manual del equipo?'))return;let L=await propios();L=L.filter(x=>x.id!==del.dataset.del);await iput('lista',L);await idel('man_'+del.dataset.del);pintarLista();return;}
+  const inc=t.closest('[data-inc]');if(inc){abrirIncluido(inc.dataset.inc);return;}
+  const pro=t.closest('[data-pro]');if(pro){abrirPropio(pro.dataset.pro);return;}
+  const a=t.closest('.toc a');if(a){e.preventDefault();$('tocDet').open=false;const el=document.getElementById(a.getAttribute('href').slice(1));if(el)el.scrollIntoView();return;}
+  const fg=t.closest('#cont figure');if(fg){zoom(fg);return;}
+  if(t.id==='bVolver'){mostrarLector(false);ACT=null;history.replaceState(null,'','manuales.html');return;}
+  if(t.id==='bSig'){sig();return;}
+  if(t.id==='bPrint'){$('tocDet').open=false;window.print();return;}});
+$('inMan').addEventListener('change',async e=>{const fs=[...e.target.files];if(!fs.length)return;let L=await propios();
+  for(const f of fs){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),t=prompt('Nombre del manual:',f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' '));if(t===null)continue;
+    try{await iput('man_'+id,await f.arrayBuffer());L.push({id,t:t.trim()||f.name,name:f.name,kb:Math.round(f.size/1024),at:Date.now()});}catch(err){alert('No se pudo guardar '+f.name+': '+err.message);}}
+  await iput('lista',L);e.target.value='';pintarLista();});
+
+pintarLista();
+{const q=new URLSearchParams(location.search).get('m');if(q)abrirIncluido(q,location.hash.slice(1));}
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>

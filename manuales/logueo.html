@@ -1,0 +1,593 @@
+<article data-titulo="Manual maestro de logueo geotécnico" data-version="1.0 · diciembre 2026">
+
+<h1>Manual maestro de logueo geotécnico</h1>
+<p class="sub">Roca, estructuras y suelos en sondajes diamantinos · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Para quién es este manual.</b> Para cualquier persona que tenga que loguear o revisar testigos de perforación, aunque nunca lo haya hecho. Cada parámetro se explica con: qué es, para qué sirve, cómo se mide paso a paso, cómo se anota en el formato y los errores más comunes. Las palabras técnicas están en el <a href="#glosario">glosario</a> del capítulo 12.</div>
+
+<h2 id="c1">1. Qué es el logueo geotécnico</h2>
+
+<h3 id="c1-1">1.1 La perforación diamantina en pocas palabras</h3>
+<p>Una perforadora gira una broca con diamantes en su borde. La broca corta la roca en forma de anillo y deja en el centro un cilindro de roca llamado <b>testigo</b> (en inglés, <i>core</i>). El testigo entra en un tubo llamado <b>barril</b>. Cuando el barril se llena (o la roca se traba), se saca el testigo a superficie: a ese avance se le llama <b>corrida</b> o maniobra. Una corrida mide como máximo 3 m.</p>
+<p>El perforista coloca el testigo en <b>cajas portatestigos</b>, en orden de profundidad, y pone un <b>taco</b> (bloque de madera o plástico) al final de cada corrida con la profundidad escrita. Los tacos son la referencia de profundidad de todo el logueo.</p>
+<figure data-fig="corrida"><figcaption>Figura 1. Una corrida, sus tacos y la recuperación.</figcaption></figure>
+<figure data-fig="caja"><figcaption>Figura 2. Caja portatestigos: el testigo se lee como un libro, de izquierda a derecha y de arriba hacia abajo. Los tacos marcan dónde termina cada corrida.</figcaption></figure>
+
+<h3 id="c1-2">1.2 Para qué sirve</h3>
+<p>El logueo geotécnico describe la calidad del <b>macizo rocoso</b> (la roca con todas sus fracturas) o del suelo. Con esos datos los ingenieros calculan índices como el <b>RQD</b>, el <b>Q de Barton</b> y el <b>RMR</b>, y diseñan taludes de tajos, botaderos, presas de relaves, túneles y cimentaciones. Un dato mal tomado puede llevar a un diseño inseguro o muy caro. Por eso el logueo debe ser <b>ordenado, completo y repetible</b>: dos personas que loguean la misma corrida deben llegar a valores parecidos.</p>
+
+<h3 id="c1-3">1.3 Diferencia con el logueo geológico</h3>
+<p>El logueo <b>geológico</b> describe qué roca es (litología, minerales, alteración hidrotermal, mineralización). El logueo <b>geotécnico</b> describe cómo se comporta: cuán resistente es, cuán fracturada está y cómo son sus fracturas. En el formato, la litología se registra con un <b>código de roca</b> de la tabla de la unidad minera; el resto es geotécnico.</p>
+
+<h3 id="c1-4">1.4 Flujo de trabajo</h3>
+<figure data-fig="flujo"><figcaption>Figura 3. Orden de trabajo recomendado para cada turno.</figcaption></figure>
+<ol>
+<li><b>Recibir y ordenar las cajas</b>: verifica que estén en orden, con su número, código de sondaje y profundidades.</li>
+<li><b>Limpiar y reconstruir</b>: lava el barro y la lama de perforación, junta los trozos como estaban en el terreno y marca con un trazo las roturas mecánicas.</li>
+<li><b>Fotografiar</b> cada caja (con tacos legibles y flexómetro).</li>
+<li><b>Medir</b> la recuperación de cada corrida.</li>
+<li><b>Loguear la roca</b> corrida por corrida (capítulo 4).</li>
+<li><b>Loguear las estructuras</b> (capítulo 5).</li>
+<li><b>Revisar</b> con la lista de control de calidad (capítulo 9).</li>
+<li><b>Llenar el formato</b> Excel y entregarlo (capítulo 10).</li>
+</ol>
+
+<h2 id="c2">2. Equipos y materiales</h2>
+<table>
+<tr><th>Equipo</th><th>Para qué sirve</th></tr>
+<tr><td>Flexómetro o cinta métrica</td><td>Medir corridas, recuperación, fragmentos, RQD y profundidad de cada estructura.</td></tr>
+<tr><td>Vernier (pie de rey)</td><td>Medir el diámetro del testigo para confirmar la línea de perforación.</td></tr>
+<tr><td>Goniómetro o transportador de testigos</td><td>Medir el ángulo alfa de las fracturas.</td></tr>
+<tr><td>Cinta graduada de testigo (core tape)</td><td>Medir el ángulo beta alrededor del testigo.</td></tr>
+<tr><td>Peine de Barton (perfilómetro)</td><td>Copiar el perfil de la fractura para estimar el JRC. Es obligatorio.</td></tr>
+<tr><td>Martillo de geólogo</td><td>Estimar la resistencia de la roca (R3 a R6).</td></tr>
+<tr><td>Navaja o cortaplumas</td><td>Estimar resistencia (R1 a R3) y dureza.</td></tr>
+<tr><td>Lupa</td><td>Ver rellenos finos, pátinas y estrías.</td></tr>
+<tr><td>Ácido clorhídrico diluido (HCl 10 %)</td><td>Ver si el suelo o el relleno reacciona (carbonatos).</td></tr>
+<tr><td>Tabla de colores Munsell</td><td>Describir el color del suelo de forma estándar.</td></tr>
+<tr><td>Agua y brocha</td><td>Limpiar el testigo; hacer pruebas de plasticidad en suelos.</td></tr>
+<tr><td>Marcador y lápiz de cera</td><td>Marcar roturas mecánicas, tramos LRF y la línea de orientación.</td></tr>
+<tr><td>Cartillas de logueo (roca y suelos)</td><td>Tener las tablas a la mano.</td></tr>
+<tr><td>Equipo de protección personal</td><td>Lentes, guantes, zapatos de seguridad; lentes obligatorios al usar el martillo y el ácido.</td></tr>
+</table>
+
+<h2 id="c3">3. Preparar el testigo antes de loguear</h2>
+
+<h3 id="c3-1">3.1 Ordenar y revisar los tacos</h3>
+<ul>
+<li>Revisa que cada caja tenga el código del sondaje, el número de caja y el desde y hasta.</li>
+<li>Revisa que los tacos estén en orden creciente y que la profundidad de cada uno coincida con el avance de la perforación. Si un taco está volteado, ilegible o falta, avisa al perforista y al supervisor antes de loguear.</li>
+<li>La diferencia entre un taco y el siguiente es la longitud de la corrida.</li>
+</ul>
+
+<h3 id="c3-2">3.2 Reconstruir el testigo</h3>
+<p>Junta los trozos como estaban en el terreno, haciendo coincidir las caras rotas. Esto permite distinguir las fracturas naturales de las roturas mecánicas y medir bien el RQD.</p>
+<figure data-fig="fract"><figcaption>Figura 4. Cómo distinguir una fractura natural de una rotura mecánica.</figcaption></figure>
+<table>
+<tr><th>Fractura natural</th><th>Rotura mecánica (de la perforación o del manipuleo)</th></tr>
+<tr><td>Plano continuo y liso o con forma regular</td><td>Superficie irregular, áspera y fresca</td></tr>
+<tr><td>Tiene relleno (arcilla, cuarzo, calcita, óxidos, sulfuros) o pátina</td><td>Sin relleno ni oxidación</td></tr>
+<tr><td>Bordes suaves o desgastados</td><td>Bordes cortantes</td></tr>
+<tr><td>Las dos caras no siempre encajan perfecto</td><td>Las caras encajan perfecto</td></tr>
+<tr><td>Cualquier ángulo</td><td>Suele ser perpendicular al eje del testigo</td></tr>
+</table>
+<p>Marca cada rotura mecánica con un trazo para que no se cuente como fractura natural.</p>
+
+<h3 id="c3-3">3.3 Fotografías</h3>
+<ul>
+<li>Una foto por caja, de frente, con buena luz y la caja horizontal.</li>
+<li>Deben verse los tacos legibles, el flexómetro y un cartel con el sondaje, la caja y el tramo.</li>
+<li>Guarda las fotos en JPG con el nombre de la caja (la app <b>Fotos de cajas</b> lo hace).</li>
+</ul>
+
+<h3 id="c3-4">3.4 Testigo orientado</h3>
+<p>En algunos sondajes el testigo viene <b>orientado</b>: una herramienta marca la parte baja del testigo en cada corrida y se traza a lo largo una <b>línea de orientación</b> (o línea de referencia). Con ella se mide el ángulo beta y se sabe hacia dónde buzan las fracturas. Si las marcas de corridas seguidas no coinciden, la orientación es menos confiable.</p>
+<figure data-fig="orient"><figcaption>Figura 5. Línea de orientación y su confiabilidad.</figcaption></figure>
+
+<h2 id="c4">4. Logueo de la roca, corrida por corrida</h2>
+<p>Cada fila del formato es una corrida. Primero se llenan los datos de la corrida y luego, si hay fracturas, una fila por cada estructura (capítulo 5). En este capítulo se explica cada dato en el orden del formato.</p>
+
+<h3 id="c4-1">4.1 Logueado por y prioridad</h3>
+<p><b>Logueado por</b>: iniciales de quien logueó la corrida (Yul Beltrán → YB). Se llena en todas las corridas. <b>Prioridad</b>: 1, 2 o 3 (1 la más importante); se sugiere 1.</p>
+
+<h3 id="c4-2">4.2 Desde y hasta</h3>
+<p>Profundidad del taco de inicio y del taco final de la corrida, en metros, con dos decimales. Cada corrida empieza donde terminó la anterior. Una corrida no puede pasar de 3 m. El formato calcula la longitud de la corrida en cm.</p>
+<div class="ej"><b>Ejemplo.</b> Tacos en 12.40 y 13.90 m → desde 12.40, hasta 13.90, corrida 150 cm.</div>
+
+<h3 id="c4-3">4.3 Código de roca y unidad geológica</h3>
+<p>El <b>código de roca</b> sale de la tabla de litología de la unidad minera (hoja de códigos del formato). Si no hay litología logueada se usa NULL. La <b>unidad geológica</b> se deja vacía hasta que el cliente entregue su tabla.</p>
+
+<h3 id="c4-4">4.4 Diámetro (línea de perforación)</h3>
+<p>Mide el testigo con el vernier y compáralo con la tabla. La línea también se anota en el reporte de perforación; deben coincidir.</p>
+<table><tr><th>Línea</th><th>Diámetro del testigo (mm)</th><th>Línea</th><th>Diámetro (mm)</th></tr>
+<tr><td>AQ</td><td>27.0</td><td>NQ3</td><td>45.1</td></tr>
+<tr><td>BQ</td><td>36.4</td><td>HQ3</td><td>61.1</td></tr>
+<tr><td>NQ</td><td>47.6</td><td>PQ3</td><td>83.1</td></tr>
+<tr><td>HQ</td><td>63.5</td><td>DCD</td><td>33.52</td></tr>
+<tr><td>PQ</td><td>85.0</td><td>SQ</td><td>102.0</td></tr></table>
+<p>Las líneas con "3" (HQ3, PQ3, NQ3) usan triple tubo: el testigo sale algo más delgado y mejor protegido.</p>
+
+<h3 id="c4-5">4.5 Recuperación</h3>
+<p><b>Qué es</b>: la longitud de testigo que se recuperó en la corrida, en cm. Lo que falta se perdió (roca molida, lavada por el agua o atascada).</p>
+<p><b>Cómo se mide</b>: con el testigo reconstruido, mide de taco a taco sumando los trozos sin dejar espacios vacíos.</p>
+<ul><li>La recuperación nunca pasa de 100 % de la corrida.</li>
+<li>El testigo medido solo puede diferir hasta 10 % del intervalo perforado. Las zonas muy fracturadas parecen alargar o acortar el testigo: júntalas con criterio.</li>
+<li>No cuentes la lama de perforación (barro fino del corte) como testigo recuperado.</li></ul>
+<p><b>En el formato</b>: cm; el % sale solo. Recuperaciones bajas repetidas indican roca muy fracturada, fallas o pérdida de agua de perforación.</p>
+
+<h3 id="c4-6">4.6 Roca intacta</h3>
+<p>Corrida competente sin fracturas naturales ni discontinuidades. En el formato <b>no se llena</b>: sale "Si" cuando la corrida no tiene estructuras registradas ni LRF.</p>
+
+<h3 id="c4-7">4.7 RQD (Rock Quality Designation)</h3>
+<p><b>Qué es</b>: el porcentaje de la corrida formado por trozos de más de 10 cm, contados entre fracturas naturales. Lo propuso Deere y es el índice de calidad más usado.</p>
+<figure data-fig="rqd"><figcaption>Figura 6. Ejemplo de cálculo en una corrida de 150 cm.</figcaption></figure>
+<p><b>Cómo se mide, paso a paso</b>:</p>
+<ol><li>Reconstruye el testigo y marca las roturas mecánicas.</li>
+<li>Mide cada trozo entre dos fracturas naturales, por el eje del testigo.</li>
+<li>Suma solo los trozos de más de 10 cm.</li>
+<li>Un trozo partido por una rotura mecánica cuenta entero si se puede reconstruir (en la figura, el de 24 cm). Si no se puede reconstruir, se descuenta.</li>
+<li>No cuentes los tramos con fracturas paralelas o casi paralelas al eje ni los tramos con resistencia R0 o R1.</li></ol>
+<figure data-fig="paralela"><figcaption>Figura 7. Fractura paralela al eje: no cuenta en el RQD.</figcaption></figure>
+<div class="ej"><b>Ejemplo (figura 6).</b> Trozos de 32, 6, 24, 8, 45 y 15 cm y un tramo fracturado de 20 cm. Trozos > 10 cm: 32 + 24 + 45 + 15 = 116 cm. RQD = 116 / 150 = <b>77 %</b>.</div>
+<figure data-fig="rqdclases"><figcaption>Figura 8. Calidad de la roca según el RQD (Deere).</figcaption></figure>
+<p><b>En el formato</b>: RQD en cm; el % sale solo. Si no corresponde (por ejemplo, suelo), se pone "-".</p>
+<p><b>Errores comunes</b>: RQD mayor que la recuperación; contar roturas mecánicas como naturales (baja el RQD); contar tramos R0–R1.</p>
+
+<h3 id="c4-8">4.8 Fragmentos</h3>
+<ul><li><b>Fragmentos completos</b>: trozos limitados por fracturas naturales o por tramos fracturados (no por roturas mecánicas). Un fragmento completo forma toda la circunferencia del testigo. En la figura 6: 6 fragmentos.</li>
+<li><b>Fragmentos completos mayores a 10 cm</b>: los mismos, de más de 10 cm. En el ejemplo: 4.</li>
+<li><b>Longitud del fragmento mayor</b>: el más largo de los de más de 10 cm. En el ejemplo: 45 cm.</li></ul>
+<p>Controles: los fragmentos de más de 10 cm no pueden ser más que los completos; el fragmento mayor no puede ser más largo que el RQD.</p>
+
+<h3 id="c4-9">4.9 LRF y FRF</h3>
+<p><b>LRF (longitud de roca fracturada)</b>: tramos totalmente fracturados o alterados donde no se puede reconstruir el testigo ni contar las fracturas. Si hay varios tramos en la corrida, se suman. La rotura mecánica entra aquí solo si no muestra señales de haber sido forzada por la perforación o al acomodar la caja.</p>
+<p><b># tramos LRF</b>: cuántos tramos fracturados hay. Si no hay, LRF = 0 y # tramos = 0.</p>
+<p><b>FRF</b>: como no se pueden contar las fracturas del tramo, se asigna una cada 5 cm:</p>
+<p class="formula">FRF = Σ (LRF / 5) + n &nbsp;&nbsp; (n = número de tramos LRF)</p>
+<div class="ej"><b>Ejemplo.</b> Un tramo fracturado de 20 cm: FRF = 20 / 5 + 1 = <b>5 fracturas</b>.</div>
+<p><b>En el formato</b>: LRF en cm y # tramos; el FRF sale solo. Si llenas el LRF y dejas vacío el # de tramos, el formato muestra "#tramos".</p>
+
+<h3 id="c4-10">4.10 Número de estructuras</h3>
+<p>Número de fracturas naturales o discontinuidades contadas en la corrida (diaclasas, fallas, zonas fracturadas), sin las asignadas por LRF. El formato suma el FRF y da el <b>total de estructuras</b>, que sirve para la frecuencia de fracturamiento (fracturas por metro). Debe coincidir con las filas de estructuras que registras.</p>
+
+<h3 id="c4-11">4.11 Resistencia de la roca intacta (ISRM)</h3>
+<p><b>Qué es</b>: cuán resistente es la roca sin fracturas. Se estima en campo con la uña, la navaja y el martillo, y se compara con la tabla de la ISRM (Sociedad Internacional de Mecánica de Rocas). Si hay ensayos de carga puntual, sirven como dato adicional.</p>
+<p><b>Cómo se mide</b>: 1) raya con la uña; 2) raya con la navaja; 3) golpea con el martillo de geólogo una o más veces. Repite a lo largo de toda la corrida, mínimo 5 veces, y anota el valor mínimo y el máximo.</p>
+<table><tr><th>Valor</th><th>Prueba de campo</th><th>Resistencia aprox. (MPa)</th></tr>
+<tr><td>0 · R0</td><td>Se marca o raya con la uña</td><td>0.25 – 1</td></tr>
+<tr><td>1 · R1</td><td>Se desmorona con golpes firmes de la punta del martillo; se desconcha con navaja</td><td>1 – 5</td></tr>
+<tr><td>2 · R2</td><td>Se desconcha con dificultad con navaja; la punta del martillo deja marcas poco profundas</td><td>5 – 25</td></tr>
+<tr><td>3 · R3</td><td>No se raya con navaja; se rompe con un solo golpe firme</td><td>25 – 50</td></tr>
+<tr><td>4 · R4</td><td>Necesita más de un golpe para romperse</td><td>50 – 100</td></tr>
+<tr><td>5 · R5</td><td>Necesita muchos golpes</td><td>100 – 250</td></tr>
+<tr><td>6 · R6</td><td>Solo se le saltan esquirlas con el martillo</td><td>&gt; 250</td></tr></table>
+<p><b>En el formato</b>: número 0 a 6, mínimo y máximo. El mínimo no puede ser mayor que el máximo.</p>
+
+<h3 id="c4-12">4.12 Dureza</h3>
+<p>Qué tan fácil se raya la roca con la navaja. El formato acepta H1 a H6.</p>
+<table><tr><th>Código</th><th>Descripción</th></tr>
+<tr><td>H1</td><td>Extremadamente dura: se raya con navaja o cuchillo afilado; se astilla con golpes repetidos.</td></tr>
+<tr><td>H2</td><td>Muy dura: no se raya con navaja; se rompe con golpes repetidos.</td></tr>
+<tr><td>H3</td><td>Dura: se raya con navaja con dificultad (presión fuerte).</td></tr>
+<tr><td>H4</td><td>Moderadamente dura: se raya con navaja con presión ligera o moderada.</td></tr>
+<tr><td>H5</td><td>Moderadamente suave: la navaja hace una ranura de 2 mm con presión moderada.</td></tr>
+<tr><td>H6</td><td>Suave: se excava fácilmente con la navaja; se raya con la uña.</td></tr>
+<tr><td>H7</td><td>Muy suave: se indenta con la uña o se talla con navaja (no está en la lista del formato).</td></tr></table>
+
+<h3 id="c4-13">4.13 Alteración</h3>
+<p>Cuánto del macizo está descompuesto o transformado en suelo. Se anota mínimo y máximo, del 1 al 6.</p>
+<table><tr><th>Grado</th><th>Tipo</th><th>Descripción</th></tr>
+<tr><td>1 (I)</td><td>Inalterado</td><td>Sin signos de alteración.</td></tr>
+<tr><td>2 (II)</td><td>Ligeramente alterado</td><td>La decoloración indica alteración del material y de las superficies de fractura.</td></tr>
+<tr><td>3 (III)</td><td>Moderadamente alterado</td><td>Menos de la mitad descompuesto o transformado en suelo; la roca sana forma una estructura continua o núcleos.</td></tr>
+<tr><td>4 (IV)</td><td>Altamente alterado</td><td>Más de la mitad descompuesto o transformado en suelo.</td></tr>
+<tr><td>5 (V)</td><td>Completamente alterado</td><td>Todo descompuesto en suelo, pero se ve la estructura original.</td></tr>
+<tr><td>6 (VI)</td><td>Suelo residual</td><td>Todo es suelo; la estructura y la fábrica de la roca se destruyeron.</td></tr></table>
+
+<h3 id="c4-14">4.14 Grado de intemperismo (meteorización)</h3>
+<table><tr><th>Código</th><th>Descripción</th><th>Decoloración</th><th>Fracturas</th><th>Superficie</th></tr>
+<tr><td>FR</td><td>Fresca: sin signos de intemperismo</td><td>Ninguna</td><td>Cerradas o decoloradas</td><td>Sin cambio</td></tr>
+<tr><td>SW</td><td>Ligeramente intemperizada: decoloración en las fracturas; menos del 5 % alterado</td><td>&lt; 20 % del espaciado a cada lado de la fractura</td><td>Decoloradas, relleno delgado</td><td>Decoloración parcial</td></tr>
+<tr><td>MW</td><td>Moderadamente: menos del 50 % descompuesto; la roca forma un marco discontinuo o cantos</td><td>&gt; 20 % del espaciado</td><td>Decoloradas, relleno delgado</td><td>Decoloración parcial a total; no friable</td></tr>
+<tr><td>HW</td><td>Altamente: más del 50 % descompuesto a suelo</td><td>A todo lo largo</td><td>Rellenas con minerales de alteración</td><td>Friable, con pequeñas hendiduras</td></tr>
+<tr><td>CW</td><td>Totalmente: 100 % a suelo, estructura original intacta</td><td>A todo lo largo</td><td>Rellenas</td><td>Parece un suelo</td></tr>
+<tr><td>RS</td><td>Suelo residual: estructura destruida, sin transporte</td><td>A todo lo largo</td><td>—</td><td>Parece un suelo</td></tr></table>
+
+<h3 id="c4-15">4.15 Grado de rotura</h3>
+<p><b>Qué es</b>: una estimación visual de cuán rota está la corrida, del 1 (gouge) al 15 (trozos de más de 60 cm). Aquí sí se incluyen <b>todas</b> las roturas, naturales y de la perforación.</p>
+<figure data-fig="rotura"><figcaption>Figura 9. Tamaño de los trozos según la categoría (a escala).</figcaption></figure>
+<table><tr><th>N.º</th><th>Cat.</th><th>Descripción</th><th>Espaciamiento o tamaño (cm)</th></tr>
+<tr><td>1</td><td>A-</td><td>Casi todo es gouge (arcilla de falla), muy pocos fragmentos</td><td rowspan="3">&lt; 1 a 2 · gouge y roca molida</td></tr>
+<tr><td>2</td><td>A</td><td>Gouge y roca molida</td></tr>
+<tr><td>3</td><td>A+</td><td>Roca molida con poco gouge</td></tr>
+<tr><td>4</td><td>B-</td><td>Roca molida sin gouge</td><td rowspan="3">1 a 5</td></tr>
+<tr><td>5</td><td>B</td><td>Roca molida, fragmentos menores a 5 cm</td></tr>
+<tr><td>6</td><td>B+</td><td>Roca rota, roturas cada menos de 5 cm</td></tr>
+<tr><td>7</td><td>C-</td><td>Roturas cada 5 a 7.5 cm</td><td rowspan="3">5 a 10</td></tr>
+<tr><td>8</td><td>C</td><td>Roturas cada 7.5 cm</td></tr>
+<tr><td>9</td><td>C+</td><td>Roturas cada 7.5 a 10 cm</td></tr>
+<tr><td>10</td><td>D-</td><td>Roturas cada 10 a 15 cm</td><td rowspan="3">10 a 20</td></tr>
+<tr><td>11</td><td>D</td><td>Roturas cada 15 cm</td></tr>
+<tr><td>12</td><td>D+</td><td>Roturas cada 15 a 20 cm</td></tr>
+<tr><td>13</td><td>E-</td><td>Roturas cada 20 a 30 cm</td><td rowspan="3">&gt; 20</td></tr>
+<tr><td>14</td><td>E</td><td>Roturas cada 30 a 60 cm</td></tr>
+<tr><td>15</td><td>E+</td><td>Roturas cada más de 60 cm</td></tr></table>
+<ul><li>Para las categorías B a E, promedia sobre la longitud recuperada (no sobre la corrida).</li>
+<li>La categoría A (fallas y cizallas) requiere especial cuidado: regístrala también como estructura y con su clase estructural.</li></ul>
+<div class="ej"><b>Ejemplo.</b> 110 cm recuperados con 4 roturas en total → 5 trozos de 22 cm en promedio → categoría E- = <b>13</b>.</div>
+
+<h3 id="c4-16">4.16 Jn (número de sets de fracturas)</h3>
+<p>Un <b>set</b> (o familia) es un grupo de fracturas con orientación parecida. El Jn es parte del índice Q de Barton.</p>
+<figure data-fig="jn"><figcaption>Figura 10. Uno, dos, tres o más sets de fracturas.</figcaption></figure>
+<table><tr><th>Letra</th><th>Condición</th><th>Jn</th></tr>
+<tr><td>A</td><td>Masivo, sin o con muy pocas fracturas</td><td>0.5 – 1</td></tr>
+<tr><td>B</td><td>Un set</td><td>2</td></tr>
+<tr><td>C</td><td>Un set más fracturas aleatorias</td><td>3</td></tr>
+<tr><td>D</td><td>Dos sets</td><td>4</td></tr>
+<tr><td>E</td><td>Dos sets más aleatorias</td><td>6</td></tr>
+<tr><td>F</td><td>Tres sets</td><td>9</td></tr>
+<tr><td>G</td><td>Tres sets más aleatorias</td><td>12</td></tr>
+<tr><td>H</td><td>Cuatro o más sets, muy fracturado, bloques cúbicos</td><td>15</td></tr>
+<tr><td>J</td><td>Roca totalmente desintegrada, como suelo granular</td><td>20</td></tr></table>
+<p>Para saber cuántos sets hay, agrupa las fracturas de la corrida por su ángulo alfa (y beta si es orientado): fracturas con ángulos parecidos son del mismo set.</p>
+
+<h3 id="c4-17">4.17 Estado de la roca (solo si no hay fracturas)</h3>
+<p>Se usa solo en corridas donde no se registran fracturas naturales:</p>
+<ul><li><b>0 → 6</b>: roca no competente (por alteración o fracturamiento).</li>
+<li><b>22 → 25</b>: roca competente sin discontinuidades.</li></ul>
+<p>Se elige el mínimo y el formato pone el máximo. En cualquier otro caso queda vacío.</p>
+
+<h3 id="c4-18">4.18 Clase estructural (tramos)</h3>
+<p>Sirve para marcar posibles fallas según la confianza que tengas. Se registran hasta 4 tramos por corrida con su clase, desde y hasta (profundidad absoluta en m).</p>
+<table><tr><th>Clase</th><th>Qué se observa</th></tr>
+<tr><td>1</td><td>Zona de falla con relleno típico de falla: salbanda, gouge, brecha. Máxima confianza.</td></tr>
+<tr><td>2</td><td>Plano de falla estriado o con desplazamiento visible.</td></tr>
+<tr><td>3</td><td>Roca muy fracturada o alterada cerca de una falla.</td></tr>
+<tr><td>4</td><td>Fracturamiento mecánico o posiblemente mecánico.</td></tr>
+<tr><td>5</td><td>Zona completamente degradada o alterada por intemperismo, sin fricción (por ejemplo, material de cobertura). Mínima confianza.</td></tr></table>
+
+<h3 id="c4-19">4.19 Observaciones</h3>
+<p>Descripción corta de la corrida y de lo que no tiene campo propio. Orden recomendado: litología, intemperismo, resistencia, rellenos de las juntas y rasgos especiales (fósiles, venillas, fracturamiento mecánico, pérdida de agua).</p>
+<div class="ej"><b>Ejemplo.</b> Lodolita calcárea, ligeramente meteorizada, baja resistencia, juntas rellenas de arcilla y óxido. Presencia de restos fósiles.</div>
+
+<h2 id="c5">5. Logueo de las estructuras</h2>
+<p>Cada fractura natural de la corrida se registra en su propia fila. La primera estructura va en la misma fila de la corrida; las siguientes, en filas nuevas con el mismo desde y hasta. Registra las estructuras en orden de profundidad.</p>
+
+<h3 id="c5-1">5.1 Tipo de estructura</h3>
+<figure data-fig="tipo"><figcaption>Figura 11. Algunos tipos de estructura.</figcaption></figure>
+<table><tr><th>Código</th><th>Tipo</th><th>Cómo reconocerla</th></tr>
+<tr><td>SJ</td><td>Diaclasa simple</td><td>Fractura natural sin movimiento entre los bloques.</td></tr>
+<tr><td>JS</td><td>Juego de diaclasas</td><td>Familia de diaclasas con buzamiento, rumbo y relleno parecidos.</td></tr>
+<tr><td>B</td><td>Estratificación</td><td>Plano sellado entre dos capas de la misma roca.</td></tr>
+<tr><td>CT</td><td>Contacto</td><td>Plano sellado entre dos rocas distintas.</td></tr>
+<tr><td>FT</td><td>Falla</td><td>Fractura donde un bloque se desplazó respecto al otro (estrías, gouge, brecha).</td></tr>
+<tr><td>CF</td><td>Contacto fallado</td><td>Falla que pasa justo por un contacto entre dos rocas.</td></tr>
+<tr><td>BZ</td><td>Zona de ruptura</td><td>Tramo intensamente fracturado.</td></tr>
+<tr><td>SZ</td><td>Zona de cizallamiento</td><td>Zona ancha con deformación dúctil a dúctil-frágil (roca foliada, aplastada).</td></tr>
+<tr><td>P</td><td>Plegamiento</td><td>Capas curvadas en rocas sedimentarias.</td></tr>
+<tr><td>JP</td><td>Diaclasas plegadas</td><td>Fracturas que también se curvaron.</td></tr></table>
+<p>En el formato se escribe el nombre de la lista (por ejemplo, "Diaclasa Simple").</p>
+
+<h3 id="c5-2">5.2 Profundidad y espaciamiento</h3>
+<p><b>Profundidad relativa</b>: distancia en cm desde el taco de inicio de la corrida hasta la estructura. El formato calcula la profundidad absoluta (desde + cm/100) y el espaciamiento con la estructura anterior. No escribas la profundidad absoluta en este campo.</p>
+<div class="ej"><b>Ejemplo.</b> Corrida desde 3.90 m; fractura a 44 cm del taco → absoluta 4.34 m. Si la anterior estaba en 4.10 m, el espaciamiento es 24 cm.</div>
+<figure data-fig="esp"><figcaption>Figura 12. Códigos de espaciamiento.</figcaption></figure>
+<table><tr><th>Código</th><th>Espaciamiento</th></tr><tr><td>EW</td><td>Extremadamente ancho, &gt; 201 cm</td></tr><tr><td>W</td><td>Ancho, 61 – 201 cm</td></tr><tr><td>M</td><td>Moderadamente ancho, 21 – 61 cm</td></tr><tr><td>C</td><td>Cerrado, 6 – 21 cm</td></tr><tr><td>VC</td><td>Muy cerrado, 2 – 6 cm</td></tr><tr><td>EX</td><td>Extremadamente cerrado, &lt; 2 cm</td></tr></table>
+
+<h3 id="c5-3">5.3 Ángulos alfa y beta, lado y confiabilidad</h3>
+<figure data-fig="alfa"><figcaption>Figura 13. Ángulo alfa (vista lateral) y beta (vista desde arriba del testigo).</figcaption></figure>
+<p><b>Alfa</b> (0 – 90°): ángulo entre el eje del testigo y la línea de máxima pendiente de la fractura (el eje largo de la elipse que forma la fractura en el testigo). 90° = fractura perpendicular al testigo; 0° = paralela.</p>
+<ol><li>Apoya el goniómetro sobre el testigo, alineado con el eje.</li>
+<li>Gira el brazo hasta que coincida con la máxima pendiente de la elipse.</li>
+<li>Lee el ángulo. También se puede usar un transportador o un inclinómetro de testigos.</li></ol>
+<p><b>Beta</b> (0 – 360°): solo en testigo orientado. Ángulo alrededor del testigo, desde la línea de orientación hasta el punto más bajo de la elipse, en sentido horario, con la cinta graduada (core tape).</p>
+<p><b>Lado</b>: D (derecha) o I (izquierda) de la línea de orientación.</p>
+<p><b>Confiabilidad</b>: bueno si las marcas de orientación de corridas seguidas difieren menos de 10°; regular entre 10 y 30°; malo más de 30°.</p>
+
+<h3 id="c5-4">5.4 Estado de la estructura (RMR 76)</h3>
+<p>Resume cómo es la superficie de la fractura. Se elige el mínimo y el formato pone el máximo.</p>
+<table><tr><th>Mín. → máx.</th><th>Descripción</th></tr>
+<tr><td>0 → 6</td><td>Superficies lisas con abertura mayor a 5 mm o relleno blando.</td></tr>
+<tr><td>6 → 9</td><td>Superficies lisas abiertas 1 – 5 mm, con relleno de arcilla.</td></tr>
+<tr><td>9 → 12</td><td>Superficies lisas, paredes alteradas, rellenos limosos.</td></tr>
+<tr><td>12 → 16</td><td>Ligeramente rugosas, separación menor a 1 mm, paredes alteradas, bordes blandos.</td></tr>
+<tr><td>16 → 20</td><td>Ligeramente rugosas, menor a 1 mm, paredes sin alteración, bordes poco alterados.</td></tr>
+<tr><td>20 → 22</td><td>Ligeramente rugosas, menor a 1 mm, relleno consistente, bordes duros.</td></tr>
+<tr><td>22 → 25</td><td>Rugosas, no continuas, poca separación, rellenos duros. Muy rugosas sin separación: 25.</td></tr></table>
+
+<h3 id="c5-5">5.5 Rugosidad y forma de la unión</h3>
+<figure data-fig="rug"><figcaption>Figura 14. Rugosidad, de suave (0) a muy rugosa (5).</figcaption></figure>
+<table><tr><th>Valor</th><th>Rugosidad</th></tr><tr><td>0</td><td>Suave (incluye espejo de falla)</td></tr><tr><td>1</td><td>Ondulada</td></tr><tr><td>3</td><td>Ligeramente rugosa</td></tr><tr><td>4</td><td>Rugosa</td></tr><tr><td>5</td><td>Muy rugosa</td></tr></table>
+<figure data-fig="forma"><figcaption>Figura 15. Forma de la unión a escala intermedia.</figcaption></figure>
+<p><b>Forma de la unión</b>: Pl planar, Wa ondulado, St escalonado, Ir irregular.</p>
+
+<h3 id="c5-6">5.6 JRC (coeficiente de rugosidad)</h3>
+<p>El JRC (Barton) mide la rugosidad de 0 (lisa) a 20 (muy rugosa). Se determina con el <b>peine de Barton</b>, que es obligatorio:</p>
+<ol><li>Presiona el peine contra la superficie de la fractura, a lo largo de la máxima pendiente.</li>
+<li>Las agujas copian el perfil.</li>
+<li>Compara el perfil con la tabla de perfiles y elige el más parecido.</li></ol>
+<figure data-fig="peine"><figcaption>Figura 16. El peine copia el perfil de la fractura.</figcaption></figure>
+<figure data-img="img/jrc_perfiles.webp"><figcaption>Figura 17. Perfiles de rugosidad JRC (Barton y Choubey, 1977).</figcaption></figure>
+<table><tr><th>JRC</th><th>Rugosidad</th><th>Jr de Barton</th></tr>
+<tr><td>0 – 2</td><td>Suave (0)</td><td>G · 0.5 lustrosas planares</td></tr>
+<tr><td>2 – 6</td><td>Ondulante (1)</td><td>F · 1 lisas planares</td></tr>
+<tr><td>6 – 8</td><td>Ligeramente rugoso (3)</td><td>E · 1.5 rugosas planares</td></tr>
+<tr><td>8 – 10</td><td>Ligeramente rugoso (3)</td><td>D · 1.5 lustrosas onduladas</td></tr>
+<tr><td>10 – 12</td><td>Ligeramente rugoso (3)</td><td>C · 2 lisas onduladas</td></tr>
+<tr><td>12 – 16</td><td>Rugosa (4)</td><td>B · 3 rugosas onduladas</td></tr>
+<tr><td>16 – 20</td><td>Muy rugosa (5)</td><td>A · 4 discontinuas</td></tr></table>
+<p><b>En el formato</b>: se elige el JRC mínimo (0, 2, 4… 18) y el formato pone el máximo (mínimo + 2).</p>
+
+<h3 id="c5-7">5.7 Jr (rugosidad de las juntas, sistema Q)</h3>
+<p>El Jr combina la forma a escala intermedia (escalonada, ondulada, planar) con la superficie a pequeña escala (rugosa, lisa, pulida).</p>
+<figure data-fig="jr"><figcaption>Figura 18. Valores de Jr según forma y superficie.</figcaption></figure>
+<table><tr><th>Letra</th><th>Descripción</th><th>Jr</th></tr>
+<tr><td colspan="3"><i>Con contacto entre las paredes</i></td></tr>
+<tr><td>A</td><td>Juntas discontinuas</td><td>4</td></tr>
+<tr><td>B</td><td>Rugosas o irregulares, onduladas</td><td>3</td></tr>
+<tr><td>C</td><td>Lisas, onduladas</td><td>2</td></tr>
+<tr><td>D</td><td>Lustrosas (pulidas), onduladas</td><td>1.5</td></tr>
+<tr><td>E</td><td>Rugosas o irregulares, planares</td><td>1.5</td></tr>
+<tr><td>F</td><td>Lisas, planares</td><td>1</td></tr>
+<tr><td>G</td><td>Lustrosas, planares</td><td>0.5</td></tr>
+<tr><td colspan="3"><i>Sin contacto entre las paredes</i></td></tr>
+<tr><td>H</td><td>Zona con minerales arcillosos que impiden el contacto</td><td>1</td></tr>
+<tr><td>J</td><td>Zona arenosa, de grava o triturada que impide el contacto</td><td>1</td></tr></table>
+<p>"Lustrosa" o "pulida" significa espejo de falla: superficie brillante, a veces con estrías.</p>
+
+<h3 id="c5-8">5.8 Relleno y cantidad de relleno</h3>
+<table><tr><th>Código</th><th>Relleno</th><th>Código</th><th>Relleno</th></tr>
+<tr><td>N</td><td>Ninguno</td><td>Cc</td><td>Calcita</td></tr>
+<tr><td>X</td><td>Óxido</td><td>B</td><td>Brecha</td></tr>
+<tr><td>S</td><td>Sulfuro</td><td>G</td><td>Panizo (gouge)</td></tr>
+<tr><td>C</td><td>Arcilla</td><td>Cl</td><td>Clorita</td></tr>
+<tr><td>Q</td><td>Cuarzo</td><td>V / O</td><td>Varios / Otros</td></tr></table>
+<p>Se pueden registrar hasta 3 rellenos por estructura. En el formato va el nombre.</p>
+<figure data-fig="cant"><figcaption>Figura 19. Cantidad de relleno.</figcaption></figure>
+<table><tr><th>Código</th><th>Cantidad</th></tr><tr><td>No</td><td>Ninguno: sin relleno</td></tr><tr><td>Su</td><td>Pátina: capa muy delgada de alteración o mineral secundario</td></tr><tr><td>Sp</td><td>Puntual: relleno en puntos</td></tr><tr><td>Pa</td><td>Parcial: ocupa parte de la fractura</td></tr><tr><td>Fi</td><td>Lleno: toda la fractura rellena (arcilla, gouge, detritos)</td></tr></table>
+
+<h3 id="c5-9">5.9 Apertura</h3>
+<p>Abertura entre las paredes de la fractura, con o sin relleno. Se mide en mm, pero el formato pide la <b>valoración</b>:</p>
+<figure data-fig="ap"><figcaption>Figura 20. Apertura y su valoración.</figcaption></figure>
+<table><tr><th>Apertura</th><th>Valoración</th></tr><tr><td>0 mm (cerrada)</td><td>5</td></tr><tr><td>&lt; 0.1 mm</td><td>4</td></tr><tr><td>0.1 – 1.0 mm</td><td>3</td></tr><tr><td>1.0 – 5.0 mm</td><td>1</td></tr><tr><td>&gt; 5.0 mm</td><td>0</td></tr></table>
+
+<h3 id="c5-10">5.10 Ja (alteración de las juntas, sistema Q)</h3>
+<table><tr><th>Código</th><th>Descripción</th><th>Ja</th></tr>
+<tr><td colspan="3"><i>Contacto roca con roca (sin relleno o capas delgadas)</i></td></tr>
+<tr><td>A1</td><td>Relleno impermeable muy compacto y duro (cuarzo, carbonato, epidota)</td><td>0.75</td></tr>
+<tr><td>B1</td><td>Paredes sin alteración o con manchas superficiales</td><td>1</td></tr>
+<tr><td>C1</td><td>Paredes ligeramente alteradas</td><td>2</td></tr>
+<tr><td>D1</td><td>Materiales friccionales sin ablandar: arena, limo, calcita</td><td>3</td></tr>
+<tr><td>E1</td><td>Paredes alteradas; capas de arcilla o minerales blandos (caolinita, mica, clorita, talco, yeso, grafito)</td><td>4</td></tr>
+<tr><td colspan="3"><i>Juntas rellenas: termina en 1 si el relleno es menor a 5 mm y en 2 si es mayor</i></td></tr>
+<tr><td>F1 / F2</td><td>Materiales arenosos, sin arcilla, roca desintegrada</td><td>4 / 8</td></tr>
+<tr><td>G1 / G2</td><td>Arcilla dura, muy sobreconsolidada, sin ablandar</td><td>6 / 10</td></tr>
+<tr><td>H1 / H2</td><td>Arcilla blanda, media a muy sobreconsolidada</td><td>8 / 12</td></tr>
+<tr><td>J1 / J2</td><td>Arcillas expansivas (montmorillonita)</td><td>12 / 20</td></tr></table>
+
+<h3 id="c5-11">5.11 Jw (agua en las juntas, sistema Q)</h3>
+<table><tr><th>Letra</th><th>Condición</th><th>Jw</th><th>Presión (kgf/cm²)</th></tr>
+<tr><td>A</td><td>Seco o flujo bajo (&lt; 5 L/min localmente)</td><td>1.0</td><td>&lt; 1</td></tr>
+<tr><td>B</td><td>Flujo o presión medios, lavado ocasional de rellenos</td><td>0.66</td><td>1 – 2.5</td></tr>
+<tr><td>C</td><td>Gran flujo o presión alta en roca competente sin relleno</td><td>0.5</td><td>2.5 – 10</td></tr>
+<tr><td>D</td><td>Gran flujo o presión alta, lavado considerable de rellenos</td><td>0.33</td><td>2.5 – 10</td></tr>
+<tr><td>E</td><td>Flujo excepcional que disminuye con el tiempo</td><td>0.2 – 0.1</td><td>&gt; 10</td></tr>
+<tr><td>F</td><td>Flujo excepcional constante</td><td>0.1 – 0.05</td><td>&gt; 10</td></tr></table>
+<p>En el testigo normalmente se registra A, salvo que haya salida de agua a presión en la perforación.</p>
+
+<h2 id="c6">6. Para qué se usan estos datos</h2>
+<p>Entender cómo se usan los datos ayuda a tomarlos bien. Estos cálculos los hace el área de diseño; aquí se explican para que se vea la importancia de cada dato.</p>
+
+<h3 id="c6-1">6.1 Índice Q de Barton</h3>
+<p class="formula">Q = (RQD / Jn) × (Jr / Ja) × (Jw / SRF)</p>
+<ul><li>RQD / Jn: tamaño de los bloques.</li><li>Jr / Ja: resistencia al corte entre bloques.</li><li>Jw / SRF: efecto del agua y de los esfuerzos. El SRF no se loguea en el testigo; lo asigna el diseñador.</li><li>Si el RQD es menor a 10, se usa 10.</li></ul>
+<div class="ej"><b>Ejemplo.</b> RQD 80 %, tres sets (Jn 9), juntas rugosas planares (Jr 1.5), ligeramente alteradas (Ja 2), seco (Jw 1), SRF 1: Q = (80/9) × (1.5/2) × (1/1) = <b>6.7</b> → roca regular.</div>
+<table><tr><th>Q</th><th>Calidad</th></tr><tr><td>0.001 – 0.01</td><td>Excepcionalmente mala</td></tr><tr><td>0.01 – 0.1</td><td>Extremadamente mala</td></tr><tr><td>0.1 – 1</td><td>Muy mala</td></tr><tr><td>1 – 4</td><td>Mala</td></tr><tr><td>4 – 10</td><td>Regular</td></tr><tr><td>10 – 40</td><td>Buena</td></tr><tr><td>40 – 100</td><td>Muy buena</td></tr><tr><td>100 – 400</td><td>Extremadamente buena</td></tr><tr><td>400 – 1000</td><td>Excepcionalmente buena</td></tr></table>
+
+<h3 id="c6-2">6.2 RMR de Bieniawski (1976)</h3>
+<p>Suma puntajes de cinco parámetros. El "estado de la estructura" del formato es justamente el puntaje de condición de las juntas del RMR 76.</p>
+<table><tr><th>Parámetro</th><th>Puntaje</th><th>Sale de</th></tr>
+<tr><td>Resistencia de la roca intacta</td><td>0 – 15</td><td>Resistencia R0–R6 y ensayos</td></tr>
+<tr><td>RQD</td><td>3 – 20</td><td>RQD</td></tr>
+<tr><td>Espaciamiento de juntas</td><td>5 – 30</td><td>Espaciamiento y frecuencia</td></tr>
+<tr><td>Condición de las juntas</td><td>0 – 25</td><td>Estado de la estructura</td></tr>
+<tr><td>Agua subterránea</td><td>0 – 10</td><td>Niveles de agua, Jw</td></tr></table>
+<table><tr><th>RMR</th><th>Clase</th></tr><tr><td>81 – 100</td><td>I · Muy buena</td></tr><tr><td>61 – 80</td><td>II · Buena</td></tr><tr><td>41 – 60</td><td>III · Regular</td></tr><tr><td>21 – 40</td><td>IV · Mala</td></tr><tr><td>&lt; 21</td><td>V · Muy mala</td></tr></table>
+
+<h3 id="c6-3">6.3 Frecuencia de fracturamiento</h3>
+<p>Número total de estructuras (incluido el FRF) dividido por la longitud recuperada, en fracturas por metro. Por eso es importante contar bien las estructuras y no mezclar roturas mecánicas.</p>
+
+<h2 id="c7">7. Logueo de suelos</h2>
+<p>Cuando el sondaje atraviesa suelo (relleno, depósito, suelo residual), se registra en el formato de registro en suelo, por tramos, y se clasifica con el <b>SUCS</b> (Sistema Unificado de Clasificación de Suelos, ASTM D2487/D2488).</p>
+
+<h3 id="c7-1">7.1 Datos del tramo</h3>
+<ul><li><b>Hole ID, desde y hasta</b>: código del sondaje y profundidades en m; el formato calcula la corrida.</li>
+<li><b>Caja</b>: número de caja; si el tramo pasa a la siguiente, se escribe 2-3.</li>
+<li><b>Recuperación</b>: en m; el formato calcula el %.</li></ul>
+
+<h3 id="c7-2">7.2 Orden de la descripción</h3>
+<ol><li>Tipo de suelo (nombre del grupo).</li><li>Símbolo SUCS.</li><li>Color (Munsell si se tiene).</li><li>Consistencia o densidad.</li><li>Humedad.</li><li>Tamaño de grano (%).</li><li>Cementación.</li><li>Plasticidad (arcillas).</li><li>Misceláneos: estructura, olor, materia orgánica, notas de perforación.</li></ol>
+<div class="ej"><b>Ejemplos.</b> "Arena mal gradada con limo y grava (SP-SM), color marrón claro, húmedo, arena (60%), grava (30%), limo (10%), medio denso, cementación moderada, plasticidad baja." · "Arcilla con arena (CL), marrón olivo (2.5Y 4/4), consistencia media, húmeda, trazas de arena media (5%), arena gruesa (15%), grava fina (5%), débilmente cementada, plasticidad baja."</div>
+
+<h3 id="c7-3">7.3 Tamaño de grano y porcentajes</h3>
+<table><tr><th>Término</th><th>Tamaño (cartilla, ASTM)</th><th>Comparación</th></tr>
+<tr><td>Bloques</td><td>&gt; 300 mm</td><td>Más grande que una pelota de básquet</td></tr>
+<tr><td>Bolones</td><td>75 – 300 mm</td><td>Puño a pelota de básquet</td></tr>
+<tr><td>Grava gruesa</td><td>19 – 75 mm</td><td>Pulgar a puño</td></tr>
+<tr><td>Grava fina</td><td>4.75 – 19 mm</td><td>Arveja a pulgar</td></tr>
+<tr><td>Arena gruesa</td><td>2 – 4.75 mm</td><td>Sal granulada a arveja</td></tr>
+<tr><td>Arena media</td><td>0.425 – 2 mm</td><td>Azúcar a sal granulada</td></tr>
+<tr><td>Arena fina</td><td>0.075 – 0.425 mm</td><td>Harina a azúcar</td></tr>
+<tr><td>Finos (limo y arcilla)</td><td>&lt; 0.075 mm</td><td>Harina en polvo; no se distinguen los granos</td></tr></table>
+<p>La leyenda del formato de registro usa una escala propia (arena gruesa 2–5 mm, media 0.4–2 mm, fina &lt; 0.4 mm; grava gruesa 2–7 cm, fina 0.5–2 cm; bolones 7–30 cm; bloques &gt; 30 cm). Para los tamaños máximos del formato se usa esa escala.</p>
+<figure data-fig="pct"><figcaption>Figura 21. Guía visual para estimar porcentajes.</figcaption></figure>
+<table><tr><th>Término</th><th>%</th></tr><tr><td>Traza</td><td>&lt; 5</td></tr><tr><td>Escaso</td><td>5 – 10</td></tr><tr><td>Poco</td><td>15 – 25</td></tr><tr><td>Mediano</td><td>30 – 45</td></tr><tr><td>Mayormente</td><td>50 – 100</td></tr></table>
+<p>En el formato se anota el % de bolones, grava, arena y finos (deben sumar 100) y el tamaño máximo de bolón y de grava en cm.</p>
+
+<h3 id="c7-4">7.4 Pruebas de campo para suelos finos</h3>
+<table><tr><th>Prueba</th><th>Cómo se hace</th><th>Qué indica</th></tr>
+<tr><td>Dilatancia</td><td>Bola húmeda de 12 mm en la palma; sacude golpeando la mano y observa si sale agua a la superficie; luego aprieta.</td><td>Reacción rápida = arena muy fina o limo; sin reacción = arcilla plástica.</td></tr>
+<tr><td>Resistencia seca</td><td>Bola de 12 mm secada; tritúrala entre los dedos.</td><td>Muy baja (se desmorona) a muy alta (no se rompe con el pulgar).</td></tr>
+<tr><td>Tenacidad</td><td>Enrolla un gusano de 3 mm cerca del límite plástico.</td><td>Baja: gusano débil; alta: gusano muy rígido.</td></tr>
+<tr><td>Plasticidad</td><td>Intenta formar un gusano de 3 mm.</td><td>Ver tabla 7.6.</td></tr></table>
+<table><tr><th>SUCS</th><th>Dilatancia</th><th>Resistencia seca</th><th>Tenacidad</th></tr>
+<tr><td>ML</td><td>Lenta a rápida</td><td>Cero a baja</td><td>Baja a cero</td></tr>
+<tr><td>CL</td><td>Cero a baja</td><td>Media a alta</td><td>Media</td></tr>
+<tr><td>MH</td><td>Lenta a media</td><td>Cero a baja</td><td>Baja a media</td></tr>
+<tr><td>CH</td><td>Ninguna</td><td>Alta a muy alta</td><td>Alta</td></tr></table>
+
+<h3 id="c7-5">7.5 Densidad y consistencia</h3>
+<table><tr><th>Gravas y arenas</th><th>Golpes SPT (N)</th><th>Código</th></tr>
+<tr><td>Muy suelto</td><td>0 – 4</td><td>MS</td></tr><tr><td>Suelto</td><td>4 – 10</td><td>S</td></tr><tr><td>Medio denso</td><td>10 – 29</td><td>Md</td></tr><tr><td>Denso</td><td>30 – 49</td><td>D</td></tr><tr><td>Muy denso</td><td>&gt; 49</td><td>MD</td></tr></table>
+<table><tr><th>Limos y arcillas</th><th>Golpes SPT (N)</th><th>Prueba de campo</th><th>Código</th></tr>
+<tr><td>Muy blando</td><td>0 – 2</td><td>El pulgar penetra varios cm; se escurre al apretar</td><td>MB</td></tr>
+<tr><td>Blando</td><td>2 – 4</td><td>El pulgar penetra una pulgada; se moldea con presión ligera</td><td>B</td></tr>
+<tr><td>Consistencia media</td><td>4 – 8</td><td>Penetra más de ½" con esfuerzo moderado</td><td>CM</td></tr>
+<tr><td>Consistente (rígido)</td><td>8 – 15</td><td>Se marca con el pulgar; penetra con gran esfuerzo</td><td>C</td></tr>
+<tr><td>Muy consistente</td><td>15 – 30</td><td>Se marca con la uña</td><td>MC</td></tr>
+<tr><td>Duro</td><td>30 – 60</td><td>Se marca con dificultad con la uña</td><td>D</td></tr>
+<tr><td>Muy duro</td><td>&gt; 60</td><td>La uña no deja marca</td><td>MD</td></tr></table>
+<p>Si el tramo varía, se escribe un rango: S/Md.</p>
+
+<h3 id="c7-6">7.6 Plasticidad, humedad, cementación y HCl</h3>
+<table><tr><th>Plasticidad</th><th>Prueba de campo</th></tr>
+<tr><td>N · Nula</td><td>No se forma un gusano de 3 mm con ningún contenido de agua.</td></tr>
+<tr><td>B · Baja</td><td>Apenas se forma el gusano; no se forma una bolita más seca que el límite plástico.</td></tr>
+<tr><td>M · Media</td><td>El gusano se forma fácil; después del límite plástico no se vuelve a formar.</td></tr>
+<tr><td>A · Alta</td><td>Toma tiempo llegar al límite plástico; el gusano se vuelve a enrollar.</td></tr></table>
+<figure data-img="img/suelo_plas.webp"><figcaption>Figura 22. Carta de plasticidad (límite líquido vs índice de plasticidad) y línea A.</figcaption></figure>
+<table><tr><th>Humedad</th><th>Prueba</th></tr><tr><td>S · Seco</td><td>Sin humedad, seco al tacto</td></tr><tr><td>LH · Ligeramente húmedo</td><td>Debajo del contenido óptimo de humedad</td></tr><tr><td>H · Húmedo</td><td>Cerca del óptimo</td></tr><tr><td>MH · Muy húmedo</td><td>Encima del óptimo</td></tr><tr><td>M · Mojado / saturado</td><td>Agua visible</td></tr></table>
+<table><tr><th>Cementación</th><th>Prueba</th></tr><tr><td>D · Débil</td><td>Se desmorona con poca presión de los dedos</td></tr><tr><td>M · Moderada</td><td>Se rompe con presión considerable de los dedos</td></tr><tr><td>F · Fuerte</td><td>No se rompe con los dedos</td></tr></table>
+<table><tr><th>Reacción al HCl</th><th>Qué se ve</th></tr><tr><td>N · Nula</td><td>Sin reacción</td></tr><tr><td>D · Débil</td><td>Burbujas lentas</td></tr><tr><td>M · Moderada</td><td>Burbujas constantes</td></tr><tr><td>F · Fuerte</td><td>Reacción violenta e inmediata</td></tr></table>
+
+<h3 id="c7-7">7.7 Forma de las partículas y color</h3>
+<figure data-img="img/suelo_ang.webp"><figcaption>Figura 23. Angularidad: anguloso, subanguloso, subredondeado y redondeado.</figcaption></figure>
+<figure data-fig="esfer"><figcaption>Figura 24. Esfericidad.</figcaption></figure>
+<ul><li><b>Angularidad</b>: A anguloso, SA subanguloso, SR subredondeado, R redondeado.</li>
+<li><b>Esfericidad</b>: E esférico, O ovalado, T tabular, A alargado.</li>
+<li><b>Rugosidad de las partículas</b>: R rugoso, A áspero, L liso.</li>
+<li><b>Color</b>: letra del color + tono: V verde, M marrón, A amarillo, G gris; o oscuro, m medio, c claro (Mo = marrón oscuro, Gc = gris claro). Si tienes tabla Munsell, anota el código (7.5YR 6/4).</li></ul>
+
+<h3 id="c7-8">7.8 Clasificación SUCS paso a paso</h3>
+<ol><li><b>¿Más de 50 % de finos?</b> Sí → suelo fino (paso 2). No → suelo grueso (paso 3).</li>
+<li><b>Suelo fino</b>: según la plasticidad y la carta de plasticidad: <b>ML</b> limo de ligera plasticidad; <b>CL</b> arcilla de plasticidad baja a media; <b>MH</b> limo elástico (LL ≥ 50); <b>CH</b> arcilla de alta plasticidad; <b>OL/OH</b> orgánicos; <b>PT</b> turba. Nombre según la fracción gruesa:
+<ul><li>Menos de 15 % de grava + arena: solo el nombre (Limo, Arcilla pobre…).</li><li>15 – 29 %: "con arena" o "con grava" (la que predomine).</li><li>30 % o más: "arenoso/a" o "gravoso/a"; si la otra fracción es 15 % o más, se agrega "con grava" o "con arena". Ej.: Limo gravoso con arena (ML).</li></ul></li>
+<li><b>Suelo grueso</b>: es <b>grava (G)</b> si hay más grava que arena; si no, <b>arena (S)</b>.
+<ul><li>Finos ≤ 5 %: W bien gradada o P mal gradada → GW, GP, SW, SP.</li><li>Finos entre 5 y 12 %: símbolo dual → GW-GM, GP-GC, SW-SM, SP-SC… y "con limo" o "con arcilla".</li><li>Finos ≥ 12 %: GM, GC, SM, SC (M si los finos son limo, C si son arcilla).</li><li>Agrega "con arena" o "con grava" si la otra fracción gruesa es 15 % o más.</li></ul></li></ol>
+<p>"Bien gradada" = muchos tamaños mezclados (mal ordenada); "mal gradada" = casi todos del mismo tamaño. Si un suelo está entre dos grupos se usa el guion (CL-ML, GM-SM). Si el material no es suelo natural (relleno de plataforma), en SUCS se pone "-" y se describe en la descripción.</p>
+
+<h2 id="c8">8. Otros registros del formato</h2>
+<h3 id="c8-1">8.1 Parámetros de perforación</h3>
+<p>Por cada tramo perforado: desde y hasta (m), <b>RPM</b> del cabezal, <b>tiempo</b> de perforación (min), <b>empuje</b> (psi) y <b>torque</b> (psi). El formato calcula la longitud en cm. Cambios bruscos (avance muy rápido, torque alto, caída de la herramienta) suelen indicar zonas fracturadas, cavidades o fallas: anótalos.</p>
+<h3 id="c8-2">8.2 Niveles de agua y retorno</h3>
+<ul><li><b>Profundidad</b>: fondo de la perforación al momento de medir.</li><li><b>Nivel de agua</b>: en mbnt (metros bajo el nivel del terreno), medido con sonda.</li><li><b>Turno</b> D o N, <b>fecha</b> y <b>hora</b>.</li><li><b>Retorno (%)</b>: cuánto del agua de perforación regresa a superficie entre la medición anterior y esta. Un retorno bajo indica fracturas abiertas o zonas permeables.</li></ul>
+<p>Se mide al inicio del turno (antes de perforar, nivel más representativo) y al final (suele salir más alto por el agua inyectada).</p>
+
+<h2 id="c9">9. Control de calidad (QA/QC)</h2>
+<p>Antes de entregar, revisa cada corrida con esta lista. La app de logueo hace estas revisiones sola y marca errores y avisos.</p>
+<h3 id="c9-1">9.1 Errores que no pueden quedar</h3>
+<ul class="check"><li>Corrida de más de 3 m o hasta menor que desde.</li><li>Recuperación mayor que la corrida (más de 100 %).</li><li>RQD mayor que la recuperación.</li><li>LRF mayor que la recuperación, o LRF sin # de tramos.</li><li>Fragmentos de más de 10 cm mayores que los fragmentos completos.</li><li>Mínimos mayores que máximos (resistencia, alteración, rugosidad).</li><li>Estructura con profundidad fuera de la corrida (por ejemplo, profundidad absoluta escrita como relativa).</li><li>Alfa fuera de 0–90° o beta fuera de 0–360°.</li><li>Tramos de clase estructural incompletos o fuera de la corrida.</li></ul>
+<h3 id="c9-2">9.2 Revisiones de coherencia</h3>
+<ul class="check"><li>Cada corrida empieza donde terminó la anterior (sin huecos ni traslapes).</li><li>RQD + LRF no pasa la recuperación.</li><li>Si hay RQD, hay al menos un fragmento de más de 10 cm, y el fragmento mayor no es más largo que el RQD.</li><li>Tramos R0–R1 no suman RQD.</li><li>El # de estructuras coincide con las estructuras registradas.</li><li>Estado de la roca solo si no hay fracturas; y si no hay fracturas, debe estar.</li><li>El grado de rotura es coherente con las fracturas contadas (no puede indicar trozos más grandes que los que dejan las fracturas naturales).</li><li>Grado de rotura A (gouge) con falla o zona de cizalla registrada y su clase.</li><li>JRC, rugosidad y Jr coherentes con la tabla JRC.</li><li>Relleno y cantidad coherentes ("Ninguno" no puede ser "lleno").</li><li>Ja terminado en 2 solo con relleno mayor a 5 mm; A1/B1 no van con relleno de arcilla.</li><li>Estado de 12 o más (separación menor a 1 mm) no va con apertura de 1 mm o más.</li><li>Fallas y zonas de cizalla con su tramo de clase estructural.</li><li>Iniciales de quien logueó en todas las corridas y observación escrita.</li></ul>
+
+<h2 id="c10">10. Llenado del formato Excel</h2>
+<p>El formato manda: no se cambian columnas, listas ni fórmulas. Las columnas con fórmula se calculan solas.</p>
+<table><tr><th>Columna</th><th>Código</th><th>Qué va</th></tr>
+<tr><td>B</td><td>Logueado por</td><td>Iniciales</td></tr>
+<tr><td>C</td><td>Sondaje</td><td>Código (las filas siguientes lo copian)</td></tr>
+<tr><td>D – E</td><td>GEOLFROM / GEOLTO</td><td>Desde y hasta (m)</td></tr>
+<tr><td>F</td><td>PRIORITY</td><td>1, 2 o 3</td></tr>
+<tr><td>H</td><td>ROCKCODE</td><td>Código de roca de la tabla</td></tr>
+<tr><td>I</td><td>UG</td><td>Unidad geológica (cuando haya tabla)</td></tr>
+<tr><td>K – L</td><td>Año / Diámetro</td><td>Salen solos (el diámetro de la fórmula se ajusta por tramo)</td></tr>
+<tr><td>M</td><td>Corrida (cm)</td><td>Fórmula</td></tr>
+<tr><td>N – O</td><td>Recuperación cm / %</td><td>cm; el % es fórmula</td></tr>
+<tr><td>P – Q</td><td>Roca intacta</td><td>No llenar</td></tr>
+<tr><td>R – S</td><td>RQD cm / %</td><td>cm; el % es fórmula</td></tr>
+<tr><td>T – U</td><td>LRF / FRF</td><td>LRF en cm; FRF es fórmula</td></tr>
+<tr><td>V – X</td><td>Fragmentos</td><td>Completos, &gt; 10 cm, mayor (cm)</td></tr>
+<tr><td>Y – Z</td><td>Resistencia</td><td>0 a 6, mín. y máx.</td></tr>
+<tr><td>AA</td><td>Dureza</td><td>H1 a H6</td></tr>
+<tr><td>AB</td><td>Resistencia MPa</td><td>No llenar</td></tr>
+<tr><td>AC – AD</td><td>Alteración</td><td>1 a 6, mín. y máx.</td></tr>
+<tr><td>AE</td><td>Intemperismo</td><td>FR, SW, MW, HW, CW, RS</td></tr>
+<tr><td>AF</td><td>Grado de rotura</td><td>1 a 15</td></tr>
+<tr><td>AG</td><td>Jn</td><td>A a J</td></tr>
+<tr><td>AH – AI</td><td># estructuras / total</td><td>Número; el total es fórmula</td></tr>
+<tr><td>AL – AQ</td><td>Schmidt, comentario</td><td>No llenar</td></tr>
+<tr><td>AR</td><td># tramos LRF</td><td>Número</td></tr>
+<tr><td>AS – AT</td><td>Estado de la roca</td><td>0 o 22; el máx. es fórmula</td></tr>
+<tr><td>AU – BF</td><td>Tramos 1 a 4</td><td>Clase, desde, hasta</td></tr>
+<tr><td>BG</td><td>Tipo de estructura</td><td>Nombre de la lista</td></tr>
+<tr><td>BH – BI</td><td>Estado</td><td>Mín.; el máx. es fórmula</td></tr>
+<tr><td>BJ – BL</td><td>Rellenos 1 a 3</td><td>Nombre de la lista</td></tr>
+<tr><td>BM</td><td>Cantidad de relleno</td><td>No, Su, Sp, Pa, Fi</td></tr>
+<tr><td>BN – BP</td><td>Profundidad / absoluta / espaciamiento</td><td>cm relativos; el resto es fórmula</td></tr>
+<tr><td>BQ</td><td>Espaciamiento (código)</td><td>EW, W, M, C, VC, EX</td></tr>
+<tr><td>BR – BU</td><td>Alfa, beta, lado, confiabilidad</td><td>°, °, D/I, Bueno/Regular/Malo</td></tr>
+<tr><td>BV – BW</td><td>Rugosidad</td><td>0, 1, 3, 4, 5</td></tr>
+<tr><td>BX</td><td>Forma de la unión</td><td>Pl, Wa, St, Ir</td></tr>
+<tr><td>BY – BZ</td><td>JRC</td><td>Mín.; el máx. es fórmula</td></tr>
+<tr><td>CA – CD</td><td>Jr, Ja, apertura, Jw</td><td>Letra, código, valoración, letra</td></tr>
+<tr><td>CF</td><td>Observaciones</td><td>Texto</td></tr></table>
+<p>Hojas adicionales: <b>Parámetros de perforación</b> (una fila por tramo perforado), <b>NA</b> (niveles de agua y retorno) y las tablas de códigos (no se modifican).</p>
+
+<h2 id="c11">11. Uso de la app de logueo</h2>
+<ol><li>Abre la app <b>Logueo geotécnico</b> y elige el sondaje arriba.</li>
+<li>Elige <b>Roca</b> o <b>Suelo</b>.</li>
+<li>Para revisar el logueo de otra persona, toca <b>Cargar logueo (.xlsx)</b>. La app lee todas las corridas y muestra la revisión QA/QC agrupada por tipo de error. Toca una alerta para abrir la corrida y corregirla.</li>
+<li>Para loguear tú, toca <b>+ Nueva corrida</b>. Llena los datos; los cálculos (recuperación, RQD, FRF, total de estructuras, roca intacta) salen solos.</li>
+<li>Toca el nombre de cualquier campo o su <b>?</b> para ver la ayuda; puedes elegir el valor tocando la fila de la tabla.</li>
+<li>Agrega las estructuras con <b>+ Estructura</b>. La app propone el Jr y la rugosidad según el JRC y el Ja según la apertura.</li>
+<li>Usa <b>Armar descripción</b> para un borrador de la observación.</li>
+<li>Toca <b>Descargar Excel</b>: sale el mismo formato con todas las hojas. La primera vez en cada equipo, la app usa como formato el primer logueo que cargues.</li></ol>
+<p>El logueo también alimenta la app <b>Estado del sondaje</b> (RQD, recuperación, fallas, niveles y retorno).</p>
+
+<h2 id="glosario">12. Glosario</h2>
+<dl>
+<dt>Alfa (α)</dt><dd>Ángulo entre el eje del testigo y la máxima pendiente de una fractura.</dd>
+<dt>Alteración</dt><dd>Cambio de la roca por procesos químicos (agua, fluidos calientes o intemperismo) que la debilita.</dd>
+<dt>Barril</dt><dd>Tubo donde entra el testigo durante la perforación.</dd>
+<dt>Beta (β)</dt><dd>Ángulo alrededor del testigo, desde la línea de orientación hasta la máxima pendiente de la fractura.</dd>
+<dt>Brecha</dt><dd>Roca formada por fragmentos angulosos unidos; en fallas indica roca triturada.</dd>
+<dt>Buzamiento</dt><dd>Inclinación de un plano respecto a la horizontal.</dd>
+<dt>Competente</dt><dd>Roca que se mantiene entera y resistente.</dd>
+<dt>Corrida</dt><dd>Tramo perforado en una maniobra, entre dos tacos (máx. 3 m).</dd>
+<dt>Diaclasa (junta)</dt><dd>Fractura natural sin desplazamiento.</dd>
+<dt>Discontinuidad</dt><dd>Cualquier plano que interrumpe la roca: diaclasa, falla, contacto, estratificación.</dd>
+<dt>Espejo de falla</dt><dd>Superficie pulida y brillante por el roce de una falla; puede tener estrías.</dd>
+<dt>Falla</dt><dd>Fractura donde los bloques se desplazaron.</dd>
+<dt>FRF</dt><dd>Fracturas asignadas a los tramos LRF: una cada 5 cm más una por tramo.</dd>
+<dt>Gouge (panizo, salbanda)</dt><dd>Arcilla o roca molida muy fina dentro de una falla.</dd>
+<dt>GSI</dt><dd>Índice geológico de resistencia; se estima con la estructura del macizo y la condición de las juntas.</dd>
+<dt>Intemperismo (meteorización)</dt><dd>Descomposición de la roca por el clima cerca de la superficie.</dd>
+<dt>Ja, Jn, Jr, Jw, SRF</dt><dd>Parámetros del índice Q: alteración de juntas, número de sets, rugosidad, agua y factor de esfuerzos.</dd>
+<dt>JRC</dt><dd>Coeficiente de rugosidad de juntas (0 a 20), medido con el peine de Barton.</dd>
+<dt>Lama de perforación</dt><dd>Barro fino que produce la broca al cortar; no es testigo.</dd>
+<dt>Límite líquido (LL) e índice de plasticidad (IP)</dt><dd>Contenidos de humedad que definen la plasticidad de un suelo fino; se usan en la carta de plasticidad.</dd>
+<dt>Línea de orientación</dt><dd>Línea trazada a lo largo del testigo orientado, desde la marca de la parte baja.</dd>
+<dt>LRF</dt><dd>Longitud de roca fracturada que no se puede reconstruir.</dd>
+<dt>Macizo rocoso</dt><dd>La roca junto con todas sus fracturas.</dd>
+<dt>mbnt</dt><dd>Metros bajo el nivel del terreno.</dd>
+<dt>Munsell</dt><dd>Sistema estándar de colores para suelos (ej. 7.5YR 6/4).</dd>
+<dt>Q de Barton</dt><dd>Índice de calidad del macizo: (RQD/Jn) × (Jr/Ja) × (Jw/SRF).</dd>
+<dt>QA/QC</dt><dd>Aseguramiento y control de calidad: revisar que los datos estén completos y sean coherentes.</dd>
+<dt>Recuperación</dt><dd>Longitud de testigo recuperado respecto a la corrida.</dd>
+<dt>Relleno</dt><dd>Material dentro de una fractura (arcilla, cuarzo, calcita, óxidos…).</dd>
+<dt>RMR</dt><dd>Índice de calidad de Bieniawski que suma puntajes de resistencia, RQD, espaciamiento, condición de juntas y agua.</dd>
+<dt>RQD</dt><dd>Porcentaje de la corrida formado por trozos de más de 10 cm entre fracturas naturales.</dd>
+<dt>Set (familia)</dt><dd>Grupo de fracturas con orientación parecida.</dd>
+<dt>SPT</dt><dd>Ensayo de penetración estándar: golpes para hincar un muestreador 30 cm; mide la densidad o consistencia del suelo.</dd>
+<dt>SUCS</dt><dd>Sistema Unificado de Clasificación de Suelos.</dd>
+<dt>Taco</dt><dd>Bloque que marca la profundidad al final de cada corrida.</dd>
+<dt>Testigo (core)</dt><dd>Cilindro de roca o suelo que sale de la perforación.</dd>
+</dl>
+
+<h2 id="anexos">Anexo: cartillas de logueo</h2>
+<p>Cartillas completas para imprimir o consultar en campo.</p>
+<figure data-img="img/cartilla_roca_1.webp"><figcaption>Cartilla de logueo de roca, página 1.</figcaption></figure>
+<figure data-img="img/cartilla_roca_2.webp"><figcaption>Cartilla de logueo de roca, página 2.</figcaption></figure>
+<figure data-img="img/cartilla_suelos_1.webp"><figcaption>Cartilla de suelos, página 1 (diseño de Jennifer Van Pelt; traducción de Juan Rivera; revisión de Willan Camacho).</figcaption></figure>
+<figure data-img="img/cartilla_suelos_2.webp"><figcaption>Cartilla de suelos, página 2.</figcaption></figure>
+
+</article>
