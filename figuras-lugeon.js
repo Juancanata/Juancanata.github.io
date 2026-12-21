@@ -188,5 +188,15 @@ F.lg_fuga=()=>S(345,260,
   T(243,205,'Resultado: Q muy alto,')+T(243,216,'UL falsa.',null,{s:8.5})+T(243,227,'Se detiene el ensayo.',null,{b:1,s:8.5})
 );
 
+/* 13. Levantar la sarta */
+F.lg_levantar=()=>{const y0=24,px=9,Y=m=>y0+m*px;
+  const pn=(x,b,pk,t1,t2)=>{let s=SUELO(x,y0,96,Y(22)-y0)+hueco(x+34,x+62,Y(3),Y(20))+L(x+34,Y(20),x+62,Y(20),' stroke="'+GR+'"')+
+    R(x+38,y0-8,5,Y(b)-y0+4,' fill="'+GR+'" stroke="none"')+R(x+53,y0-8,5,Y(b)-y0+4,' fill="'+GR+'" stroke="none"')+R(x+36,Y(b)-5,24,5,' fill="currentColor" stroke="none"');
+    if(pk)s+=AGUA(x+35,Y(15),26,Y(20)-Y(15))+PACKER(x+44,Y(b-1),8,px-5)+PACKER(x+35,Y(b),26,px)+radial(x+34,x+62,Y(15.6),Y(19.6),3);
+    return s+T(x+48,Y(22)+14,t1,'middle',{b:1,s:9})+T(x+48,Y(22)+26,t2,'middle',{s:8.5});};
+  return S(360,262,[0,14,15,20].map((m,i)=>L(24,Y(m),29,Y(m),' stroke-width=".8"')+T(21,Y(m)+(i==1?1:i==2?6:3),m+' m','end',{s:8})).join('')+
+    pn(32,20,false,'1. Perforar','broca en 20 m')+pn(142,14,false,'2. Levantar','broca en 14 m')+pn(252,14,true,'3. Inflar','tramo 15–20 m')+
+    L(226,Y(19),226,Y(14.4),ARW));};
+
 if(typeof window!=='undefined'){window.FIG=Object.assign(window.FIG||{},F);}
 })();

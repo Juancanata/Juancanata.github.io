@@ -207,5 +207,29 @@ F.lf_decision=()=>S(360,315,
   T(104,296,'Carga variable','middle',{b:1,s:8.5})+T(104,307,'(FHT)','middle',{b:1,s:8.5})
 );
 
+/* 13. Carga máxima de 10 m */
+F.lf_diez=()=>S(360,300,
+  SUELO(10,40,340,250)+hueco(135,165,200,270)+
+  R(127,20,7,180,' fill="currentColor" stroke="none"')+R(166,20,7,180,' fill="currentColor" stroke="none"')+
+  AGUA(134,112,32,88)+AGUA(135,200,30,70)+NIVEL(120,185,112)+radial(135,165,206,266,4)+
+  L(105,235,196,235,' stroke-width=".8"'+DSH)+T(200,238,'centro del tramo',null,{s:8.5})+
+  COTA(108,112,108,235,'10 m',103,178,'end')+T(103,189,'máximo','end',{s:8.5})+
+  COTA(108,20,108,112,'Z',103,70,'end')+L(108,20,127,20,' stroke-width=".8"'+DSH)+
+  L(225,60,172,60,ARW)+T(228,57,'Tubo vacío: no se')+T(228,68,'llena hasta el tope',null,{s:8.5})+
+  L(225,118,172,118,ARW)+T(228,121,'Nivel de inicio',null,{c:AG,b:1})+
+  T(200,280,'Pozo seco: carga desde el centro',null,{s:8.5})
+);
+/* 14. Recuperación */
+F.lf_recup=()=>{const H=t=>110*Math.exp(-t/28);let d='M225 175';for(let t=0;t<=100;t+=5)d+=(t?' L':' M')+(225+t*1.15).toFixed(1)+' '+(65+H(t)).toFixed(1);
+  return S(360,240,SUELO(10,40,160,190)+hueco(77,103,160,222)+
+  R(69,22,7,138,' fill="currentColor" stroke="none"')+R(104,22,7,138,' fill="currentColor" stroke="none"')+
+  AGUA(76,135,28,25)+AGUA(77,160,26,62)+NIVEL(12,168,65)+T(14,60,'Nivel estático',null,{c:AG,s:8.5})+
+  L(90,130,90,80,WAR)+
+  L(62,205,75,205,WAR)+L(62,185,75,185,WAR)+L(118,205,105,205,WAR)+L(118,185,105,185,WAR)+
+  COTA(125,65,125,135,'H',131,103)+L(104,135,125,135,' stroke-width=".8"'+DSH)+
+  L(225,190,225,40,ARW)+L(225,190,350,190,ARW)+T(350,204,'tiempo','end',{s:8.5})+T(221,34,'nivel',null,{s:8.5})+
+  L(225,65,345,65,' stroke="'+AG+'"'+DSH)+T(345,60,'nivel estático','end',{s:8.5,c:AG})+'<path d="'+d+'" stroke="'+AG+'" stroke-width="1.8"/>'+
+  T(262,150,'sube rápido y',null,{s:8.5})+T(262,161,'luego más lento',null,{s:8.5}));};
+
 if(typeof window!=='undefined'){window.FIG=Object.assign(window.FIG||{},F);}
 })();

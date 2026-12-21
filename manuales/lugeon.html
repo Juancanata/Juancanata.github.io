@@ -1,11 +1,34 @@
-<article data-titulo="Manual de ensayos de permeabilidad Lugeon" data-version="1.0 · diciembre 2026">
+<article data-titulo="Manual de ensayos de permeabilidad Lugeon" data-version="1.1 · diciembre 2026">
 
 <h1>Manual de ensayos de permeabilidad Lugeon</h1>
-<p class="sub">Ensayo de presión de agua con packer (packer test) en roca · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+<p class="sub">Ensayo de presión de agua con packer (packer test) en roca · Versión 1.1 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
 
 <div class="nota"><b>Para quién es este manual.</b> Para cualquier persona que tenga que hacer, supervisar o revisar un ensayo Lugeon, aunque nunca lo haya hecho. Explica cómo se arma, cómo se calculan las presiones, cómo se toman las lecturas, cómo se calcula la UL y la K, y cómo se interpreta el tipo de flujo con el método de Houlsby. Las palabras técnicas están en el <a href="#glosario">glosario</a>.</div>
 
 <div class="nota"><b>Importante.</b> Los tiempos, presiones y criterios de este manual son una guía de campo. Manda siempre el procedimiento aprobado del proyecto (PETS, ATS y especificaciones del cliente y de Stantec). El cálculo de la UL de este manual usa la <b>presión total</b> en el tramo (manómetro + columna de agua), como la plantilla usada en Cerro Verde. Ver la nota del capítulo 6.4.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<table>
+<tr><th>Paso</th><th>Qué hacer</th></tr>
+<tr><td>1. Preparar</td><td>ATS/PETS. Perforar, lavar el tramo y <b>levantar la broca a 1 m sobre el techo</b>.</td></tr>
+<tr><td>2. Medir</td><td>GW, hm, a, D y RQD del tramo.</td></tr>
+<tr><td>3. Calcular</td><td>Pmax, PM1 a PM5 y presión de inflado (Pp).</td></tr>
+<tr><td>4. Sellar</td><td>Bajar el packer, inflarlo a Pp y ver que no pierda.</td></tr>
+<tr><td>5. Ensayar</td><td>Purgar el aire. 5 etapas de 10 min, una lectura por minuto.</td></tr>
+<tr><td>6. Vigilar</td><td>Sin agua por el anular; presión e inflado estables.</td></tr>
+<tr><td>7. Interpretar</td><td>L1 con L5 y L2 con L4; después L3 (7.1).</td></tr>
+<tr><td>8. Cerrar</td><td>Bajar la presión y desinflar antes de mover el packer.</td></tr>
+</table>
+<table>
+<tr><th>Límite</th><th>Valor guía</th></tr>
+<tr><td>RQD mayor a 75 %</td><td>25 – 50 – 75 – 50 – 25 % de Pmax</td></tr>
+<tr><td>RQD de 75 % o menos</td><td>20 – 40 – 60 – 40 – 20 % de Pmax</td></tr>
+<tr><td>Caudal estable</td><td>±10 % o 0.5 L/min</td></tr>
+<tr><td>P1 = P5 y P2 = P4</td><td>±5 psi</td></tr>
+</table>
+<p class="formula">Hp = PM + (hm + GW) × 1.42 − pérdida de carga</p>
+<p class="formula">UL = (Q / L) × 10 / Hp(bar)</p>
+<p class="hint">Pozo vertical. Si está seco o GW está bajo el centro del tramo, usa la profundidad del centro en lugar de GW. psi × 0.0689 = bar. 1 UL ≈ 1.3 × 10⁻⁵ cm/s.</p>
 
 <h2 id="c1">1. Qué es el ensayo Lugeon</h2>
 
@@ -59,17 +82,19 @@
 <li>Cerca de <b>1 m queda debajo de la broca</b> y sella contra la roca.</li>
 <li>El agua baja por dentro de las barras, pasa por el <b>centro hueco del packer</b> y sale al tramo.</li>
 <li>El tramo va <b>desde la broca + 1 m hasta el fondo del pozo</b>. Para ubicar la broca: profundidad de la broca = techo del tramo − 1 m.</li>
+<li><b>Hay que levantar la sarta:</b> al terminar de perforar, la broca está en el fondo. Antes de bajar el packer se sube hasta 1 m sobre el techo. Ejemplo: para ensayar de 15 a 20 m, se perfora hasta 20 m y la broca sube a <b>14 m</b>.</li>
 </ul>
 <figure data-fig="lg_packer"><figcaption>Figura 3. Packer en la broca: una parte sella dentro de la barra y otra contra la roca; el tramo empieza 1 m bajo la broca.</figcaption></figure>
+<figure data-fig="lg_levantar"><figcaption>Figura 4. Perforar hasta 20 m, levantar la broca a 14 m e inflar el packer: el tramo de ensayo queda de 15 a 20 m.</figcaption></figure>
 <div class="nota"><b>Ojo:</b> un packer inflado <b>solo dentro de la HQ</b> sella la barra, pero no el espacio entre la barra y la pared del pozo. Si el agua sale por la broca a roca rota, sube por fuera de la barra y sale en superficie. Más presión de inflado no lo arregla: el packer tiene que sellar contra roca sana.</div>
 
 <h3 id="c3-2">3.2 Etapas descendentes</h3>
 <p>Se perfora un tramo (normalmente 5 m), se ensaya, se sigue perforando y se ensaya el siguiente. Así se cubre toda la columna de roca sin dejar tramos sin ensayar. Solo queda sin ensayar el metro donde se sienta el packer, y eso es aceptable.</p>
-<figure data-fig="lg_descendente"><figcaption>Figura 4. Etapas descendentes: perforar, ensayar y seguir.</figcaption></figure>
+<figure data-fig="lg_descendente"><figcaption>Figura 5. Etapas descendentes: perforar, ensayar y seguir.</figcaption></figure>
 
 <h3 id="c3-3">3.3 Doble packer</h3>
 <p>Sirve para ensayar un tramo cuando el pozo ya está perforado más abajo. Un packer va arriba del tramo y otro abajo; entre los dos va la <b>quena</b> (tubo ranurado), por donde sale el agua. Ejemplo: para ensayar de 10 a 15 m con packers de 1 m, el superior ocupa 9–10 m, el inferior 15–16 m, y el pozo debe llegar por lo menos a 16 m.</p>
-<figure data-fig="lg_doble"><figcaption>Figura 5. Doble packer con quena.</figcaption></figure>
+<figure data-fig="lg_doble"><figcaption>Figura 6. Doble packer con quena.</figcaption></figure>
 
 <h3 id="c3-4">3.4 Ejemplo: contacto suelo–roca</h3>
 <p>Si el contacto suelo–roca está a 11 m, el packer del Lugeon debe sellar <b>en roca competente, debajo del contacto</b>, nunca en el suelo. Para una cámara de 5 m hay que perforar hasta 17–18 m. Encima del contacto se ensaya con Lefranc.</p>
@@ -78,7 +103,7 @@
 
 <h3 id="c4-1">4.1 Presión máxima (Pmax)</h3>
 <p>La presión no puede ser tan alta que el agua <b>levante o abra la roca</b> (fracturamiento hidráulico). Por eso la plantilla calcula una presión máxima según el peso del terreno sobre el techo del tramo:</p>
-<figure data-fig="lg_pmax"><figcaption>Figura 6. La presión máxima depende del peso del suelo y la roca, menos el empuje del agua.</figcaption></figure>
+<figure data-fig="lg_pmax"><figcaption>Figura 7. La presión máxima depende del peso del suelo y la roca, menos el empuje del agua.</figcaption></figure>
 <ol>
 <li><b>σt, peso del terreno:</b> suelo × 2.28 psi/m + roca × 3.19 psi/m (la plantilla usa 100 lb/pie³ para suelo y 140 lb/pie³ para roca).</li>
 <li><b>u, empuje del agua:</b> (profundidad del techo − GW) × 1.42 psi/m.</li>
@@ -95,7 +120,7 @@
 <tr><td>75 % o menos</td><td>20 %</td><td>40 %</td><td>60 %</td><td>40 %</td><td>20 %</td></tr>
 </table>
 <p>Los porcentajes son de Pmax. Es la presión que se lee en el manómetro (PM). Roca más fracturada, menos presión.</p>
-<figure data-fig="lg_etapas"><figcaption>Figura 7. Las 5 etapas: sube, llega al máximo y baja a las mismas presiones. E1 y E5, y E2 y E4, se hacen a la misma presión para poder compararlas.</figcaption></figure>
+<figure data-fig="lg_etapas"><figcaption>Figura 8. Las 5 etapas: sube, llega al máximo y baja a las mismas presiones. E1 y E5, y E2 y E4, se hacen a la misma presión para poder compararlas.</figcaption></figure>
 
 <h3 id="c4-3">4.3 Presión de inflado del packer (Pp)</h3>
 <p>La plantilla la calcula así:</p>
@@ -107,10 +132,30 @@
 </ul>
 <p>Nunca pases la presión máxima del packer (dato del fabricante). Mira el manómetro de inflado todo el ensayo: si baja, el packer está perdiendo.</p>
 
+<div class="ej"><b>Ejemplo resuelto.</b> Techo del tramo a 40 m, pozo vertical, a = 1.0 m, Pw = 200 psi.
+<ol>
+<li>Ph = (40 + 1.0) / 0.7 = <b>58.6 psi</b>.</li>
+<li>Pp = (58.6 + 200) × 1.2 = <b>310 psi</b>.</li>
+<li>Compara con la presión máxima del packer en su ficha técnica. Si 310 psi la pasa, no infles: consulta antes.</li>
+</ol></div>
+<p><b>¿Por qué es mayor que en Lefranc (70–100 psi)?</b> En el Lefranc el packer solo aguanta la columna de agua. En el Lugeon también aguanta la presión de la bomba, y la plantilla reserva 200 psi para eso. Si el packer se infla a menos presión que la del agua del tramo, el agua lo rodea y se escapa.</p>
+
+<h3 id="c4-4">4.4 Cuando las presiones no salen como se planeó</h3>
+<table>
+<tr><th>Qué pasa</th><th>Qué hacer</th><th>Qué se reporta</th></tr>
+<tr><td><b>La bomba no llega a la presión</b> de la etapa</td><td>Descarta fugas en mangueras y anular. Si no hay, baja el plan a presiones que sí alcances, en la misma escalera (por ejemplo 10 – 20 – 30 – 20 – 10 psi)</td><td>La UL con las presiones reales y una nota: «presión limitada por la bomba»</td></tr>
+<tr><td><b>La roca toma toda el agua</b> y el manómetro queda en cero</td><td>Confirma que no sale por el anular. Mide el caudal máximo durante 10 min. Prueba un tramo más corto o un Lefranc de carga constante</td><td>«Mayor que» la UL calculada, con el caudal máximo de la bomba</td></tr>
+<tr><td><b>Pmax sale muy baja, cero o negativa</b> (tramo poco profundo)</td><td>Usa un manómetro de rango bajo (por ejemplo 0–30 psi). Si PM1 no se puede leer bien, haz un Lefranc</td><td>El ensayo que se hizo y por qué se cambió</td></tr>
+<tr><td><b>No entra agua</b> en ninguna etapa</td><td>Verifica que la línea y el packer no estén tapados y que el caudalímetro marque</td><td>«&lt; 1 UL»</td></tr>
+</table>
+<div class="nota"><b>Nunca subas sobre Pmax</b> para que el manómetro marque mejor: puedes abrir la roca y el ensayo ya no representa el terreno.</div>
+<div class="ej"><b>Ejemplo: la roca toma toda el agua.</b> Tramo de 5 m, la bomba da 120 L/min y PM = 0. Columna de agua = 12.8 m → 18.2 psi = 1.25 bar. UL = (120 / 5) × 10 / 1.25 = 192. Con el manómetro en cero la tubería puede no estar llena y la presión real ser menor, así que se reporta <b>«&gt; 100 UL»</b> con el caudal medido.</div>
+
 <h2 id="c5">5. Ejecución paso a paso</h2>
 <ol>
 <li><b>ATS y PETS</b> revisados; nitrógeno y mangueras asegurados.</li>
 <li><b>Perforar el tramo</b> y circular agua limpia hasta que el retorno salga claro.</li>
+<li><b>Levantar la sarta</b> hasta dejar la broca 1 m sobre el techo del tramo (3.1).</li>
 <li><b>Medir el nivel de agua</b> (GWI). Si no hay agua, marcar «pozo seco».</li>
 <li><b>Medir hm</b> (altura del manómetro sobre el terreno) y <b>a</b> (tubo sobre el suelo).</li>
 <li><b>Calcular Pmax, PM1 a PM5 y Pp</b> (la app lo hace con el RQD del tramo).</li>
@@ -123,6 +168,18 @@
 </ol>
 <div class="nota"><b>Caudal estable:</b> en cada etapa el caudal de los minutos 6 a 10 no debe diferir en más de ±10 % (o 0.5 L/min) del de los minutos 1 a 5. Si no se estabiliza, revisa aire, fugas y sello antes de seguir.</div>
 
+<h3 id="c5-1">5.1 Cuánta agua se necesita</h3>
+<table>
+<tr><th>Tubería</th><th>Litros por metro (interior)</th></tr>
+<tr><td>NQ</td><td>2.86</td></tr><tr><td>HQ</td><td>4.75</td></tr><tr><td>PQ</td><td>8.36</td></tr>
+</table>
+<ul>
+<li><b>Agua del ensayo</b> = suma de los 5 caudales × 10 min.</li>
+<li><b>Más el llenado</b> de la sarta: litros por metro × metros de tubería vacía.</li>
+<li>Ejemplo: 3.6 + 5.4 + 7.1 + 5.3 + 3.5 = 24.9 L/min → 249 L. Llenar 13 m de HQ = 62 L. Total: <b>311 L</b>; con 1.5 veces de reserva, unos 470 L.</li>
+<li>En roca muy fracturada el consumo sube mucho: a 100 L/min, las 5 etapas gastan 5000 L. Coordina la cisterna antes de empezar.</li>
+</ul>
+
 <h2 id="c6">6. Cálculo de la UL y la K</h2>
 
 <h3 id="c6-1">6.1 Caudal de cada etapa</h3>
@@ -131,11 +188,11 @@
 
 <h3 id="c6-2">6.2 Presión total en el tramo</h3>
 <p>En el tramo no empuja solo lo que marca el manómetro: también empuja la columna de agua desde el manómetro hasta el nivel de agua.</p>
-<figure data-fig="lg_presion"><figcaption>Figura 8. La presión total en el tramo es la del manómetro más la columna de agua.</figcaption></figure>
+<figure data-fig="lg_presion"><figcaption>Figura 9. La presión total en el tramo es la del manómetro más la columna de agua.</figcaption></figure>
 <ul>
 <li><b>Columna de agua (m)</b> = hm + GW × sen α, si el nivel de agua está sobre el centro del tramo.</li>
 <li>Si no hay agua, o está bajo el centro del tramo: hm + (centro del tramo) × sen α.</li>
-<li><b>Presión total Hp (psi)</b> = PM + columna × 1.42.</li>
+<li><b>Presión total Hp (psi)</b> = PM + columna × 1.42 − pérdida de carga. Con caudales bajos la pérdida es casi cero y no se resta (ver 6.5).</li>
 <li><b>Carga H (m)</b> = Hp / 1.42.</li>
 </ul>
 
@@ -158,17 +215,30 @@ Control: K / UL = 1.2 × 10⁻⁵ cm/s por UL, cerca del 1.3 × 10⁻⁵ de refe
 
 <h3 id="c6-4">6.4 Nota: por qué se usa la presión total</h3>
 <p>Algunas plantillas calculan la UL solo con la presión del manómetro (PM), aunque calculan la K con la presión total. Así la UL sale más alta, sobre todo en ensayos poco profundos y con presiones bajas, y puede <b>cambiar el tipo de flujo</b>. Con las mismas lecturas del ejemplo:</p>
-<figure data-fig="lg_comparacion"><figcaption>Figura 9. Mismas lecturas, dos formas de calcular. Con presión total la UL es igual en las 5 etapas (laminar). Con solo el manómetro parece turbulento.</figcaption></figure>
+<figure data-fig="lg_comparacion"><figcaption>Figura 10. Mismas lecturas, dos formas de calcular. Con presión total la UL es igual en las 5 etapas (laminar). Con solo el manómetro parece turbulento.</figcaption></figure>
 <ul>
-<li>La presión total es la que actúa de verdad en el tramo, y es la misma que usa la K.</li>
+<li>La presión total, descontando la pérdida de carga (6.5), es la que actúa en el tramo, y es la misma que usa la K.</li>
 <li>Con presión total, K / UL da siempre cerca de 1.3 × 10⁻⁵ cm/s, como debe ser. Con solo el manómetro, esa relación cambia de un ensayo a otro.</li>
 <li>La columna de agua se cuenta desde el manómetro (hm sobre el terreno). No se le suma «a» otra vez, porque ese tramo ya está dentro de hm.</li>
 </ul>
 <div class="nota"><b>Mientras la plantilla del proyecto no se corrija,</b> su UL saldrá con la presión del manómetro. Al revisar un ensayo, calcula también la UL con la presión total y menciónalo en los comentarios si cambia el tipo de flujo.</div>
 
+<h3 id="c6-5">6.5 Pérdida de carga</h3>
+<p>El agua pierde presión por fricción entre el manómetro y el tramo, sobre todo en la parte más angosta: el <b>centro del packer</b>. Con caudal alto, la presión que llega es menor que la calculada. Si no se resta, <b>la UL sale más baja de lo real</b>.</p>
+<p>La pérdida crece casi con el cuadrado del caudal: el doble de caudal da unas 4 veces más pérdida. Por eso casi no importa con 5 L/min y sí puede importar con 50 L/min o más.</p>
+<p><b>Cómo se mide en superficie:</b></p>
+<ol>
+<li>Arma en el suelo la tubería y el packer que vas a usar, con la salida libre y a la misma altura que el manómetro.</li>
+<li>Haz pasar agua a varios caudales, por ejemplo 20, 40, 60 y 80 L/min.</li>
+<li>Lo que marca el manómetro en cada caudal es la pérdida de carga. Haz una tabla o curva para ese equipo.</li>
+<li>En cada etapa, resta la pérdida que corresponde a su caudal.</li>
+</ol>
+<div class="ej"><b>Ejemplo.</b> L = 5 m, Q = 40 L/min, PM + columna = 51.2 psi. La prueba en superficie dio 6 psi de pérdida para 40 L/min. Hp = 51.2 − 6 = 45.2 psi. La UL pasa de 22.7 a <b>25.7 UL</b> (13 % más). Valores ilustrativos.</div>
+<div class="nota">La plantilla tiene la casilla «Head Loss» en la hoja CALC FORM, pero está vacía y ninguna fórmula la resta. La app tampoco. Si la pérdida pasa de 5 % de la presión total, calcula la UL aparte y anótalo en los comentarios.</div>
+
 <h2 id="c7">7. Interpretación: tipo de flujo (Houlsby)</h2>
 <p>El método de Houlsby (1976) compara las 5 UL para saber qué le pasó a la roca durante el ensayo.</p>
-<figure data-fig="lg_houlsby"><figcaption>Figura 10. Los gráficos tipo de Houlsby. En naranja, los valores que se usan para el resultado.</figcaption></figure>
+<figure data-fig="lg_houlsby"><figcaption>Figura 11. Los gráficos tipo de Houlsby. En naranja, los valores que se usan para el resultado.</figcaption></figure>
 <table>
 <tr><th>Flujo</th><th>Cómo se ve</th><th>Qué pasa en la roca</th><th>Qué se reporta</th></tr>
 <tr><td>Laminar</td><td>Las 5 UL parecidas (±20 %)</td><td>Fracturas finas; el agua pasa igual a cualquier presión</td><td>Media geométrica de las 5</td></tr>
@@ -180,7 +250,7 @@ Control: K / UL = 1.2 × 10⁻⁵ cm/s por UL, cerca del 1.3 × 10⁻⁵ de refe
 </table>
 
 <h3 id="c7-1">7.1 Cómo decidir: dos pasos</h3>
-<figure data-fig="lg_decision"><figcaption>Figura 11. Decisión en dos pasos: primero la reversibilidad, después la forma con la presión.</figcaption></figure>
+<figure data-fig="lg_decision"><figcaption>Figura 12. Decisión en dos pasos: primero la reversibilidad, después la forma con la presión.</figcaption></figure>
 <ol>
 <li><b>Primero, la reversibilidad.</b> Compara L1 con L5 y L2 con L4: son la misma presión en distinto momento. Si cambió y no volvió, algo cambió en la roca: sube = lavado, baja = relleno. Eso manda.</li>
 <li><b>Si es reversible, mira L3</b> (la presión máxima): las 5 parecidas = laminar; L3 la menor = turbulento; L3 la mayor = dilatación.</li>
@@ -207,11 +277,29 @@ Control: K / UL = 1.2 × 10⁻⁵ cm/s por UL, cerca del 1.3 × 10⁻⁵ de refe
 </table>
 <p class="hint">Clasificación de referencia (Quiñones-Rozo, 2010). Úsala para describir, no para decidir el tipo de flujo.</p>
 
+<h3 id="c7-4">7.4 Un ejemplo con números para cada flujo</h3>
+<p>Todos con el mismo tramo de 5 m y las mismas presiones totales: Hp = 34.2 – 51.2 – 67.2 – 51.2 – 34.2 psi. Solo cambia el caudal.</p>
+<table>
+<tr><th>Flujo</th><th>Q (L/min), E1 a E5</th><th>UL, L1 a L5</th><th>Se reporta</th></tr>
+<tr><td>Laminar</td><td>3.6 – 5.4 – 7.1 – 5.3 – 3.5</td><td>3.1 – 3.1 – 3.1 – 3.0 – 3.0</td><td><b>3.0 UL</b> (media geométrica de las 5)</td></tr>
+<tr><td>Turbulento</td><td>9.4 – 11.6 – 12.5 – 11.5 – 9.3</td><td>8.0 – 6.6 – 5.4 – 6.5 – 7.9</td><td><b>5.4 UL</b> (L3)</td></tr>
+<tr><td>Dilatación</td><td>4.7 – 7.2 – 20.8 – 7.4 – 4.8</td><td>4.0 – 4.1 – 9.0 – 4.2 – 4.1</td><td><b>4.1 UL</b> (media geométrica sin L3)</td></tr>
+<tr><td>Lavado</td><td>2.4 – 5.3 – 9.7 – 10.0 – 8.5</td><td>2.0 – 3.0 – 4.2 – 5.7 – 7.2</td><td><b>7.2 UL</b> (L5)</td></tr>
+<tr><td>Relleno</td><td>9.4 – 11.3 – 11.6 – 6.0 – 2.9</td><td>8.0 – 6.4 – 5.0 – 3.4 – 2.5</td><td><b>2.5 UL</b> (L5)</td></tr>
+<tr><td>Muy baja</td><td>0.6 – 0.8 – 1.1 – 0.9 – 0.6</td><td>0.5 – 0.5 – 0.5 – 0.5 – 0.5</td><td><b>«&lt; 1 UL»</b></td></tr>
+</table>
+<ul>
+<li><b>Turbulento y relleno empiezan igual</b> (8.0 UL). La diferencia está en la bajada: el turbulento vuelve a 7.9 y el relleno sigue cayendo hasta 2.5.</li>
+<li><b>Dilatación y lavado suben al inicio.</b> La dilatación regresa a 4.1; el lavado ya no regresa.</li>
+<li>Por eso la primera comparación siempre es <b>L1 con L5 y L2 con L4</b>.</li>
+</ul>
+<p class="hint">Valores ilustrativos, calculados con presión total.</p>
+
 <h2 id="c8">8. Control de calidad</h2>
 
 <h3 id="c8-1">8.1 Fuga por el anular</h3>
 <p>Si sale agua por el anular en superficie, el packer no sella: el caudal medido incluye la fuga y la UL es falsa. Se detiene el ensayo, se reubica el packer en roca sana o se pasa a Lefranc.</p>
-<figure data-fig="lg_fuga"><figcaption>Figura 12. Fuga por el anular: el agua rodea el packer y sale en superficie.</figcaption></figure>
+<figure data-fig="lg_fuga"><figcaption>Figura 13. Fuga por el anular: el agua rodea el packer y sale en superficie.</figcaption></figure>
 
 <h3 id="c8-2">8.2 Problemas comunes</h3>
 <table>
@@ -228,6 +316,7 @@ Control: K / UL = 1.2 × 10⁻⁵ cm/s por UL, cerca del 1.3 × 10⁻⁵ de refe
 
 <h3 id="c8-3">8.3 Lista de revisión</h3>
 <ul class="check">
+<li>Broca levantada a 1 m sobre el techo del tramo</li>
 <li>Packer sentado en roca competente, debajo de cualquier contacto o zona rota</li>
 <li>Presión de inflado estable durante todo el ensayo</li>
 <li>No sale agua por el anular en superficie</li>
@@ -236,11 +325,28 @@ Control: K / UL = 1.2 × 10⁻⁵ cm/s por UL, cerca del 1.3 × 10⁻⁵ de refe
 <li>P1 = P5 y P2 = P4 (±5 psi)</li>
 <li>10 lecturas por etapa y caudal estable (±10 % o 0.5 L/min)</li>
 <li>hm, a y nivel de agua medidos (o «pozo seco»)</li>
-<li>UL calculada con presión total</li>
+<li>UL calculada con presión total y, si el caudal es alto, con la pérdida de carga restada</li>
 <li>Tipo de flujo decidido con los dos pasos y cruzado con el logueo</li>
 <li>Valor reportado según el tipo de flujo, no el más alto</li>
 <li>Comentarios completos: inflado, lectura inicial, sarta, observaciones</li>
 </ul>
+
+<h3 id="c8-4">8.4 Ejemplos de comentarios para el formato</h3>
+<p>Cambia los datos por los tuyos:</p>
+<div class="ej"><b>Válido.</b> «Ensayo de 40 a 45 m con packer simple, inflado a 310 psi, estable. Broca a 39 m. Sin retorno por el anular. Flujo laminar: se reporta la media geométrica de las 5 etapas, 3.0 UL (presión total). Ensayo válido.»</div>
+<div class="ej"><b>Válido con límite.</b> «No se alcanzaron las presiones 2 a 4 por capacidad de la bomba (120 L/min). Sin retorno por el anular. Se reporta > 100 UL. Tramo muy fracturado, RQD 15 %.»</div>
+<div class="ej"><b>Anulado.</b> «Ensayo anulado en la etapa 2: retorno de agua por el anular y caída del inflado de 310 a 180 psi. Packer sentado en roca fracturada. Se propone subir el packer 1 m y repetir.»</div>
+<div class="ej"><b>No realizado.</b> «Ensayo programado de 20 a 25 m no realizado: sin recuperación de 18 a 21 m, no hay roca competente para sentar el packer. Se propone un Lefranc con el casing como sello. Se informó al coordinador.»</div>
+
+<h3 id="c8-5">8.5 Normas y referencias</h3>
+<ul>
+<li><b>ISO 22282-3:2012:</b> ensayos de presión de agua en roca.</li>
+<li><b>ISO 22282-1:</b> reglas generales de los ensayos geohidráulicos.</li>
+<li><b>Houlsby (1976):</b> interpretación del ensayo Lugeon. <b>Quiñones-Rozo (2010):</b> clasificación por UL.</li>
+<li><b>USBR, Design of Small Dams:</b> fórmula de K de la plantilla.</li>
+</ul>
+<p class="hint">Son referencias. Usa la edición y los criterios que pida el proyecto.</p>
+<p><b>Temperatura:</b> el agua fría es más viscosa y la K sale algo más baja. La plantilla no lo corrige. Si el proyecto pide la K a 20 °C, multiplícala por 1.50 (agua a 5 °C), 1.30 (10 °C) o 1.13 (15 °C) y anota la temperatura.</p>
 
 <h2 id="c9">9. Seguridad</h2>
 <ul>
@@ -274,6 +380,7 @@ Control: K / UL = 1.2 × 10⁻⁵ cm/s por UL, cerca del 1.3 × 10⁻⁵ de refe
 <dt>Lavado (wash-out)</dt><dd>El agua arrastra el relleno de las fracturas; la UL sube con el tiempo.</dd>
 <dt>Media geométrica</dt><dd>Promedio para valores que cambian por potencias de 10, como la UL y la K.</dd>
 <dt>Packer</dt><dd>Obturador con goma inflable que sella el pozo.</dd>
+<dt>Pérdida de carga</dt><dd>Presión que el agua pierde por fricción en la tubería y el packer.</dd>
 <dt>Pmax</dt><dd>Presión máxima del ensayo para no abrir la roca.</dd>
 <dt>PM</dt><dd>Presión leída en el manómetro en cada etapa.</dd>
 <dt>Pp</dt><dd>Presión de inflado del packer.</dd>

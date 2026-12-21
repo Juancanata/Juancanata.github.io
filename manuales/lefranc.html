@@ -1,11 +1,34 @@
-<article data-titulo="Manual de ensayos de permeabilidad Lefranc" data-version="1.0 · diciembre 2026">
+<article data-titulo="Manual de ensayos de permeabilidad Lefranc" data-version="1.1 · diciembre 2026">
 
 <h1>Manual de ensayos de permeabilidad Lefranc</h1>
-<p class="sub">Carga constante (CHT) y carga variable (FHT) en sondajes · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+<p class="sub">Carga constante (CHT) y carga variable (FHT) en sondajes · Versión 1.1 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
 
 <div class="nota"><b>Para quién es este manual.</b> Para cualquier persona que tenga que hacer, supervisar o revisar un ensayo Lefranc, aunque nunca lo haya hecho. Explica qué se mide, cómo se arma el ensayo, cómo se toman las lecturas, cómo calcula la K el formato de Stantec y cómo saber si el ensayo es válido. Las palabras técnicas están en el <a href="#glosario">glosario</a> del capítulo 12.</div>
 
 <div class="nota"><b>Importante.</b> Los tiempos, presiones y criterios de este manual son una guía de campo. Manda siempre el procedimiento aprobado del proyecto (PETS, ATS y especificaciones del cliente y de Stantec). El cálculo de la K es el mismo de los formatos CHT y FHT de Stantec.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<table>
+<tr><th>Paso</th><th>Qué hacer</th></tr>
+<tr><td>1. Preparar</td><td>ATS/PETS. Limpiar el fondo y confirmarlo con sonda.</td></tr>
+<tr><td>2. Sellar</td><td>Casing en «Desde» o packer inflado (guía: 70–100 psi).</td></tr>
+<tr><td>3. Medir</td><td>GW, a, D, d y Z, en cm. Inclinación: vertical = 90.</td></tr>
+<tr><td>4. Elegir</td><td>El agua se va muy rápido: CHT. Baja de forma medible: FHT. Casi no baja: ver 6.1.</td></tr>
+<tr><td>5. CHT</td><td>Nivel fijo; caudalímetro cada minuto, de 0 a 15.</td></tr>
+<tr><td>6. FHT</td><td>Llenar, cortar el agua y medir Zn: 0, 1, 3, 5, 7, 9, 12, 15… min.</td></tr>
+<tr><td>7. Revisar</td><td>Sin agua por el anular; K dentro del rango del material (9.4).</td></tr>
+</table>
+<table>
+<tr><th>Límite</th><th>Valor guía</th></tr>
+<tr><td>Carga de agua</td><td>10 m como máximo (5.1)</td></tr>
+<tr><td>CHT estable</td><td>3 lecturas de Q con menos de 10 % de variación</td></tr>
+<tr><td>FHT</td><td>5 lecturas o más; L/D mayor a 4</td></tr>
+<tr><td>Evaluar Lugeon</td><td>Sin bajada en 10–15 min o K ≤ 10⁻⁵ cm/s, y roca competente</td></tr>
+</table>
+<p><b>Carga:</b> saturado, H = GW + a − Z. Seco, H = L/2 + DC + a − Z.</p>
+<p class="formula">CHT: K = Q · ln[L/D + √(1 + (L/D)²)] / (2π · L · H)</p>
+<p class="formula">FHT: K = d² · ln(2L/D) / (8 · L · Δt) · ln(H₁/H₂)</p>
+<p class="hint">Q en cm³/s (L/min × 16.667), medidas en cm, tiempo en segundos, m = 1. En pozo inclinado, H × sen α.</p>
 
 <h2 id="c1">1. Qué es el ensayo Lefranc</h2>
 
@@ -33,7 +56,7 @@
 </table>
 
 <h3 id="c1-4">1.4 Cuándo se programa</h3>
-<p>Los ensayos de permeabilidad se programan por profundidad. Una regla usada en los programas de investigación es: <b>un ensayo cada 5 m de 0 a 50 m, cada 10 m de 50 a 150 m y cada 20 m de 150 m al final</b>. En roca se prefiere el Lugeon; el Lefranc se hace en suelo y en tramos fracturados. Si se encuentra un acuífero, se puede pedir un ensayo de descarga.</p>
+<p>Los ensayos de permeabilidad se programan por profundidad. Una regla usada en los programas de investigación es: <b>un ensayo cada 5 m de 0 a 50 m, cada 10 m de 50 a 150 m y cada 20 m de 150 m al final</b>. En roca se prefiere el Lugeon; el Lefranc se hace en suelo y en tramos fracturados. Si se encuentra un acuífero, se puede pedir un ensayo de descarga (ver 6.2).</p>
 <p>A veces un ensayo programado no se hace porque la litología o el nivel de agua no lo permiten. Eso se anota en el reporte con el motivo.</p>
 
 <h3 id="c1-5">1.5 Cuándo NO se puede hacer</h3>
@@ -125,7 +148,7 @@
 <li><b>Medir «a»:</b> cuánto sobresale del suelo el tubo donde vas a leer (casing o barra).</li>
 <li><b>Anotar los diámetros:</b> D del pozo (según la broca) y, en carga variable, d interior del tubo donde se lee.</li>
 <li><b>Revisar el caudalímetro</b> (CHT): certificado vigente, purgado de aire, lectura inicial anotada.</li>
-<li><b>Decidir el tipo de ensayo</b> (figura 11): carga constante si el agua se va muy rápido; carga variable si baja de forma medible.</li>
+<li><b>Decidir el tipo de ensayo</b> (figura 13): carga constante si el agua se va muy rápido; carga variable si baja de forma medible.</li>
 </ol>
 <table>
 <tr><th>Tubería</th><th>D: diámetro del pozo (cm)</th><th>d: diámetro interior (cm)</th></tr>
@@ -136,6 +159,22 @@
 <tr><td>HWT (casing)</td><td>—</td><td>10.16</td></tr>
 </table>
 <p class="hint">D = diámetro de la broca con que se perforó el tramo. d = diámetro interior de la barra o del casing donde se lee el nivel. Son los valores que usa la app; si tu tubería es otra, usa la medida real.</p>
+
+<h3 id="c4-1">4.1 Cuánta agua se necesita</h3>
+<table>
+<tr><th>Tubería</th><th>Litros por metro (interior)</th></tr>
+<tr><td>BQ</td><td>1.66</td></tr>
+<tr><td>NQ</td><td>2.86</td></tr>
+<tr><td>HQ</td><td>4.75</td></tr>
+<tr><td>HWT (casing)</td><td>8.11</td></tr>
+<tr><td>PQ</td><td>8.36</td></tr>
+</table>
+<ul>
+<li><b>Litros por metro</b> = 0.0785 × d², con d en cm.</li>
+<li><b>FHT:</b> litros por metro × metros de tubo que se llenan, más el agua que entra al terreno mientras llenas. Ejemplo: 15 m de HQ = 71 L.</li>
+<li><b>CHT:</b> el llenado más Q × 15 min. Ejemplo: con 25 L/min son 375 L, más el llenado.</li>
+<li>Ten en la cisterna por lo menos <b>1.5 veces</b> lo calculado: si el agua se acaba a mitad del ensayo, hay que repetirlo.</li>
+</ul>
 
 <h2 id="c5">5. Carga constante (CHT), paso a paso</h2>
 <figure data-fig="lf_cht"><figcaption>Figura 6. Montaje de carga constante: el agua pasa por el caudalímetro y el nivel en el tubo se mantiene fijo con el rebose o la válvula.</figcaption></figure>
@@ -150,7 +189,15 @@
 </ol>
 <figure data-fig="lf_cht_graf"><figcaption>Figura 7. Al inicio el caudal es mayor porque se llenan la cámara y los poros cercanos; luego se estabiliza.</figcaption></figure>
 <div class="nota"><b>Qué se estabiliza en carga constante: el caudal, no el nivel.</b> El nivel lo mantienes tú fijo. Lo que debe quedar estable es Q: tres lecturas seguidas que varíen menos de 10 % (mejor si es menos de 5 %). Suele ocurrir entre los 5 y los 20 minutos.</div>
-<p>La carga de agua no debe pasar de unos <b>10 m</b>. Con más carga el agua puede abrir fisuras en el terreno y la K sale más alta de lo real: ya no es un Lefranc.</p>
+<h3 id="c5-1">5.1 Hasta dónde llenar: carga máxima de 10 m</h3>
+<p>Como guía, la carga de agua no debe pasar de unos <b>10 m</b>. Con más carga el agua puede abrir fisuras en el terreno y la K sale más alta de lo real. Esto vale para CHT y FHT.</p>
+<p><b>Ojo:</b> si el nivel de agua está a más de 10 m, o el pozo está seco y el tramo es profundo, llenar hasta el tope <b>ya pasa el límite</b>. En ese caso se llena solo hasta una profundidad Z:</p>
+<p class="formula">Saturado: Z mínimo = GW + a − 1000</p>
+<p class="formula">Seco: Z mínimo = L/2 + DC + a − 1000</p>
+<p>Todo en cm y para pozo vertical. Si sale negativo o cero, puedes llenar hasta el tope.</p>
+<figure data-fig="lf_diez"><figcaption>Figura 8. Tramo profundo en pozo seco: se llena solo hasta 10 m sobre el centro del tramo, no hasta el tope.</figcaption></figure>
+<div class="ej"><b>Ejemplo.</b> Tramo de 15 a 20 m, pozo seco, a = 100 cm. Al tope la carga sería 250 + 1500 + 100 = 1850 cm (18.5 m). Z mínimo = 1850 − 1000 = <b>850 cm</b>: el agua debe quedar a 8.5 m del tope del tubo, o más abajo.</div>
+<p>Mantener fijo un nivel tan profundo es difícil. Suele ser más práctico hacer un <b>FHT</b> y empezar las lecturas desde esa profundidad. Si el proyecto pide llenar hasta el tope, hazlo y anota la carga usada en las notas.</p>
 
 <h2 id="c6">6. Carga variable (FHT), paso a paso</h2>
 <ol>
@@ -160,15 +207,55 @@
 <li>Toma por lo menos <b>5 lecturas</b> con una bajada clara.</li>
 <li>Termina cuando el nivel ya casi no baja, cuando llega al nivel de agua del terreno, o al cumplir el tiempo de la plantilla.</li>
 </ol>
-<figure data-fig="lf_fht_graf"><figcaption>Figura 8. En carga variable la carga baja rápido al inicio y después lento. En escala logarítmica los puntos forman casi una recta: si un punto se sale mucho de la recta, revisa esa lectura.</figcaption></figure>
-<p>La duración depende del terreno: en gravas el agua se va en minutos; en material poco permeable puede tardar horas. Si después de 10 a 15 minutos el nivel no baja de forma medible, el tramo es casi impermeable para un Lefranc: evalúa pasar a Lugeon (capítulo 8).</p>
+<figure data-fig="lf_fht_graf"><figcaption>Figura 9. En carga variable la carga baja rápido al inicio y después lento. En escala logarítmica los puntos forman casi una recta: si un punto se sale mucho de la recta, revisa esa lectura.</figcaption></figure>
+<p>La duración depende del terreno: en gravas el agua se va en minutos; en material poco permeable puede tardar horas. Si después de 10 a 15 minutos el nivel no baja de forma medible, el tramo es casi impermeable para un Lefranc: evalúa pasar a Lugeon si hay roca (capítulo 8), o alargar el ensayo si es suelo (6.1).</p>
 <div class="nota">No hace falta caudalímetro en carga variable: solo sonda y cronómetro.</div>
+
+<h3 id="c6-1">6.1 Suelo casi impermeable: FHT de varias horas</h3>
+<p>En arcilla, limo o relleno compacto el nivel casi no baja, y tampoco hay roca para sentar el packer de un Lugeon. La solución es un FHT largo:</p>
+<ol>
+<li>Llena el tubo y espera unos minutos a que salga el aire. Rellena hasta el nivel de inicio y empieza en t = 0.</li>
+<li><b>Tapa la boca del tubo</b> para que no entre lluvia ni se evapore el agua, pero sin cerrarla hermética: tiene que entrar aire.</li>
+<li>Lee a 0, 15 y 30 min, y a 1, 2, 4, 8 y 12 horas. Si tienes un transductor, déjalo registrando.</li>
+<li>Escribe el tiempo real <b>en minutos</b> en el formato (8 h = 480 min).</li>
+<li>Termina cuando la bajada sea de 10 cm o más. Con menos, el error de la sonda (cerca de 1 cm) pesa mucho.</li>
+<li>En el cambio de guardia, entrega la hora de inicio, el nivel inicial y la próxima lectura.</li>
+</ol>
+<table>
+<tr><th>K del suelo (cm/s)</th><th>Baja en 15 min</th><th>Baja en 8 h</th><th>Baja en 12 h</th></tr>
+<tr><td>10⁻⁵</td><td>30 cm</td><td>4.9 m</td><td>5.5 m</td></tr>
+<tr><td>10⁻⁶</td><td>3 cm</td><td>92 cm</td><td>1.3 m</td></tr>
+<tr><td>10⁻⁷</td><td>0.3 cm</td><td>10 cm</td><td>15 cm</td></tr>
+</table>
+<p class="hint">Calculado con la fórmula del formato para barra HQ (d = 7.78 cm), D = 9.61 cm, tramo de 1.5 m y carga inicial de 6 m. Un tubo de lectura más delgado hace que el nivel baje más rápido.</p>
+<div class="nota">Si ni en 12 horas baja lo suficiente, no inventes una K. Reporta que es <b>menor que</b> la K que daría la bajada mínima que puedes medir, y propón una muestra inalterada para permeabilidad en laboratorio.</div>
+
+<h3 id="c6-2">6.2 Si hay un acuífero: ensayo de descarga y recuperación</h3>
+<p>Cuando el nivel de agua está cerca de la superficie o el terreno da mucha agua, no se puede agregar carga suficiente. Entonces se hace al revés: <b>se saca agua</b> y se mide cómo responde el pozo. Hay dos formas:</p>
+<table>
+<tr><th></th><th>Recuperación</th><th>Descarga continua</th></tr>
+<tr><td>Cómo se hace</td><td>Se saca agua de una vez (cuchara o aire) y se mide cómo sube el nivel</td><td>Se bombea o se saca con aire a caudal constante y se mide Q y el nivel</td></tr>
+<tr><td>Qué da</td><td>K del tramo</td><td>Caudal que da el pozo y cuánto baja el nivel</td></tr>
+<tr><td>Cuándo</td><td>El nivel sube de forma medible</td><td>El nivel se recupera casi al instante</td></tr>
+</table>
+<p><b>Recuperación, paso a paso:</b></p>
+<ol>
+<li>Mide el nivel estático (GW) cuando ya no cambie.</li>
+<li>Saca agua, sin bajar el nivel <b>por debajo de la zapata</b>.</li>
+<li>Deja de sacar agua, arranca el cronómetro y mide Zn como en un FHT.</li>
+<li>Sigue hasta que se recupere por lo menos 80 % de lo que bajó.</li>
+</ol>
+<figure data-fig="lf_recup"><figcaption>Figura 10. Recuperación: se baja el nivel y se mide cómo sube hasta el nivel estático. H es la distancia que falta para llegar.</figcaption></figure>
+<p>La K sale con la misma fórmula del FHT (7.5), con <b>H = Zn − a − GW</b>: lo que falta para llegar al nivel estático.</p>
+<div class="ej"><b>Ejemplo.</b> Barra HQ (d = 7.78 cm), D = 9.61 cm, L = 300 cm. H baja de 400 a 60 cm en 30 min. K = 7.78² × ln(600/9.61) / (8 × 300) / 1800 × ln(400/60) = <b>1.1 × 10⁻⁴ cm/s</b>. Valores ilustrativos.</div>
+<div class="nota"><b>Cuidado:</b> en arena suelta, si bajas mucho el nivel el agua empuja la arena hacia adentro y tapa el tramo. Baja el nivel poco a poco y confirma el fondo con la sonda al terminar. El formato FHT no fue hecho para este ensayo: acuerda con tu coordinador qué formato usar.</div>
+<p>Durante la <b>descarga continua</b>, anota la hora, el caudal (balde y cronómetro o caudalímetro), el nivel, y el color y la turbidez del agua. Para obtener parámetros del acuífero se necesita una prueba de bombeo diseñada por hidrogeología.</p>
 
 <h2 id="c7">7. Cómo calcula la K el formato de Stantec</h2>
 <p>Los formatos CHT y FHT de Stantec calculan la K con las fórmulas del manual del Cuerpo de Ingenieros del Ejército de EE.UU. (<b>U.S. Army Corps of Engineers, TM 5-818-5, página 3-7, caso B</b>), para un tramo cilíndrico de pozo abierto. La hoja <b>CALC FORM</b> hace todo el cálculo con lo que se llena en la hoja <b>FIELD FORM</b>. La app usa exactamente la misma plantilla.</p>
 
 <h3 id="c7-1">7.1 Las medidas</h3>
-<figure data-fig="lf_medidas"><figcaption>Figura 9. Medidas que pide el formato. Todas van en centímetros.</figcaption></figure>
+<figure data-fig="lf_medidas"><figcaption>Figura 11. Medidas que pide el formato. Todas van en centímetros.</figcaption></figure>
 <table>
 <tr><th>Símbolo</th><th>Qué es</th><th>Cómo se obtiene</th></tr>
 <tr><td>a</td><td>Altura del tubo sobre el suelo</td><td>Se mide con flexómetro</td></tr>
@@ -186,7 +273,7 @@
 
 <h3 id="c7-2">7.2 Ensayo saturado o seco</h3>
 <p>La carga de agua (<b>Hg</b> en CHT, <b>H</b> en FHT) es la altura de agua que empuja hacia el terreno. El formato la mide de dos formas, según dónde está el nivel de agua del terreno:</p>
-<figure data-fig="lf_hg"><figcaption>Figura 10. Saturado: la carga se mide hasta el nivel de agua del terreno. Seco: se mide hasta el centro del tramo.</figcaption></figure>
+<figure data-fig="lf_hg"><figcaption>Figura 12. Saturado: la carga se mide hasta el nivel de agua del terreno. Seco: se mide hasta el centro del tramo.</figcaption></figure>
 <ul>
 <li><b>Saturado</b> (GW está más arriba que el centro del tramo, es decir GW ≤ DC + L/2):<br><span class="formula" style="display:block">Hg = GW + a − Z</span></li>
 <li><b>Seco</b> (no hay agua, o GW está más abajo que el centro del tramo):<br><span class="formula" style="display:block">Hg = L/2 + DC + a − Z</span></li>
@@ -218,6 +305,7 @@
 <li>Media geométrica de los 15 minutos: <b>K = 1.39 × 10⁻³ cm/s</b>. Promedio de los minutos 1 a 10: <b>Q = 26.5 L/min</b>.</li>
 </ol>
 Los valores del ejemplo son ilustrativos.</div>
+<div class="nota"><b>Compara con la K estable.</b> El formato promedia también los primeros minutos, cuando el agua todavía llena la cámara. Calcula aparte la K con las últimas lecturas estables. En el ejemplo: 1.35 × 10⁻³ contra 1.39 × 10⁻³ cm/s, solo 3 % de diferencia. Si la diferencia pasa de 20 %, anótalo en las notas con las dos K.</div>
 
 <h3 id="c7-5">7.5 Carga variable (FHT)</h3>
 <p>El formato calcula:</p>
@@ -226,6 +314,7 @@ Los valores del ejemplo son ilustrativos.</div>
 <li><b>d, L y D</b> en cm; m = 1; tiempos en segundos (minutos × 60). K sale en cm/s.</li>
 <li><b>K reportada:</b> usa la <b>primera lectura</b> (H₁ en t₁) y la <b>lectura más profunda</b> (H₂ en el último tiempo).</li>
 <li>También calcula una K entre cada par de lecturas. Sirve para ver si alguna lectura está mal: en un buen ensayo esas K salen parecidas.</li>
+<li><b>Tramos muy cortos:</b> esta fórmula es una simplificación que vale cuando <b>L/D es mayor a 4</b>, es decir, tramos de más de 40 cm en HQ o 50 cm en PQ. Con L/D = 4 el error es menor a 1 %; con L/D = 1 llega a 27 %. La fórmula del CHT no tiene ese límite.</li>
 <li>Si una lectura está mal, déjala vacía: el formato pide elegir Z₁ y Z₂ dejando fuera los datos erróneos.</li>
 </ul>
 <div class="ej"><b>Ejemplo resuelto (FHT).</b> Tramo 2.40–3.85 m, pozo PQ (D = 12.26 cm), lectura dentro de la barra PQ (d = 10.32 cm), vertical, a = 85 cm, nivel de agua GW = 385 cm.
@@ -248,14 +337,24 @@ Los valores del ejemplo son ilustrativos.</div>
 <tr><td>Profundidad en m</td><td>cm (formato)</td><td>× 100</td></tr>
 </table>
 
+<h3 id="c7-7">7.7 Corrección por temperatura</h3>
+<p>El agua fría es más viscosa y pasa más lento, así que en altura la K sale algo más baja que con agua a 20 °C. El formato <b>no corrige</b> esto. Si el proyecto pide la K a 20 °C:</p>
+<p class="formula">K₂₀ = K medida × factor</p>
+<table>
+<tr><th>Temperatura del agua</th><th>Factor</th></tr>
+<tr><td>5 °C</td><td>1.50</td></tr><tr><td>8 °C</td><td>1.37</td></tr><tr><td>10 °C</td><td>1.30</td></tr><tr><td>15 °C</td><td>1.13</td></tr><tr><td>20 °C</td><td>1.00</td></tr>
+</table>
+<p class="hint">El factor es la viscosidad del agua a esa temperatura entre la viscosidad a 20 °C. Reporta siempre la K sin corregir y, si corriges, di con qué temperatura.</p>
+
 <h2 id="c8">8. Cuándo pasar a Lugeon</h2>
-<figure data-fig="lf_decision"><figcaption>Figura 11. Cómo decidir el ensayo del tramo.</figcaption></figure>
+<figure data-fig="lf_decision"><figcaption>Figura 13. Cómo decidir el ensayo del tramo.</figcaption></figure>
 <p>Pasa a Lugeon cuando:</p>
 <ul>
 <li>después de llenar, el nivel <b>no baja de forma medible en 10 a 15 minutos</b>, o</li>
 <li>la K estimada es <b>10⁻⁵ cm/s o menor</b>,</li>
 <li>y además hay <b>roca competente</b> donde sentar el packer.</li>
 </ul>
+<p>Si el tramo es suelo y no hay roca, no se puede hacer Lugeon: alarga el FHT (6.1).</p>
 <h3 id="c8-1">8.1 Ejemplo: contacto suelo–roca</h3>
 <p>El contacto entre suelo y roca está a 11 m y se pensaba perforar hasta 13–14 m. Se hace primero el Lefranc y, si la roca es competente, se pasa a Lugeon.</p>
 <ul>
@@ -274,12 +373,12 @@ Los valores del ejemplo son ilustrativos.</div>
 <li><b>FHT:</b> por lo menos 5 lecturas con bajada clara; las K entre lecturas parecidas entre sí.</li>
 <li><b>Sello confirmado:</b> no sale agua por el anular en superficie; con packer, la presión de inflado no baja.</li>
 <li><b>K con sentido:</b> está dentro del rango esperado para el material del tramo (9.4).</li>
-<li><b>Carga</b> de 10 m como máximo.</li>
+<li><b>Carga</b> de 10 m como máximo (5.1).</li>
 </ul>
 
 <h3 id="c9-2">9.2 Fugas por el anular: lo primero que hay que vigilar</h3>
 <p>Si el agua sube por el costado del tubo en lugar de irse al terreno, el ensayo mide la fuga y no el terreno. La K sale más alta de lo real y el dato no vale.</p>
-<figure data-fig="lf_fuga"><figcaption>Figura 12. Fuga por el anular: el agua sube por fuera del tubo y sale en superficie.</figcaption></figure>
+<figure data-fig="lf_fuga"><figcaption>Figura 14. Fuga por el anular: el agua sube por fuera del tubo y sale en superficie.</figcaption></figure>
 <ul>
 <li><b>Por el anular:</b> goma del packer gastada, inflado bajo, pared fracturada justo donde sella, o zapata del casing mal asentada.</li>
 <li><b>Entre las barras HQ y el casing:</b> sello interior deficiente.</li>
@@ -292,7 +391,7 @@ Los valores del ejemplo son ilustrativos.</div>
 <tr><th>Problema</th><th>Causa probable</th><th>Qué hacer</th></tr>
 <tr><td>Sale agua por el anular</td><td>Sello deficiente (zapata o packer)</td><td>Reasentar el casing o mover e inflar más el packer</td></tr>
 <tr><td>K muy alta, no cuadra con el material</td><td>Fuga por el anular</td><td>Verificar el sello y repetir</td></tr>
-<tr><td>K muy baja o el nivel no baja</td><td>Material muy poco permeable, o paredes tapadas con lodo</td><td>Limpiar el fondo; evaluar Lugeon</td></tr>
+<tr><td>K muy baja o el nivel no baja</td><td>Material muy poco permeable, o paredes tapadas con lodo</td><td>Limpiar el fondo; Lugeon si hay roca (cap. 8), FHT largo si es suelo (6.1)</td></tr>
 <tr><td>Fondo sucio o poros tapados</td><td>Detritos, lodo, agua turbia</td><td>Lavar la cámara; usar agua limpia</td></tr>
 <tr><td>El packer no sella</td><td>Goma gastada, inflado bajo, pared irregular</td><td>Revisar la goma, subir el nitrógeno, reubicar</td></tr>
 <tr><td>Q no se estabiliza</td><td>Aire atrapado o fuga</td><td>Purgar el aire, revisar mangueras y sello</td></tr>
@@ -330,6 +429,21 @@ Los valores del ejemplo son ilustrativos.</div>
 <li>Registro completo: medidas, niveles, tiempos, horas, litología y notas</li>
 <li>ATS/PETS firmado y nitrógeno manejado con seguridad</li>
 </ul>
+
+<h3 id="c9-6">9.6 Ejemplos de comentarios para el formato</h3>
+<p>Un buen comentario dice qué se hizo, qué pasó y si el dato vale. Cambia los datos por los tuyos:</p>
+<div class="ej"><b>Válido (CHT).</b> «Ensayo CHT de 7.50 a 14.00 m, con casing HWT en 7.50 m. Caudal estable desde el minuto 8 (25.3 L/min). Sin retorno por el anular. Ensayo válido.»</div>
+<div class="ej"><b>Válido (FHT, pozo seco).</b> «Ensayo FHT de 2.40 a 3.85 m. Pozo seco antes del ensayo; en GW se colocó la profundidad del fondo para el cálculo. Bajada continua durante 120 min. Ensayo válido.»</div>
+<div class="ej"><b>Anulado.</b> «Ensayo anulado: a los 4 min salió agua por el anular. Se reasentó el casing y el retorno continuó. La K no es representativa. Se propone repetir desde 9.00 m.»</div>
+<div class="ej"><b>No realizado.</b> «Ensayo programado de 10 a 15 m no realizado: derrumbe del pozo, la sonda tocó a 12.30 m después de dos limpiezas. Se informó al coordinador. Próximo ensayo: 15 a 20 m.»</div>
+
+<h3 id="c9-7">9.7 Normas de referencia</h3>
+<ul>
+<li><b>ISO 22282-2:2012:</b> ensayos de permeabilidad en sondajes con sistemas abiertos (Lefranc).</li>
+<li><b>ISO 22282-1:</b> reglas generales de los ensayos geohidráulicos.</li>
+<li><b>USACE TM 5-818-5:</b> fórmulas del formato de Stantec.</li>
+</ul>
+<p class="hint">Son referencias. Usa la edición y los criterios que pida el proyecto.</p>
 
 <h2 id="c10">10. Seguridad</h2>
 <ul>
@@ -369,6 +483,7 @@ Los valores del ejemplo son ilustrativos.</div>
 <dt>Nitrógeno (N₂)</dt><dd>Gas con que se infla el packer.</dd>
 <dt>Packer</dt><dd>Obturador con una goma inflable que sella el pozo en una profundidad.</dd>
 <dt>Quena</dt><dd>Tubo ranurado entre dos packers por donde sale el agua al tramo.</dd>
+<dt>Recuperación</dt><dd>Subida del nivel de agua después de sacar agua del pozo.</dd>
 <dt>Saturado / seco</dt><dd>Si el nivel de agua del terreno está sobre o bajo el centro del tramo.</dd>
 <dt>Sonda de nivel</dt><dd>Cinta con un sensor que suena al tocar el agua.</dd>
 <dt>Zapata</dt><dd>Extremo inferior del casing.</dd>
