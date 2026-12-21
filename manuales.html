@@ -82,12 +82,14 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 </main>
 
 <script src="figuras-logueo.js"></script>
+<script src="figuras-lefranc.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // manuales que vienen con la app
-const INCLUIDOS=[{id:'logueo',t:'Manual maestro de logueo geotécnico',d:'Roca, estructuras y suelos · RQD, Q, RMR, SUCS · formato y app',src:'manuales/logueo.html',ico:'LOG'}];
+const INCLUIDOS=[{id:'logueo',t:'Manual maestro de logueo geotécnico',d:'Roca, estructuras y suelos · RQD, Q, RMR, SUCS · formato y app',src:'manuales/logueo.html',ico:'LOG'},
+  {id:'lefranc',t:'Manual de ensayos de permeabilidad Lefranc',d:'Carga constante (CHT) y variable (FHT) · casing y packer · cálculo del formato · QA/QC',src:'manuales/lefranc.html',ico:'LEF'}];
 
 /* ---------- almacén del equipo ---------- */
 let IDBP=null;
