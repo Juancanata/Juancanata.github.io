@@ -114,7 +114,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <label class="f">L · largo del tramo<span class="inp auto"><input id="aL" readonly tabindex="-1"><span>cm · auto</span></span></label>
 <label class="f w">Litología<span class="inp"><input data-k="lito" placeholder="Arena mal gradada con limo y grava"></span></label>
 <label class="f w">Notas (hasta 4 líneas)<textarea data-k="notas" rows="3"></textarea></label>
-</div><p class="small" style="margin:8px 0 0">Si no hay agua en el pozo, deja GW vacío: el Excel lo toma como ensayo seco.</p></div>
+</div><p class="small" style="margin:8px 0 0">Si no hay agua en el pozo, deja el nivel de agua vacío: se calcula como ensayo seco. En FHT la app escribe en el Excel la profundidad del fondo (Hasta), porque la plantilla toma la casilla vacía como agua en la superficie.</p></div>
 <div class="card"><h2>Tubería de este ensayo</h2><div class="g">
 <label class="f">Perforación<span class="inp"><select data-k="tubD" data-tub="D"></select></span></label>
 <label class="f">D · diámetro del pozo<span class="inp"><input data-k="D" inputmode="decimal"><span>cm</span></span></label>
@@ -254,6 +254,8 @@ function llenar(L){
   var val=function(k){var v=dato(k);if(NUM.indexOf(k)>=0){var x=n(v);return x===null?(v&&String(v).trim()?String(v).trim():null):x;}return v&&String(v).trim()?String(v).trim():null;};
   Object.keys(MAPA.comun).forEach(function(k){fx(MAPA.comun[k],val(k));});
   ['resp','cota','gw','z','d'].forEach(function(k){if(m[k])fx(m[k],k==='cota'&&val(k)==null?'-':val(k));});
+  // FHT: la plantilla toma GW vacío como 0 (agua en superficie). Pozo seco: se escribe la profundidad del fondo para que calcule como seco.
+  if(TIPO==='fht'&&val('gw')==null&&n(ENS.hasta)!==null)fx(m.gw,Math.round(n(ENS.hasta)*10000)/100);
   fx(m.fecha,serieFecha(ENS.fecha));fx(m.hIni,serieHora(ENS.hIni));fx(m.hFin,serieHora(ENS.hFin));
   var li=partirLito(ENS.lito);fx(m.lito1,li[0]||null);fx(m.lito2,li[1]||null);
   var no=(ENS.notas||'').split(/\n/).map(function(x){return x.trim();}).filter(Boolean);

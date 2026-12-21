@@ -192,7 +192,7 @@
 <li><b>Seco</b> (no hay agua, o GW está más abajo que el centro del tramo):<br><span class="formula" style="display:block">Hg = L/2 + DC + a − Z</span></li>
 </ul>
 <p>En carga variable es igual, cambiando Z por cada lectura Zn: H = GW + a − Zn (saturado) o H = L/2 + DC + a − Zn (seco).</p>
-<div class="nota"><b>Pozo sin agua en el formato FHT.</b> El formato CHT toma una casilla de GW vacía como ensayo seco. El formato FHT <b>no</b>: si GW queda vacía la toma como 0, es decir agua en la superficie, y calcula como saturado con una carga equivocada. En el FHT, si el pozo está seco, escribe en GW una profundidad mayor que el centro del tramo (por ejemplo la del fondo, FD) y anota en las notas que el pozo estaba seco. Cualquier valor más abajo del centro da el mismo resultado.</div>
+<div class="nota"><b>Pozo sin agua en el formato FHT.</b> El formato CHT toma una casilla de GW vacía como ensayo seco. El formato FHT <b>no</b>: si GW queda vacía la toma como 0, es decir agua en la superficie, y calcula como saturado con una carga equivocada. En el FHT, si el pozo está seco, escribe en GW una profundidad mayor que el centro del tramo (por ejemplo la del fondo, FD) y anota en las notas que el pozo estaba seco. Cualquier valor más abajo del centro da el mismo resultado. La app Lefranc lo hace sola: escribe la profundidad del fondo si dejas el nivel vacío.</div>
 
 <h3 id="c7-3">7.3 Pozo inclinado</h3>
 <p>Si el pozo es inclinado, la carga real es la vertical. El formato multiplica la carga por el seno de la inclinación medida <b>desde la horizontal</b>:</p>
@@ -347,7 +347,7 @@ Los valores del ejemplo son ilustrativos.</div>
 <li><b>Datos:</b> N° de ensayo, fecha, turno, Desde y Hasta, horas, a, nivel de agua, Z (CHT), litología y notas. DC y L salen solos de Desde y Hasta. D y d se eligen según la tubería y se pueden cambiar.</li>
 <li><b>Lecturas:</b> en CHT, la lectura del caudalímetro (m³) cada minuto; la app muestra Q. En FHT, Zn (cm) en cada tiempo; los tiempos de la plantilla se pueden cambiar.</li>
 <li><b>Resultado:</b> K, Q o H, y si el ensayo es saturado o seco. <b>Descargar Excel completo</b> llena la plantilla de Stantec (FIELD FORM, CALC FORM y gráfico) con el nombre de archivo de siempre.</li>
-<li>Si el pozo no tiene agua: en CHT deja el nivel de agua vacío; en FHT escribe una profundidad mayor que el centro del tramo (ver 7.2).</li>
+<li>Si el pozo no tiene agua, deja el nivel de agua vacío. En FHT la app escribe sola en el Excel la profundidad del fondo (Hasta), para que la plantilla calcule como seco (ver 7.2).</li>
 <li><b>Nuevo ensayo</b> borra solo lecturas, horas y notas y sube el número de ensayo; los datos del pozo quedan.</li>
 </ol>
 <div class="nota">La app solo ayuda a llenar el formato: el cálculo lo hace la plantilla de Stantec, igual que si la llenaras a mano en Excel.</div>
