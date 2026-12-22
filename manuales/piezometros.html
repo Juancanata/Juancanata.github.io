@@ -1,0 +1,354 @@
+<article data-titulo="Manual de instalación de piezómetros" data-version="1.0 · diciembre 2026">
+
+<h1>Manual de instalación de piezómetros</h1>
+<p class="sub">Tubo abierto (Casagrande) y cuerda vibrante con grout · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Para quién es este manual.</b> Para quien instala, supervisa o revisa un piezómetro en un sondaje. Explica qué se pone en cada tramo del pozo, cuánto material se necesita, cómo se controla cada tanda y cómo saber si quedó bien. Las palabras técnicas están en el <a href="#c14">glosario</a>.</div>
+<div class="nota"><b>Importante.</b> Manda siempre el diseño aprobado del sondaje, el PETS y las especificaciones del proyecto. Los valores de aquí son una guía de campo. Los que dependen del proyecto están marcados «por confirmar».</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<table>
+<tr><th>Paso</th><th>Casagrande (tubo abierto)</th></tr>
+<tr><td>1. Revisar</td><td>Diseño, ranurado, sello, relleno, PETS e IPERC. Material completo en plataforma.</td></tr>
+<tr><td>2. Lavar</td><td>Agua limpia. Medir fondo y nivel desde un punto fijo.</td></tr>
+<tr><td>3. Medir el PVC</td><td>Numerar y medir cada tubo. Calcular el fondo y el ranurado.</td></tr>
+<tr><td>4. Grava</td><td>Cama, bajar el PVC y echar grava por tandas. Medir el techo.</td></tr>
+<tr><td>5. Casing</td><td>Levantarlo por tramos, con 0.5–1 m de material dentro.</td></tr>
+<tr><td>6. Sello</td><td>Pellets por tremie, en tandas chicas. Esperar la hidratación y medir.</td></tr>
+<tr><td>7. Relleno</td><td>Grout de abajo hacia arriba, o grava, según el diseño.</td></tr>
+<tr><td>8. Terminar</td><td>Dado, protector, candado, código. Nivel y fondo finales.</td></tr>
+<tr><td>9. Probar</td><td>Desarrollo y prueba de respuesta. Lectura válida desde unas 24 h.</td></tr>
+</table>
+<table>
+<tr><th>Control</th><th>Valor guía</th></tr>
+<tr><td>Grava sobre el ranurado</td><td>3–5 m, o el diseño</td></tr>
+<tr><td>Espesor del sello</td><td>1.5–2 m como mínimo, o el diseño</td></tr>
+<tr><td>Punta del tremie</td><td>1–2 m sobre el techo</td></tr>
+<tr><td>Medir el techo del sello</td><td>5–10 min después de la última jarra</td></tr>
+<tr><td>Echar material sobre el sello</td><td>30–60 min como mínimo; muchas especificaciones piden 1–4 h</td></tr>
+<tr><td>Litros por metro</td><td>Parar y medir si se aleja más de ±20 % de lo esperado</td></tr>
+</table>
+<p class="formula">L/m = 0.000785 × (D² − d²)</p>
+<p class="hint">D = diámetro donde queda el material y d = diámetro exterior del PVC, en mm.</p>
+
+<h2 id="c1">1. Qué es un piezómetro</h2>
+<h3 id="c1-1">1.1 Para qué sirve</h3>
+<p>Un piezómetro mide la <b>presión del agua en un punto del terreno</b>. Con ese dato se revisa la estabilidad de taludes, presas y botaderos, y se sabe si el agua sube, baja o se mueve entre capas. No es lo mismo que un pozo de monitoreo: el piezómetro mide <b>una sola zona</b>, porque el resto está sellado.</p>
+<h3 id="c1-2">1.2 Los dos tipos de este manual</h3>
+<table>
+<tr><th></th><th>Casagrande (tubo abierto)</th><th>Cuerda vibrante</th></tr>
+<tr><td>Cómo mide</td><td>El agua sube dentro del tubo y se lee con sonda</td><td>Un sensor enterrado manda una señal eléctrica por cable</td></tr>
+<tr><td>Rapidez</td><td>Lento en suelos finos: el tubo se tiene que llenar</td><td>Rápido, casi no necesita que se mueva agua</td></tr>
+<tr><td>Ventaja</td><td>Simple, se puede limpiar, probar y tomar muestras de agua</td><td>Lectura continua con registrador; varios sensores en un pozo</td></tr>
+<tr><td>Desventaja</td><td>Un tubo por zona; se puede tapar o romper</td><td>No se puede reparar ni recalibrar abajo</td></tr>
+<tr><td>Relleno</td><td>Grava, sello y relleno por zonas</td><td>Todo el pozo con grout cemento–bentonita</td></tr>
+</table>
+
+<h2 id="c2">2. Zonas de un Casagrande</h2>
+<figure data-fig="pz_zonas"><figcaption>Figura 1. Zonas de un piezómetro Casagrande, de abajo hacia arriba: cama, filtro, sello, relleno y terminación en superficie.</figcaption></figure>
+<table>
+<tr><th>Zona</th><th>Qué hace</th><th>Si queda mal</th></tr>
+<tr><td>Cama de grava</td><td>Separa el tapón del lodo del fondo</td><td>El ranurado se hunde en finos y se tapa</td></tr>
+<tr><td>Filtro</td><td>Deja pasar el agua y retiene el terreno</td><td>Entra arena, o la bentonita llega al ranurado</td></tr>
+<tr><td>Sello</td><td>Aísla la zona que se mide</td><td>El piezómetro mide agua de otra capa</td></tr>
+<tr><td>Relleno</td><td>Cierra el pozo hasta arriba</td><td>El agua baja por el pozo desde la superficie</td></tr>
+<tr><td>Superficie</td><td>Protege el tubo y evita que entre agua</td><td>Tubo golpeado, agua de lluvia adentro</td></tr>
+</table>
+<div class="nota">Si el relleno es de grava hasta la superficie, <b>el sello es la única barrera</b>. En ese caso su espesor y su hidratación son lo más importante de toda la instalación.</div>
+
+<h2 id="c3">3. Materiales y cómo elegirlos</h2>
+<h3 id="c3-1">3.1 Tubería</h3>
+<ul>
+<li>PVC roscado, de 1", 1½" o 2", con juntas. Sin pegamento, porque contamina el agua.</li>
+<li><b>Ranura:</b> cerca de 0.5–1 mm con grava 2–4 mm; 1 mm o más con grava 3–5 mm. Debe retener al menos el 90 % de la grava.</li>
+<li>Deja <b>40 mm o más</b> de espacio libre entre el tubo y la pared. Con menos, la grava y los pellets se traban.</li>
+<li>Dos PVC de 1½" (48.3 mm cada uno) suman 96.6 mm: no entran en un pozo HQ de 96 mm.</li>
+</ul>
+<h3 id="c3-2">3.2 Grava filtro</h3>
+<table>
+<tr><th>Grava</th><th>Cuándo</th><th>Cuidado</th></tr>
+<tr><td>2–4 mm</td><td>Suelo con finos o roca alterada</td><td>Se traba más en anulares estrechos</td></tr>
+<tr><td>3–5 mm</td><td>Roca fracturada o competente</td><td>Deja pasar más finos</td></tr>
+</table>
+<p>Pide grava <b>silícea, lavada y redondeada</b>. Anota tamaño exacto y lote. Como criterio de diseño, el d30 del filtro es unas 4 a 6 veces el d30 del terreno.</p>
+<h3 id="c3-3">3.3 Bentonita</h3>
+<table>
+<tr><th>Tipo</th><th>Uso</th></tr>
+<tr><td>Pellets recubiertos</td><td>Pozos profundos con agua. Tardan unos 30 min en empezar a hincharse. Ese tiempo también corre dentro del tremie.</td></tr>
+<tr><td>Pellets sin recubrir</td><td>Bajan rápido, pero se ponen pegajosos antes.</td></tr>
+<tr><td>Chips</td><td>Sellos cortos y con poca agua. El polvo que traen forma puentes.</td></tr>
+<tr><td>Granular</td><td>Solo pozo seco o sello superficial.</td></tr>
+<tr><td>Polvo</td><td>Solo dentro del grout. Nunca echarlo suelto al pozo.</td></tr>
+</table>
+<h3 id="c3-4">3.4 Tremie</h3>
+<p>El diámetro interior debe ser <b>3 a 4 veces el pellet</b>. Con pellet de ⅜" (9.5 mm), un tremie de 1" (unos 27 mm) queda justo y uno de 1¼" (unos 35 mm) trabaja mejor.</p>
+<h3 id="c3-5">3.5 Qué revisar al recibir el material</h3>
+<ul class="check">
+<li>Metros de PVC liso y ranurado, tapones y tapas: alcanza y sobra al menos un tubo.</li>
+<li>Roscas limpias, juntas puestas, tubos rectos y sin rajaduras.</li>
+<li>Ranura medida y anotada.</li>
+<li>Grava limpia y del tamaño pedido. Sacos secos.</li>
+<li>Bentonita con la fecha y el envase cerrado. Nada mojado.</li>
+<li>Cemento sin grumos.</li>
+<li>Cinta lastrada, sonda, jarra con volumen medido y tremie completo.</li>
+</ul>
+
+<h2 id="c4">4. Calcular el material</h2>
+<h3 id="c4-1">4.1 Litros por metro</h3>
+<p>El material ocupa el espacio entre la pared del pozo y los tubos. Se calcula por zona:</p>
+<p class="formula">L/m = 0.000785 × (D² − d²)</p>
+<table>
+<tr><th>Pozo y tubo</th><th>Litros por metro</th></tr>
+<tr><td>PQ3 (122.6 mm) con PVC de 2" (60.3 mm)</td><td>8.95</td></tr>
+<tr><td>PQ3 con dos PVC de 1½" (48.3 mm)</td><td>8.14</td></tr>
+<tr><td>PQ3 sin tubo (cama)</td><td>11.8</td></tr>
+<tr><td>HQ (96.1 mm) con PVC de 1" (33.4 mm)</td><td>6.38</td></tr>
+<tr><td>HQ sin tubo</td><td>7.25</td></tr>
+</table>
+<p>Mientras el casing está puesto, el techo sube según el <b>diámetro interior del casing</b>. Cuando el casing sale, el material ocupa el diámetro del pozo y el techo baja. Para pedir material se usa siempre el diámetro del pozo.</p>
+<h3 id="c4-2">4.2 Ejemplo completo</h3>
+<div class="ej"><b>Datos.</b> Pozo PQ3 (122.6 mm), PVC de 2", fondo del pozo 44 m. Cama 44–43 m, filtro 43–36 m (ranurado 40–43 m), sello 36–34 m y grout 34–0 m.
+<ul>
+<li><b>Grava:</b> cama 1 × 11.8 = 11.8 L; filtro 7 × 8.95 = 62.6 L. Total 74.5 L. Con 10 % más: 82 L. Con sacos de 33 L (50 kg): 2.5, se piden <b>3 sacos</b>.</li>
+<li><b>Bentonita:</b> 2 × 8.95 = 17.9 L. Con 10 % más: 19.7 L. Con baldes de 17 L: 1.2, se piden <b>2 baldes</b>.</li>
+<li><b>Grout:</b> 34 × 8.95 = 304 L. Con 15 % más: 350 L. Cada bolsa de cemento rinde unos 125 L (ver 8.2): 2.8, se preparan <b>3 bolsas</b>.</li>
+</ul></div>
+<div class="nota">El real casi siempre es mayor que el teórico, por cavidades y sobreperforación. En roca muy fracturada pide más reserva y anótalo.</div>
+<h3 id="c4-3">4.3 Medir la jarra</h3>
+<p>Llena la jarra de agua y vacíala en un balde con marcas. Si la «jarra de 1 litro» lleva 0.8 L, todos los cálculos salen 20 % mal.</p>
+<p>La app <a href="casagrande.html">Piezómetro Casagrande</a> hace estos cálculos por tramo y dice cuánto debe subir cada tanda.</p>
+
+<h2 id="c5">5. Preparar el pozo y el PVC</h2>
+<ol>
+<li><b>Lava el pozo</b> con agua limpia hasta que salga clara. Si se usó lodo o polímero, lava más tiempo: tapan las paredes.</li>
+<li><b>Mide el fondo</b> con cinta lastrada y el <b>nivel de agua</b> con sonda. Si el fondo está más arriba que lo perforado, hay derrumbe o finos: limpia otra vez.</li>
+<li><b>Mide y numera cada tubo</b> en el orden en que va a bajar. Anota también el tapón.</li>
+<li>Calcula dónde quedará el ranurado antes de bajar. Otra persona revisa la suma.</li>
+</ol>
+<figure data-fig="pz_tally"><figcaption>Figura 2. Cuenta de tubos (<i>tally</i>). El fondo del piezómetro es la suma de lo que bajó menos lo que sobresale del terreno.</figcaption></figure>
+<div class="ej"><b>Ejemplo.</b> Bajaron 7 tubos de 6.00 m, un ranurado de 3.00 m y un tapón de 0.10 m: 45.10 m. Sobresalen 0.70 m. El fondo queda en 45.10 − 0.70 = <b>44.40 m</b>. El ranurado va de 41.30 a 44.30 m.</div>
+<ul>
+<li>Baja el PVC sin golpes ni torsión. Usa centradores si el diseño los pide.</li>
+<li>Anota la <b>altura del tubo sobre el terreno</b>. Es la forma de saber después si el tubo subió o bajó.</li>
+<li>En un pozo con agua el PVC flota: llénalo con agua limpia o sostenlo.</li>
+</ul>
+
+<h2 id="c6">6. Instalación paso a paso (Casagrande)</h2>
+<h3 id="c6-1">6.1 Echar el material</h3>
+<figure data-fig="pz_tremie"><figcaption>Figura 3. Echado por tremie. La punta va 1–2 m sobre el techo y se levanta a medida que el techo sube.</figcaption></figure>
+<ol>
+<li>Echa la <b>cama de grava</b> si el diseño la pide y mide su techo.</li>
+<li>Baja el PVC a su cota.</li>
+<li>Echa la grava <b>por tandas chicas</b>. Ni pellet por pellet ni la jarra de golpe: un chorro fino, ayudado con un poco de agua.</li>
+<li>Después de cada tanda <b>mide el techo</b> y compáralo con lo esperado.</li>
+<li>Levanta el tremie a medida que sube el techo. Si la punta queda enterrada, se atasca.</li>
+</ol>
+<h3 id="c6-2">6.2 Control de cada tanda</h3>
+<p class="formula">L/m real = litros echados ÷ metros que subió</p>
+<table>
+<tr><th>Resultado</th><th>Qué puede ser</th><th>Qué hacer</th></tr>
+<tr><td>Cerca de lo esperado (±20 %)</td><td>Normal</td><td>Seguir</td></tr>
+<tr><td>Más litros por metro (sube poco)</td><td>Cavidad, sobreperforación, material que se va por fracturas</td><td>Parar, medir otra vez, anotar y avisar</td></tr>
+<tr><td>Menos litros por metro (sube mucho)</td><td>Puente, tubo movido o mala medición</td><td>Parar. Confirmar con la cinta antes de echar más</td></tr>
+</table>
+<div class="ej"><b>Ejemplo.</b> En PQ3 con PVC de 2" se esperan 8.95 L/m. Se echaron 10 L y el techo subió de 40.00 a 38.90 m (1.10 m): 9.1 L/m. Está bien. En la tanda siguiente, otros 10 L subieron 2.00 m: 5.0 L/m. Hay que parar: puede ser un puente.</div>
+<figure data-fig="pz_puente"><figcaption>Figura 4. Puente: el material se traba en el anular y deja un hueco debajo. La cinta marca un techo falso.</figcaption></figure>
+<h3 id="c6-3">6.3 Levantar el casing</h3>
+<figure data-fig="pz_casing"><figcaption>Figura 5. Se echa material hasta 0.5–1 m dentro de la tubería, se levanta un tramo y se vuelve a echar. El techo baja al levantar.</figcaption></figure>
+<ul>
+<li>No dejes más de unos <b>1.5 m</b> de material dentro: la tubería se puede trabar o arrastrar el PVC.</li>
+<li>No levantes el casing muy por delante del material: la pared puede caer sobre el filtro.</li>
+<li>Mide techo y altura del PVC <b>después de cada maniobra</b>.</li>
+<li>Con bentonita o grout dentro de la tubería, levántala enseguida.</li>
+<li>Si el PVC sube con el casing, <b>detén la maniobra</b> y avisa.</li>
+</ul>
+<h3 id="c6-4">6.4 El sello</h3>
+<ol>
+<li>Confirma con cinta que el techo de la grava está en la cota del diseño.</li>
+<li>Mide si hay agua a esa profundidad. Si cae en seco, hay que <b>hidratar</b>: agua limpia por capas de 15 a 30 cm, sin chorro. Anota los litros.</li>
+<li>Echa los pellets sobre una malla, para botar el polvo. Siempre por tremie.</li>
+<li>Mide el techo cada 2 o 3 jarras.</li>
+<li>Anota la <b>hora del último pellet</b>. Desde ahí corre la espera.</li>
+</ol>
+<table>
+<tr><th>Espera</th><th>Tiempo guía</th></tr>
+<tr><td>Para medir el techo del sello</td><td>5–10 min. Con cinta lastrada, no con la sonda.</td></tr>
+<tr><td>Para echar grava o grout encima</td><td>30–60 min como mínimo; muchas especificaciones piden 1–4 h. Los pellets recubiertos suman unos 30 min. Manda la ficha del fabricante.</td></tr>
+<tr><td>Para una lectura válida</td><td>Desde unas 24 h</td></tr>
+</table>
+<div class="nota"><b>Error frecuente:</b> echar grava o grout sin esperar la hidratación. El material se mezcla con los pellets y el sello queda débil. Si ya pasó, anótalo con hora y profundidad: no lo escondas.</div>
+<h3 id="c6-5">6.5 Relleno y superficie</h3>
+<ul>
+<li><b>Grout:</b> por tremie, de abajo hacia arriba, con la punta sumergida. En el primer metro sobre el sello usa bombeo lento y salida lateral: un chorro hacia abajo puede levantar los pellets.</li>
+<li><b>Grava:</b> por tandas y con medición, igual que el filtro.</li>
+<li>Recompleta el grout al día siguiente, porque se asienta.</li>
+<li>Dado de concreto con pendiente hacia afuera, protector metálico, tapa con <b>respiradero</b> y candado. Sin respiradero el nivel no se mueve libre.</li>
+<li>Código del piezómetro pintado por fuera y marcado por dentro de la tapa.</li>
+</ul>
+<h3 id="c6-6">6.6 Dos piezómetros en un pozo</h3>
+<figure data-fig="pz_doble"><figcaption>Figura 6. Dos piezómetros en el mismo pozo. El sello intermedio es el que separa los dos niveles.</figcaption></figure>
+<ul>
+<li>Primero el más profundo. El segundo PVC baja cuando el sello intermedio ya está listo.</li>
+<li>Identifica cada tubo desde el inicio, con color o número. Confundirlos arruina todas las lecturas.</li>
+<li>Mide los dos niveles antes y después de cada etapa.</li>
+<li>Si los dos niveles son iguales y se mueven juntos, puede que el sello intermedio no esté trabajando. También puede ser que el terreno esté conectado: revisa los registros antes de concluir.</li>
+</ul>
+
+<h2 id="c7">7. Tremie: lavarlo y no perderlo</h2>
+<div class="nota"><b>Regla principal:</b> nunca dejes pellets ni grava dentro del tremie al parar por refrigerio, tormenta, evacuación o cambio de turno.</div>
+<ol>
+<li>Termina la última jarra y <b>lava enseguida</b>: 2 o 3 jarras de agua en chorro continuo.</li>
+<li>Golpea el tubo arriba con la mano o un mazo de goma mientras echas agua.</li>
+<li>Prueba: una jarra de agua debe bajar sin acumularse en el embudo.</li>
+<li>Si tienes duda, baja la cinta lastrada por dentro. Debe llegar al largo total del tremie.</li>
+<li>Si la parada es larga, sube el tremie 1–2 m.</li>
+</ol>
+<p><b>Si se tapa:</b> no lo presurices ni metas fierro a la fuerza. Sácalo, límpialo afuera, vuelve a bajarlo y mide el techo.</p>
+
+<h2 id="c8">8. Cuerda vibrante con grout</h2>
+<h3 id="c8-1">8.1 Cómo funciona</h3>
+<figure data-fig="pz_sensor"><figcaption>Figura 7. Partes de un sensor de cuerda vibrante. El agua empuja el diafragma y cambia la tensión de la cuerda.</figcaption></figure>
+<p>El sensor queda dentro del grout y todo el pozo se rellena con la misma mezcla (método <i>fully grouted</i>). Funciona porque el sensor casi no necesita que se mueva agua: la presión del terreno llega por los pocos centímetros de grout que lo rodean.</p>
+<p>La condición es que el grout <b>no sea mucho más permeable que el terreno</b>. Contreras et al. (2008) encontraron en su modelo que el grout puede ser hasta unas 1 000 veces más permeable sin error importante, y recomiendan un grout de 10⁻⁶ cm/s o menos.</p>
+<figure data-fig="pz_grout"><figcaption>Figura 8. Instalación con grout. El sensor baja amarrado al tubo y el grout sube desde el fondo.</figcaption></figure>
+<h3 id="c8-2">8.2 La mezcla</h3>
+<p>Cantidades por <b>bolsa de cemento de 42.5 kg</b>. Son las relaciones publicadas por Mikkelsen y Green (2003) y por Geosense, llevadas a nuestra bolsa:</p>
+<table>
+<tr><th>Terreno</th><th>Agua : cemento : bentonita (peso)</th><th>Agua</th><th>Bentonita</th><th>Rinde</th><th>Densidad calculada</th></tr>
+<tr><td>Duro o firme</td><td>2.5 : 1 : 0.3</td><td>106 L</td><td>12.8 kg</td><td>125 L</td><td>1.29 g/cm³</td></tr>
+<tr><td>Medio</td><td>4.5 : 1 : 0.3</td><td>191 L</td><td>12.8 kg</td><td>210 L</td><td>1.17 g/cm³</td></tr>
+<tr><td>Blando</td><td>6.5 : 1 : 0.4</td><td>276 L</td><td>17 kg</td><td>297 L</td><td>1.13 g/cm³</td></tr>
+</table>
+<div class="nota"><b>Por confirmar con la especificación del proyecto:</b> la densidad objetivo. En algunos apuntes figura 1.35–1.45 g/cm³, pero la receta 2.5 : 1 : 0.3 da 1.29. Para llegar a 1.37 habría que bajar el agua a unos 80 L por bolsa, y eso cambia la resistencia. Si te piden las dos cosas a la vez, avisa antes de mezclar.</div>
+<div class="nota"><b>En terreno blando</b> no basta con subir la bentonita a 40 %: la receta publicada también sube mucho el agua. Con 106 L y 17 kg la mezcla sale muy espesa y más rígida que el suelo.</div>
+<h3 id="c8-3">8.3 Orden de mezcla</h3>
+<ol>
+<li><b>Agua</b> limpia, medida, en el tanque y circulando.</li>
+<li><b>Cemento</b>, de a poco, hasta que no queden grumos. La relación agua–cemento ya no se cambia.</li>
+<li><b>Bentonita</b>, de a poco, 3–5 min más, hasta una crema espesa que se pueda bombear.</li>
+</ol>
+<p>La cantidad exacta de bentonita se ajusta por la <b>consistencia</b>, porque cambia con el agua, la temperatura y la marca. Mide la densidad con balanza de lodos y anota los kilos reales. Si la bentonita entra primero, se forman grumos y el cemento trabaja mal.</p>
+<h3 id="c8-4">8.4 Antes de bajar el sensor</h3>
+<ol>
+<li>Revisa el certificado de calibración: el <b>número de serie</b> debe coincidir con el del sensor.</li>
+<li>Mide la resistencia del cable y la lectura en caja, antes de instalar.</li>
+<li><b>Satura el filtro</b>: saca el aire con agua limpia y no dejes que se seque.</li>
+<li>Toma la <b>lectura cero</b> con el sensor a la temperatura del agua del pozo y sin columna encima. Espera a que se estabilice (15–30 min o la ficha). Anota lectura, temperatura, hora y presión del aire si tienes barómetro.</li>
+<li>Marca el cable cada metro.</li>
+</ol>
+<h3 id="c8-5">8.5 Instalar</h3>
+<ol>
+<li>Amarra el sensor al tubo, <b>con el filtro hacia arriba</b> si el fabricante o el diseño lo piden, para que no se salga el agua.</li>
+<li>Deja holgura en el cable. Con varios sensores, separa los cables alrededor del tubo para que el agua no corra por el paquete.</li>
+<li>Baja a la cota y toma una lectura: la presión debe coincidir con la columna de agua.</li>
+<li>Bombea el grout desde el fondo con la punta sumergida, hasta que salga por arriba con la misma densidad que entró.</li>
+<li>En pozos profundos (más de unos 30 m) puede hacer falta grout por etapas, para no pasar la presión máxima del sensor.</li>
+<li>Saca el casing despacio y completa el nivel. Recompleta al día siguiente.</li>
+<li>Protege y rotula el cable. Deja la punta seca y dentro de caja.</li>
+</ol>
+<h3 id="c8-6">8.6 Convertir la lectura a presión</h3>
+<p class="formula">P = G × (R₀ − R₁) + K × (T₁ − T₀)</p>
+<p>R es la lectura en dígitos (frecuencia² ÷ 1000), T la temperatura, y G y K salen del <b>certificado de ese sensor</b>. Algunos fabricantes escriben la fórmula con otro signo o con un polinomio: usa la del certificado.</p>
+<div class="ej"><b>Ejemplo.</b> G = 0.10 kPa por dígito, R₀ = 8 920, R₁ = 8 210, sin cambio de temperatura. P = 0.10 × 710 = 71 kPa. Columna de agua = 71 ÷ 9.81 = <b>7.24 m</b>. Si el sensor está a 60 m, el nivel equivalente está a 52.76 m (en pozo vertical).</div>
+<ul>
+<li>Primeras lecturas: suben por el peso del grout líquido y bajan cuando fragua. Es normal durante uno o dos días.</li>
+<li>Si el sensor no es ventilado, corrige por presión del aire.</li>
+</ul>
+
+<h2 id="c9">9. Medir el nivel</h2>
+<figure data-fig="pz_lectura"><figcaption>Figura 9. La sonda lee desde el tope del tubo. Para reportar desde el terreno se resta la altura del tubo.</figcaption></figure>
+<div class="ej"><b>Ejemplo.</b> Lectura 46.20 m desde el tope del PVC, altura del tubo 0.70 m. Nivel = 46.20 − 0.70 = <b>45.50 mbnt</b>.</div>
+<ul>
+<li>Al inicio y al final de cada turno, antes y después de cada cambio de material, y después de cualquier parada larga.</li>
+<li>Siempre desde el mismo punto. Escribe cuál.</li>
+<li>Si echaste agua, anota litros y hora: el nivel sube por un rato y no es el real.</li>
+<li>Mientras no hay sello, el nivel dentro del PVC mezcla todo el pozo.</li>
+<li>Después de terminar: el primer día cada 30–60 min, luego una vez al día hasta que 2 o 3 lecturas seguidas cambien menos de 2 cm.</li>
+</ul>
+
+<h2 id="c10">10. Comprobar que quedó bien</h2>
+<ol>
+<li><b>Fondo interior:</b> la sonda llega a la profundidad calculada. Si no llega, hay finos o el tubo está dañado.</li>
+<li><b>Desarrollo:</b> saca agua con suavidad hasta que salga clara (ver el <a href="manuales.html?m=soplado">manual de soplado y niveles</a>).</li>
+<li><b>Prueba de respuesta:</b> echa un volumen conocido de agua limpia dentro del tubo y mide cómo baja. Si baja, el piezómetro está conectado con el terreno.</li>
+</ol>
+<table>
+<tr><th>Lo que pasa</th><th>Qué puede ser</th></tr>
+<tr><td>Baja y vuelve al nivel inicial</td><td>Funciona</td></tr>
+<tr><td>Baja muy lento</td><td>Terreno poco permeable, o ranurado tapado. Compara con el testigo y la K del tramo</td></tr>
+<tr><td>No baja nada</td><td>Ranurado tapado con bentonita o lodo</td></tr>
+<tr><td>Queda seco</td><td>El nivel real está por debajo del ranurado, o el tubo está tapado</td></tr>
+</table>
+
+<h2 id="c11">11. Problemas frecuentes</h2>
+<table>
+<tr><th>Problema</th><th>Qué hacer</th></tr>
+<tr><td>Puente en el anular</td><td>No echar más. Romperlo con agua o con el tremie, con cuidado. Medir otra vez</td></tr>
+<tr><td>Tremie tapado</td><td>Sacarlo y limpiarlo afuera. No presurizar</td></tr>
+<tr><td>El PVC subió con el casing</td><td>Detener, medir la altura y pedir instrucciones. La cota del ranurado cambió</td></tr>
+<tr><td>El techo de la grava se pasó de la cota</td><td>Avisar. No «corregir» el registro: el sello queda más corto o más arriba</td></tr>
+<tr><td>Bentonita cerca del ranurado</td><td>Probar la respuesta. Anotar la profundidad real</td></tr>
+<tr><td>El pozo se derrumbó en el tramo del filtro</td><td>Medir el nuevo fondo y consultar: puede cambiar el diseño</td></tr>
+<tr><td>El grout no llega arriba</td><td>Se va por fracturas. Esperar a que fragüe y completar por etapas</td></tr>
+<tr><td>Sensor sin lectura</td><td>Medir resistencia del cable. Revisar empalmes y pinzas antes de echar grout</td></tr>
+</table>
+
+<h2 id="c12">12. Control de calidad y registro</h2>
+<ul class="check">
+<li>Diseño aprobado en la mano y comparado con el pozo real.</li>
+<li>Fondo y nivel medidos antes de empezar.</li>
+<li>Tubos medidos, numerados y sumados por dos personas.</li>
+<li>Cada tanda con hora, litros, techo antes y después.</li>
+<li>Hora del último pellet y hora en que se echó el siguiente material.</li>
+<li>Litros de agua agregados.</li>
+<li>Grout: kilos reales, densidad y litros bombeados.</li>
+<li>Cuerda vibrante: número de serie, lectura cero, temperatura y profundidad del sensor.</li>
+<li>Altura final del tubo, nivel, fondo interior y foto del protector con el código.</li>
+<li>Esquema de cómo quedó (<i>as built</i>), con las profundidades medidas y no las del diseño.</li>
+</ul>
+<div class="nota"><b>Lo que no se mide se reporta como «no medido».</b> Nunca se escribe un valor calculado como si fuera una medición.</div>
+<h3 id="c12-1">12.1 Comentarios de ejemplo para el reporte</h3>
+<div class="ej">
+<p>«Se instaló PVC de 2" con ranurado de 41.30 a 44.30 m. Altura sobre el terreno: 0.70 m. Fondo del pozo medido con cinta: 45.20 m.»</p>
+<p>«Filtro de grava 3–5 mm de 45.20 a 37.00 m, 76 L en 9 tandas. Techo medido con cinta lastrada.»</p>
+<p>«Sello de pellets de 37.00 a 35.00 m, 19 L. Último pellet 14:20 h. Se esperó hasta las 16:30 h antes de iniciar el grout.»</p>
+<p>«Entre 12.00 y 10.50 m el consumo fue de 14 L/m (esperado: 9 L/m). Posible cavidad. Se midió dos veces y se continuó.»</p>
+<p>«No se midió el techo del sello por evacuación por tormenta (15:10–16:40 h). Se midió al reanudar: 35.10 m.»</p>
+</div>
+
+<h2 id="c13">13. Seguridad</h2>
+<ul>
+<li><b>Carga suspendida:</b> nadie debajo de la tubería ni del casing mientras se levanta.</li>
+<li><b>Manos:</b> cuidado al enroscar PVC y al desenroscar barras.</li>
+<li><b>Polvo de cemento y bentonita:</b> respirador, lentes y guantes. El cemento mojado quema la piel.</li>
+<li><b>Bomba de grout:</b> manguera amarrada. Despresurizar antes de abrir.</li>
+<li><b>Bentonita en el piso:</b> es muy resbalosa. Limpiar enseguida.</li>
+<li><b>Tormenta eléctrica:</b> vaciar el tremie solo si da tiempo. Primero la gente.</li>
+</ul>
+
+<h2 id="c14">14. Glosario</h2>
+<dl>
+<dt>Anular</dt><dd>Espacio entre el tubo y la pared del pozo.</dd>
+<dt>As built</dt><dd>Registro de cómo quedó realmente la instalación.</dd>
+<dt>Cinta lastrada</dt><dd>Cinta con un peso en la punta, para tocar el techo del material.</dd>
+<dt>Desarrollo</dt><dd>Limpieza del filtro sacando agua, para que el piezómetro responda bien.</dd>
+<dt>Grout</dt><dd>Mezcla de agua, cemento y bentonita que se bombea y fragua.</dd>
+<dt>mbnt</dt><dd>Metros bajo el nivel del terreno.</dd>
+<dt>Puente</dt><dd>Material trabado en el anular, con un hueco debajo.</dd>
+<dt>Ranurado</dt><dd>Tramo de tubo con ranuras por donde entra el agua.</dd>
+<dt>Stick up</dt><dd>Altura del tubo sobre el terreno.</dd>
+<dt>Tally</dt><dd>Lista de tubos medidos, en orden.</dd>
+<dt>Techo</dt><dd>Parte de arriba del material ya echado.</dd>
+<dt>Tremie</dt><dd>Tubo delgado que lleva el material hasta su profundidad.</dd>
+</dl>
+
+<h2 id="c15">15. Referencias</h2>
+<ul>
+<li><a href="https://cgs.ca/pdf/GeoTechNews/2008/GIN_June08.pdf" target="_blank" rel="noopener">Contreras, Grosser y Ver Strate (2008)</a>: método <i>fully grouted</i>, permeabilidad del grout y orden de mezcla.</li>
+<li>Mikkelsen, P. E. y Green, G. E. (2003), <i>Piezometers in fully grouted boreholes</i>. FMGM, Oslo.</li>
+<li><a href="https://www.geosense.com/grout-calculator/" target="_blank" rel="noopener">Geosense, calculadora de grout</a>: relaciones para terreno duro, medio y blando.</li>
+<li>Dunnicliff, J., <i>Geotechnical Instrumentation for Monitoring Field Performance</i>.</li>
+<li>USACE TM 5-818-5: colocación de filtros y retiro del casing.</li>
+</ul>
+
+</article>

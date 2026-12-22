@@ -88,6 +88,8 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 <script src="figuras-lefranc.js"></script>
 <script src="figuras-lugeon.js"></script>
 <script src="figuras-equipos.js"></script>
+<script src="figuras-campo.js"></script>
+<script src="figuras-piezometros.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -96,7 +98,8 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const INCLUIDOS=[{id:'logueo',t:'Manual maestro de logueo geotécnico',d:'Roca, estructuras y suelos · RQD, Q, RMR, SUCS · formato y app',src:'manuales/logueo.html',ico:'LOG'},
   {id:'lefranc',t:'Manual de ensayos de permeabilidad Lefranc',d:'Carga constante (CHT) y variable (FHT) · casing y packer · cálculo del formato · QA/QC',src:'manuales/lefranc.html',ico:'LEF'},
   {id:'lugeon',t:'Manual de ensayos de permeabilidad Lugeon',d:'Packer test · presiones · UL con presión total · tipos de flujo (Houlsby) · QA/QC',src:'manuales/lugeon.html',ico:'LUG'},
-  {id:'equipos',t:'Manual de equipos y materiales (español / English)',d:'Perforadora, sarta, barril, packer y testigo · dibujos rotulados, qué revisar y fichas técnicas',src:'manuales/equipos.html',ico:'EQP'}];
+  {id:'equipos',t:'Manual de equipos y materiales (español / English)',d:'Perforadora, sarta, barril, packer y testigo · dibujos rotulados, qué revisar y fichas técnicas',src:'manuales/equipos.html',ico:'EQP'},
+  {id:'piezometros',t:'Manual de instalación de piezómetros',d:'Casagrande y cuerda vibrante · materiales, grava, sello, grout, control por tanda y lecturas',src:'manuales/piezometros.html',ico:'PZM'}];
 
 /* ---------- almacén del equipo ---------- */
 let IDBP=null;
