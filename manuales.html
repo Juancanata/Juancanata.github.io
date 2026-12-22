@@ -94,6 +94,7 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 <script src="figuras-perforacion.js"></script>
 <script src="figuras-muestreo.js"></script>
 <script src="figuras-orientado.js"></script>
+<script src="figuras-laboratorio.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -107,7 +108,8 @@ const INCLUIDOS=[{id:'logueo',t:'Manual maestro de logueo geotécnico',d:'Roca, 
   {id:'soplado',t:'Manual de soplado, desarrollo y niveles de agua',d:'Airlift y otros métodos · volumen a sacar · recuperación · desarrollo · pH, conductividad y temperatura',src:'manuales/soplado.html',ico:'SOP'},
   {id:'perforacion',t:'Manual de supervisión de la perforación',d:'Inicio, casing, recuperación, retorno, tubería atrapada, desviación y cierre del pozo',src:'manuales/perforacion.html',ico:'PER'},
   {id:'muestreo',t:'Manual de muestreo y ensayos en suelo',d:'SPT, LPT, tubo Shelby y calicatas · N, rechazo, cantidades, rótulo y envío',src:'manuales/muestreo.html',ico:'SPT'},
-  {id:'orientado',t:'Manual de testigo orientado y desviación',d:'Línea BOH, alfa y beta, confianza, buzamiento real, survey y desviación',src:'manuales/orientado.html',ico:'ORI'}];
+  {id:'orientado',t:'Manual de testigo orientado y desviación',d:'Línea BOH, alfa y beta, confianza, buzamiento real, survey y desviación',src:'manuales/orientado.html',ico:'ORI'},
+  {id:'laboratorio',t:'Manual de muestras y ensayos de laboratorio',d:'Elegir, embalar y enviar · revisar UCS, PLT, triaxial y corte directo · observaciones',src:'manuales/laboratorio.html',ico:'LAB'}];
 
 /* ---------- almacén del equipo ---------- */
 let IDBP=null;
