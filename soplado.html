@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<script>try{document.documentElement.dataset.tema=localStorage.getItem("tema")||"auto"}catch(e){}</script>
+<script>try{(function(){var T=localStorage.getItem("tema")||"auto",h=new Date().getHours(),M=JSON.parse(localStorage.getItem("turno_mano")||"null"),n=M&&M.hasta>Date.now()?M.t=="N":h<7||h>=19,d=document.documentElement;d.dataset.tema=T=="auto"?(n?"oscuro":"claro"):T;if(localStorage.getItem("anim")=="no")d.dataset.anim="no"})()}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nivel de agua tras soplado</title>
@@ -104,7 +104,12 @@ body[data-paso="4"] .bar{display:none}}
 main{display:flex!important;flex-direction:column;align-items:stretch}main>section{width:100%}.s-res{order:1}.s-chart{order:2}.s-draw{order:3}.pasoNav{order:4}.s-log,.s-proc{order:5}
 .s-form details.grp{border-top:0;margin-top:0;padding-top:0}
 .pasoNav{display:flex;gap:8px;margin-bottom:12px}.pasoNav .btn{flex:1}
-body.tab-log .pasoNav,body.tab-log .pasos{display:none!important}
+body.tab-log .pasoNav,body.tab-log .pasos,body.tab-log #segSo{display:none!important}
+body.tab-niv .not-proc,body.tab-niv .bar,body:not(.tab-niv) .only-niv{display:none!important}
+#segSo{display:flex;gap:8px;margin-bottom:12px}#segSo .btn{flex:1}
+#nivP{flex:none;position:relative;width:70px;height:280px;background:var(--soft);border-radius:10px;overflow:hidden}#nivP span{position:absolute;box-sizing:border-box}
+.nivL{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:8px}.nivL span{display:flex;align-items:center;gap:6px}.nivL i{width:18px;height:0}
+.nivD{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;background:var(--soft);border-radius:12px;padding:12px}.nivD span{display:block;font-size:13px;color:var(--muted)}.nivD b{font-size:15px}
 @media print{.pasos,.pasoNav{display:none!important}}
 </style>
 <link rel="stylesheet" href="tema.css">
@@ -114,8 +119,20 @@ body.tab-log .pasoNav,body.tab-log .pasos{display:none!important}
 <h1>Nivel de agua tras el soplado</h1>
 <p>Anota las lecturas de la sonda medidas desde el tope de la tubería. Calcula el nivel real, estima el nivel final y el agua a botar. Funciona sin internet.</p>
 </header>
-<nav class="tabs"><button data-tab="cal" class="on"><span class="tl">Cálculo del soplado</span><span class="tm">Soplado</span></button><button data-tab="mon">Monitoreo<span class="tl"> de recuperación</span></button><button data-tab="log">Logueo</button><button data-tab="proc"><span class="tl">Procedimiento</span><span class="tm">Ayuda</span></button></nav>
+<nav class="tabs"><button data-tab="niv">Nivel</button><button data-tab="log">Logueo</button><button data-tab="cal" class="on">Soplado</button><button data-tab="proc">Ayuda</button></nav>
 <main>
+<div class="seg not-proc" id="segSo" role="group" aria-label="Soplado o recuperación"><button type="button" class="btn" data-so="cal">Cálculo del soplado</button><button type="button" class="btn" data-so="mon">Recuperación</button></div>
+<section class="s-niv only-niv">
+<div class="card" id="nivSin"></div>
+<div id="nivCon"><div class="card"><h2 style="margin-bottom:2px">Nivel de agua desde el inicio del pozo</h2><div class="hint" style="font-size:14px;margin-bottom:12px">Lecturas del logueo y de los reportes, por guardia.</div>
+<div style="display:flex;gap:10px"><div id="nivP" aria-hidden="true"></div><svg id="nivG" viewBox="0 0 250 280" role="img" aria-label="Fondo del pozo y nivel de agua por guardia" style="flex:1;min-width:0;height:280px" preserveAspectRatio="none"></svg></div>
+<div class="nivL"><span><i style="border-top:3px solid #2F7FD1"></i>Nivel de agua</span><span><i style="border-top:2px dashed var(--muted)"></i>Fondo del pozo</span></div>
+<label for="nivR" style="display:block;font-size:14px;color:var(--muted);margin-top:12px">Desliza para elegir la guardia</label><input type="range" id="nivR" min="0" step="1" style="width:100%;height:44px;margin:0;accent-color:#ED6631">
+<div class="nivD" aria-live="polite"><div><span>Guardia</span><b id="nvG"></b></div><div><span>Fondo</span><b id="nvP"></b></div><div><span>Agua</span><b id="nvA" style="color:#2F7FD1"></b></div></div>
+<div class="btns"><button type="button" class="btn pri" id="nivVer">▶ Ver desde el inicio</button></div></div>
+<div class="card"><h2 style="margin-bottom:4px">Qué se nota</h2><div id="nivN" style="font-size:15px;line-height:1.45"></div></div></div>
+<div class="card"><h2 style="margin-bottom:2px">Al terminar el pozo <span style="font-weight:400;color:var(--muted)">(opcional)</span></h2><div class="hint" style="font-size:14px">Solo si se va a soplar. No cambia el historial.</div><div class="btns"><button type="button" class="btn" data-so="cal">Calcular soplado</button><button type="button" class="btn" data-so="mon">Ver recuperación</button></div></div>
+</section>
 <nav class="pasos not-proc" id="pasos" aria-label="Pasos"><button type="button" data-ir="1"><i>1</i>Pozo</button><button type="button" data-ir="2"><i>2</i>Tuberías</button><button type="button" data-ir="3"><i>3</i>Lecturas</button><button type="button" data-ir="4"><i>4</i>Resultado</button></nav>
 <section class="s-form not-proc" data-p="1 2 3">
 <div class="card">
@@ -358,6 +375,7 @@ body.tab-log .pasoNav,body.tab-log .pasos{display:none!important}
 </main>
 <div class="bar"><span id="barTxt">—</span><button id="barBtn">Ver</button></div>
 
+<script src="resumen.js"></script>
 <script>
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const P='var(--fg)',Q='var(--muted)',BR='#854F0B',AZ='#185FA5',RJ='#D9342B',VE='#2e7d32',UM=30,yG=230,KEY='nivelAgua_v7';
@@ -915,8 +933,8 @@ function renderChk(){const pm=posMon;$('chkMon').innerHTML='<h2>Antes de iniciar
 function lpmTabla(g,top){const T=tramos(g);
   $('lpm').innerHTML='<div class="scroll"><table class="tbl-res tbl-lpm"><tr><th>Tramo (m)</th><th>Espacio del agua</th><th>L/m</th><th>Agua (L)</th></tr>'+
   T.map(r=>`<tr><td>${f2(r.a)} – ${f2(r.b)}</td><td>${r.desc}</td><td>${f2(r.lpm)}</td><td>${Math.round(vol(Math.max(r.a,top),r.b,g)*1000)}</td></tr>`).join('')+'</table></div><div class="note">L/m = litros de agua por metro de pozo en ese tramo (ya descuenta las paredes de las tuberías).</div>';}
-function setTab(t,quiet){['cal','mon','log','proc'].forEach(k=>document.body.classList.toggle('tab-'+k,t===k));
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='log')renderLogSum();if(!quiet){save();calc();}}
+function setTab(t,quiet){['niv','cal','mon','log','proc'].forEach(k=>document.body.classList.toggle('tab-'+k,t===k));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(t==='mon'?'cal':t)));document.querySelectorAll('#segSo .btn').forEach(b=>b.classList.toggle('on',b.dataset.so===t));if(t==='niv')pintarNiv();if(t==='log')renderLogSum();if(!quiet){save();calc();}}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab);});
 $('resCal').addEventListener('click',e=>{if(e.target.id==='bCopyCal')copyText(sopSummary,'msgCal');});
 document.addEventListener('click',e=>{if(e.target.matches('[data-print]')){document.querySelectorAll('details').forEach(d=>d.open=true);window.print();}});
@@ -926,7 +944,7 @@ document.querySelector('.s-form').addEventListener('click',e=>{if(e.target.id===
 
 /* ---- guardar / cargar ---- */
 const IDS=['pmax','perd','lMang','met','obj','nVol','toma','smin','capV','vel','na0','cap','fs','qs','qr','nRec','codigo','fondo','inc','dSel','dHole','sob','T','bar','fin','durMax','tol','nCrit','critFrom'];
-function save(){try{const d={prog,lect,pipes,runs,logMeta,useFD:$('useFD').checked,tab:['cal','mon','log','proc'].find(k=>document.body.classList.contains('tab-'+k))||'cal'};IDS.forEach(id=>d[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function save(){try{const d={prog,lect,pipes,runs,logMeta,useFD:$('useFD').checked,tab:['niv','cal','mon','log','proc'].find(k=>document.body.classList.contains('tab-'+k))||'cal'};IDS.forEach(id=>d[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('nivelAgua_v6')||'null');if(!d)return false;IDS.forEach(id=>{if(id in d)$(id).value=d[id];});
   if(Array.isArray(d.prog)&&d.prog.length)prog=d.prog;if(Array.isArray(d.lect))lect=d.lect;if(Array.isArray(d.pipes))pipes=d.pipes;if(Array.isArray(d.runs))runs=d.runs;if(d.logMeta)logMeta=d.logMeta;if('useFD' in d)$('useFD').checked=!!d.useFD;if(d.tab)setTab(d.tab,true);return true;}catch(e){return false;}}
 $('dSel').addEventListener('change',()=>{const v=$('dSel').value;if(v!=='x')$('dHole').value=v;});
@@ -942,12 +960,31 @@ $('res').addEventListener('click',e=>{if(e.target.id==='bCopy'){copyText(summary
 function copyText(t,mid){mid=mid||'msgBtn';const ok=()=>{$(mid).textContent='Resumen copiado.';};
   const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){$(mid).textContent='No se pudo copiar.';}a.remove();};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();}
+/* ---- historial del nivel de agua (logueo y reportes del sondaje elegido) ---- */
+let NIV=[],nivX=0,nivRaf=0;
+function pintarNiv(){let p=null;try{const id=JSON.parse(localStorage.getItem('proyecto_activo')||'null');p=id&&JSON.parse(localStorage.getItem('sondaje_'+id)||'null');}catch(e){}
+  NIV=p&&window.Ensayos?Ensayos.nivelesGuardia(String(p.codigo||'').trim().toUpperCase()):[];
+  $('nivCon').style.display=NIV.length?'':'none';$('nivSin').style.display=NIV.length?'none':'';
+  if(!p){let k=0;(function pon(){if(window.Proyectos&&Proyectos.vacio)Proyectos.vacio('nivSin','Para ver cómo va el nivel de agua desde el inicio del pozo.');else if(++k<60)setTimeout(pon,100);})();return;}
+  if(!NIV.length){$('nivSin').innerHTML='<h2>Sin lecturas de '+String(p.codigo||'').replace(/</g,'&lt;')+'</h2><div class="hint" style="font-size:14px">Salen solas cuando cargas el logueo (hoja NA) o llenas el nivel de agua en el reporte diario.</div><div class="btns"><a class="btn pri" href="logueo.html">Cargar logueo</a><a class="btn" href="reporte.html">Ir al reporte</a></div>';return;}
+  $('nivR').max=NIV.length-1;nivX=NIV.length-1;nivDib();}
+function nivDib(){const n=NIV.length,x=nivX,i=Math.round(x),f=Math.floor(x),top=Math.max(10,...NIV.map(g=>Math.max(g.p||0,g.v)))*1.06,S=280/top,X=k=>n<2?140:34+k*(206/(n-1)),v=q=>{const A=NIV[f][q],B=NIV[Math.min(n-1,f+1)][q];return A===null||B===null?A:A+(B-A)*(x-f);},p=v('p'),a=v('v'),st=top<=30?10:top<=80?20:top<=160?40:50;
+  let g='';for(let m=0;m<top;m+=st)g+='<line x1="30" x2="250" y1="'+m*S+'" y2="'+m*S+'" stroke="var(--line)"/><text x="0" y="'+Math.max(11,m*S+4)+'" font-size="12" fill="var(--muted)">'+m+'</text>';
+  const P=q=>NIV.slice(0,f+1).map((z,k)=>z[q]===null?null:X(k)+','+z[q]*S).concat(v(q)===null?[]:X(x)+','+v(q)*S).filter(Boolean).join(' ');
+  $('nivG').setAttribute('preserveAspectRatio','xMinYMin meet');$('nivG').innerHTML=g+'<line x1="'+X(x)+'" x2="'+X(x)+'" y1="0" y2="280" stroke="#ED6631" stroke-width="2"/><polyline points="'+P('p')+'" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><polyline points="'+P('v')+'" fill="none" stroke="#2F7FD1" stroke-width="3" stroke-linejoin="round"/><circle cx="'+X(x)+'" cy="'+Math.max(5,a*S)+'" r="6" fill="#2F7FD1" stroke="var(--card)" stroke-width="2"/>';
+  const by=(p===null?a:p)*S,ay=Math.max(0,a*S);$('nivP').innerHTML='<span style="left:20px;top:0;width:30px;height:'+by+'px;background:var(--card);border:3px solid var(--fg);border-top:0"></span>'+(by>ay?'<span style="left:23px;top:'+ay+'px;width:24px;height:'+Math.max(0,by-ay-3)+'px;background:#7DB3E8"></span>':'')+'<span style="left:32px;top:0;width:6px;height:'+by+'px;background:var(--muted)"></span>';
+  const c=NIV[i],b=NIV[i-1];$('nivR').value=i;$('nvG').textContent=c.fecha.slice(0,5)+' '+(c.turno==='TN'?'noche':'día');$('nvP').textContent=c.p===null?'—':f2(c.p)+' m';$('nvA').textContent=f2(c.v)+' m';
+  const d=b?c.v-b.v:0,av=b&&b.p!==null&&c.p!==null?c.p-b.p:null;let t=!b?'Primera lectura del pozo.':Math.abs(d)<0.005?'El agua se mantuvo igual que en la lectura anterior'+(av>0?', con el pozo '+av.toFixed(1)+' m más profundo.':'.'):d>0?'El agua bajó '+f2(d)+' m respecto a la lectura anterior'+(av>0?', con el pozo '+av.toFixed(1)+' m más profundo.':'.'):'El agua subió '+f2(-d)+' m respecto a la lectura anterior'+(av>0?' mientras el pozo avanzaba: posible aporte de agua entre '+f2(b.p)+' y '+f2(c.p)+' m.':'.');
+  if(c.v<0)t+=' Nivel sobre el terreno: agua a presión.';if(c.tipo==='Naf')t+=' Es la lectura del final de la guardia (Naf): puede estar influida por el agua de perforación.';$('nivN').textContent=t;}
+$('nivR').addEventListener('input',e=>{cancelAnimationFrame(nivRaf);nivX=+e.target.value;nivDib();});
+$('nivVer').addEventListener('click',()=>{cancelAnimationFrame(nivRaf);const m=NIV.length-1;if(m<1||document.documentElement.dataset.anim==='no'||matchMedia('(prefers-reduced-motion: reduce)').matches){nivX=m;nivDib();return;}const D=Math.min(6000,Math.max(1500,m*350)),t0=performance.now();(function paso(t){const k=Math.min(1,Math.max(0,(t-t0)/D));nivX=m*k;nivDib();if(k<1)nivRaf=requestAnimationFrame(paso);})(t0);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-so]');if(b){setTab(b.dataset.so);window.scrollTo(0,0);}});
 /* ---- pasos: Pozo → Tuberías → Lecturas → Resultado ---- */
 const PASOS=['','Pozo','Tuberías','Lecturas','Resultado'];
 function marcarPasos(){document.querySelectorAll('#pasos button').forEach(b=>{const p=b.dataset.ir;b.classList.toggle('on',p===document.body.dataset.paso);if(p===document.body.dataset.paso)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
   b.classList.toggle('mal',[...document.querySelectorAll('details[data-p="'+p+'"] .err')].some(e=>e.textContent.trim()&&!e.closest('.only-'+(document.body.classList.contains('tab-cal')?'mon':'cal'))));});}
-function irPaso(p,quieto){p=Math.max(1,Math.min(4,+p||1));document.body.dataset.paso=p;try{localStorage.setItem('soplado_paso',p);}catch(e){}
-  $('pasoAnt').style.visibility=p>1?'':'hidden';$('pasoSig').style.display=p<4?'':'none';if(p<4)$('pasoSig').textContent='Siguiente: '+PASOS[p+1].toLowerCase()+' ›';marcarPasos();if(!quieto)window.scrollTo(0,0);}
+function irPaso(p,quieto){p=Math.max(1,Math.min(4,+p||1));const ant=+document.body.dataset.paso||p;document.body.dataset.paso=p;try{localStorage.setItem('soplado_paso',p);}catch(e){}
+  $('pasoAnt').style.visibility=p>1?'':'hidden';$('pasoSig').style.display=p<4?'':'none';if(p<4)$('pasoSig').textContent='Siguiente: '+PASOS[p+1].toLowerCase()+' ›';marcarPasos();if(!quieto){window.scrollTo(0,0);document.querySelectorAll('main>section,main details[data-p]').forEach(s=>{if(!s.offsetParent)return;s.style.setProperty('--de',p<ant?'-40px':'40px');s.classList.remove('entra');void s.offsetWidth;s.classList.add('entra');});}}
 $('pasos').addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(b)irPaso(b.dataset.ir);});
 $('pasoAnt').addEventListener('click',()=>irPaso(+document.body.dataset.paso-1));$('pasoSig').addEventListener('click',()=>irPaso(+document.body.dataset.paso+1));
 document.addEventListener('input',()=>setTimeout(marcarPasos,0));document.addEventListener('change',()=>setTimeout(marcarPasos,0));
@@ -956,6 +993,8 @@ $('barBtn').addEventListener('click',()=>irPaso(4));
 if(!load())lect=plan().map(t=>({t:String(t),v:''}));
 if(window.innerWidth<700)document.querySelectorAll('details.grp').forEach((d,i)=>{if(i>1&&!d.classList.contains('only-cal'))d.removeAttribute('open');});
 if(!localStorage.getItem(KEY)&&!localStorage.getItem('nivelAgua_v6'))runs=demoRuns(150);renderPipes();renderLog();renderProg();renderLect();calc();
+// abre en el historial del nivel la primera vez, o si se llega desde el inicio
+{const q=new URLSearchParams(location.search).get('tab');if(q==='niv'||!localStorage.getItem('soplado_nuevo'))setTab('niv',true);try{localStorage.setItem('soplado_nuevo','1');}catch(e){}if(document.body.classList.contains('tab-niv'))pintarNiv();}
 </script>
 <script src="pwa.js"></script>
 </body>

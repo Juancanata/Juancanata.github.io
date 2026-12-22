@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>try{document.documentElement.dataset.tema=localStorage.getItem("tema")||"auto"}catch(e){}</script>
+<script>try{(function(){var T=localStorage.getItem("tema")||"auto",h=new Date().getHours(),M=JSON.parse(localStorage.getItem("turno_mano")||"null"),n=M&&M.hasta>Date.now()?M.t=="N":h<7||h>=19,d=document.documentElement;d.dataset.tema=T=="auto"?(n?"oscuro":"claro"):T;if(localStorage.getItem("anim")=="no")d.dataset.anim="no"})()}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estado del sondaje</title>
@@ -66,9 +66,12 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 <div id="ensRes"></div>
 <div id="logBox" class="hint" style="margin-top:8px"></div>
 <h3>Próximos ensayos a ejecutar</h3>
+<div class="hint">Siguen del último realizado. El tramo del próximo se cambia en el inicio.</div>
 <div class="scroll"><table id="ensProx"></table></div>
 <details id="ensDet" style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:600" id="ensSum">Ver todos los tramos</summary>
 <div class="scroll"><table id="ensTab"></table></div></details>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:600">Programa de ensayos de este sondaje</summary>
+<div class="hint">Cada cuántos metros se ensaya, según la profundidad. Deja "Hasta" vacío en la última fila.</div><div id="regla"></div><div class="btns"><button class="btn sm" id="rAdd">+ Fila</button><button class="btn sm" id="rDef">Volver a 5 · 10 · 20 m</button></div></details>
 
 <div class="note">Lugeon de preferencia; Lefranc en suelo o en tramos fracturados; ensayo de descarga si se encuentra un acuífero. Si un tramo no se pudo ensayar (litología o nivel de agua), márcalo como "No se realizó".</div>
 </section>
@@ -87,6 +90,7 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 <div class="note" id="fuente"></div>
 </div>
 </main>
+<script src="resumen.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
@@ -264,15 +268,16 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
     ' <label class="btn sm" style="margin-left:4px">'+(LG0?'Actualizar':'Cargar')+' logueo (.xlsx)<input type="file" id="logIn" accept=".xlsx" style="display:none"></label>';}
   // 1. avance (se pinta más abajo, cuando ya se conocen los ensayos)
   // 2. ensayos
-  const P=prog?programa(prog):[],H=hechos(rep),filas=[];let nH=0,nNo=0,nPen=0,prox=null;
-  P.forEach(([a,b])=>{const k=a+'-'+b;const e=H.find(x=>{const ov=Math.min(b,x.h)-Math.max(a,x.d);return ov>0&&ov>=Math.min(b-a,x.h-x.d)*0.5;});
-    let est;if(e){est='ok';nH++;}else if(CFG.no[k]){est='no';nNo++;}else if(b<=prof+1e-6){est='pen';nPen++;}else{est='fut';if(!prox)prox=[a,b];}
+  // los tramos salen de lo realizado: el próximo sigue del último ensayo (igual que en el inicio)
+  const TR=prog?Ensayos.tramos(SON.id,COD,prog):[],filas=[];let nH=0,nNo=0,nPen=0,prox=null;
+  TR.forEach(t=>{const a=t.a,b=t.b,k=a+'-'+b,e=t.e;
+    let est;if(e){est='ok';nH++;}else if(CFG.no[k]){est='no';nNo++;}else if(!t.prox&&!t.fut){est='pen';nPen++;}else{est='fut';if(!prox)prox=[a,b];}
     filas.push({a,b,k,e,est});});
   const S=rep?rep.serie:[],ult=[];for(let i=1;i<S.length;i++)ult.push(Math.max(0,S[i].prof-S[i-1].prof));const pr=ult.slice(-6),prom=pr.length?pr.reduce((x,y)=>x+y,0)/pr.length:0;
   const LG=logRuns(),litoX=rep?((rep.R.rows.slice().reverse().find(x=>String(x.lito||'').trim())||{}).lito||''):'',SGx=sugEnsayo(litoX,LG,prof);
   let r='';
   if(!prog)r='<div class="hint">Falta la profundidad programada para armar el programa de ensayos.</div>';
-  else{r='<div class="kpis"><div class="kpi"><span>Hechos</span><b>'+nH+' de '+(P.length-nNo)+'</b><span>'+(nNo?nNo+' no se realizaron':'programados')+'</span></div>'+
+  else{r='<div class="kpis"><div class="kpi"><span>Hechos</span><b>'+nH+' de '+(TR.length-nNo)+'</b><span>'+(nNo?nNo+' no se realizaron':'programados')+'</span></div>'+
       '<div class="kpi"><span>Pendientes atrás</span><b>'+nPen+'</b><span>tramos ya perforados</span></div>'+
       '<div class="kpi"><span>Próximo</span><b>'+(prox?f2(prox[0])+'–'+f2(prox[1])+' m':'—')+'</b><span>'+(prox?(prox[1]-prof<=0.01?'listo para ensayar':'faltan '+f2(prox[1]-prof)+' m'+(prom>0?' · ~'+Math.ceil((prox[1]-prof)/prom)+' turno(s)':'')):'')+'</span></div></div>'+
       (prox&&SGx?'<div class="okbox" style="background:var(--accbg);color:var(--fg)">Próximo ensayo sugerido: <b>'+SGx.t+'</b> · '+esc(SGx.por)+'. Si sale agua a presión, toca ensayo de descarga.</div>':'');
@@ -296,7 +301,7 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
     $('avance').innerHTML=h;}
   // programa de avance editable
   $('ritmo').innerHTML='<div class="regla" style="font-size:12px;color:var(--muted);margin-top:6px"><span>Desde (m)</span><span>Hasta (m)</span><span>m por turno</span></div>'+CFG.ritmo.map((x,i)=>'<div class="regla" style="margin-top:4px"><input data-t="'+i+'-0" inputmode="decimal" value="'+esc(x[0])+'"><input data-t="'+i+'-1" inputmode="decimal" value="'+esc(x[1])+'" placeholder="final"><input data-t="'+i+'-2" inputmode="decimal" value="'+esc(x[2])+'"></div>').join('')+
-    '<label>Turnos por ensayo</label><input data-tens="1" inputmode="decimal" value="'+esc(CFG.tEns)+'" style="max-width:120px">';
+    '<label>Turnos por ensayo</label><input data-tens="1" inputmode="decimal" value="'+esc(CFG.tEns)+'" style="max-width:120px"><label>Horas por ensayo, con maniobra</label><input data-hens="1" inputmode="decimal" value="'+esc(CFG.hEns==null?3:CFG.hEns)+'" style="max-width:120px">';
   const ET={ok:'<span class="est ok">Hecho</span>',pen:'<span class="est pen">Pendiente</span>',no:'<span class="est no">No se realizó</span>',fut:'<span class="est fut">Por perforar</span>'};
   const tr=(a,b)=>'<span style="white-space:nowrap">'+(+a.toFixed(2))+' – '+(+b.toFixed(2))+'</span>';
   const fila=f=>'<tr'+(prox&&f.a===prox[0]?' class="prox"':'')+'><td>'+tr(f.a,f.b)+'</td><td>'+ET[f.est]+'</td><td>'+(f.e?esc(tipoCorto(f.e.tipo))+' <span class="hint">'+f2(f.e.d)+'–'+f2(f.e.h)+'</span>':(f.est==='no'?esc(CFG.no[f.k]):''))+'</td><td class="n">'+
@@ -369,6 +374,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.type==='file')retur
   if(t.dataset.no!==undefined&&t.value){CFG.no[t.dataset.no]=t.value;guardarCfg();pintar();}
   else if(t.dataset.r!==undefined){const [i,j]=t.dataset.r.split('-').map(Number);CFG.regla[i][j]=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.t!==undefined){const [i,j]=t.dataset.t.split('-').map(Number);CFG.ritmo[i][j]=t.value.trim();guardarCfg();pintar();}
+  else if(t.dataset.hens!==undefined){CFG.hEns=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.tens!==undefined){CFG.tEns=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.aq!==undefined){const [i,k]=t.dataset.aq.split('-');CFG.acuif[+i][k]=t.value.trim();guardarCfg();pintar();}
   else if(t.dataset.ab!==undefined){const [i,k]=t.dataset.ab.split('-');CFG.aband[+i][k]=t.value.trim();guardarCfg();pintar();}

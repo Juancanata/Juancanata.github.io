@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>try{document.documentElement.dataset.tema=localStorage.getItem("tema")||"auto"}catch(e){}</script>
+<script>try{(function(){var T=localStorage.getItem("tema")||"auto",h=new Date().getHours(),M=JSON.parse(localStorage.getItem("turno_mano")||"null"),n=M&&M.hasta>Date.now()?M.t=="N":h<7||h>=19,d=document.documentElement;d.dataset.tema=T=="auto"?(n?"oscuro":"claro"):T;if(localStorage.getItem("anim")=="no")d.dataset.anim="no"})()}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reporte diario de perforación</title>

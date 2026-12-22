@@ -4,14 +4,18 @@
   var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // Tema Stantec: claro / oscuro / automático (sigue al celular)
-  var TEMAS = { auto: 'Automático', claro: 'Claro', oscuro: 'Oscuro' };
+  var TEMAS = { auto: 'Automático (según la guardia)', claro: 'Claro', oscuro: 'Oscuro' };
   function temaAct() { try { return localStorage.getItem('tema') || 'auto'; } catch (e) { return 'auto'; } }
-  document.documentElement.dataset.tema = temaAct();
+  // Automático: claro en la guardia de día y oscuro en la de noche (07:00–19:00, o la que elegiste en el inicio)
+  function temaVer() { var t = temaAct(); if (t !== 'auto') return t; var h = new Date().getHours(), m = null; try { m = JSON.parse(localStorage.getItem('turno_mano') || 'null'); } catch (e) {} return (m && m.hasta > Date.now() ? m.t === 'N' : h < 7 || h >= 19) ? 'oscuro' : 'claro'; }
+  window.aplicarTema = function () { document.documentElement.dataset.tema = temaVer(); };
+  window.aplicarTema();
+  function animNo() { return document.documentElement.dataset.anim === 'no'; }
   if (!document.querySelector('link[href="tema.css"]')) { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'tema.css'; document.head.appendChild(lk); }
   function cambiarTema() {
     var orden = ['auto', 'claro', 'oscuro'], t = orden[(orden.indexOf(temaAct()) + 1) % 3];
     try { localStorage.setItem('tema', t); } catch (e) {}
-    document.documentElement.dataset.tema = t;
+    window.aplicarTema();
   }
   // Para saber el alto de la barra de estado del iPhone (y no poner nada debajo, donde iOS difumina)
   var vp = document.querySelector('meta[name="viewport"]');
@@ -130,8 +134,11 @@
         '<li>Prueba en modo avión antes de subir a campo.</li></ol>' +
         (standalone ? '<span style="font-size:13px;color:var(--ok,#1E6B34)">✓ Ya la tienes instalada en este teléfono.</span>' : ''), [['Cerrar']]); } },
     { t: '📝  Nombres de archivos', f: function () { if (window.Proyectos && window.Proyectos.verNombres) window.Proyectos.verNombres(); } },
-    { t: function () { return '🌓  Tema: ' + TEMAS[temaAct()]; }, f: function () { cambiarTema(); var b = document.getElementById('pwaMenuBtn') || document.getElementById('pwaTabMenu'); if (b) abrirMenu(b); }, queda: true }
+    { t: function () { return '🌓  Tema: ' + TEMAS[temaAct()]; }, f: function () { cambiarTema(); var b = document.getElementById('pwaMenuBtn') || document.getElementById('pwaTabMenu'); if (b) abrirMenu(b); }, queda: true },
+    { t: function () { return '✨  Animaciones: ' + (animNo() ? 'No' : 'Sí'); }, f: function () { var no = !animNo(); try { if (no) localStorage.setItem('anim', 'no'); else localStorage.removeItem('anim'); } catch (e) {} if (no) document.documentElement.dataset.anim = 'no'; else delete document.documentElement.dataset.anim; var b = document.getElementById('pwaMenuBtn') || document.getElementById('pwaTabMenu'); if (b) abrirMenu(b); }, queda: true }
   ];
+  // Un dato con error se sacude un momento al terminar de escribirlo
+  document.addEventListener('change', function (e) { var i = e.target, c = i.closest && i.closest('div'); if (!c) return; setTimeout(function () { var er = c.querySelector(':scope>.err'); if (!er || !er.textContent.trim()) return; i.classList.remove('sacude'); void i.offsetWidth; i.classList.add('sacude'); }, 30); });
   function botonMenu(enBarra) {
     var m = document.createElement('button');
     m.id = 'pwaMenuBtn'; m.type = 'button'; m.setAttribute('aria-label', 'Menú'); m.textContent = '☰';

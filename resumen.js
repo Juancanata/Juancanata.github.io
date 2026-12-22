@@ -1,32 +1,109 @@
-/* Resumen del sondaje para el inicio. Usa los mismos datos y la misma regla que "Estado del sondaje" (estado.html):
-   si allí cambia el cálculo de avance o de ensayos, cambiarlo también aquí. */
+/* Datos comunes del sondaje: guardia (día/noche), ensayos hechos, próximo ensayo, avance y niveles de agua.
+   Lo usan el inicio (inicio.js), Estado del sondaje, Sarta y Nivel de agua. */
 (function () {
   'use strict';
   function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function num(v) { if (v == null || String(v).trim() === '') return null; var x = parseFloat(String(v).replace(',', '.')); return isNaN(x) ? null : x; }
+  var r2 = function (x) { return Math.round(x * 100) / 100; }, z = function (n) { return String(n).padStart(2, '0'); };
+  function dmy(d) { return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function iso(d) { return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  function pDMY(s) { var m = String(s || '').match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/); if (!m) return null; return new Date(+m[3] < 100 ? 2000 + (+m[3]) : +m[3], +m[2] - 1, +m[1]); }
+
+  /* ---------- guardia: día 07:00–19:00, noche 19:00–07:00. A mano dura hasta el siguiente cambio de guardia ---------- */
+  function a(base, dias, h) { return new Date(base.getFullYear(), base.getMonth(), base.getDate() + dias, h); }
+  window.Turno = {
+    actual: function (ahora) {
+      ahora = ahora || new Date(); var h = ahora.getHours(), m = get('turno_mano', null), mano = !!(m && m.hasta > ahora.getTime()), t = mano ? m.t : (h >= 7 && h < 19 ? 'D' : 'N');
+      var ini = t === 'D' ? a(ahora, 0, 7) : a(ahora, h >= 12 ? 0 : -1, 19), fin = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate(), ini.getHours() + 12);
+      return { t: t, mano: mano, ini: ini, fin: fin, fecha: dmy(ini), iso: iso(ini), clave: iso(ini) + t };
+    },
+    poner: function (t) {
+      if (!t) { localStorage.removeItem('turno_mano'); return; }
+      var n = new Date(), h = n.getHours(), hasta = h < 7 ? a(n, 0, 7) : h < 19 ? a(n, 0, 19) : a(n, 1, 7);
+      localStorage.setItem('turno_mano', JSON.stringify({ t: t, hasta: hasta.getTime() }));
+    }
+  };
+
+  /* ---------- programa de ensayos: cada cuántos metros, según la profundidad ---------- */
   var REGLA0 = [[0, 50, 5], [50, 150, 10], [150, '', 20]];
+  function regla(id) { var c = get('estado_cfg_' + id, {}) || {}; return c.regla || REGLA0; }
+  function pasoEn(R, x) { for (var i = 0; i < R.length; i++) { var p = num(R[i][0]) || 0, q = num(R[i][1]), c = num(R[i][2]); if (c > 0 && x >= p - 1e-6 && (q === null || x < q - 1e-6)) return { c: c, hasta: q, sig: q !== null && R[i + 1] ? num(R[i + 1][2]) : null }; } return { c: 10, hasta: null, sig: null }; }
+
+  function hechos(id, cod) {
+    var L = [], R = get('estado_rep_' + cod, null);
+    ((R && R.ens) || []).forEach(function (e) { L.push({ tipo: e.tipo, d: +e.d, h: +e.h, de: 'reporte' }); });
+    get('lug_' + id, []).forEach(function (e) { var d = num(e.desde), h = num(e.hasta); if (d !== null && h !== null && h > d) L.push({ tipo: 'Lugeon', d: d, h: h, de: 'app', fecha: e.fecha, turno: e.turno }); });
+    get('perm_' + id, []).forEach(function (e) { var d = num(e.desde), h = num(e.hasta); if (d !== null && h !== null && h > d) L.push({ tipo: 'Lefranc ' + String(e.tipo || '').toUpperCase(), d: d, h: h, de: 'app', fecha: e.fecha, turno: e.turno }); });
+    return L.sort(function (x, y) { return x.h - y.h || x.d - y.d; });
+  }
+  function corto(t) { t = String(t || ''); return /lug|packer|^pt/i.test(t) ? 'Lugeon' : /lef|cht|fht/i.test(t) ? 'Lefranc' : /desc|bombeo|pump/i.test(t) ? 'Descarga' : (t || 'Ensayo'); }
+
+  /* El próximo ensayo sigue del último realizado. Lo que se cambia a mano vale hasta que se registre otro ensayo. */
+  function proximo(id, cod, prog) {
+    var H = hechos(id, cod), u = H[H.length - 1] || null, base = u ? u.h : 0, g = get('estado_prox_' + id, null), P = pasoEn(regla(id), base), hp = r2(prog ? Math.min(base + P.c, prog) : base + P.c);
+    var ok = g && Math.abs(num(g.ult) - base) < 0.006, d = ok && num(g.d) !== null ? num(g.d) : base, h = ok && num(g.h) !== null ? num(g.h) : hp;
+    return { ult: u, base: base, d: d, h: h, hProg: hp, paso: P.c, cambia: P.hasta, sig: P.sig, fin: !!(prog && base >= prog - 0.01 && !ok), mano: !!ok };
+  }
+  function guardarProximo(id, base, d, h) { localStorage.setItem('estado_prox_' + id, JSON.stringify({ ult: base, d: d, h: h })); }
+
+  /* Tramos del pozo: lo ensayado tal como se hizo, lo que quedó sin ensayar (más de 0.5 m) y lo que viene según programa */
+  function tramos(id, cod, prog) {
+    var H = hechos(id, cod), T = [], y = 0, R = regla(id), no = (get('estado_cfg_' + id, {}) || {}).no || {};
+    H.slice().sort(function (p, q) { return p.d - q.d || p.h - q.h; }).forEach(function (e) {
+      if (e.d - y > 0.5) T.push({ a: r2(y), b: e.d, e: null, no: no[r2(y) + '-' + e.d] || '' }); T.push({ a: e.d, b: e.h, e: e }); y = Math.max(y, e.h); });
+    if (prog) { var p = proximo(id, cod, prog), x = y; if (!p.fin && p.h > p.d) { T.push({ a: p.d, b: p.h, e: null, prox: true }); x = Math.max(p.h, y); }
+      for (var n = 0; x < prog - 0.01 && n < 400; n++) { var b = r2(Math.min(x + pasoEn(R, x).c, prog)); T.push({ a: r2(x), b: b, e: null, fut: true }); x = b; } }
+    return T;
+  }
+
+  /* ---------- avance: serie de profundidad por guardia (reportes) ---------- */
+  function avance(cod) {
+    var R = get('estado_rep_' + cod, null), S = [], prof = 0; if (!R) return { R: null, serie: S, prof: 0 };
+    var g = []; (R.groups || []).forEach(function (x, i) { if (/casing|revest|entub/i.test(x.cat) || /casing|revest/i.test(x.name)) return; if (/perf/i.test(x.cat)) g.push(i); });
+    (R.rows || []).filter(function (r) { return r.fecha && r.vals.some(function (v) { return num(v) !== null; }); }).forEach(function (r) {
+      g.forEach(function (i) { var h = num(r.vals[2 * i + 1]); if (h !== null && h > prof) prof = h; }); S.push({ fecha: r.fecha, turno: r.turno, prof: prof }); });
+    return { R: R, serie: S, prof: prof };
+  }
+
+  /* ---------- niveles de agua: hoja NA del logueo + Nai y Naf de los reportes ---------- */
+  function ordTurno(f, t) { var d = pDMY(f); return (d ? d.getTime() : 0) + (t === 'TN' ? 43200000 : 0); }
+  function niveles(cod) {
+    var L = get('estado_nalog_' + cod, null), arr = Array.isArray(L) ? L : ((L && L.na) || []), cnt = {}, visto = {}, out = [], R = get('estado_rep_' + cod, null);
+    ((R && R.na) || []).forEach(function (x) { if (x.k === 'Nai' || x.k === 'Naf') out.push({ fecha: x.fecha, turno: x.turno, k: x.k, v: num(x.v), p: num(x.p), h: x.h || '', de: 'reporte' }); });
+    arr.forEach(function (x) {
+      var m = String(x.hora || '').match(/^(\d{1,2}):(\d{2})/), hh = m ? (+m[1]) + (+m[2]) / 60 : null, k, fe = x.fecha, tu = x.turno; if (pDMY(fe)) fe = dmy(pDMY(fe));
+      if (/^\d{4}-\d\d-\d\d/.test(String(x.fecha))) { var q = String(x.fecha).split('-'); fe = q[2].slice(0, 2) + '/' + q[1] + '/' + q[0]; }
+      tu = /^t?n/i.test(String(tu || '')) ? 'TN' : 'TD';
+      if (hh !== null) { if (hh >= 19 || hh < 7) { tu = 'TN'; k = hh >= 19 ? 'Nai' : 'Naf'; if (hh < 7) { var d = pDMY(fe); if (d) { var p = new Date(d); p.setDate(p.getDate() - 1); if (cnt[dmy(p) + '|TN']) fe = dmy(p); } } } else { tu = 'TD'; k = hh < 12 ? 'Nai' : 'Naf'; } }
+      else k = cnt[fe + '|' + tu] ? 'Naf' : 'Nai';
+      cnt[fe + '|' + tu] = (cnt[fe + '|' + tu] || 0) + 1; out.push({ fecha: fe, turno: tu, k: k, v: num(x.v), p: num(x.p), h: x.hora || '', de: 'logueo' });
+    });
+    return out.filter(function (x) { if (x.v === null) return false; var c = x.fecha + '|' + x.turno + '|' + x.k; if (visto[c]) return false; visto[c] = 1; return true; })
+      .sort(function (p, q) { return ordTurno(p.fecha, p.turno) + (p.k === 'Naf' ? 1 : 0) - ordTurno(q.fecha, q.turno) - (q.k === 'Naf' ? 1 : 0); });
+  }
+  /* una lectura por guardia: la del inicio (Nai) si hay; el fondo sale de la lectura o del reporte */
+  function nivelesGuardia(cod) {
+    var S = avance(cod).serie, G = {}, o = [];
+    niveles(cod).forEach(function (x) { var k = ordTurno(x.fecha, x.turno), g = G[k]; if (!g) { g = G[k] = { k: k, fecha: x.fecha, turno: x.turno, v: x.v, p: x.p, tipo: x.k, de: x.de }; o.push(g); } });
+    o.sort(function (p, q) { return p.k - q.k; });
+    o.forEach(function (g) { if (g.p === null) S.forEach(function (s) { if (ordTurno(s.fecha, s.turno) <= g.k) g.p = s.prof; }); });
+    return o;
+  }
+
   window.resumenSondaje = function (p) {
     if (!p) return null;
-    var cod = String(p.codigo || '').trim().toUpperCase(), cfg = get('estado_cfg_' + p.id, {}) || {}, R = get('estado_rep_' + cod, null), prof = 0, ult = null;
-    if (R) {
-      var gP = []; (R.groups || []).forEach(function (g, i) { if (/casing|revest|entub/i.test(g.cat) || /casing|revest/i.test(g.name)) return; if (/perf/i.test(g.cat)) gP.push(i); });
-      (R.rows || []).filter(function (r) { return r.fecha && r.vals.some(function (v) { return num(v) !== null; }); }).forEach(function (r) {
-        gP.forEach(function (i) { var h = num(r.vals[2 * i + 1]); if (h !== null && h > prof) prof = h; }); ult = { fecha: r.fecha, turno: r.turno }; });
-    } else {
+    var cod = String(p.codigo || '').trim().toUpperCase(), cfg = get('estado_cfg_' + p.id, {}) || {}, A = avance(cod), prof = A.prof;
+    if (!A.R) { // sin reportes: lo que diga el logueo
       var L = get('estado_log_' + cod, null);
       if (!L) { var sp = get('nivelAgua_v7', null); if (sp && Array.isArray(sp.runs) && String((sp.logMeta && sp.logMeta.hole) || sp.codigo || '').trim().toUpperCase() === cod) L = { runs: sp.runs }; }
-      ((L && L.runs) || []).forEach(function (r) { var a = num(r.a), b = num(r.b); if (a !== null && b !== null && b > a && b > prof) prof = b; });
-      var N = get('estado_nalog_' + cod, null); (Array.isArray(N) ? N : ((N && N.na) || [])).forEach(function (x) { var v = num(x.p); if (v !== null && v > prof) prof = v; });
+      ((L && L.runs) || []).forEach(function (r) { var x = num(r.a), b = num(r.b); if (x !== null && b !== null && b > x && b > prof) prof = b; });
+      niveles(cod).forEach(function (x) { if (x.p !== null && x.p > prof) prof = x.p; });
     }
-    var prog = num(R && R.prog) || num(p.prof) || null, no = cfg.no || {}, H = [], T = [];
-    ((R && R.ens) || []).forEach(function (e) { H.push([e.d, e.h]); });
-    ['lug_', 'perm_'].forEach(function (k) { get(k + p.id, []).forEach(function (e) { var d = num(e.desde), h = num(e.hasta); if (d !== null && h !== null) H.push([d, h]); }); });
-    if (prog) (cfg.regla || REGLA0).forEach(function (r) { var a = num(r[0]) || 0, b = num(r[1]) !== null ? num(r[1]) : prog, c = num(r[2]); if (!c || c <= 0 || !b) return;
-      for (var x = a; x < b - 1e-6; x += c) { var t = [+x.toFixed(2), +Math.min(x + c, b, prog).toFixed(2)]; if (t[1] > t[0] && t[0] < prog - 1e-6) T.push(t); } });
-    var prox = null, pen = 0;
-    T.forEach(function (t) { var a = t[0], b = t[1];
-      if (H.some(function (x) { var ov = Math.min(b, x[1]) - Math.max(a, x[0]); return ov > 0 && ov >= Math.min(b - a, x[1] - x[0]) * 0.5; }) || no[a + '-' + b]) return;
-      if (b <= prof + 1e-6) pen++; else if (!prox) prox = t; });
-    return { cod: cod, prof: prof, prog: prog, pct: prog ? Math.min(100, prof / prog * 100) : null, ult: ult, prox: prox, falta: prox ? prox[1] - prof : null, pen: pen };
+    var prog = num(A.R && A.R.prog) || num(p.prof) || null, S = A.serie, dif = []; for (var i = 1; i < S.length; i++) dif.push(Math.max(0, S[i].prof - S[i - 1].prof));
+    var ul = dif.slice(-6), prom = ul.length ? ul.reduce(function (x, y) { return x + y; }, 0) / ul.length : 0, ritmo = prom;
+    if (!(ritmo > 0)) (cfg.ritmo || [[0, '', 10]]).forEach(function (r) { var q = num(r[1]); if (prof >= (num(r[0]) || 0) && (q === null || prof < q)) ritmo = num(r[2]) || 0; });
+    return { id: p.id, cod: cod, prof: prof, prog: prog, pct: prog ? Math.min(100, prof / prog * 100) : null, ult: S[S.length - 1] || null, serie: S, ritmo: ritmo, real: prom > 0, hEns: num(cfg.hEns) || 3,
+      prox: proximo(p.id, cod, prog), tramos: tramos(p.id, cod, prog), na: nivelesGuardia(cod) };
   };
+  window.Ensayos = { hechos: hechos, proximo: proximo, guardarProximo: guardarProximo, tramos: tramos, corto: corto, regla: regla, REGLA0: REGLA0, nivelesGuardia: nivelesGuardia };
 })();

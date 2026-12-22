@@ -162,7 +162,7 @@
     var b = f.querySelector('#prBorrar');
     if (b) b.onclick = function () {
       if (!confirm('¿Eliminar el proyecto ' + d.codigo + ' con sus ensayos de permeabilidad? No se puede deshacer.')) return;
-      try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); ls.removeItem('lug_' + id); } catch (e) {}
+      try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); ls.removeItem('lug_' + id); ls.removeItem('sarta_eq_' + id); ls.removeItem('estado_prox_' + id); } catch (e) {}
       put('sondajes', get('sondajes', []).filter(function (x) { return x.id !== id; }));
       if (activoId() === null || get('proyecto_activo', null) === id) put('proyecto_activo', null);
       f.remove(); selector(alElegir);
@@ -299,7 +299,7 @@
   var mm = function (p) { var x = Dvig(p); return x === null ? null : Math.round(x * 100) / 10; };
   var MAPAS = {
     'soplado.html': { codigo: 'codigo', inc: incN, dSel: function (p) { var x = mm(p), s = document.getElementById('dSel'); if (x === null || !s) return null; var o = Array.prototype.find.call(s.options, function (op) { return Math.abs(parseFloat(op.value) - x) < 0.6; }); return o ? o.value : 'x'; }, dHole: mm, T: 'T', bar: 'bar' },
-    'sarta.html': { inc: incN, T: 'T', bar: 'bar', bro: 'bro' },
+    'sarta.html': { inc: incN, T: { k: 'T', vacio: 1 }, bar: { k: 'bar', vacio: 1 }, bro: { k: 'bro', vacio: 1 } },   // el equipo se guarda por sondaje en la app
     'casagrande.html': { inc: incN, dHole: mm },
     'fotos.html': { hole: 'codigo' },
     'reporte.html': { hole: { k: 'codigo', vacio: 1 }, prog: 'prof', fProg: 'prof', fUbi: 'ubic', fMaq: 'maq' }

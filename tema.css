@@ -90,3 +90,13 @@ html .res-son>a,html .miga>a{display:inline-flex;align-items:center;min-height:4
 html .full label:has(>input[type=checkbox]){display:inline-flex!important;min-height:44px;margin-right:6px!important}
 html .miga>a{gap:4px}
 html .seg .btn.on{background:var(--btn);border-color:var(--btn);color:var(--btnTx);font-weight:700}
+
+/* ---- movimiento (se apaga en Menú → Animaciones, o con "Reducir movimiento" del iPhone) ---- */
+html .btn,html .tile{transition:transform .12s,border-color .12s}
+html .btn:active,html .tile:active,html .tabs button:active,html .pasos button:active{transform:scale(.97)}
+@keyframes sacude{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.sacude{animation:sacude .35s}
+@keyframes entra{from{transform:translateX(var(--de,40px));opacity:.2}}
+.entra{animation:entra .28s cubic-bezier(.2,.8,.3,1)}
+html[data-anim="no"] *,html[data-anim="no"] *::before{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){html *{animation:none!important;transition:none!important}}
