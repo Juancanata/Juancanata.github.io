@@ -1,0 +1,201 @@
+<article data-titulo="Manual del ensayo SPT" data-version="1.0 · diciembre 2026">
+
+<h1>Manual del ensayo de penetración estándar (SPT)</h1>
+<p class="sub">Equipo, paso a paso, registro, rechazo, correcciones e interpretación · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Para quién es este manual.</b> Para quien supervisa o hace un SPT en un sondaje, aunque nunca lo haya visto. Explica qué es, cómo se hace bien, qué se anota y qué errores cambian el resultado. La descripción del suelo está en el <a href="manuales.html?m=logueo">manual de logueo</a> y la toma de muestras en el <a href="manuales.html?m=muestreo">manual de muestreo</a>. Las palabras técnicas están en el <a href="#c11">glosario</a>.</div>
+<div class="nota"><b>Importante.</b> Manda la especificación del proyecto, la norma que pida el cliente y el PETS. Si algo de este manual no coincide con ellos, sigue la especificación y avisa.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<table>
+<tr><th>Dato</th><th>Valor</th></tr>
+<tr><td>Martillo</td><td>63.5 kg (140 lb)</td></tr>
+<tr><td>Caída</td><td>76 cm (30 pulgadas), libre</td></tr>
+<tr><td>Cuchara</td><td>Ø ext. 50.8 mm, Ø int. 38.1 mm, largo 457–610 mm</td></tr>
+<tr><td>Hincado</td><td>3 tramos de 15 cm (45 cm en total)</td></tr>
+<tr><td>N</td><td>Golpes del 2.º + 3.er tramo (los últimos 30 cm)</td></tr>
+<tr><td>Rechazo</td><td>50 golpes en un tramo de 15 cm, 100 golpes en total o 10 golpes seguidos sin avance</td></tr>
+<tr><td>Frecuencia típica</td><td>Cada 1.0 a 1.5 m y en cada cambio de estrato (manda el programa)</td></tr>
+<tr><td>Norma</td><td>ASTM D1586 · NTP 339.133</td></tr>
+</table>
+<p class="formula">N₆₀ = N × ER ÷ 60 &nbsp;(ER = energía del martillo en %)</p>
+
+<h2 id="c1">1. Qué es y para qué sirve</h2>
+<p>El SPT (<i>Standard Penetration Test</i>) mide cuánto le cuesta a una cuchara de acero entrar en el suelo. Desde el fondo del pozo se golpea la cuchara con un martillo de peso y caída fijos, y se cuentan los golpes para avanzar 30 cm. Ese número se llama <b>N</b>. Al mismo tiempo, la cuchara saca una <b>muestra alterada</b> para describir y clasificar el suelo.</p>
+<ul>
+<li><b>Más golpes = suelo más denso o más duro.</b></li>
+<li>Con el N se estima la densidad de las arenas, la consistencia de las arcillas, la capacidad de carga de cimentaciones, el asentamiento y el riesgo de licuación.</li>
+<li>Es el ensayo de campo más usado en el mundo porque es simple, barato y deja muestra.</li>
+<li>Funciona bien en <b>arenas y limos</b>. En grava da valores falsos (usa LPT); en arcilla blanda la cuchara puede hundirse sola (usa Shelby o CPTu).</li>
+</ul>
+
+<h2 id="c2">2. El equipo</h2>
+<h3 id="c2-1">2.1 Cuchara partida</h3>
+<figure data-fig="spt_cuchara"><figcaption>Figura 1. Cuchara partida (split spoon) y sus medidas.</figcaption></figure>
+<p>Es un tubo de acero que se abre en dos mitades a lo largo. Tiene una <b>zapata</b> afilada abajo y un <b>cabezal</b> con una bola o válvula arriba, que deja salir el agua pero no la muestra. Algunas cucharas llevan forros (<i>liners</i>) por dentro; si la cuchara está hecha para forros y se usa sin ellos, se anota, porque cambia el N.</p>
+
+<h3 id="c2-2">2.2 Martillo</h3>
+<figure data-fig="spt_martillos"><figcaption>Figura 2. Tipos de martillo. Todos pesan lo mismo, pero no entregan la misma energía.</figcaption></figure>
+<p>La energía que llega a la cuchara depende del tipo de martillo, del estado de la cuerda y de cómo se suelta. Por eso cada martillo debe tener su <b>certificado de energía</b> (ASTM D4633), que da el porcentaje de energía entregada (<b>ER</b>). Sin ese dato no se puede calcular el N₆₀.</p>
+<table><tr><th>Martillo</th><th>Cómo se suelta</th><th>ER típico</th></tr>
+<tr><td>Dona (donut)</td><td>Cuerda con 2 vueltas en el cabrestante (cathead)</td><td>45 – 60 %</td></tr>
+<tr><td>Seguridad (safety)</td><td>Cuerda y cabrestante; el martillo cubre el yunque</td><td>55 – 70 %</td></tr>
+<tr><td>Automático</td><td>Cadena o mecanismo que levanta y suelta solo</td><td>70 – 95 %</td></tr></table>
+<p>Los valores de la tabla son de referencia. El que vale es el del certificado de tu martillo.</p>
+
+<h3 id="c2-3">2.3 Barras y lo demás</h3>
+<ul>
+<li><b>Barras</b> rectas, con uniones bien apretadas (barras AW o NW, o las que diga el programa). Barras flojas o torcidas pierden energía.</li>
+<li><b>Yunque</b> (cabeza de golpeo) firme sobre las barras.</li>
+<li><b>Marcas</b>: tiza o cinta en la barra cada 15 cm, para ver los tres tramos.</li>
+<li><b>Herramientas</b>: wincha, bolsas o frascos, etiquetas, plumón, cuchillo, cámara, formato de registro.</li>
+</ul>
+
+<h3 id="c2-4">2.4 Revisar antes de empezar</h3>
+<ul class="check">
+<li>Martillo de 63.5 kg con certificado de energía vigente.</li>
+<li>Marca de 76 cm de caída visible; en el automático, comprobar que el martillo llega a la altura.</li>
+<li>Cuchara recta, zapata sin mellas, mitades que cierran, válvula limpia.</li>
+<li>Barras rectas y sin uniones flojas.</li>
+<li>Barra marcada en tres tramos de 15 cm.</li>
+<li>Formato de registro listo, con el código del sondaje y la profundidad.</li>
+</ul>
+
+<h2 id="c3">3. Antes del ensayo: el pozo</h2>
+<p>La mitad de los errores del SPT vienen de un pozo mal preparado.</p>
+<ol>
+<li><b>Llega a la profundidad del ensayo</b> perforando con un método que no afloje el suelo del fondo (barrena, lavado suave o rotación con lodo).</li>
+<li><b>Limpia el fondo</b> sin soplar ni inyectar fuerte hacia abajo: eso afloja la arena.</li>
+<li><b>Mide el fondo</b> con la sarta o una sonda. Si está más de unos 10 cm por encima de lo perforado, hay derrumbe: limpia otra vez.</li>
+<li><b>Mantén el pozo lleno</b> de agua o lodo por encima del nivel freático. Si el nivel del pozo queda más bajo, el agua del suelo empuja la arena hacia arriba (se "hierve") y el N sale bajo.</li>
+<li>El casing no debe quedar por debajo de la profundidad del ensayo: un SPT dentro del casing da un N falso.</li>
+</ol>
+<figure data-fig="spt_errores"><figcaption>Figura 3. Dos errores frecuentes del pozo.</figcaption></figure>
+
+<h2 id="c4">4. El ensayo paso a paso</h2>
+<ol>
+<li>Arma la cuchara en las barras y bájala hasta el fondo <b>sin dejarla caer</b>.</li>
+<li>Anota si se hunde sola con el peso de las barras o del martillo (se escribe "PB" o "PM" y los cm).</li>
+<li>Marca los tres tramos de 15 cm en la barra, tomando como cero el punto donde quedó apoyada.</li>
+<li>Golpea dejando caer el martillo <b>libre</b> desde 76 cm, a un ritmo parejo (unos 20 a 40 golpes por minuto).</li>
+<li>Cuenta los golpes de cada tramo de 15 cm y anótalos por separado.</li>
+<li>Para al completar 45 cm o al llegar al rechazo.</li>
+<li>Espera un momento, gira la sarta una o dos vueltas para cortar la muestra y levanta despacio.</li>
+<li>Abre la cuchara, mide la <b>recuperación</b>, separa el derrumbe de la parte de arriba, describe el suelo, toma la muestra y fotografía.</li>
+</ol>
+<figure data-fig="spt_tramos"><figcaption>Figura 4. Cómo se cuenta: el primer tramo es de asentamiento y no entra en el N.</figcaption></figure>
+<div class="ej"><b>Ejemplo.</b> Golpes 6 / 8 / 10. El primer tramo (6) solo asienta la cuchara en suelo removido. N = 8 + 10 = <b>18</b>.</div>
+<p><b>Por qué no cuenta el primer tramo:</b> los primeros centímetros del fondo siempre quedan algo removidos por la perforación.</p>
+
+<h2 id="c5">5. Rechazo y casos especiales</h2>
+<h3 id="c5-1">5.1 Rechazo</h3>
+<p>El ensayo se detiene cuando ocurre cualquiera de estas condiciones (ASTM D1586):</p>
+<ul><li>50 golpes en cualquiera de los tramos de 15 cm.</li><li>100 golpes en total.</li><li>10 golpes seguidos sin ningún avance.</li></ul>
+<p>En el rechazo se anota <b>golpes / centímetros</b> del tramo incompleto. Nunca se inventa ni se "estima" un N.</p>
+<div class="ej"><b>Ejemplo.</b> Primer tramo 22 golpes. En el segundo, 50 golpes y la cuchara entró solo 8 cm. Se reporta: <b>22 – 50/8 cm (rechazo)</b>.</div>
+
+<h3 id="c5-2">5.2 La cuchara se hunde sola</h3>
+<p>Se anota la penetración por peso propio (por ejemplo, "PB 30 cm") y se sigue contando desde donde quedó. Indica suelo muy blando o muy suelto.</p>
+
+<h3 id="c5-3">5.3 Grava o una piedra en la zapata</h3>
+<p>Señales: muchos golpes de golpe, poca muestra, una piedra trabada en la zapata o el martillo "rebota". Se anota "posible grava" o "piedra en zapata". Un N alto por una piedra <b>no</b> es una arena muy densa. Si el suelo tiene mucha grava, el ensayo correcto es el LPT.</p>
+
+<h3 id="c5-4">5.4 Recuperación nula</h3>
+<p>Si la cuchara sale vacía, el N igual vale, pero se anota "sin recuperación" y se intenta muestrear de nuevo (por ejemplo, con un retenedor de muestra en la zapata).</p>
+
+<h2 id="c6">6. Qué se anota</h2>
+<table><tr><th>Campo</th><th>Ejemplo</th></tr>
+<tr><td>Sondaje, fecha, turno, operador</td><td>SPT-03 · 21/12/2026 · D · J. Pérez</td></tr>
+<tr><td>Profundidad de inicio y fin</td><td>6.00 – 6.45 m</td></tr>
+<tr><td>Golpes por tramo</td><td>6 / 8 / 10</td></tr>
+<tr><td>N</td><td>18</td></tr>
+<tr><td>Recuperación</td><td>38 cm</td></tr>
+<tr><td>Tipo de martillo y ER</td><td>Automático · 78 %</td></tr>
+<tr><td>Nivel de agua en el pozo y casing</td><td>Pozo lleno · casing a 5.50 m</td></tr>
+<tr><td>Descripción del suelo y SUCS</td><td>Arena limosa (SM), marrón, húmeda, media</td></tr>
+<tr><td>Código de muestra</td><td>SPT-03 / M-4</td></tr>
+<tr><td>Observaciones</td><td>Peso de barras, piedras, derrumbe, rechazo, cambios de método</td></tr></table>
+<p>En campo se reporta el <b>N tal como salió</b>. Las correcciones se hacen después y se escriben en otra columna.</p>
+
+<h2 id="c7">7. Correcciones (se hacen en gabinete)</h2>
+<p>El N de campo depende del equipo. Para comparar ensayos y usar correlaciones se lleva a una energía de referencia de 60 %:</p>
+<p class="formula">N₆₀ = N × C<sub>E</sub> × C<sub>B</sub> × C<sub>R</sub> × C<sub>S</sub></p>
+<table><tr><th>Factor</th><th>Qué corrige</th><th>Valores usuales</th></tr>
+<tr><td>C<sub>E</sub> = ER / 60</td><td>Energía del martillo</td><td>Según el certificado (ER 78 % → C<sub>E</sub> = 1.30)</td></tr>
+<tr><td>C<sub>B</sub></td><td>Diámetro del pozo</td><td>65–115 mm: 1.00 · 150 mm: 1.05 · 200 mm: 1.15</td></tr>
+<tr><td>C<sub>R</sub></td><td>Largo de barras</td><td>&lt; 3 m: 0.75 · 3–4 m: 0.80 · 4–6 m: 0.85 · 6–10 m: 0.95 · 10–30 m: 1.00</td></tr>
+<tr><td>C<sub>S</sub></td><td>Cuchara con o sin forros</td><td>Estándar: 1.00 · hecha para forros y usada sin ellos: 1.10–1.30</td></tr></table>
+<p>Para arenas también se corrige por la presión del terreno, porque a más profundidad la misma arena da más golpes:</p>
+<p class="formula">(N₁)₆₀ = N₆₀ × C<sub>N</sub> &nbsp;&nbsp; C<sub>N</sub> = (Pa ÷ σ'v)<sup>0.5</sup> ≤ 1.7</p>
+<p>Pa es la presión atmosférica (unos 100 kPa) y σ'v el esfuerzo vertical efectivo a la profundidad del ensayo.</p>
+<div class="ej"><b>Ejemplo.</b> N = 18 a 6 m, martillo con ER 78 %, pozo de 100 mm, barras de 7 m, cuchara estándar: N₆₀ = 18 × 1.30 × 1.00 × 0.95 × 1.00 = <b>22</b>.</div>
+
+<h2 id="c8">8. Cómo se interpreta</h2>
+<figure data-fig="spt_perfil"><figcaption>Figura 5. Gráfico de N con la profundidad: muestra cómo cambia la densidad del suelo.</figcaption></figure>
+<table><tr><th>Arena: N₆₀</th><th>Compacidad</th><th>Densidad relativa aprox.</th></tr>
+<tr><td>0 – 4</td><td>Muy suelta</td><td>0 – 15 %</td></tr><tr><td>4 – 10</td><td>Suelta</td><td>15 – 35 %</td></tr>
+<tr><td>10 – 30</td><td>Media</td><td>35 – 65 %</td></tr><tr><td>30 – 50</td><td>Densa</td><td>65 – 85 %</td></tr>
+<tr><td>&gt; 50</td><td>Muy densa</td><td>85 – 100 %</td></tr></table>
+<table><tr><th>Arcilla: N</th><th>Consistencia (solo referencia)</th></tr>
+<tr><td>0 – 2</td><td>Muy blanda</td></tr><tr><td>2 – 4</td><td>Blanda</td></tr><tr><td>4 – 8</td><td>Media</td></tr><tr><td>8 – 15</td><td>Firme</td></tr><tr><td>15 – 30</td><td>Muy firme</td></tr><tr><td>&gt; 30</td><td>Dura</td></tr></table>
+<ul>
+<li>En arcillas el N es solo una referencia: la resistencia real se mide con Shelby, veleta o CPTu.</li>
+<li>Arenas sueltas y saturadas con N₆₀ bajo (por ejemplo, menos de 10 a 15) pueden ser licuables: el diseñador lo evalúa con (N₁)₆₀ y la sismicidad del sitio.</li>
+<li>Un valor aislado muy alto entre valores bajos suele ser una piedra, no una capa densa.</li>
+</ul>
+
+<h2 id="c9">9. Errores que cambian el N</h2>
+<table><tr><th>Error</th><th>El N sale</th><th>Cómo evitarlo</th></tr>
+<tr><td>Caída menor a 76 cm</td><td>Más alto</td><td>Marca de altura; martillo automático revisado</td></tr>
+<tr><td>Cuerda con más de 2 vueltas o vieja</td><td>Más alto</td><td>2 vueltas; cuerda en buen estado</td></tr>
+<tr><td>Fondo con derrumbe</td><td>Falso</td><td>Medir el fondo y limpiar</td></tr>
+<tr><td>Nivel del pozo por debajo del freático</td><td>Más bajo</td><td>Pozo siempre lleno</td></tr>
+<tr><td>Fondo removido por chorro o soplado</td><td>Más bajo</td><td>Limpiar sin chorro hacia abajo</td></tr>
+<tr><td>Grava en la zapata</td><td>Mucho más alto</td><td>Anotarlo; usar LPT en grava</td></tr>
+<tr><td>Barras flojas o torcidas</td><td>Más alto</td><td>Revisar y ajustar uniones</td></tr>
+<tr><td>Ensayo dentro del casing</td><td>Más alto</td><td>Casing arriba de la profundidad del ensayo</td></tr>
+<tr><td>Contar mal los tramos</td><td>Cualquiera</td><td>Marcas cada 15 cm y anotar golpe a golpe</td></tr></table>
+
+<h2 id="c10">10. Control de calidad</h2>
+<ul class="check">
+<li>Certificado de energía del martillo en obra y su ER anotado.</li>
+<li>Fondo medido antes de cada ensayo, sin derrumbe mayor a 10 cm.</li>
+<li>Pozo lleno sobre el nivel freático.</li>
+<li>Golpes de los tres tramos anotados por separado.</li>
+<li>Rechazos escritos como golpes / cm, sin N inventados.</li>
+<li>Recuperación medida y muestra rotulada con sondaje, profundidad y número.</li>
+<li>Foto de la cuchara abierta con rótulo y wincha.</li>
+<li>N tal como salió; las correcciones en columna aparte.</li>
+<li>Observaciones de piedras, peso de barras o cambios del método.</li>
+</ul>
+<h3 id="c10-1">Seguridad</h3>
+<ul>
+<li>Nadie con las manos o la cabeza bajo el martillo ni entre el yunque y el martillo.</li>
+<li>Guantes, lentes, casco y protección auditiva.</li>
+<li>Cuerda y cabrestante revisados al inicio del turno; zona despejada alrededor de la sarta.</li>
+<li>El martillo se baja al piso al terminar, nunca queda colgado.</li>
+</ul>
+
+<h2 id="c11">11. Glosario</h2>
+<dl>
+<dt>Cabrestante (cathead)</dt><dd>Tambor giratorio de la perforadora donde se enrolla la cuerda para levantar el martillo.</dd>
+<dt>Cuchara partida</dt><dd>Tubo que se abre en dos, donde entra la muestra del SPT.</dd>
+<dt>Densidad relativa</dt><dd>Qué tan compacta está una arena entre su estado más suelto y el más denso.</dd>
+<dt>ER</dt><dd>Porcentaje de la energía teórica del martillo que llega a las barras.</dd>
+<dt>Licuación</dt><dd>Pérdida de resistencia de una arena suelta y saturada durante un sismo.</dd>
+<dt>N</dt><dd>Golpes para que la cuchara avance los últimos 30 cm.</dd>
+<dt>N₆₀ y (N₁)₆₀</dt><dd>N llevado a 60 % de energía y, además, a una presión de 1 atmósfera.</dd>
+<dt>Rechazo</dt><dd>Cuando la cuchara ya no avanza según los límites de la norma.</dd>
+<dt>Yunque</dt><dd>Pieza que recibe el golpe del martillo y lo pasa a las barras.</dd>
+<dt>Zapata</dt><dd>Punta afilada de la cuchara.</dd>
+</dl>
+
+<h2 id="c12">12. Referencias</h2>
+<ul>
+<li>ASTM D1586: ensayo de penetración estándar. NTP 339.133.</li>
+<li>ASTM D4633: medición de la energía del martillo.</li>
+<li>ASTM D6066: SPT en arenas para evaluar licuación.</li>
+<li>Skempton (1986) y Youd et al. (2001): correcciones del N.</li>
+<li>NTE E.050 Suelos y Cimentaciones.</li>
+</ul>
+</article>

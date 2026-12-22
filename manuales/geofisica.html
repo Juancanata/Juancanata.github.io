@@ -1,0 +1,144 @@
+<article data-titulo="Manual de geofísica para geotecnia" data-version="1.0 · diciembre 2026">
+
+<h1>Manual de geofísica para geotecnia</h1>
+<p class="sub">Refracción sísmica, MASW y MAM, resistividad eléctrica (ERT), downhole y otros métodos · supervisión e interpretación básica · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Para quién es este manual.</b> Para quien supervisa una campaña de geofísica o usa sus resultados, sin ser geofísico. Explica qué mide cada método, para qué sirve, cómo se hace en campo y qué revisar para que el resultado sea confiable. Las palabras técnicas están en el <a href="#c10">glosario</a>.</div>
+<div class="nota"><b>Importante.</b> La geofísica <b>no ve el suelo</b>: mide una propiedad física (velocidad de ondas o resistividad) y de ahí se interpreta. Siempre debe calibrarse con sondajes o calicatas. Manda la especificación del proyecto.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<table>
+<tr><th>Quiero saber…</th><th>Método</th><th>Mide</th></tr>
+<tr><td>Profundidad de la roca y espesor de capas; si se puede excavar sin voladura</td><td>Refracción sísmica</td><td>Vp</td></tr>
+<tr><td>Rigidez del suelo, Vs₃₀ y tipo de suelo para sismo</td><td>MASW (activa) y MAM o ReMi (pasiva)</td><td>Vs</td></tr>
+<tr><td>Dónde hay agua, arcilla, filtraciones o fallas</td><td>Resistividad eléctrica (ERT)</td><td>Resistividad</td></tr>
+<tr><td>Vp y Vs exactos a cada profundidad de un sondaje</td><td>Downhole, crosshole o SCPTu</td><td>Vp y Vs</td></tr>
+<tr><td>Periodo del suelo</td><td>Microtrepidaciones (H/V)</td><td>Frecuencia</td></tr>
+<tr><td>Objetos y capas muy someras (tuberías, cavidades)</td><td>Georradar (GPR)</td><td>Reflexión electromagnética</td></tr>
+</table>
+
+<h2 id="c1">1. Ideas básicas</h2>
+<ul>
+<li>Las ondas viajan más rápido en materiales <b>rígidos</b> (roca sana) y más lento en materiales <b>sueltos</b> (suelo, relleno).</li>
+<li><b>Vp</b> (onda de compresión): como un empujón. Se afecta mucho por el agua: en suelo saturado es de unos 1 500 m/s o más aunque el suelo sea blando.</li>
+<li><b>Vs</b> (onda de corte): como una sacudida de lado. No viaja por el agua, por eso refleja mejor la rigidez del suelo. Es la que usan las normas sísmicas.</li>
+<li><b>Resistividad</b>: cuánto se opone el terreno al paso de la corriente. Baja con agua, sales y arcillas; alta en roca seca, grava seca y aire.</li>
+<li>Los métodos de superficie cubren grandes áreas rápido y barato, pero su resolución baja con la profundidad. Los métodos en sondaje son más exactos, pero solo en ese punto.</li>
+</ul>
+
+<h2 id="c2">2. Refracción sísmica</h2>
+<figure data-fig="gf_refraccion"><figcaption>Figura 1. Refracción sísmica: parte de la onda viaja por la capa rápida y vuelve a la superficie.</figcaption></figure>
+<p><b>Cómo funciona.</b> Se golpea el suelo (comba sobre una placa, caída de peso o explosivo pequeño) y una línea de geófonos registra cuándo llega la onda. En la capa de abajo, más rápida, la onda "corre" y llega antes a los geófonos lejanos. Con esos tiempos se calcula la velocidad de cada capa y su profundidad (ASTM D5777).</p>
+<p><b>Para qué sirve:</b> profundidad de la roca, espesor de suelo o relleno, nivel freático aproximado, ripabilidad (si se puede excavar con máquina o necesita voladura).</p>
+<p><b>Limitaciones:</b> solo funciona bien si las capas son cada vez más rápidas hacia abajo; una capa lenta debajo de una rápida no se ve. Capas muy delgadas pueden no detectarse.</p>
+<table><tr><th>Material</th><th>Vp aproximada (m/s)</th></tr>
+<tr><td>Suelo seco suelto, relleno</td><td>200 – 800</td></tr><tr><td>Suelo saturado</td><td>1 400 – 2 000</td></tr>
+<tr><td>Roca muy alterada o fracturada</td><td>1 000 – 2 500</td></tr><tr><td>Roca sana</td><td>3 000 – 6 000</td></tr></table>
+<p>Los rangos son de referencia: la interpretación final la hace el geofísico con los datos del sitio.</p>
+
+<h2 id="c3">3. MASW y MAM: velocidad de onda de corte</h2>
+<figure data-fig="gf_masw"><figcaption>Figura 2. MASW: de las ondas superficiales se obtiene una curva de dispersión y de ahí el perfil de Vs.</figcaption></figure>
+<ul>
+<li><b>MASW (activa):</b> se golpea el suelo y una línea de geófonos registra las ondas superficiales. Como las ondas de distinta frecuencia "sienten" distintas profundidades, se arma una curva de dispersión y, por inversión, un perfil de Vs. Alcanza unos 20 a 30 m.</li>
+<li><b>MAM o ReMi (pasiva):</b> registra el ruido ambiental (tráfico, viento, máquinas) con arreglos de geófonos, en línea o en forma de L o círculo. Llega más profundo (decenas de metros).</li>
+<li>Se combinan para obtener el <b>Vs₃₀</b> (velocidad media de corte de los primeros 30 m), que la norma sísmica usa para clasificar el suelo.</li>
+</ul>
+<figure data-fig="gf_vs30"><figcaption>Figura 3. Clasificación de perfiles de suelo por Vs₃₀ (E.030, versión 2018).</figcaption></figure>
+<p><b>Ojo:</b> la norma E.030 fue modificada en junio de 2026 con nuevos criterios de clasificación de perfiles. Usa siempre la versión vigente que indique el proyecto.</p>
+
+<h2 id="c4">4. Resistividad eléctrica (ERT)</h2>
+<figure data-fig="gf_ert"><figcaption>Figura 4. Tomografía de resistividad: electrodos en línea y una sección del terreno.</figcaption></figure>
+<p><b>Cómo funciona.</b> Se clavan electrodos en línea a igual distancia. El equipo inyecta corriente por dos de ellos y mide el voltaje en otros dos, cambiando de combinación automáticamente. Con miles de medidas se arma una sección (tomografía) de resistividad (ASTM D6431).</p>
+<ul>
+<li><b>Configuraciones:</b> Wenner (buena para capas horizontales), Schlumberger y dipolo–dipolo (mejor para cambios laterales como fallas o diques).</li>
+<li><b>Profundidad:</b> aproximadamente 1/5 a 1/6 del largo de la línea.</li>
+<li><b>Usos:</b> nivel freático, zonas de filtración en presas y depósitos de relaves, plumas de agua ácida, arcillas, fallas, cavidades, espesor de relleno.</li>
+<li><b>Limitaciones:</b> la resistividad depende a la vez del tipo de material, del agua y de las sales; un mismo valor puede ser cosas distintas. Necesita calibración con sondajes. Tuberías metálicas, cercos o cables cercanos la distorsionan.</li>
+</ul>
+<table><tr><th>Material</th><th>Resistividad aproximada (ohm·m)</th></tr>
+<tr><td>Agua salada, relave con agua de proceso</td><td>&lt; 5</td></tr><tr><td>Arcilla saturada</td><td>5 – 50</td></tr>
+<tr><td>Arena y grava saturadas</td><td>50 – 500</td></tr><tr><td>Grava seca, roca sana</td><td>&gt; 1 000</td></tr></table>
+
+<h2 id="c5">5. Métodos en sondaje: downhole, crosshole y SCPTu</h2>
+<figure data-fig="gf_downhole"><figcaption>Figura 5. Ensayo downhole: fuente en superficie y geófono bajando por el sondaje.</figcaption></figure>
+<ul>
+<li><b>Downhole</b> (ASTM D7400): fuente en superficie junto al pozo y un geófono que se baja metro a metro. Con los tiempos de llegada se obtiene Vp y Vs por tramo.</li>
+<li><b>Crosshole</b> (ASTM D4428): fuente en un sondaje y receptores en uno o dos sondajes vecinos a la misma profundidad. Es el más exacto, pero necesita varios sondajes y medir su desviación.</li>
+<li><b>SCPTu</b>: un CPTu con geófono; mide Vs durante el sondeo (ver el <a href="manuales.html?m=cptu">manual del CPTu</a>).</li>
+</ul>
+<p><b>Preparación del sondaje:</b> tubo de PVC con tapa en el fondo, cementado con una mezcla de cemento y bentonita que llene todo el espacio entre el tubo y el terreno. Sin buen contacto, las ondas no pasan y el dato no sirve. Se deja fraguar antes de medir.</p>
+
+<h2 id="c6">6. Otros métodos</h2>
+<ul>
+<li><b>Microtrepidaciones (H/V o Nakamura):</b> un sensor registra el ruido ambiental y da el periodo fundamental del suelo, útil en diseño sísmico.</li>
+<li><b>Georradar (GPR):</b> pulsos electromagnéticos que se reflejan en objetos y capas muy someras (tuberías, cavidades, espesor de relleno). No funciona bien en arcillas ni con agua salina.</li>
+<li><b>Magnetometría y gravimetría:</b> más usadas en exploración geológica; en geotecnia, para cavidades o cuerpos enterrados.</li>
+</ul>
+
+<h2 id="c7">7. Supervisión en campo</h2>
+<h3 id="c7-1">7.1 Antes</h3>
+<ul class="check">
+<li>Objetivo claro: qué se quiere encontrar y a qué profundidad, para elegir el método y el largo de las líneas.</li>
+<li>Ubicación de líneas en plano, pasando cerca de sondajes existentes para calibrar.</li>
+<li>Permisos, accesos y, si se usa explosivo, autorización y personal habilitado.</li>
+<li>Revisión de interferencias: líneas eléctricas, tuberías metálicas, cercos, vibración de equipos cercanos.</li>
+<li>Certificado de calibración y prueba de los equipos.</li>
+</ul>
+<h3 id="c7-2">7.2 Durante</h3>
+<figure data-fig="gf_tendido"><figcaption>Figura 6. Tendido de una línea: geófonos o electrodos a igual distancia y bien clavados.</figcaption></figure>
+<ul class="check">
+<li>Línea recta, con distancias iguales medidas con wincha.</li>
+<li>Geófonos verticales y bien clavados; electrodos con buen contacto (se humedece el suelo si hace falta).</li>
+<li>Coordenadas y cotas de los extremos y de cada cambio de dirección (la topografía entra en el cálculo).</li>
+<li>Varios golpes apilados en cada punto de disparo para mejorar la señal; disparos en los extremos y al medio.</li>
+<li>Pausar si pasa un camión o una máquina cerca (salvo en métodos pasivos, que usan ese ruido).</li>
+<li>Revisión de los registros en campo: si un geófono o electrodo da ruido, se corrige antes de levantar la línea.</li>
+<li>Fotos de la línea y un croquis con obstáculos.</li>
+</ul>
+<h3 id="c7-3">7.3 Qué debe entregar el especialista</h3>
+<ul class="check">
+<li>Plano con las líneas y sus coordenadas.</li>
+<li>Datos crudos y procesados.</li>
+<li>Secciones o perfiles con escala, topografía y sondajes proyectados.</li>
+<li>Error de ajuste de la inversión (RMS) y comentario de su calidad.</li>
+<li>Interpretación con sus límites: qué se puede afirmar y qué no.</li>
+<li>Vs₃₀ y clasificación sísmica cuando se pida, citando la versión de la norma.</li>
+</ul>
+
+<h2 id="c8">8. Cómo leer un resultado sin equivocarse</h2>
+<ul>
+<li>Una sección de colores es un <b>modelo</b>: los bordes de las capas son suaves y aproximados.</li>
+<li>La resolución empeora con la profundidad y en los extremos de la línea.</li>
+<li>Compara siempre con los sondajes: si no coincide, pregunta por qué antes de usar el resultado.</li>
+<li>Combinar métodos reduce la incertidumbre (por ejemplo, refracción + MASW + ERT en la misma línea).</li>
+<li>La geofísica orienta dónde perforar; no reemplaza a los sondajes.</li>
+</ul>
+
+<h2 id="c9">9. Seguridad</h2>
+<ul>
+<li>Golpes con comba: lentes, guantes y nadie cerca de la placa.</li>
+<li>Explosivos: solo personal autorizado, con permiso y zona de exclusión.</li>
+<li>ERT: el equipo inyecta corriente; nadie toca electrodos ni cables mientras se mide. Señaliza la línea.</li>
+<li>Líneas largas en zonas de tránsito: vigía y señales; cables cruzando caminos protegidos.</li>
+</ul>
+
+<h2 id="c10">10. Glosario</h2>
+<dl>
+<dt>Curva de dispersión</dt><dd>Relación entre la frecuencia de las ondas superficiales y su velocidad; de ella se obtiene el perfil de Vs.</dd>
+<dt>Geófono</dt><dd>Sensor que registra el movimiento del suelo.</dd>
+<dt>Inversión</dt><dd>Proceso de cálculo que busca el modelo del terreno que mejor explica lo medido.</dd>
+<dt>Pseudosección</dt><dd>Gráfico de las medidas de resistividad antes de la inversión.</dd>
+<dt>Ripabilidad</dt><dd>Facilidad para excavar un material con máquina sin voladura.</dd>
+<dt>RMS</dt><dd>Error medio del ajuste entre lo medido y el modelo calculado.</dd>
+<dt>Vp, Vs</dt><dd>Velocidad de la onda de compresión y de la onda de corte.</dd>
+<dt>Vs₃₀</dt><dd>Velocidad media de la onda de corte en los primeros 30 m.</dd>
+</dl>
+
+<h2 id="c11">11. Referencias</h2>
+<ul>
+<li>ASTM D5777: refracción sísmica. ASTM D6429: guía para elegir métodos geofísicos de superficie.</li>
+<li>ASTM D6431: resistividad con corriente continua.</li>
+<li>ASTM D7400: ensayos sísmicos downhole. ASTM D4428: ensayos crosshole.</li>
+<li>NTE E.030 Diseño Sismorresistente (versión vigente) y NTE E.050 Suelos y Cimentaciones.</li>
+</ul>
+</article>

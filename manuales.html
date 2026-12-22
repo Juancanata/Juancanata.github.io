@@ -96,6 +96,7 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 <script src="figuras-orientado.js"></script>
 <script src="figuras-laboratorio.js"></script>
 <script src="figuras-supervisor.js"></script>
+<script src="figuras-ensayos.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -111,6 +112,12 @@ const INCLUIDOS=[{id:'logueo',t:'Manual maestro de logueo geotécnico',d:'Roca, 
   {id:'muestreo',t:'Manual de muestreo y ensayos en suelo',d:'SPT, LPT, tubo Shelby y calicatas · N, rechazo, cantidades, rótulo y envío',src:'manuales/muestreo.html',ico:'SPT'},
   {id:'orientado',t:'Manual de testigo orientado y desviación',d:'Línea BOH, alfa y beta, confianza, buzamiento real, survey y desviación',src:'manuales/orientado.html',ico:'ORI'},
   {id:'laboratorio',t:'Manual de muestras y ensayos de laboratorio',d:'Elegir, embalar y enviar · revisar UCS, PLT, triaxial y corte directo · observaciones',src:'manuales/laboratorio.html',ico:'LAB'},
+  {id:'spt',t:'Manual del ensayo SPT',d:'Equipo, energía del martillo, paso a paso, rechazo, N₆₀ y (N₁)₆₀, interpretación y QA/QC',src:'manuales/spt.html',ico:'SPT'},
+  {id:'lpt',t:'Manual del ensayo LPT',d:'SPT de gran diámetro para gravas · equipos, registro y correlación con el SPT',src:'manuales/lpt.html',ico:'LPT'},
+  {id:'shelby',t:'Manual de muestreo con tubo Shelby',d:'Muestras inalteradas · relación de áreas, hincado, sellado, guardado y envío',src:'manuales/shelby.html',ico:'SHB'},
+  {id:'cptu',t:'Manual del ensayo CPTu',d:'Piezocono · saturación, ceros, 20 mm/s, disipación t₅₀, qt, Bq, Ic y uso en relaves',src:'manuales/cptu.html',ico:'CPT'},
+  {id:'calicatas',t:'Manual de excavación de calicatas y sus ensayos',d:'Seguridad, registro, muestras, bloque inalterado, cono de arena, DPL e infiltración',src:'manuales/calicatas.html',ico:'CAL'},
+  {id:'geofisica',t:'Manual de geofísica para geotecnia',d:'Refracción, MASW/MAM, Vs₃₀, resistividad (ERT), downhole y crosshole · supervisión',src:'manuales/geofisica.html',ico:'GEO'},
   {id:'supervisor',t:'Guía del supervisor de campo',d:'Rutina de turno, reporte, relevo, fotos, seguridad y decisiones · une los demás manuales',src:'manuales/supervisor.html',ico:'SUP'}];
 
 /* ---------- almacén del equipo ---------- */
