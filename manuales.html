@@ -91,6 +91,7 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 <script src="figuras-campo.js"></script>
 <script src="figuras-piezometros.js"></script>
 <script src="figuras-soplado.js"></script>
+<script src="figuras-perforacion.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -101,7 +102,8 @@ const INCLUIDOS=[{id:'logueo',t:'Manual maestro de logueo geotécnico',d:'Roca, 
   {id:'lugeon',t:'Manual de ensayos de permeabilidad Lugeon',d:'Packer test · presiones · UL con presión total · tipos de flujo (Houlsby) · QA/QC',src:'manuales/lugeon.html',ico:'LUG'},
   {id:'equipos',t:'Manual de equipos y materiales (español / English)',d:'Perforadora, sarta, barril, packer y testigo · dibujos rotulados, qué revisar y fichas técnicas',src:'manuales/equipos.html',ico:'EQP'},
   {id:'piezometros',t:'Manual de instalación de piezómetros',d:'Casagrande y cuerda vibrante · materiales, grava, sello, grout, control por tanda y lecturas',src:'manuales/piezometros.html',ico:'PZM'},
-  {id:'soplado',t:'Manual de soplado, desarrollo y niveles de agua',d:'Airlift y otros métodos · volumen a sacar · recuperación · desarrollo · pH, conductividad y temperatura',src:'manuales/soplado.html',ico:'SOP'}];
+  {id:'soplado',t:'Manual de soplado, desarrollo y niveles de agua',d:'Airlift y otros métodos · volumen a sacar · recuperación · desarrollo · pH, conductividad y temperatura',src:'manuales/soplado.html',ico:'SOP'},
+  {id:'perforacion',t:'Manual de supervisión de la perforación',d:'Inicio, casing, recuperación, retorno, tubería atrapada, desviación y cierre del pozo',src:'manuales/perforacion.html',ico:'PER'}];
 
 /* ---------- almacén del equipo ---------- */
 let IDBP=null;

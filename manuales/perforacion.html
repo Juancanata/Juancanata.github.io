@@ -1,0 +1,289 @@
+<article data-titulo="Manual de supervisión de la perforación" data-version="1.0 · diciembre 2026">
+
+<h1>Manual de supervisión de la perforación</h1>
+<p class="sub">Perforación diamantina con wireline, del inicio al cierre del pozo · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Para quién es este manual.</b> Para el supervisor técnico que está en la plataforma. No enseña a manejar la máquina: enseña qué mirar, qué medir, qué preguntar y qué anotar para que el pozo sirva. Las partes de la máquina están en el <a href="manuales.html?m=equipos">manual de equipos</a>. Las palabras técnicas están en el <a href="#c14">glosario</a>.</div>
+<div class="nota"><b>Importante.</b> El perforista decide la maniobra de la máquina. El supervisor cuida el objetivo técnico, la calidad del dato y el registro. Los dos pueden parar por seguridad. Manda el PETS del contratista y la especificación del proyecto.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<table>
+<tr><th>Momento</th><th>Qué controlar</th></tr>
+<tr><td>Antes de empezar</td><td>Código, coordenadas, azimut, inclinación, profundidad y diámetro. Agua, poza y permisos.</td></tr>
+<tr><td>Cada corrida</td><td>Desde, hasta, recuperación, retorno, color del agua, tiempo y cambios de sonido.</td></tr>
+<tr><td>Cada turno</td><td>Fondo por cuenta de tubos, nivel de agua, posición del casing, aditivos.</td></tr>
+<tr><td>Si cambia el terreno</td><td>Parar, mirar y decidir: ¿ensayo?, ¿casing?, ¿corrida corta?</td></tr>
+<tr><td>Al terminar</td><td>Fondo final, survey, ensayos completos, cierre o instalación.</td></tr>
+</table>
+<table>
+<tr><th>Alerta</th><th>Qué hacer</th></tr>
+<tr><td>Recuperación menor a 80–90 %</td><td>Bajar RPM, corrida corta, revisar el barril</td></tr>
+<tr><td>Se pierde el retorno</td><td>Anotar profundidad exacta y porcentaje. Pensar en ensayo</td></tr>
+<tr><td>Torque sube o la bomba se presuriza</td><td>Parar el avance, circular y mover la tubería</td></tr>
+<tr><td>La cuenta de tubos no cuadra</td><td>No seguir hasta aclararlo</td></tr>
+</table>
+<p class="formula">Fondo = tubos + barril con corona − sobrante</p>
+
+<h2 id="c1">1. Antes de perforar</h2>
+<h3 id="c1-1">1.1 Datos del sondaje</h3>
+<ul class="check">
+<li>Código, coordenadas y cota del collar, con el sistema de coordenadas.</li>
+<li>Azimut, inclinación y profundidad programada.</li>
+<li>Para qué es el pozo: geotecnia, permeabilidad, piezómetro, testigo orientado.</li>
+<li>Diámetro de inicio y diámetro mínimo al final. Si lleva piezómetro o packer, el diámetro final manda.</li>
+<li>Ensayos programados y cada cuántos metros.</li>
+<li>Qué se puede echar al pozo. Bentonita y polímero afectan los ensayos de permeabilidad.</li>
+</ul>
+<h3 id="c1-2">1.2 Plataforma</h3>
+<figure data-fig="pf_plataforma"><figcaption>Figura 1. Plataforma vista desde arriba, con zonas separadas y salida libre.</figcaption></figure>
+<ul class="check">
+<li>Nivelada, estable, con berma y señalización.</li>
+<li>Poza de lodos con geomembrana y espacio libre.</li>
+<li>Guardas y paradas de emergencia probadas.</li>
+<li>Extintor, botiquín, kit antiderrames y comunicación por radio.</li>
+<li>Agua suficiente para el turno.</li>
+<li>Refugio definido para tormenta eléctrica.</li>
+</ul>
+<h3 id="c1-3">1.3 Posicionar la máquina</h3>
+<figure data-fig="pf_collar"><figcaption>Figura 2. El azimut se mide desde el norte en sentido horario. La inclinación se mide desde la horizontal.</figcaption></figure>
+<ol>
+<li>Confirma si el azimut es <b>magnético, verdadero o de cuadrícula</b>. Confundirlos gira todo el pozo.</li>
+<li>Una brújula cerca de la máquina miente: el acero la desvía. Usa puntos de topografía o un alineador.</li>
+<li>Mide la inclinación con clinómetro <b>sobre la tubería</b>, no solo en el mástil.</li>
+<li>Vuelve a medir después de los primeros metros y toma foto.</li>
+</ol>
+
+<h2 id="c2">2. Cómo empezar el pozo</h2>
+<table>
+<tr><th>Terreno</th><th>Cómo empezar</th></tr>
+<tr><td>Aflora roca sana</td><td>Corona diamantada y barril desde el primer metro</td></tr>
+<tr><td>Suelo que no interesa</td><td>Tricono o serrucho, sin muestra</td></tr>
+<tr><td>Suelo que sí interesa</td><td>SPT, Shelby, sónico o triple tubo (ver <a href="manuales.html?m=muestreo">manual de muestreo</a>)</td></tr>
+<tr><td>Grava o bolones</td><td>Casing avanzando con zapata, o rotopercusión</td></tr>
+<tr><td>Arena</td><td>Casing desde el inicio, y lodo si está autorizado</td></tr>
+</table>
+<p>Pregunta clave: <b>¿ese suelo es parte del diseño?</b> Si es la fundación de un depósito o de una estructura, se muestrea. Si solo hay que atravesarlo, se puede perforar sin muestra. Esa decisión se consulta, no se asume.</p>
+<div class="nota"><b>Herramienta «hechiza».</b> Una herramienta de fábrica tiene marca o serie, insertos parejos y rosca que entra limpia. Si no tiene nada de eso, pide el certificado: puede romperse en el fondo.</div>
+
+<h2 id="c3">3. Casing</h2>
+<figure data-fig="pf_casing"><figcaption>Figura 3. Casing en telescopio. Cada tubería aísla un tramo malo y permite seguir con la siguiente.</figcaption></figure>
+<h3 id="c3-1">3.1 Cuándo bajarlo</h3>
+<ul>
+<li>La pared se cae o el fondo amanece más arriba.</li>
+<li>Se perdió el retorno en suelo o roca muy rota.</li>
+<li>Hay que aislar un tramo para ensayar más abajo.</li>
+<li>Arena, siempre: bajo el agua fluye y atrapa la herramienta.</li>
+</ul>
+<h3 id="c3-2">3.2 Dónde termina</h3>
+<p>La zapata debe quedar <b>empotrada en roca firme</b>, no en el contacto. Si queda en material suelto, el agua pasa por debajo: se arruina el sello de un Lefranc o de un Lugeon.</p>
+<h3 id="c3-3">3.3 Tamaños que se usan juntos</h3>
+<table>
+<tr><th>Pozo</th><th>Diámetro del pozo</th><th>Casing por el que pasa</th></tr>
+<tr><td>PQ</td><td>122.6 mm</td><td>PW (interior unos 127 mm: ajuste justo)</td></tr>
+<tr><td>HQ</td><td>96.1 mm</td><td>HW (interior 101.6 mm)</td></tr>
+<tr><td>NQ</td><td>75.7 mm</td><td>NW, o por dentro de la HQ</td></tr>
+</table>
+<h3 id="c3-4">3.4 Rimar a un casing mayor</h3>
+<p>No siempre hay que sacar la tubería interior. Si está recta y sin atascos, puede quedarse mientras el casing mayor avanza por fuera con su zapata. Antes: sacar el tubo interior, confirmar el diámetro interior de la zapata con el proveedor, mantener circulación y vigilar el torque. Se saca primero si está dañada, si es mucho más delgada o si el PETS no lo permite.</p>
+<h3 id="c3-5">3.5 Qué anotar</h3>
+<p>Tipo, desde y hasta de cada casing, y la <b>fecha y hora en que cambia de posición</b>. El casing decide qué tramo se ensayó y qué tan válido es el nivel de agua.</p>
+
+<h2 id="c4">4. Saber en qué profundidad estás</h2>
+<figure data-fig="pf_fondo"><figcaption>Figura 4. El fondo sale de sumar lo que está dentro y restar lo que sobresale.</figcaption></figure>
+<div class="ej"><b>Ejemplo.</b> 32 tubos de 3.00 m, barril con corona de 3.55 m y sobrante de 1.35 m. Fondo = 96.00 + 3.55 − 1.35 = <b>98.20 m</b>.</div>
+<ul>
+<li>Mide el largo real del barril con corona. Cambia cuando se cambia la corona o el rimador.</li>
+<li>Cuenta los tubos en el caballete antes y después. Deben sumar el total.</li>
+<li>Compara con el taco del perforista. Si no cuadra, <b>se revisa en ese momento</b>. Un tubo mal contado corre 3 m todas las muestras y ensayos.</li>
+<li>La app <a href="sarta.html">Calculadora de sarta</a> hace la suma.</li>
+</ul>
+
+<h2 id="c5">5. Control de cada corrida</h2>
+<h3 id="c5-1">5.1 Recuperación</h3>
+<figure data-fig="pf_corrida"><figcaption>Figura 5. Avance perforado y testigo recuperado en una corrida.</figcaption></figure>
+<p class="formula">Recuperación (%) = testigo recuperado ÷ avance × 100</p>
+<p>Si sale más de 100 %, casi siempre es testigo que se quedó en la corrida anterior, o material esponjado. No se escribe 105 % sin explicación.</p>
+<h3 id="c5-2">5.2 Si la recuperación es baja</h3>
+<p>Se corrige en este orden:</p>
+<ol>
+<li><b>Bajar la RPM</b> a 300–500. Es lo primero, no el torque. Una RPM alta muele la roca rota.</li>
+<li><b>Nunca perforar en seco.</b> Usar el mínimo de agua que limpie.</li>
+<li><b>Corridas cortas</b>, de 0.3 a 0.5 m.</li>
+<li><b>Triple tubo</b> con tubo partido.</li>
+<li><b>Canastilla</b> en lugar del resorte normal, si el material está suelto.</li>
+<li><b>Polímero</b>, solo si no afecta un ensayo de permeabilidad cercano.</li>
+<li>Corona con descarga por la cara.</li>
+</ol>
+<p>Si aun así no sale nada, puede ser una cavidad o material totalmente suelto. Se registra como pérdida, con RQD = 0. <b>Es un dato válido</b>, no una falla. Anota si la tubería bajó sola.</p>
+<h3 id="c5-3">5.3 Lo que dice la máquina</h3>
+<table>
+<tr><th>Señal</th><th>Qué puede ser</th></tr>
+<tr><td>Avanza muy rápido o cae sola</td><td>Cavidad, falla o material blando</td></tr>
+<tr><td>Vibra mucho</td><td>Roca rota, RPM alta o tubería desgastada</td></tr>
+<tr><td>Sube la presión de la bomba</td><td>Barril trabado, corona tapada o pared cerrándose</td></tr>
+<tr><td>Baja la presión de la bomba</td><td>Pérdida de agua o tubería rota</td></tr>
+<tr><td>Casi no avanza</td><td>Roca muy dura, corona gastada o testigo trabado</td></tr>
+</table>
+<div class="nota">Si el testigo se traba, el barril deja de recibir roca y la corona <b>muele</b> lo que sigue. Hay que cortar la corrida enseguida, aunque sea corta.</div>
+
+<h2 id="c6">6. Agua y retorno</h2>
+<figure data-fig="pf_retorno"><figcaption>Figura 6. Con retorno completo sale lo mismo que entra. Si hay una fractura abierta, el agua se va al terreno.</figcaption></figure>
+<h3 id="c6-1">6.1 Cómo estimar el retorno</h3>
+<ol>
+<li>Mide lo que entra: caudal de la bomba.</li>
+<li>Mide lo que sale: balde y reloj en la descarga.</li>
+</ol>
+<div class="ej"><b>Ejemplo.</b> Entran 40 L/min. Un balde de 20 L se llena en 50 s: 24 L/min. Retorno = 24 ÷ 40 = <b>60 %</b>.</div>
+<ul>
+<li>Anota el porcentaje, el color y la <b>profundidad exacta</b> donde cambió.</li>
+<li>Una pérdida total es la mejor pista de un tramo permeable: puede ser un buen lugar para ensayar.</li>
+<li>Si sale más agua de la que entra, el pozo cortó un <b>acuífero con presión</b>. Avisa, mide el caudal y no quites la tubería.</li>
+</ul>
+<h3 id="c6-2">6.2 Lodo y cono Marsh</h3>
+<p>El cono Marsh mide qué tan espeso está el lodo. Se llena hasta la malla (unos 1 500 ml) y se toma el tiempo en que sale una cantidad fija.</p>
+<table>
+<tr><th>Fluido</th><th>1 L</th><th>946 ml</th></tr>
+<tr><td>Agua limpia a 21 °C</td><td>unos 28 s</td><td>26 s</td></tr>
+<tr><td>Agua fría de altura</td><td>28–31 s</td><td>un poco más de 26 s</td></tr>
+<tr><td>Con sólidos o bentonita</td><td>35–45 s o más</td><td>—</td></tr>
+</table>
+<p>Anota siempre qué volumen usaste. Un tiempo sin volumen no se puede comparar.</p>
+<h3 id="c6-3">6.3 Nivel de agua</h3>
+<p>Mide al inicio y al final del turno, con la profundidad del pozo y del casing en ese momento. El nivel durante la perforación <b>no es el nivel freático</b>: tiene agua agregada. Sirve para ver cambios. El valor bueno se obtiene después (ver el <a href="manuales.html?m=soplado">manual de soplado y niveles</a>).</p>
+
+<h2 id="c7">7. Ensayos durante la perforación</h2>
+<ul>
+<li>Decide con el testigo en la mano: <a href="manuales.html?m=lugeon">Lugeon</a> en roca competente, <a href="manuales.html?m=lefranc">Lefranc</a> en suelo o roca muy rota.</li>
+<li>El ensayo se hace <b>apenas se perfora el tramo</b>, antes de que la pared se dañe.</li>
+<li>Limpia el pozo antes. Si se usó lodo o polímero en ese tramo, anótalo: la K puede salir más baja que la real.</li>
+<li>Si un ensayo programado no se puede hacer, escribe el motivo y propón el siguiente tramo.</li>
+</ul>
+
+<h2 id="c8">8. Tubería atrapada</h2>
+<figure data-fig="pf_atrapada"><figcaption>Figura 7. Tres causas comunes de tubería atrapada.</figcaption></figure>
+<h3 id="c8-1">8.1 Avisos antes de que pase</h3>
+<ul>
+<li>El torque sube sin cambiar de roca.</li>
+<li>Cuesta levantar la tubería después de una parada.</li>
+<li>El fondo amanece más arriba.</li>
+<li>Se perdió el retorno y no se hizo nada.</li>
+</ul>
+<h3 id="c8-2">8.2 Cómo se libera</h3>
+<p>Lo dirige el perforista, siguiendo su PETS. El orden normal va de menos a más riesgo:</p>
+<ol>
+<li>Mantener la circulación de agua y no dejar la tubería quieta.</li>
+<li>Mover con cuidado, rotación y carga, sin pasar el límite de la máquina.</li>
+<li>Pescar el tubo interior si es lo que está trabado.</li>
+<li>Agregar polímero degradable.</li>
+<li>Golpe con martillo, si está autorizado.</li>
+<li>Lodo de bentonita, casi al final.</li>
+<li>Rimar por fuera con una tubería mayor.</li>
+<li>Abandonar la tubería. Es una decisión del cliente y del contratista, por escrito.</li>
+</ol>
+<h3 id="c8-3">8.3 Qué hace el supervisor</h3>
+<ul>
+<li>Anota hora, profundidad de la corona, casing, qué se estaba haciendo y cada intento con su hora.</li>
+<li>Avisa que <b>el tramo ya no sirve para permeabilidad</b> si entró bentonita. Lo correcto es ensayar más abajo, en roca limpia.</li>
+<li>No ensaya con el tubo interior atrapado: el packer no pasa y la geometría no se conoce.</li>
+<li>Si se abandona tubería, registra tipo, desde y hasta.</li>
+</ul>
+<div class="ej"><b>Caso real.</b> Tubería HQ y tubo interior atrapados a 47.9 m, casing HW a 43.3 m: 4.6 m abiertos. Se probó agua, pescante, golpe y polímero. Al final se usó bentonita. Conclusión del registro: el tramo 43.3–47.9 m no es representativo para permeabilidad; el ensayo se hace en roca nueva, más abajo.</div>
+
+<h2 id="c9">9. Desviación</h2>
+<ul>
+<li>Todo pozo se desvía un poco. Se mide con <b>survey</b> cada cierto número de metros (muchas especificaciones piden cada 30 m o cada 50 m, y al final).</li>
+<li>Una herramienta <b>magnética</b> no sirve dentro de casing ni cerca de tubería de acero o de roca magnética. Ahí se usa un <b>giroscopio</b>.</li>
+<li>Si dos lecturas seguidas cambian mucho, repite antes de creerlo.</li>
+<li>Ayudan a desviar: mucha carga, barril gastado, capas inclinadas y cambios de roca dura a blanda.</li>
+</ul>
+<p>Cómo usar esos datos está en el <a href="manuales.html?m=orientado">manual de testigo orientado y desviación</a>.</p>
+
+<h2 id="c10">10. Terminar y cerrar el pozo</h2>
+<h3 id="c10-1">10.1 Antes de decir «terminado»</h3>
+<ul class="check">
+<li>Se cumplió el objetivo, no solo los metros. Si termina en una falla o en roca muy mala, consulta si se alarga.</li>
+<li>Todos los ensayos hechos o con motivo escrito.</li>
+<li>Fondo medido con cinta y comparado con la cuenta de tubos.</li>
+<li>Survey final.</li>
+<li>Nivel de agua final.</li>
+<li>Cajas completas, rotuladas y fotografiadas.</li>
+<li>Aprobación del responsable por escrito.</li>
+</ul>
+<h3 id="c10-2">10.2 Cierre sin instrumentos</h3>
+<figure data-fig="pf_cierre"><figcaption>Figura 8. Pozo obturado con grout y collar identificado.</figcaption></figure>
+<ol>
+<li>Lava y mide el fondo.</li>
+<li>Bombea el grout <b>de abajo hacia arriba</b>, por tremie, con la punta sumergida.</li>
+<li>Saca el casing por tramos mientras el grout está fresco.</li>
+<li>Recompleta al día siguiente y anota los litros.</li>
+<li>Pon el dado con el código del sondaje.</li>
+</ol>
+<div class="ej"><b>Volumen.</b> Un pozo HQ de 100 m (7.25 L/m) necesita 725 L. Con 15 % más: 834 L.</div>
+<p>En el Perú la obturación de sondajes es parte del compromiso ambiental del proyecto. Sigue el procedimiento de cierre aprobado, sobre todo si el pozo cortó agua con presión.</p>
+<h3 id="c10-3">10.3 Dejar la plataforma</h3>
+<p>Sin residuos, sin derrames, poza cerrada y foto del antes y el después.</p>
+
+<h2 id="c11">11. Qué anotar en el turno</h2>
+<ul class="check">
+<li>Desde y hasta del turno, y corridas.</li>
+<li>Recuperación y RQD.</li>
+<li>Casing: tipo y posición.</li>
+<li>Retorno, color y aditivos con cantidades.</li>
+<li>Nivel inicial y final, con hora.</li>
+<li>Ensayos: hechos, no hechos y por qué.</li>
+<li>Horas: perforación, ensayos, paradas y su causa.</li>
+<li>Decisiones: quién la tomó y a qué hora.</li>
+</ul>
+<h3 id="c11-1">11.1 Comentarios de ejemplo</h3>
+<div class="ej">
+<p>«De 62.40 a 63.10 m la tubería bajó sin resistencia. Recuperación 0 %. Retorno pasó de 90 % a 0 %. Posible cavidad.»</p>
+<p>«Se bajó la RPM de 900 a 400 y se redujo la corrida a 0.50 m. La recuperación subió de 45 % a 88 %.»</p>
+<p>«Se bajó casing HW hasta 43.30 m, empotrado 0.80 m en roca (RQD 70 %).»</p>
+<p>«No se hizo el Lugeon de 80 a 85 m por derrumbe en el tramo. Se propone 88–93 m, si la roca lo permite.»</p>
+<p>«Diferencia de 3.00 m entre el taco y la cuenta de tubos. Se contó dos veces: faltaba registrar un tubo. Se corrigió desde 54.00 m.»</p>
+</div>
+
+<h2 id="c12">12. Cómo hablar con el perforista</h2>
+<ul>
+<li>Al inicio del turno: qué roca se espera, qué ensayos tocan y qué te preocupa.</li>
+<li>Pide que te avise <b>antes</b> de echar lodo, mover el casing o sacar toda la tubería.</li>
+<li>Pregunta qué sintió en la máquina. Muchas veces sabe dónde estaba la fractura.</li>
+<li>Si no estás de acuerdo, dilo con el dato en la mano y déjalo escrito. No se discute en medio de una maniobra.</li>
+</ul>
+
+<h2 id="c13">13. Seguridad</h2>
+<ul>
+<li><b>Tubería que gira:</b> guardas puestas, nada de ropa suelta ni guantes cerca de la rotación.</li>
+<li><b>Carga suspendida:</b> nadie debajo al izar tubería.</li>
+<li><b>Cable wireline:</b> fuera de la línea de tiro.</li>
+<li><b>Presión:</b> purgar antes de abrir la cabeza de agua. Un tubo interior puede salir con fuerza.</li>
+<li><b>Manos:</b> llaves en posición correcta y comunicación antes de cada giro.</li>
+<li><b>Energía:</b> bloqueo y etiqueta en mantenimiento.</li>
+<li><b>Tormenta:</b> bajar al refugio según la alerta. El mástil atrae rayos.</li>
+</ul>
+
+<h2 id="c14">14. Glosario</h2>
+<dl>
+<dt>Barril</dt><dd>Conjunto de abajo donde entra el testigo.</dd>
+<dt>Canastilla</dt><dd>Retén con láminas para que no se caiga el material suelto.</dd>
+<dt>Collar</dt><dd>Boca del sondaje.</dd>
+<dt>Corrida</dt><dd>Tramo que se perfora entre dos sacadas del tubo interior.</dd>
+<dt>Pescante</dt><dd>Herramienta que baja con cable a recoger el tubo interior.</dd>
+<dt>Retorno</dt><dd>Agua que vuelve a la superficie, en porcentaje de la que entra.</dd>
+<dt>Rimar</dt><dd>Agrandar o repasar el pozo.</dd>
+<dt>RPM</dt><dd>Vueltas por minuto.</dd>
+<dt>Sobrante</dt><dd>Tubería que queda sobre el terreno.</dd>
+<dt>Survey</dt><dd>Medición de azimut e inclinación dentro del pozo.</dd>
+<dt>Taco</dt><dd>Separador de la caja con la profundidad de la corrida.</dd>
+<dt>Wireline</dt><dd>Sistema que saca el tubo interior con cable, sin sacar la tubería.</dd>
+<dt>Zapata</dt><dd>Corona del extremo del casing.</dd>
+</dl>
+
+<h2 id="c15">15. Referencias</h2>
+<ul>
+<li>ASTM D2113: perforación diamantina y muestreo de roca para investigación geotécnica.</li>
+<li>ASTM D6910: viscosidad con cono Marsh.</li>
+<li>PETS del contratista, especificación del proyecto y procedimiento de cierre de la unidad minera.</li>
+</ul>
+
+</article>
