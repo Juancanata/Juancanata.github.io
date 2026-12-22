@@ -38,8 +38,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 .tr input:focus{border-color:var(--naranja)}
 .tr .q{text-align:right;font-weight:700}
 .small{font-size:12.5px;color:var(--muted)}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 16px Roboto,Arial,sans-serif;background:var(--btn);color:var(--btnTx);cursor:pointer}
-.btn.sec{background:var(--card);color:var(--fg);border:1px solid var(--line);font-weight:500;font-size:15px;padding:12px}
+.btn{width:100%;cursor:pointer}
 .kbox{background:#000;color:#fff;border-radius:18px;padding:18px;border-bottom:4px solid #ED6631}
 .kbox .l{text-transform:uppercase;font-size:12px;font-weight:700;letter-spacing:.08em;color:#ED6631}
 .kbox .v{font-size:36px;font-weight:700;margin-top:4px}
@@ -71,28 +70,26 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 
 <!-- ============ 1. LISTA DE SONDAJES ============ -->
 <section class="vista" id="v-lista">
-<div class="card"><h2>Nuevo proyecto (sondaje)</h2>
-<div style="display:flex;gap:8px"><span class="inp" style="flex:1"><input id="nuevoCod" placeholder="Código del sondaje, p. ej. SGH-3C-22" autocapitalize="characters"></span>
-<button type="button" class="btn" style="width:auto;padding:0 18px;font-size:15px" id="crearSon">Crear</button></div></div>
-<div class="card" style="padding:0;border:0;background:none"><h2 style="margin:4px 2px 8px">Proyectos</h2><div id="listaSon" style="display:flex;flex-direction:column;gap:8px"></div></div>
-<a class="btn sec" href="manuales.html?m=lefranc" style="text-decoration:none;text-align:center;margin-top:12px">Manual de ensayos Lefranc</a>
+<div class="card" id="sinSon"></div>
+<a class="btn" href="manuales.html?m=lefranc">Manual de ensayos Lefranc</a>
 </section>
 
 <!-- ============ 2. SONDAJE ============ -->
 <section class="vista" id="v-son">
-<div class="miga"><a onclick="verLista()">‹ Proyectos</a></div>
 <div class="res-son" id="sonRes"><div class="tx"><b id="sonResT"></b><span id="sonResS"></span></div><a onclick="formProy(false)">Ver / editar</a></div>
 
 <div id="sonEns" style="display:flex;flex-direction:column;gap:10px">
-<div class="fila2"><button type="button" class="btn" onclick="nuevoEns('cht')">+ Nuevo CHT</button><button type="button" class="btn" onclick="nuevoEns('fht')">+ Nuevo FHT</button></div>
-<p class="small" style="margin:-4px 2px 0">CHT = carga constante · FHT = carga variable · <a href="manuales.html?m=lefranc">Ver manual</a></p>
-<div class="card" style="padding:0;border:0;background:none"><h2 style="margin:4px 2px 8px">Ensayos de este sondaje</h2><div id="listaEns" style="display:flex;flex-direction:column;gap:8px"></div></div>
+<div class="fila2"><button type="button" class="btn pri" onclick="nuevoEns('cht')">+ Nuevo CHT</button><button type="button" class="btn pri" onclick="nuevoEns('fht')">+ Nuevo FHT</button></div>
+<p class="small" style="margin:-4px 2px 0">CHT = carga constante · FHT = carga variable</p>
+<div><h2 style="margin:8px 2px;font-size:16px">Ensayos de este sondaje</h2><div id="listaEns" style="display:flex;flex-direction:column;gap:8px"></div></div>
+<a class="btn" href="manuales.html?m=lefranc">Manual de ensayos Lefranc</a>
+
 </div>
 </section>
 
 <!-- ============ 3. ENSAYO ============ -->
 <section class="vista" id="v-ens">
-<div class="miga"><a onclick="verLista()">‹ Proyectos</a><span>/</span><a onclick="verSon()" id="migaSon"></a></div>
+<div class="miga"><a onclick="verSon()">‹ Ensayos de <span id="migaSon"></span></a></div>
 <div class="res-son"><div class="tx"><b id="ensT"></b><span id="ensS"></span></div></div>
 <div class="tabs" id="tabs"><button type="button" data-p="datos">Datos</button><button type="button" data-p="lect">Lecturas</button><button type="button" data-p="res">Resultado</button></div>
 
@@ -121,13 +118,13 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <label class="f" data-solo="fht">Casing / donde se mide<span class="inp"><select data-k="tubd" data-tub="d"></select></span></label>
 <label class="f" data-solo="fht">d · diámetro interior<span class="inp"><input data-k="d" inputmode="decimal"><span>cm</span></span></label>
 </div><p class="small" style="margin:8px 0 0">Viene del sondaje. Cámbiala solo si en este tramo usaron otra.</p></div>
-<button type="button" class="btn" onclick="irA('lect')">Siguiente: lecturas</button>
+<button type="button" class="btn pri" onclick="irA('lect')">Siguiente: lecturas</button>
 </section>
 
 <section class="pane" id="p-lect">
 <div class="tbl" id="tabla"></div>
 <p class="small" id="ayudaLect"></p>
-<button type="button" class="btn" onclick="irA('res')">Ver resultado</button>
+<button type="button" class="btn pri" onclick="irA('res')">Ver resultado</button>
 </section>
 
 <section class="pane" id="p-res">
@@ -135,9 +132,9 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <div class="kbox"><div class="l">Permeabilidad K</div><div class="v" id="rK">—</div><div class="s" id="rKs"></div></div>
 <div class="g" id="rMini"></div>
 <div class="card"><h2>Condición</h2><div id="rCond" style="font-size:14px"></div></div>
-<button type="button" class="btn" id="bajar">Descargar Excel completo</button>
+<button type="button" class="btn pri" id="bajar">Descargar Excel completo</button>
 <div class="fname" id="rNom"></div>
-<button type="button" class="btn sec" id="camNom">Cambiar nombre del archivo</button>
+<button type="button" class="btn" id="camNom">Cambiar nombre del archivo</button>
 <p class="small" style="text-align:center;margin:0">Mismo formato de Stantec: FIELD FORM, CALC FORM y gráfico. Excel recalcula todo al abrir.</p>
 </section>
 </section>
@@ -189,18 +186,8 @@ function guardarEns(){var L=ensList(SON),k=L.findIndex(function(x){return x.id==
 /* ---------- vistas ---------- */
 function vista(v){document.querySelectorAll('.vista').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v);});window.scrollTo(0,0);}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function verLista(){SON=null;ENS=null;LS.set('perm_nav',{});
-  var L=sonList().slice().sort(function(a,b){return b.upd-a.upd;}),h='';
-  L.forEach(function(s){var E=ensList(s.id),d=sonGet(s.id);
-    h+='<div class="item" data-son="'+s.id+'"><span class="ico">'+esc((s.codigo||'?').slice(0,3))+'</span><span class="tx"><b>'+esc(s.codigo)+'</b><span>'+esc([d.ubic,E.length+' ensayo'+(E.length===1?'':'s'),new Date(s.upd).toLocaleDateString('es-PE')].filter(Boolean).join(' · '))+'</span></span><button type="button" class="x" data-del="'+s.id+'" aria-label="Eliminar">🗑</button></div>';});
-  $('listaSon').innerHTML=h||'<div class="vacio">Aún no hay proyectos. Escribe el código arriba y toca «Crear».</div>';
-  vista('lista');}
-function crearSon(){var c=$('nuevoCod').value.trim().toUpperCase();if(!c){$('nuevoCod').focus();return;}
-  var L=sonList();if(L.some(function(x){return x.codigo===c;})&&!confirm('Ya existe '+c+'. ¿Crear otro con el mismo código?'))return;
-  var id=uid(),prev=L.length?sonGet(L.slice().sort(function(a,b){return b.upd-a.upd;})[0].id):{};
-  // lo que suele repetirse entre sondajes (personas y proyecto) se copia del último
-  LS.set('sondaje_'+id,{codigo:c,mina:prev.mina||'',ubic:'',contr:prev.contr||'',resp:prev.resp||'',ing:prev.ing||'',norte:'',este:'',cota:'',incl:'90',azi:'N.A.',proy:prev.proy||'60502158',task:prev.task||'',nproy:prev.nproy||'Investigaciones Hidrogeológicas - Geotécnicas',tubD:prev.tubD||'HQ',D:prev.tubD?prev.D:'9.61',tubd:prev.tubd||'',d:prev.d||'',ok:false});
-  L.push({id:id,codigo:c,upd:Date.now()});LS.set('sondajes',L);$('nuevoCod').value='';abrirSon(id);}
+// sin sondaje elegido: se elige o se crea aquí mismo (el mismo de «Proyectos», arriba)
+function verLista(){SON=null;ENS=null;LS.set('perm_nav',{});vista('lista');var k=0;(function pon(){if(window.Proyectos&&Proyectos.vacio)Proyectos.vacio('sinSon','Para llenar o revisar sus ensayos Lefranc (CHT y FHT).');else if(++k<60)setTimeout(pon,100);})();}
 function abrirSon(id){SON=id;SD=sonGet(id);ENS=null;LS.set('perm_nav',{son:id});LS.set('proyecto_activo',id);verSon();}
 function verSon(){ENS=null;LS.set('perm_nav',{son:SON});SD=sonGet(SON);resumenSon();pintarEns();vista('son');if(!SD.ok)formProy(true);}
 function resumenSon(){$('sonResT').textContent=[SD.codigo,SD.mina,SD.ubic,(SD.reperf&&n(SD.DR)!==null)?('reperforado '+(SD.tubR||'')+' '+SD.DR+' cm'+(SD.liberada?' · tubería liberada: '+SD.liberada:'')):(SD.tubD?(SD.tubD+' '+(SD.D||'')+' cm'):'')].filter(Boolean).join(' · ');
@@ -309,12 +296,6 @@ async function bajar(si){if(si!==true&&conNom()&&!Proyectos.tieneNombre(oNom())&
 }
 
 /* ---------- eventos ---------- */
-$('crearSon').onclick=crearSon;
-$('nuevoCod').addEventListener('keydown',function(e){if(e.key==='Enter')crearSon();});
-$('listaSon').addEventListener('click',function(e){var d=e.target.closest('[data-del]');
-  if(d){e.stopPropagation();var s=sonList().find(function(x){return x.id===d.dataset.del;});if(!confirm('¿Eliminar el proyecto '+(s?s.codigo:'')+' con todos sus ensayos? No se puede deshacer.'))return;
-    LS.del('sondaje_'+d.dataset.del);LS.del('perm_'+d.dataset.del);LS.del('lug_'+d.dataset.del);LS.set('sondajes',sonList().filter(function(x){return x.id!==d.dataset.del;}));verLista();return;}
-  var it=e.target.closest('[data-son]');if(it)abrirSon(it.dataset.son);});
 $('listaEns').addEventListener('click',function(e){var d=e.target.closest('[data-del]');
   if(d){e.stopPropagation();var x=ensList(SON).find(function(y){return y.id===d.dataset.del;});if(!confirm('¿Eliminar '+(x?x.tipo.toUpperCase()+'-'+x.num:'este ensayo')+'? No se puede deshacer.'))return;
     LS.set('perm_'+SON,ensList(SON).filter(function(y){return y.id!==d.dataset.del;}));pintarEns();return;}
@@ -328,7 +309,7 @@ $('bajar').onclick=bajar;$('camNom').onclick=function(){cambiarNombre(false);};
 /* volver a donde estabas */
 (function(){var nv=LS.get('perm_nav',{}),act=LS.get('proyecto_activo',null);
   if(act&&sonList().some(function(x){return x.id===act;})&&nv.son!==act){abrirSon(act);return;}
-  if(nv.son&&sonList().some(function(x){return x.id===nv.son;})){SON=nv.son;SD=sonGet(SON);
+  if(act&&nv.son===act&&sonList().some(function(x){return x.id===act;})){SON=nv.son;SD=sonGet(SON);
   if(nv.ens&&ensList(SON).some(function(e){return e.id===nv.ens;})){abrirEns(nv.ens,nv.pane||'datos');return;}verSon();return;}verLista();})();
 </script>
 <script src="pwa.js"></script>

@@ -81,11 +81,11 @@ svg{width:100%;height:auto;display:block}
 .row .chk{display:flex;gap:6px;align-items:center;font-size:12px}
 .row .chk input{width:auto}
 .zt{font-size:13px}.zt td,.zt th{padding:3px 2px}.zt input,.zt select{font-size:14px;padding:4px 3px}.zt input{min-width:0;width:52px}.zt select{width:94px}.zt .btn.sm{padding:4px 8px}.zt tr.zi td{color:var(--muted)}.zt tfoot td{font-weight:bold;border-top:1px solid var(--line)}
-body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:none}body.home #home{display:block}
+body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:none}body.home #home{display:block;max-width:1100px;margin:0 auto;padding:14px 14px 24px}
 #avEst table,#zRes table,#avPrev table,#avReps table{table-layout:fixed}#avEst td,#zRes td,#avPrev td,#avReps td{white-space:normal;overflow-wrap:anywhere}#avEst td:first-child,#zRes td:first-child{width:38%}#avEst td.num input{width:100px!important;display:inline-block}#avEst td.num .btn,#zRes td.num .btn{margin-top:4px}
 #instT table{min-width:820px}#instT td input{width:76px;min-width:76px}#instT td select{width:130px}#instT td.w{min-width:150px;max-width:170px}#instR table{min-width:680px}#instR td,#instR th{white-space:nowrap}
 #cSum td,#cSum .num{white-space:normal}.plg:not(.all) .old{display:none}.plgb{margin-top:6px}details.card>summary,details.sec>summary{cursor:pointer;font-weight:bold;font-size:14px;list-style:none}details.card>summary::before,details.sec>summary::before{content:"\25B8  ";color:var(--muted)}details.card[open]>summary::before,details.sec[open]>summary::before{content:"\25BE  "}
-#pBar{display:flex;gap:8px;align-items:center;margin:0 0 8px}#pBar b{font-size:16px}
+#pBar{display:flex;gap:8px;align-items:center;margin:0 auto;padding:14px 14px 0}#pBar b{font-size:16px}
 .pj{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}.pj b{font-size:16px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
 #disImg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
@@ -96,10 +96,12 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 </head>
 <body class="home">
 <header><h1>Piezómetro Casagrande</h1><p>Litros por metro, control de tandas y procedimiento de instalación. Uso personal en campo · funciona sin internet.</p></header>
-<section id="home"><div class="card"><h2>Mis piezómetros</h2><div id="pList"></div>
-<div class="fm" style="margin-top:8px"><div class="full"><label>Nuevo piezómetro (código del sondaje)</label><input id="pNew" type="text" placeholder="A4150"></div></div>
-<div class="btns"><button class="btn pri" id="pAdd">+ Crear y abrir</button></div>
-<div class="note">Cada piezómetro guarda en este celular su diseño (PDF), tuberías, tramos, tandas, niveles y reportes.</div></div></section>
+<section id="home"><div class="card" id="sinSon" style="display:none"></div>
+<div class="card" id="pAct"><h2 id="pTit"></h2><div id="pList"></div>
+<div class="btns"><button class="btn pri" id="pAdd">+ Nuevo piezómetro</button></div>
+<div class="note">Cada piezómetro guarda en este celular su diseño (PDF), tuberías, tramos, tandas, niveles y reportes.</div></div>
+<details class="card" id="pOtr"><summary>Piezómetros de otros sondajes</summary><div id="pListO"></div></details>
+<a class="btn" href="manuales.html?m=piezometros" style="width:100%">Manual de piezómetros</a></section>
 <div id="pBar"><button class="btn sm" id="pBack">← Piezómetros</button><b id="pName"></b></div>
 <nav class="tabs"><button data-tab="dat">Datos</button><button data-tab="cal" class="on">Cálculo</button><button data-tab="av">Avance</button><button data-tab="ctl">Control</button><button data-tab="zoom">Zoom</button><button data-tab="proc">Ayuda</button></nav>
 <main>
@@ -987,12 +989,18 @@ async function migrar(){if(localStorage.getItem(LK))return;const L=[];const old=
   const f=await idbGet('pdf');if(f){await idbPut('pdf_'+id,f);await idbDel('pdf');}L.push({id,code:d.codigo||'Piezómetro',upd:Date.now(),dis:!!(d.dis||im)});localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_img');}
  localStorage.setItem(LK,JSON.stringify(L));}
 function abrir(id){location.hash='p='+id;location.reload();}
-function renderHome(){const L=pList().sort((a,b)=>b.upd-a.upd);
- $('pList').innerHTML=L.length?L.map(p=>'<div class="pj"><b>'+esc(p.code)+'</b><div class="hint">'+(p.techo!=null?'Techo '+f2(p.techo)+' m · avance '+(p.av!=null?f1(p.av)+' %':'—'):'Sin avance registrado')+' · '+(p.dis?'diseño PDF guardado ✓':'sin diseño')+(p.reps?' · '+p.reps+' reporte(s)':'')+'<br>Actualizado '+new Date(p.upd).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</div>'+
-  '<div class="btns" style="margin-top:6px"><button class="btn pri" data-open="'+p.id+'">Abrir</button><button class="btn sm" data-pdel="'+p.id+'">Eliminar</button></div></div>').join(''):'<div class="note">Todavía no hay piezómetros. Crea el primero abajo.</div>';}
-$('pList').addEventListener('click',async e=>{const o=e.target.dataset.open,d=e.target.dataset.pdel;if(o)abrir(o);
+const pFicha=p=>'<div class="pj"><b>'+esc(p.code)+'</b><div class="hint">'+(p.techo!=null?'Techo '+f2(p.techo)+' m · avance '+(p.av!=null?f1(p.av)+' %':'—'):'Sin avance registrado')+' · '+(p.dis?'diseño PDF guardado ✓':'sin diseño')+(p.reps?' · '+p.reps+' reporte(s)':'')+'<br>Actualizado '+new Date(p.upd).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</div>'+
+  '<div class="btns" style="margin-top:8px"><button class="btn" data-open="'+p.id+'">Abrir</button><button class="btn" data-pdel="'+p.id+'">Eliminar</button></div></div>';
+/* el sondaje es el de «Proyectos» (arriba): se ven sus piezómetros y, aparte, los de los demás */
+let hInt=0;
+function renderHome(){if(!window.Proyectos||!Proyectos.vacio){if(++hInt<60)setTimeout(renderHome,100);return;}
+ const a=Proyectos.activo(),cod=a?String(a.codigo||'').trim().toUpperCase():'',L=pList().sort((x,y)=>y.upd-x.upd),es=p=>a&&String(p.code||'').trim().toUpperCase()===cod,mios=L.filter(es),otros=L.filter(p=>!es(p));
+ $('sinSon').style.display=a?'none':'';$('pAct').style.display=a?'':'none';if(!a)Proyectos.vacio('sinSon','Para ver o crear su piezómetro.');
+ $('pTit').textContent=a?'Piezómetros de '+a.codigo:'';$('pList').innerHTML=mios.length?mios.map(pFicha).join(''):'<div class="note">Este sondaje todavía no tiene piezómetro.</div>';
+ $('pOtr').style.display=otros.length?'':'none';if(!a)$('pOtr').open=true;$('pListO').innerHTML=otros.map(pFicha).join('');}
+$('home').addEventListener('click',async e=>{const o=e.target.dataset.open,d=e.target.dataset.pdel;if(o)abrir(o);
  if(d){const p=pList().find(x=>x.id===d);if(!confirm('¿Eliminar '+(p?p.code:'este piezómetro')+' con su diseño, tandas y niveles? No se puede deshacer.'))return;localStorage.removeItem(pKey(d));localStorage.removeItem(iKey(d));await idbDel('pdf_'+d);localStorage.setItem(LK,JSON.stringify(pList().filter(x=>x.id!==d)));renderHome();}});
-$('pAdd').addEventListener('click',()=>{const c=$('pNew').value.trim();if(!c){alert('Escribe el código del sondaje.');return;}const id='p'+Date.now().toString(36);
+$('pAdd').addEventListener('click',()=>{const a=window.Proyectos&&Proyectos.activo();if(!a)return;const c=a.codigo,id='p'+Date.now().toString(36);
  localStorage.setItem(pKey(id),JSON.stringify({codigo:c,fondo:'',inc:'',stick:'',perf:[],piez:[],zon:[],rows:[],na:[],gv:[],reps:[],tab:'dat'}));const L=pList();L.push({id,code:c,upd:Date.now()});localStorage.setItem(LK,JSON.stringify(L));abrir(id);});
 $('pBack').addEventListener('click',()=>{save();location.hash='';location.reload();});
 

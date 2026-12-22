@@ -61,7 +61,7 @@ tr.cl{cursor:pointer}tr.cl:active td{background:var(--soft,#f3f3f3)}
 </head>
 <body>
 <main>
-<div id="sinSon" class="card hide"><h2>Logueo geotécnico</h2><p>Elige un sondaje arriba (botón del proyecto) para loguear o revisar su logueo.</p></div>
+<div id="sinSon" class="card hide"></div>
 
 <div id="app" class="hide">
 <section class="card">
@@ -314,7 +314,7 @@ function descRoca(c){const v=c.v,li=LITO.find(x=>x[0]===String(v.H||'').trim()),
 
 /* ---------- Pantalla principal ---------- */
 function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null;
-  if(!SON){$('sinSon').classList.remove('hide');$('app').classList.add('hide');return;}
+  if(!SON){if(window.Proyectos&&Proyectos.vacio)Proyectos.vacio('sinSon','Para loguear corrida por corrida o revisar un logueo.');$('sinSon').classList.remove('hide');$('app').classList.add('hide');return;}
   $('sinSon').classList.add('hide');$('app').classList.remove('hide');
   ID=Proyectos.activoId();COD=String(SON.codigo||'').trim();cargar();
   if(!D._tab)TAB=D.roca.corridas.length||!D.suelo.tramos.length?'roca':'suelo';else TAB=D._tab;

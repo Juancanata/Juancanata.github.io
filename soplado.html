@@ -96,6 +96,17 @@ body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
 }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+/* se ve un paso a la vez; al imprimir salen todos */
+@media screen{body[data-paso="1"] [data-p]:not([data-p~="1"]),body[data-paso="2"] [data-p]:not([data-p~="2"]),body[data-paso="3"] [data-p]:not([data-p~="3"]),body[data-paso="4"] [data-p]:not([data-p~="4"]){display:none!important}
+body[data-paso="4"] .bar{display:none}}
+@media (min-width:1101px){.tabs{max-width:860px}}
+main{display:flex!important;flex-direction:column;align-items:stretch}main>section{width:100%}.s-res{order:1}.s-chart{order:2}.s-draw{order:3}.pasoNav{order:4}.s-log,.s-proc{order:5}
+.s-form details.grp{border-top:0;margin-top:0;padding-top:0}
+.pasoNav{display:flex;gap:8px;margin-bottom:12px}.pasoNav .btn{flex:1}
+body.tab-log .pasoNav,body.tab-log .pasos{display:none!important}
+@media print{.pasos,.pasoNav{display:none!important}}
+</style>
 <link rel="stylesheet" href="tema.css">
 </head>
 <body class="tab-cal">
@@ -103,18 +114,19 @@ body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
 <h1>Nivel de agua tras el soplado</h1>
 <p>Anota las lecturas de la sonda medidas desde el tope de la tubería. Calcula el nivel real, estima el nivel final y el agua a botar. Funciona sin internet.</p>
 </header>
-<nav class="tabs"><button data-tab="cal" class="on">1. <span class="tl">Cálculo del soplado</span><span class="tm">Soplado</span></button><button data-tab="mon">2. Monitoreo<span class="tl"> de recuperación</span></button><button data-tab="log">3. Logueo</button><button data-tab="proc">4. <span class="tl">Procedimiento</span><span class="tm">Ayuda</span></button></nav>
+<nav class="tabs"><button data-tab="cal" class="on"><span class="tl">Cálculo del soplado</span><span class="tm">Soplado</span></button><button data-tab="mon">Monitoreo<span class="tl"> de recuperación</span></button><button data-tab="log">Logueo</button><button data-tab="proc"><span class="tl">Procedimiento</span><span class="tm">Ayuda</span></button></nav>
 <main>
-<section class="s-form not-proc">
+<nav class="pasos not-proc" id="pasos" aria-label="Pasos"><button type="button" data-ir="1"><i>1</i>Pozo</button><button type="button" data-ir="2"><i>2</i>Tuberías</button><button type="button" data-ir="3"><i>3</i>Lecturas</button><button type="button" data-ir="4"><i>4</i>Resultado</button></nav>
+<section class="s-form not-proc" data-p="1 2 3">
 <div class="card">
-<details class="grp" open><summary>Pozo</summary><div class="fm">
+<details class="grp" open data-p="1"><summary>Pozo</summary><div class="fm">
 <div class="full"><label>Código del sondaje</label><input id="codigo" type="text" value="DDH-001"></div>
 <div><label>Prof. del fondo (m)</label><input id="fondo" type="number" inputmode="decimal" step="0.01" value="150"><div class="err"></div></div>
 <div><label>Inclinación (°)</label><input id="inc" type="number" inputmode="decimal" step="1" value="" placeholder="-90"><div class="hint">Vacío o 0 = vertical · 60 = −60°</div><div class="err"></div></div>
 <div><label>Diámetro del pozo</label><select id="dSel"><option value="48">AQ (48.0 mm)</option><option value="60">BQ (60.0 mm)</option><option value="75.7">NQ (75.7 mm)</option><option value="96" selected>HQ (96.0 mm)</option><option value="122.6">PQ (122.6 mm)</option><option value="x">Otro</option></select></div>
 <div><label>Diámetro (mm)</label><input id="dHole" type="number" inputmode="decimal" step="0.1" value="96"><div class="err"></div></div>
 </div></details>
-<details class="grp" open><summary>Tuberías en el pozo</summary>
+<details class="grp" open data-p="2"><summary>Tuberías en el pozo</summary>
 <div class="hint" style="margin-bottom:6px">Agrega todo lo que está dentro del pozo. El <b>casing</b> define el espacio del agua; las demás tuberías restan el volumen de sus paredes. La primera tubería wireline es la principal (referencia de la sonda y dibujo).</div>
 <div id="pipes"></div>
 <div class="btns"><button class="btn sm" id="pipeAdd">+ Agregar tubería</button></div>
@@ -126,7 +138,7 @@ body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
 <div class="hint">Diámetros típicos: casing y tubería DCDMA (Boart Longyear), tremie en PVC cédula 40 y mangueras aproximadas. Verifica los de tu equipo.</div>
 </details>
 
-<details class="grp only-cal" open><summary>Datos del soplado</summary><div class="fm">
+<details class="grp only-cal" open data-p="3"><summary>Datos del soplado</summary><div class="fm">
 <div class="full"><label>Método</label><div style="display:flex;gap:8px"><select id="met" style="flex:1"></select><button class="btn sm" id="bProc">Procedimiento</button></div></div>
 <div><label>Objetivo</label><select id="obj"><option value="secar">Dejar el pozo seco</option><option value="muestreo">Purga para muestreo</option></select></div>
 <div id="boxNv"><label>Volúmenes de pozo a purgar</label><input id="nVol" type="number" inputmode="decimal" step="1" value="3"><div class="hint">EPA: 3 a 5 volúmenes</div><div class="err"></div></div>
@@ -144,14 +156,14 @@ body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
 <div><label>Capacidad del recipiente (L)</label><input id="cap" type="number" inputmode="decimal" step="1" value="200"><div class="err"></div></div>
 <div><label>Recipientes ya llenados</label><input id="nRec" type="number" inputmode="decimal" step="1" value="" placeholder="0"><div class="err"></div></div>
 </div></details>
-<details class="grp only-mon" open><summary>Programa de lecturas</summary>
+<details class="grp only-mon" open data-p="3"><summary>Programa de lecturas</summary>
 <div class="fm"><div><label>Fin del soplado (hora)</label><input id="fin" type="time" value="08:00"></div>
 <div><label>Duración máxima (h)</label><input id="durMax" type="number" inputmode="decimal" step="1" value="12"><div class="err"></div></div></div>
 <table class="tbl-prog" style="margin-top:8px"><thead><tr><th>Desde (min)</th><th>Hasta (min)</th><th>Cada (min)</th><th></th></tr></thead><tbody id="prog"></tbody></table>
 <div class="btns"><button class="btn sm" id="pAdd">+ Periodo</button><button class="btn" id="pGen">Rehacer tabla de lecturas</button></div>
 <div class="hint">El último periodo sigue hasta la duración máxima.</div>
 </details>
-<details class="grp only-mon" open><summary>Criterio de estabilización</summary><div class="fm">
+<details class="grp only-mon" open data-p="3"><summary>Criterio de estabilización</summary><div class="fm">
 <div><label>Cambio máximo (cm)</label><input id="tol" type="number" inputmode="decimal" step="0.5" value="2"><div class="err"></div></div>
 <div><label>Lecturas seguidas</label><input id="nCrit" type="number" inputmode="decimal" step="1" value="3"><div class="err"></div></div>
 <div><label>Aplicar desde (h)</label><input id="critFrom" type="number" inputmode="decimal" step="0.5" value="4"><div class="hint">Cuando las lecturas ya son cada hora</div><div class="err"></div></div>
@@ -159,7 +171,7 @@ body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
 </div>
 </section>
 
-<section class="s-draw not-proc"><div class="card"><h2>Esquema del pozo</h2>
+<section class="s-draw not-proc" data-p="4"><div class="card"><h2>Esquema del pozo</h2>
 <svg id="v" viewBox="0 0 380 900" role="img" aria-label="Esquema del pozo con el nivel de agua">
 <defs><pattern id="mz" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0 L6 6 M6 0 L0 6" stroke="var(--muted)" stroke-width="0.6" fill="none"/></pattern></defs>
 <g id="agua"></g>
@@ -185,15 +197,16 @@ body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
 <g id="pozo"></g>
 </svg></div></section>
 
-<section class="s-res not-proc"><div id="chkMon" class="card only-mon"></div><div id="res" class="card only-mon"></div><div id="resCal" class="card only-cal"></div><div class="card only-cal"><h2>Avance del soplado</h2><div id="av"></div></div><div class="card only-cal" id="posCard"></div><div class="card only-cal"><h2>Litros por metro por tramo</h2><div id="lpm"></div></div></section>
-<section class="s-chart only-mon not-proc"><div class="card"><h2>Recuperación del nivel</h2><svg id="ch" viewBox="0 0 380 270" role="img" aria-label="Gráfico de recuperación del nivel de agua"></svg>
+<section class="s-res not-proc" data-p="4"><div id="chkMon" class="card only-mon"></div><div id="res" class="card only-mon"></div><div id="resCal" class="card only-cal"></div><div class="card only-cal"><h2>Avance del soplado</h2><div id="av"></div></div><div class="card only-cal" id="posCard"></div><div class="card only-cal"><h2>Litros por metro por tramo</h2><div id="lpm"></div></div></section>
+<section class="s-chart only-mon not-proc" data-p="4"><div class="card"><h2>Recuperación del nivel</h2><svg id="ch" viewBox="0 0 380 270" role="img" aria-label="Gráfico de recuperación del nivel de agua"></svg>
 <div class="note">Puntos: lecturas. Línea punteada: curva ajustada. Línea horizontal: nivel final estimado.</div></div></section>
 
-<section class="s-lect only-mon not-proc"><div class="card"><h2>Lecturas de la sonda</h2>
+<section class="s-lect only-mon not-proc" data-p="3"><div class="card"><h2>Lecturas de la sonda</h2>
 <div class="scroll"><table class="tbl-lec"><thead><tr><th>N°</th><th>Hora</th><th>t (min)</th><th>Lectura sonda (m)</th><th>Nivel bajo terreno (m)</th><th>Cambio (cm)</th><th>Recup. (%)</th></tr></thead><tbody id="lec"></tbody></table></div>
 <div class="btns"><button class="btn sm" id="lAdd">+ Fila</button><button class="btn" id="bDemo">Cargar ejemplo</button><button class="btn" id="bClr">Borrar lecturas</button></div>
 <div class="note">Lectura sonda = distancia desde el tope de la tubería hasta el agua. La fila resaltada es la siguiente lectura.</div>
 </div></section>
+<div class="pasoNav not-proc" id="pasoNav"><button type="button" class="btn" id="pasoAnt">‹ Anterior</button><button type="button" class="btn pri" id="pasoSig">Siguiente ›</button></div>
 <section class="s-log only-log"><div class="card">
 <h2>Logueo geotécnico por corrida</h2>
 <div class="hint">Sube el Excel del logueo tal cual (.xlsx) o pega la tabla. Funciona sin internet. Las filas de cada corrida (una por estructura) se juntan en una sola.</div>
@@ -231,7 +244,7 @@ body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
 <li>Registra el código del sondaje, la profundidad del fondo, la inclinación y todas las tuberías dentro del pozo (casing, tubería, tremie, manguera) con su profundidad.</li>
 <li>Mide el sobrante de la tubería principal sobre el terreno: es la referencia de la sonda.</li>
 <li>Mide el nivel de agua (NA) con la sonda desde el tope de la tubería. Anota la lectura y la hora.</li>
-<li>Calcula en la pestaña 1 cuánta agua debe salir y elige el método.</li>
+<li>Calcula en la pestaña Soplado cuánta agua debe salir y elige el método.</li>
 <li>Prepara los recipientes de volumen conocido y define dónde se descargará el agua, según el permiso de la unidad.</li>
 </ol>
 <p><b>Seguridad:</b> EPP completo, protección auditiva cerca del compresor, mangueras de aire con cable de seguridad (whip check) en cada unión, válvula de cierre y manómetro en la línea. No superes la presión de trabajo de mangueras y conexiones. Despresuriza antes de desconectar. Controla la descarga para que no salpique al personal.</p>
@@ -243,16 +256,16 @@ body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
 <p><span class="tag">Cuándo usarlo</span>Es el método más común con equipo diamantino: se usa el compresor y la propia tubería.</p>
 <p><b>Cómo funciona:</b> el aire se inyecta en la punta de la manguera, bajo el agua. La mezcla de agua y aire es más liviana y el agua del pozo la empuja hacia arriba por la tubería. Para que funcione, la punta debe estar bien sumergida: la <b>sumergencia</b> es el largo sumergido dividido entre el largo total desde la punta hasta la descarga.</p>
 <ol>
-<li>Mide el NA y calcula la sumergencia en la pestaña 1. Si es baja, baja más la manguera (lo ideal es cerca de la broca).</li>
+<li>Mide el NA y calcula la sumergencia en la pestaña Soplado. Si es baja, baja más la manguera (lo ideal es cerca de la broca).</li>
 <li>Marca la manguera cada metro y bájala por dentro de la tubería hasta la profundidad elegida.</li>
 <li>Conecta la manguera al compresor con válvula, manómetro y cables de seguridad.</li>
 <li>Coloca la descarga de la tubería hacia los recipientes o la poza.</li>
 <li>Abre el aire de a poco. La presión para arrancar es aproximadamente la columna de agua sobre la punta (≈ 0.1 bar por metro vertical), más las pérdidas.</li>
 <li>Mide el caudal y cuenta los recipientes llenados.</li>
-<li>Cuando solo salga aire o agua a golpes cortos, el nivel llegó al límite de esa etapa. Sigue el <b>plan por etapas</b> de la pestaña 1: baja los tubos indicados, baja la manguera a la nueva profundidad, mide el NA y vuelve a soplar.</li>
+<li>Cuando solo salga aire o agua a golpes cortos, el nivel llegó al límite de esa etapa. Sigue el <b>plan por etapas</b> de la pestaña Soplado: baja los tubos indicados, baja la manguera a la nueva profundidad, mide el NA y vuelve a soplar.</li>
 <li>Cierra el aire, despresuriza y mide el NA de inmediato: esa es la hora de inicio del monitoreo.</li>
 </ol>
-<p><b>Cuidados:</b> el airlift no saca el agua que está debajo de la punta de la manguera. Al bajar el nivel, la sumergencia baja y el airlift se detiene; esa agua queda en el pozo (la pestaña 1 la calcula). Parte del agua puede quedar en el anular del casing y caer después.</p>
+<p><b>Cuidados:</b> el airlift no saca el agua que está debajo de la punta de la manguera. Al bajar el nivel, la sumergencia baja y el airlift se detiene; esa agua queda en el pozo (la pestaña Soplado la calcula). Parte del agua puede quedar en el anular del casing y caer después.</p>
 
 <h3 id="pm-aireTub">Aire directo por la tubería (el agua sale por el anular o el casing)</h3>
 <p><span class="tag">Cuándo usarlo</span>Cuando no hay manguera disponible o el diámetro interno de la tubería no permite bajarla.</p>
@@ -273,7 +286,7 @@ body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
 <h3 id="pm-cuchara">Cuchara / achicador (bailer)</h3>
 <p><span class="tag">Cuándo usarlo</span>Para volúmenes pequeños, pozos poco profundos o cuando no hay aire disponible.</p>
 <ol><li>Verifica que la cuchara pase por dentro de la tubería y de la broca.</li><li>Mide su volumen útil.</li><li>Bájala con el winche o el cable hasta debajo del nivel de agua; la válvula de pie se abre al bajar y se cierra al subir.</li><li>Súbela y vacíala en el recipiente. Cuenta los viajes.</li><li>Repite hasta sacar el volumen calculado.</li></ol>
-<p><b>Cuidados:</b> es lento y cada viaje agita el pozo (aumenta la turbidez). Baja la cuchara con suavidad para no airear el agua. La pestaña 1 estima los viajes y el tiempo según el volumen de la cuchara y la velocidad del cable.</p>
+<p><b>Cuidados:</b> es lento y cada viaje agita el pozo (aumenta la turbidez). Baja la cuchara con suavidad para no airear el agua. La pestaña Soplado estima los viajes y el tiempo según el volumen de la cuchara y la velocidad del cable.</p>
 
 <h3 id="pm-swab">Pistoneo (swab)</h3>
 <p><span class="tag">Cuándo usarlo</span>Para sacar agua o desarrollar el pozo cuando la tubería permite el paso del pistón.</p>
@@ -298,11 +311,11 @@ body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
 <h3 id="pm-succion">Bomba de succión en superficie</h3>
 <p><span class="tag">Cuándo usarlo</span>Solo con niveles de agua someros.</p>
 <ol><li>Baja la manguera de succión hasta la toma.</li><li>Ceba la bomba y arráncala.</li><li>Mide el caudal.</li></ol>
-<p><b>Cuidados:</b> la succión solo levanta el agua unos 7.5 a 8.5 m en vertical. Con el nivel más abajo no funciona; la pestaña 1 lo advierte.</p>
+<p><b>Cuidados:</b> la succión solo levanta el agua unos 7.5 a 8.5 m en vertical. Con el nivel más abajo no funciona; la pestaña Soplado lo advierte.</p>
 
 <h3 id="pm-casing">Agua atrapada en el casing</h3>
 <p>Al soplar, parte del agua puede quedar en el anular entre el casing y la tubería y luego caer al pozo. En las primeras lecturas, esa caída parece recarga, pero es agua que ya estaba en el pozo.</p>
-<ul><li>La pestaña 1 calcula cuánta agua cabe en ese anular.</li><li>La pestaña 2 compara lo que ha subido el nivel con esa capacidad. Si subió menos, puede ser agua del casing: espera más lecturas.</li><li>Si el NA inicial está por encima de la zapata, el agua dentro del casing también se suma al volumen a sacar.</li></ul>
+<ul><li>La pestaña Soplado calcula cuánta agua cabe en ese anular.</li><li>La pestaña Monitoreo compara lo que ha subido el nivel con esa capacidad. Si subió menos, puede ser agua del casing: espera más lecturas.</li><li>Si el NA inicial está por encima de la zapata, el agua dentro del casing también se suma al volumen a sacar.</li></ul>
 
 <h3 id="pm-etapas">Soplado por etapas (cuándo bajar la manguera o la tubería)</h3>
 <p>El aire solo arranca si la presión del compresor vence la columna de agua que está encima de la punta: ≈ 0.1 bar por cada metro vertical, más las pérdidas en mangueras y uniones. Por eso, si el nivel está alto y la punta muy profunda, el compresor puede no alcanzar.</p>
@@ -319,9 +332,9 @@ body.tab-proc main{grid-template-columns:1fr;grid-template-areas:"proc"}
 <tr><td>RQD 50–75 %</td><td>Mínimo 2 tubos y por encima del tramo fracturado más profundo cerca del fondo</td></tr>
 <tr><td>RQD 25–50 %</td><td>Por encima de la zona mala más alta</td></tr>
 <tr><td>RQD &lt; 25 %, derrumbes o falla en roca fracturada</td><td>Broca dentro del casing (sobre la zapata); sin casing, por encima de esa zona</td></tr></table>
-<p class="note">La pestaña 3 usa también la recuperación: menos de 80 % cuenta como roca regular (solo importa cerca del fondo, porque la recuperación baja puede ser pérdida de testigo y no roca inestable) y, si está activada la casilla, las fallas o cizallas (F) y los derrumbes (D). Una falla en roca fracturada (RQD &lt; 50 % o Rec. &lt; 80 %) cuenta como muy mala; en roca competente cuenta como regular. Los tramos con Jw (A) o kársticos (K) no cambian la posición: se anotan como posibles entradas de recarga para el monitoreo.</p>
+<p class="note">La pestaña Logueo usa también la recuperación: menos de 80 % cuenta como roca regular (solo importa cerca del fondo, porque la recuperación baja puede ser pérdida de testigo y no roca inestable) y, si está activada la casilla, las fallas o cizallas (F) y los derrumbes (D). Una falla en roca fracturada (RQD &lt; 50 % o Rec. &lt; 80 %) cuenta como muy mala; en roca competente cuenta como regular. Los tramos con Jw (A) o kársticos (K) no cambian la posición: se anotan como posibles entradas de recarga para el monitoreo.</p>
 <h3 id="pm-monitoreo">Monitoreo de recuperación</h3>
-<ol><li>Anota la hora exacta en que termina el soplado.</li><li>Mide el nivel con la sonda siguiendo el programa de la pestaña 2: lecturas más seguidas al inicio (cada 2 a 5 min) y más espaciadas después (cada 30 a 60 min).</li><li>Mide siempre desde el mismo punto (tope de la tubería) y anota la lectura y la hora.</li><li>El nivel se considera estable cuando varias lecturas seguidas cambian menos que el límite elegido (por defecto, 3 lecturas con menos de 2 cm).</li><li>Si no alcanzas a estabilizar, usa el nivel final estimado como referencia e indícalo en el reporte.</li></ol>
+<ol><li>Anota la hora exacta en que termina el soplado.</li><li>Mide el nivel con la sonda siguiendo el programa de la pestaña Monitoreo: lecturas más seguidas al inicio (cada 2 a 5 min) y más espaciadas después (cada 30 a 60 min).</li><li>Mide siempre desde el mismo punto (tope de la tubería) y anota la lectura y la hora.</li><li>El nivel se considera estable cuando varias lecturas seguidas cambian menos que el límite elegido (por defecto, 3 lecturas con menos de 2 cm).</li><li>Si no alcanzas a estabilizar, usa el nivel final estimado como referencia e indícalo en el reporte.</li></ol>
 
 <h3 id="pm-muestreo">Purga para muestreo</h3>
 <p>Si el objetivo es tomar una muestra de agua representativa, no hace falta secar el pozo: se purga un número de volúmenes de pozo. La guía de la EPA indica sacar al menos 3 volúmenes y considera adecuado hasta 5, y luego verificar que se estabilicen los parámetros de campo en al menos 3 mediciones seguidas (pH ±0.1, conductividad ±5 %, turbidez estable o menor a 10 NTU).</p>
@@ -701,7 +714,7 @@ function calcSop(g,fit,vertical,sen){
   if(mk==='aireTub'&&g.casOn)html+='<div class="warnbox">Con aire directo, el agua sube por el anular y el casing: es el método que más agua deja atrapada en el casing (hasta '+Math.round(vT)+' L).</div>';
   if(!plan&&g.rod&&vBel>0.5&&g.fondo-g.bit>0.3&&M.tipo==='aire')html+='<div class="warnbox">La broca está a '+f2(g.fondo-g.bit)+' m del fondo: el agua de abajo ('+Math.round(vBel)+' L) no sube con el aire. Baja la broca para secarlo por completo.</div>';
   if(g.casOn&&top<zap)html+='<div class="warnbox">El NA está por encima de la zapata: el agua dentro del casing ('+Math.round(vCas)+' L) también debe salir y ya está sumada.</div>';
-  if(g.casOn)html+='<div class="note">Hasta '+Math.round(vT)+' L pueden quedar en el anular del casing y caer después al pozo. En el monitoreo eso parece recarga: la pestaña 2 lo compara.</div>';
+  if(g.casOn)html+='<div class="note">Hasta '+Math.round(vT)+' L pueden quedar en el anular del casing y caer después al pozo. En el monitoreo eso parece recarga: la pestaña Monitoreo lo compara.</div>';
   html+='<div class="note">Modelo: interior del casing hasta la zapata + pozo abierto debajo − paredes de las tuberías sumergidas (validado en campo: 325 L calculados vs. 322 L sacados). Sumergencia mínima y límite de succión son reglas prácticas: ajústalas a tu equipo.</div>';
   html+='<div class="btns"><button class="btn" id="bCopyCal">Copiar resumen</button><button class="btn" data-print>Imprimir / PDF</button></div><div class="note" id="msgCal"></div>';
   R.innerHTML=html;
@@ -829,9 +842,9 @@ function renderLogSum(){const L=leerLog(),B=$('logSum');if(!L.length){B.innerHTM
   const lab=($('dSel').selectedOptions[0]||{}).text||'',lin0=lab.split(' ')[0];
   let h='<h2 style="margin-top:10px">Resumen'+(logMeta.hole?' · '+esc(logMeta.hole):'')+'</h2><table class="tbl-res">'+
     [['Tramo logueado',f2(L[0].a)+' – '+f2(fmax)+' m ('+L.length+' corridas)'],['Recuperación promedio',wavg('rec')],['RQD promedio',wavg('rqd')]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>';
-  if(seg.length){h+='<div class="note">Línea en el logueo: '+seg.map(x=>esc(x.lin)+' '+f2(x.a)+'–'+f2(x.b)+' m').join(' · ')+'. El volumen del agua usa el diámetro del pozo de la pestaña 1 ('+esc(lab)+'), no el del logueo.</div>';
-    if(lin0&&!/^Otro/.test(lab)&&seg.some(x=>!x.lin.toUpperCase().startsWith(lin0.toUpperCase())))h+='<div class="warnbox">El logueo indica '+[...new Set(seg.map(x=>x.lin))].join(' y ')+', pero en la pestaña 1 el pozo es '+lin0+'. Revisa cuál es el correcto: puede ser un error del registro.</div>';}
-  if(!isNaN(fondo)&&Math.abs(fmax-fondo)>0.05)h+='<div class="warnbox">El logueo llega a '+f2(fmax)+' m y el fondo de la pestaña 1 es '+f2(fondo)+' m. <a href="#" id="useFondo">Usar '+f2(fmax)+' m como fondo</a></div>';
+  if(seg.length){h+='<div class="note">Línea en el logueo: '+seg.map(x=>esc(x.lin)+' '+f2(x.a)+'–'+f2(x.b)+' m').join(' · ')+'. El volumen del agua usa el diámetro del pozo de la pestaña Soplado ('+esc(lab)+'), no el del logueo.</div>';
+    if(lin0&&!/^Otro/.test(lab)&&seg.some(x=>!x.lin.toUpperCase().startsWith(lin0.toUpperCase())))h+='<div class="warnbox">El logueo indica '+[...new Set(seg.map(x=>x.lin))].join(' y ')+', pero en la pestaña Soplado el pozo es '+lin0+'. Revisa cuál es el correcto: puede ser un error del registro.</div>';}
+  if(!isNaN(fondo)&&Math.abs(fmax-fondo)>0.05)h+='<div class="warnbox">El logueo llega a '+f2(fmax)+' m y el fondo de la pestaña Soplado es '+f2(fondo)+' m. <a href="#" id="useFondo">Usar '+f2(fmax)+' m como fondo</a></div>';
   const Z=[['<span class="lg" style="background:#A32D2D"></span>F falla / cizalla',zonas(L,r=>r.f)],['<span class="lg" style="background:#185FA5"></span>A entrada de agua (Jw)',zonas(L,r=>r.w)],['<span class="lg" style="background:#7F4FA8"></span>K kárstico',zonas(L,r=>r.k)],
     ['D derrumbe',zonas(L,r=>r.obs==='D')],['P pérdida de agua',zonas(L,r=>r.obs==='P')],['R reperforación',zonas(L,r=>r.obs==='R')],
     ['RQD &lt; 25 %',zonas(L,r=>r.rqd<25)],['RQD 25–50 %',zonas(L,r=>r.rqd>=25&&r.rqd<50)],['Rec. &lt; 50 %',zonas(L,r=>r.rec<50)],['Rec. 50–80 %',zonas(L,r=>r.rec>=50&&r.rec<80)]];
@@ -891,7 +904,7 @@ function renderPos(pm,vertical,sen){const C=$('posCard');
   let h='<h2>Posición de la tubería para el monitoreo</h2><div class="estado ok">'+(pm.n?'Levanta '+pm.n+' tubo'+(pm.n===1?'':'s')+' → broca a '+f2(pm.bitF)+' m':'No hace falta levantar: la broca ('+f2(pm.bitF)+' m) ya está sobre la posición segura')+'</div><table class="tbl-res">'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table><div class="note">'+pm.crit+'</div>';
   if(pm.hNew!==null&&pm.hNew-pm.hEnd>0.01)h+='<div class="warnbox">El pozo no queda seco: al levantar la tubería el nivel bajará de '+f2(pm.hEnd)+' a '+f2(pm.hNew)+' m por el acero que sale del agua. Levanta primero y mide el NA después: esa es la lectura inicial del monitoreo.</div>';
   else h+='<div class="note">Con el pozo seco, levantar la tubería no cambia el nivel. Mide el NA al terminar el soplado (hora cero) y después levanta.</div>';
-  h+='<div class="note">Criterio práctico, no es una norma: valídalo con el supervisor y el perforista. '+(runs.length?'Logueo: '+runs.length+' corridas (pestaña 3).':'Carga el logueo en la pestaña 3.')+' A (agua) y K (kárstico) no cambian la posición.</div>';
+  h+='<div class="note">Criterio práctico, no es una norma: valídalo con el supervisor y el perforista. '+(runs.length?'Logueo: '+runs.length+' corridas (pestaña Logueo).':'Carga el logueo en la pestaña Logueo.')+' A (agua) y K (kárstico) no cambian la posición.</div>';
   C.innerHTML=h;}
 function renderChk(){const pm=posMon;$('chkMon').innerHTML='<h2>Antes de iniciar el monitoreo</h2><ol class="chk">'+
   '<li>Sopla con la broca casi al fondo hasta que solo salga aire.</li>'+
@@ -929,7 +942,17 @@ $('res').addEventListener('click',e=>{if(e.target.id==='bCopy'){copyText(summary
 function copyText(t,mid){mid=mid||'msgBtn';const ok=()=>{$(mid).textContent='Resumen copiado.';};
   const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){$(mid).textContent='No se pudo copiar.';}a.remove();};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();}
-$('barBtn').addEventListener('click',()=>$('res').scrollIntoView({behavior:'smooth',block:'start'}));
+/* ---- pasos: Pozo → Tuberías → Lecturas → Resultado ---- */
+const PASOS=['','Pozo','Tuberías','Lecturas','Resultado'];
+function marcarPasos(){document.querySelectorAll('#pasos button').forEach(b=>{const p=b.dataset.ir;b.classList.toggle('on',p===document.body.dataset.paso);if(p===document.body.dataset.paso)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  b.classList.toggle('mal',[...document.querySelectorAll('details[data-p="'+p+'"] .err')].some(e=>e.textContent.trim()&&!e.closest('.only-'+(document.body.classList.contains('tab-cal')?'mon':'cal'))));});}
+function irPaso(p,quieto){p=Math.max(1,Math.min(4,+p||1));document.body.dataset.paso=p;try{localStorage.setItem('soplado_paso',p);}catch(e){}
+  $('pasoAnt').style.visibility=p>1?'':'hidden';$('pasoSig').style.display=p<4?'':'none';if(p<4)$('pasoSig').textContent='Siguiente: '+PASOS[p+1].toLowerCase()+' ›';marcarPasos();if(!quieto)window.scrollTo(0,0);}
+$('pasos').addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(b)irPaso(b.dataset.ir);});
+$('pasoAnt').addEventListener('click',()=>irPaso(+document.body.dataset.paso-1));$('pasoSig').addEventListener('click',()=>irPaso(+document.body.dataset.paso+1));
+document.addEventListener('input',()=>setTimeout(marcarPasos,0));document.addEventListener('change',()=>setTimeout(marcarPasos,0));
+irPaso(localStorage.getItem('soplado_paso')||1,true);
+$('barBtn').addEventListener('click',()=>irPaso(4));
 if(!load())lect=plan().map(t=>({t:String(t),v:''}));
 if(window.innerWidth<700)document.querySelectorAll('details.grp').forEach((d,i)=>{if(i>1&&!d.classList.contains('only-cal'))d.removeAttribute('open');});
 if(!localStorage.getItem(KEY)&&!localStorage.getItem('nivelAgua_v6'))runs=demoRuns(150);renderPipes();renderLog();renderProg();renderLect();calc();

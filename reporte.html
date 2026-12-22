@@ -53,10 +53,10 @@ textarea{resize:vertical}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center}
 .bar .btn{min-width:240px}
 #addSec{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:8;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.pwaBar #addSec{top:calc(env(safe-area-inset-top,0px) + 66px)}
+.pwaBar #addSec{top:calc(env(safe-area-inset-top,0px) + 82px);right:112px}body:has(#addSec:not(.hide)) #pwaHome+*{margin-top:68px!important}
 #addSec.corto{min-width:44px;font-size:20px;line-height:1;padding:6px 12px}
 #bSave{position:fixed;top:calc(env(safe-area-inset-top,0px) + 48px);right:12px;z-index:8;box-shadow:0 2px 6px rgba(0,0,0,.2);min-width:0}
-.pwaBar #bSave{top:calc(env(safe-area-inset-top,0px) + 106px)}
+.pwaBar #bSave{top:calc(env(safe-area-inset-top,0px) + 82px);min-width:92px;min-height:44px}
 .hide{display:none!important}
 .flashOnly #form>section:not(#flashCard),.flashOnly #genBox,.flashOnly #bGen,.flashOnly #addSec{display:none!important}
 .fo{display:none}.flashOnly .fo{display:block}
@@ -94,7 +94,7 @@ textarea{resize:vertical}
 
 <section class="card" id="secAnt">
 <h2>1. Reporte anterior</h2>
-<label class="btn pri" style="display:block">Cargar reporte anterior (.docx)<input type="file" id="fDoc" accept=".docx" style="display:none"></label>
+<label class="btn pri" style="width:100%;margin:0">Cargar reporte anterior (.docx)<input type="file" id="fDoc" accept=".docx" style="display:none"></label>
 <div class="btns"><button class="btn" id="bBlank" style="flex:1">Crear reporte nuevo (sin Word anterior)</button></div>
 <div class="hint">Usa el formato del reporte modelo con todos los cuadros vacíos. Quita los que no apliquen.</div>
 <div id="loadMsg" class="note">Todavía no hay reporte cargado.</div>

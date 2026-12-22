@@ -49,7 +49,7 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 </head>
 <body>
 <main>
-<div id="sinSon" class="card hide"><h2>Estado del sondaje</h2><p>Elige un sondaje arriba (botón del proyecto) para ver su avance, ensayos y materiales.</p></div>
+<div id="sinSon" class="card hide"></div>
 
 <div id="app" class="hide">
 <section class="card">
@@ -255,7 +255,7 @@ function graficoAgua(serie,NA,RET,RL){const T={},key=x=>{const d=pDMY(x.fecha);r
 /* ---------- pintar ---------- */
 window.pintarYa=()=>pintar();
 function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null;
-  if(!SON){$('sinSon').classList.remove('hide');$('app').classList.add('hide');return;}
+  if(!SON){if(window.Proyectos&&Proyectos.vacio)Proyectos.vacio('sinSon','Verás su avance, ensayos y materiales.');$('sinSon').classList.remove('hide');$('app').classList.add('hide');return;}
   $('sinSon').classList.add('hide');$('app').classList.remove('hide');
   COD=String(SON.codigo||'').trim().toUpperCase();cargarCfg();
   const rep=datosRep(),prog=num(rep&&rep.R.prog)||num(SON.prof)||null,LGp=logRuns(),prof=rep?rep.prof:Math.max(0,...(LGp?LGp.runs.map(r=>r.b):[]),...naLog().map(x=>x.pn||0));

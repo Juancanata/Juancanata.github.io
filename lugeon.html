@@ -31,8 +31,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--fg)}
 .chk input{width:20px;height:20px;accent-color:#ED6631}
 .small{font-size:12.5px;color:var(--muted)}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 16px Roboto,Arial,sans-serif;background:var(--btn);color:var(--btnTx);cursor:pointer;text-align:center}
-.btn.sec{background:var(--card);color:var(--fg);border:1px solid var(--line);font-weight:500;font-size:15px;padding:12px}
+.btn{width:100%;cursor:pointer}
 .fila2{display:flex;gap:8px}.fila2 .btn{flex:1}
 .aviso{background:var(--warnbg);color:var(--warn);border-left:4px solid var(--warn);padding:8px 10px;border-radius:6px;font-size:13.5px}
 .fname{font-size:12px;color:var(--muted);text-align:center;word-break:break-all}
@@ -104,28 +103,27 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 
 <!-- ============ 1. LISTA DE SONDAJES ============ -->
 <section class="vista" id="v-lista">
-<button type="button" class="btn sec" onclick="verInterp()">📂 Interpretar Excel ya llenos (tipo de flujo)</button>
-<div class="card"><h2>Nuevo proyecto (sondaje)</h2>
-<div style="display:flex;gap:8px"><span class="inp" style="flex:1"><input id="nuevoCod" placeholder="Código del sondaje, p. ej. SGH-3C-22" autocapitalize="characters"></span>
-<button type="button" class="btn" style="width:auto;padding:0 18px;font-size:15px" id="crearSon">Crear</button></div></div>
-<div class="card" style="padding:0;border:0;background:none"><h2 style="margin:4px 2px 8px">Proyectos</h2><div id="listaSon" style="display:flex;flex-direction:column;gap:8px"></div></div>
-<a class="btn sec" href="manuales.html?m=lugeon" style="text-decoration:none;text-align:center;margin-top:12px">Manual de ensayos Lugeon</a>
+<div class="card" id="sinSon"></div>
+<button type="button" class="btn" onclick="verInterp()">Interpretar Excel ya llenos (tipo de flujo)</button>
+<a class="btn" href="manuales.html?m=lugeon">Manual de ensayos Lugeon</a>
 </section>
 
 <!-- ============ 2. SONDAJE ============ -->
 <section class="vista" id="v-son">
-<div class="miga"><a onclick="verLista()">‹ Proyectos</a></div>
 <div class="res-son" id="sonRes"><div class="tx"><b id="sonResT"></b><span id="sonResS"></span></div><a onclick="formProy(false)">Ver / editar</a></div>
 
 <div id="sonEns" style="display:flex;flex-direction:column;gap:10px">
-<button type="button" class="btn" onclick="nuevoEns()">+ Nuevo ensayo Lugeon (PT)</button>
-<div class="card" style="padding:0;border:0;background:none"><h2 style="margin:4px 2px 8px">Ensayos Lugeon de este sondaje</h2><div id="listaEns" style="display:flex;flex-direction:column;gap:8px"></div></div>
+<button type="button" class="btn pri" onclick="nuevoEns()">+ Nuevo ensayo Lugeon (PT)</button>
+<div><h2 style="margin:8px 2px;font-size:16px">Ensayos Lugeon de este sondaje</h2><div id="listaEns" style="display:flex;flex-direction:column;gap:8px"></div></div>
+<button type="button" class="btn" onclick="verInterp()">Interpretar Excel ya llenos (tipo de flujo)</button>
+<a class="btn" href="manuales.html?m=lugeon">Manual de ensayos Lugeon</a>
+
 </div>
 </section>
 
 <!-- ============ 3. ENSAYO ============ -->
 <section class="vista" id="v-ens">
-<div class="miga"><a onclick="verLista()">‹ Proyectos</a><span>/</span><a onclick="verSon()" id="migaSon"></a></div>
+<div class="miga"><a onclick="verSon()">‹ Ensayos de <span id="migaSon"></span></a></div>
 <div class="res-son"><div class="tx"><b id="ensT"></b><span id="ensS"></span></div></div>
 <div class="tabs" id="tabs"><button type="button" data-p="datos">Datos</button><button type="button" data-p="lect">Lecturas</button><button type="button" data-p="res">Resultado</button></div>
 
@@ -159,7 +157,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <label class="f w">Litología<span class="inp"><input data-k="lito" placeholder="Monzogranito, roca fresca compacta…"></span></label>
 <label class="f w">Comentarios (hasta 5 líneas)<textarea data-k="notas" rows="4" placeholder="Lectura de caudalímetro inicial 3.136 m3.&#10;Presión de inflado de packer neumático 340 psi."></textarea></label>
 </div></div>
-<button type="button" class="btn" onclick="irA('lect')">Siguiente: lecturas</button>
+<button type="button" class="btn pri" onclick="irA('lect')">Siguiente: lecturas</button>
 </section>
 
 <section class="pane" id="p-lect">
@@ -169,8 +167,8 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <div class="etapas" id="etapas"></div>
 <div class="tbl" id="tabla"></div>
 <p class="small">Lectura del caudalímetro (m³) cada minuto, de 0 a 10. q = diferencia × 1000 (L/min). Deja vacías las filas que no uses.</p>
-<div class="fila2"><button type="button" class="btn sec" id="etAnt">‹ Etapa anterior</button><button type="button" class="btn sec" id="etSig">Etapa siguiente ›</button></div>
-<button type="button" class="btn" onclick="irA('res')">Ver resultado</button>
+<div class="fila2"><button type="button" class="btn" id="etAnt">‹ Etapa anterior</button><button type="button" class="btn" id="etSig">Etapa siguiente ›</button></div>
+<button type="button" class="btn pri" onclick="irA('res')">Ver resultado</button>
 </section>
 
 <section class="pane" id="p-res">
@@ -179,9 +177,9 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <div class="card"><h2>Tipo de flujo para el Excel</h2>
 <span class="inp"><select id="selFlujo"></select></span>
 <p class="small" style="margin:8px 0 0">La app sugiere el tipo según Houlsby. Si con el logueo decides otro, cámbialo aquí: el K y el Lugeon del Excel se ajustan solos.</p></div>
-<button type="button" class="btn" id="bajar">Descargar Excel completo</button>
+<button type="button" class="btn pri" id="bajar">Descargar Excel completo</button>
 <div class="fname" id="rNom"></div>
-<button type="button" class="btn sec" id="camNom">Cambiar nombre del archivo</button>
+<button type="button" class="btn" id="camNom">Cambiar nombre del archivo</button>
 <div class="lu" id="rDet"></div>
 </section>
 </section>
@@ -190,10 +188,10 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <section class="vista lu" id="v-interp">
 <div class="miga"><a onclick="volverDeInterp()">‹ Volver</a></div>
 <div class="box">
-<label class="btn" for="f">📂 Cargar Excel del ensayo</label>
+<label class="btn pri" for="f">📂 Cargar Excel del ensayo</label>
 <input type="file" id="f" accept=".xlsx,.xlsm" multiple style="display:none">
 <p class="small">Puedes cargar varios tramos a la vez (formato PACKER TEST). Se leen las presiones PM1–PM5 y las lecturas del caudalímetro de la hoja FIELD FORM, y todo se recalcula aquí.</p>
-<button type="button" class="btn sec" id="clr">Limpiar</button>
+<button type="button" class="btn" id="clr">Limpiar</button>
 </div>
 <div id="sum"></div>
 <div id="out"></div>
@@ -243,17 +241,8 @@ function guardarEns(){var L=ensList(SON),k=L.findIndex(function(x){return x.id==
 
 /* ---------- vistas ---------- */
 function vista(v){document.querySelectorAll('.vista').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v);});window.scrollTo(0,0);}
-function verLista(){SON=null;ENS=null;LS.set('lug_nav',{});
-  var L=sonList().slice().sort(function(a,b){return b.upd-a.upd;}),h='';
-  L.forEach(function(s){var E=ensList(s.id),d=sonGet(s.id);
-    h+='<div class="item" data-son="'+s.id+'"><span class="ico">'+esc((s.codigo||'?').slice(0,3))+'</span><span class="tx"><b>'+esc(s.codigo)+'</b><span>'+esc([d.ubic,E.length+' ensayo'+(E.length===1?'':'s')+' Lugeon',new Date(s.upd).toLocaleDateString('es-PE')].filter(Boolean).join(' · '))+'</span></span><button type="button" class="x" data-del="'+s.id+'" aria-label="Eliminar">🗑</button></div>';});
-  $('listaSon').innerHTML=h||'<div class="vacio">Aún no hay proyectos. Escribe el código arriba y toca «Crear».</div>';
-  vista('lista');}
-function crearSon(){var c=$('nuevoCod').value.trim().toUpperCase();if(!c){$('nuevoCod').focus();return;}
-  var L=sonList();if(L.some(function(x){return x.codigo===c;})&&!confirm('Ya existe '+c+'. ¿Crear otro con el mismo código?'))return;
-  var id=uid(),prev=L.length?sonGet(L.slice().sort(function(a,b){return b.upd-a.upd;})[0].id):{};
-  LS.set('sondaje_'+id,{codigo:c,mina:prev.mina||'',ubic:'',contr:prev.contr||'',resp:prev.resp||'',ing:prev.ing||'',norte:'',este:'',cota:'',incl:'90',azi:'N.A.',proy:prev.proy||'60502158',task:prev.task||'',nproy:prev.nproy||'Investigaciones Hidrogeológicas - Geotécnicas',tubD:prev.tubD||'HQ',D:prev.tubD?prev.D:'9.61',tubd:prev.tubd||'',d:prev.d||'',ok:false});
-  L.push({id:id,codigo:c,upd:Date.now()});LS.set('sondajes',L);$('nuevoCod').value='';abrirSon(id);}
+// sin sondaje elegido: se elige o se crea aquí mismo (el mismo de «Proyectos», arriba)
+function verLista(){SON=null;ENS=null;LS.set('lug_nav',{});vista('lista');var k=0;(function pon(){if(window.Proyectos&&Proyectos.vacio)Proyectos.vacio('sinSon','Para llenar o revisar sus ensayos Lugeon.');else if(++k<60)setTimeout(pon,100);})();}
 function abrirSon(id){SON=id;SD=sonGet(id);ENS=null;LS.set('lug_nav',{son:id});LS.set('proyecto_activo',id);verSon();}
 function verSon(){ENS=null;LS.set('lug_nav',{son:SON});SD=sonGet(SON);resumenSon();pintarEns();vista('son');if(!SD.ok)formProy(true);}
 function resumenSon(){$('sonResT').textContent=[SD.codigo,SD.mina,SD.ubic,(SD.reperf&&n(SD.DR)!==null)?('reperforado '+(SD.tubR||'')+' '+SD.DR+' cm'+(SD.liberada?' · tubería liberada: '+SD.liberada:'')):(SD.tubD?(SD.tubD+' '+(SD.D||'')+' cm'):'')].filter(Boolean).join(' · ');
@@ -499,7 +488,7 @@ function cardFile(r,idx){if(r.error)return `<div class="box"><h2>${esc(r.file)}<
   return `<div class="box"><h2>${esc(i.sondaje)} ${esc(i.prueba)} · ${f1(i.top,2)} – ${f1(i.bot,2)} m</h2>
   <div class="small">${esc(r.file)}<br>Fecha ${esc(i.fecha)} ${esc(i.turno)} (${esc(i.hIni)}–${esc(i.hFin)}) · L = ${f1(i.L,2)} m · Ø = ${f1(i.diam,1)} cm · α = ${i.alpha}° · NF = ${i.gwl??'–'} m · RQD ${i.rqd??'–'} %</div>
   ${i.lito?`<div class="small">Litología: ${esc(i.lito)}</div>`:''}</div>${cardRes(r).replace('<div class="box">','<div class="box" style="margin-top:-6px">')}
-  ${r.sel.length?`<button type="button" class="btn sec" onclick="copyOne(${idx})">📋 Copiar resultado</button>`:''}`;}
+  ${r.sel.length?`<button type="button" class="btn" onclick="copyOne(${idx})">📋 Copiar resultado</button>`:''}`;}
 function line(r){const i=r.info;return `${i.sondaje}\t${i.prueba}\t${i.top}\t${i.bot}\t${r.flow}\t${r.ULtxt??''}\t${fK(r.K)}\t${r.K==null?'':fK(r.K/100)}\t${r.Q==null?'':r.Q.toFixed(2)}`;}
 const HEAD='Sondaje\tPrueba\tDe (m)\tA (m)\tFlujo\tUL\tK (cm/s)\tK (m/s)\tQ (L/min)';
 function copyTxt(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Copiado. Pégalo en Excel.'),()=>prompt('Copia este texto:',t));}
@@ -508,18 +497,12 @@ function copyAll(){copyTxt(HEAD+'\n'+results.filter(r=>!r.error&&r.sel.length).m
 function render(){const good=results.filter(r=>!r.error);
   $('sum').innerHTML=good.length>1?`<div class="box"><h2>Resumen</h2><div class="scroll"><table><tr><th>Sondaje</th><th>Prueba</th><th>Tramo (m)</th><th>Flujo</th><th>UL</th><th>K (cm/s)</th><th>Q (L/min)</th></tr>
    ${good.map(r=>`<tr><td>${esc(r.info.sondaje)}</td><td>${esc(r.info.prueba)}</td><td>${f1(r.info.top,2)}–${f1(r.info.bot,2)}</td><td>${esc(r.flow)}</td><td>${r.ULtxt??'–'}</td><td>${fK(r.K)}</td><td>${f1(r.Q,2)}</td></tr>`).join('')}</table></div>
-   <p><button type="button" class="btn sec" onclick="copyAll()">📋 Copiar tabla</button></p></div>`:'';
+   <p><button type="button" class="btn" onclick="copyAll()">📋 Copiar tabla</button></p></div>`:'';
   $('out').innerHTML=results.map(cardFile).join('');}
 $('f').onchange=async e=>{for(const file of e.target.files){try{const buf=await file.arrayBuffer();results.push(analyze(await readXlsx(buf),file.name));}catch(err){results.push({file:file.name,error:err.message});}}e.target.value='';render();};
 $('clr').onclick=()=>{results=[];render();};
 
 /* ---------- eventos ---------- */
-$('crearSon').onclick=crearSon;
-$('nuevoCod').addEventListener('keydown',function(e){if(e.key==='Enter')crearSon();});
-$('listaSon').addEventListener('click',function(e){var d=e.target.closest('[data-del]');
-  if(d){e.stopPropagation();var s=sonList().find(function(x){return x.id===d.dataset.del;});if(!confirm('¿Eliminar el proyecto '+(s?s.codigo:'')+' con todos sus ensayos (Lugeon y Lefranc)? No se puede deshacer.'))return;
-    ['sondaje_','perm_','lug_'].forEach(function(p){LS.del(p+d.dataset.del);});LS.set('sondajes',sonList().filter(function(x){return x.id!==d.dataset.del;}));verLista();return;}
-  var it=e.target.closest('[data-son]');if(it)abrirSon(it.dataset.son);});
 $('listaEns').addEventListener('click',function(e){var d=e.target.closest('[data-del]');
   if(d){e.stopPropagation();var x=ensList(SON).find(function(y){return y.id===d.dataset.del;});if(!confirm('¿Eliminar '+(x?'PT-'+x.num:'este ensayo')+'? No se puede deshacer.'))return;
     LS.set('lug_'+SON,ensList(SON).filter(function(y){return y.id!==d.dataset.del;}));pintarEns();return;}
@@ -540,7 +523,7 @@ $('bajar').onclick=bajar;$('camNom').onclick=function(){cambiarNombre(false);};
 /* volver a donde estabas */
 (function(){var nv=LS.get('lug_nav',{}),act=LS.get('proyecto_activo',null);
   if(act&&sonList().some(function(x){return x.id===act;})&&nv.son!==act){abrirSon(act);return;}
-  if(nv.son&&sonList().some(function(x){return x.id===nv.son;})){SON=nv.son;SD=sonGet(SON);
+  if(act&&nv.son===act&&sonList().some(function(x){return x.id===act;})){SON=nv.son;SD=sonGet(SON);
   if(nv.ens&&ensList(SON).some(function(e){return e.id===nv.ens;})){abrirEns(nv.ens,nv.pane||'datos');return;}verSon();return;}verLista();})();
 </script>
 <script src="pwa.js"></script>

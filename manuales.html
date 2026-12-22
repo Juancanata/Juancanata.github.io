@@ -18,12 +18,12 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid v
 .hint{font-size:12.5px;color:var(--muted);line-height:1.35}
 .hide{display:none!important}
 .man{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
-.man:last-child{border-bottom:0}.man .ico{flex:none;width:38px;height:38px;border-radius:9px;background:var(--accbg,#FDE7DC);color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.man{min-height:60px}.man:last-child{border-bottom:0}.man .del{min-width:44px;min-height:44px}.man .ico{flex:none;width:38px;height:38px;border-radius:9px;background:var(--accbg,#FDE7DC);color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
 .man b{display:block;font-size:15px}.man span{font-size:12.5px;color:var(--muted)}.man .del{margin-left:auto;border:0;background:none;color:var(--bad,#B3261E);font-size:22px;cursor:pointer}
 /* lector */
-.top{position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center}
-.top .btn{flex:none;padding:7px 11px;min-height:36px;font-size:14px}
-.top input{flex:1;min-width:0;font-size:15px;padding:7px 10px}
+.top{position:sticky;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center}
+.top .btn{flex:none}
+.top input{flex:1;min-width:0}
 #cuenta{font-size:12px;color:var(--muted);white-space:nowrap}
 .toc a{display:block;padding:7px 2px;color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line);font-size:14.5px}
 .toc a.s{padding-left:16px;font-size:13.5px;color:var(--muted)}
@@ -62,12 +62,9 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 <body>
 <main>
 <div id="lista">
-<section class="card">
-<h2>Manuales</h2>
-<div class="hint">Manuales para revisar y consultar en campo, también sin señal.</div>
+<div class="top"><input id="busG" type="search" placeholder="Buscar en todos los manuales" aria-label="Buscar en todos los manuales" autocomplete="off"></div>
 <div id="incluidos"></div>
-</section>
-<section class="card">
+<section class="card" id="secPropios">
 <h2>Mis manuales</h2>
 <div class="hint">PDF, Word convertido a PDF, imágenes, texto o HTML. Se guardan en este equipo.</div>
 <div id="propios"></div>
@@ -102,23 +99,23 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // manuales que vienen con la app
-const INCLUIDOS=[{id:'logueo',t:'Manual maestro de logueo geotécnico',d:'Roca, estructuras y suelos · RQD, Q, RMR, SUCS · formato y app',src:'manuales/logueo.html',ico:'LOG'},
-  {id:'lefranc',t:'Manual de ensayos de permeabilidad Lefranc',d:'Carga constante (CHT) y variable (FHT) · casing y packer · cálculo del formato · QA/QC',src:'manuales/lefranc.html',ico:'LEF'},
-  {id:'lugeon',t:'Manual de ensayos de permeabilidad Lugeon',d:'Packer test · presiones · UL con presión total · tipos de flujo (Houlsby) · QA/QC',src:'manuales/lugeon.html',ico:'LUG'},
-  {id:'equipos',t:'Manual de equipos y materiales (español / English)',d:'Perforadora, sarta, barril, packer y testigo · dibujos rotulados, qué revisar y fichas técnicas',src:'manuales/equipos.html',ico:'EQP'},
-  {id:'piezometros',t:'Manual de instalación de piezómetros',d:'Casagrande y cuerda vibrante · materiales, grava, sello, grout, control por tanda y lecturas',src:'manuales/piezometros.html',ico:'PZM'},
-  {id:'soplado',t:'Manual de soplado, desarrollo y niveles de agua',d:'Airlift y otros métodos · volumen a sacar · recuperación · desarrollo · pH, conductividad y temperatura',src:'manuales/soplado.html',ico:'SOP'},
-  {id:'perforacion',t:'Manual de supervisión de la perforación',d:'Inicio, casing, recuperación, retorno, tubería atrapada, desviación y cierre del pozo',src:'manuales/perforacion.html',ico:'PER'},
-  {id:'muestreo',t:'Manual de muestreo y ensayos en suelo',d:'SPT, LPT, tubo Shelby y calicatas · N, rechazo, cantidades, rótulo y envío',src:'manuales/muestreo.html',ico:'SPT'},
-  {id:'orientado',t:'Manual de testigo orientado y desviación',d:'Línea BOH, alfa y beta, confianza, buzamiento real, survey y desviación',src:'manuales/orientado.html',ico:'ORI'},
-  {id:'laboratorio',t:'Manual de muestras y ensayos de laboratorio',d:'Elegir, embalar y enviar · revisar UCS, PLT, triaxial y corte directo · observaciones',src:'manuales/laboratorio.html',ico:'LAB'},
-  {id:'spt',t:'Manual del ensayo SPT',d:'Equipo, energía del martillo, paso a paso, rechazo, N₆₀ y (N₁)₆₀, interpretación y QA/QC',src:'manuales/spt.html',ico:'SPT'},
-  {id:'lpt',t:'Manual del ensayo LPT',d:'SPT de gran diámetro para gravas · equipos, registro y correlación con el SPT',src:'manuales/lpt.html',ico:'LPT'},
-  {id:'shelby',t:'Manual de muestreo con tubo Shelby',d:'Muestras inalteradas · relación de áreas, hincado, sellado, guardado y envío',src:'manuales/shelby.html',ico:'SHB'},
-  {id:'cptu',t:'Manual del ensayo CPTu',d:'Piezocono · saturación, ceros, 20 mm/s, disipación t₅₀, qt, Bq, Ic y uso en relaves',src:'manuales/cptu.html',ico:'CPT'},
-  {id:'calicatas',t:'Manual de excavación de calicatas y sus ensayos',d:'Seguridad, registro, muestras, bloque inalterado, cono de arena, DPL e infiltración',src:'manuales/calicatas.html',ico:'CAL'},
-  {id:'geofisica',t:'Manual de geofísica para geotecnia',d:'Refracción, MASW/MAM, Vs₃₀, resistividad (ERT), downhole y crosshole · supervisión',src:'manuales/geofisica.html',ico:'GEO'},
-  {id:'supervisor',t:'Guía del supervisor de campo',d:'Rutina de turno, reporte, relevo, fotos, seguridad y decisiones · une los demás manuales',src:'manuales/supervisor.html',ico:'SUP'}];
+const INCLUIDOS=[{id:'logueo',g:'log',t:'Manual maestro de logueo geotécnico',d:'Roca, estructuras y suelos · RQD, Q, RMR, SUCS · formato y app',src:'manuales/logueo.html',ico:'LOG'},
+  {id:'lefranc',g:'ens',t:'Manual de ensayos de permeabilidad Lefranc',d:'Carga constante (CHT) y variable (FHT) · casing y packer · cálculo del formato · QA/QC',src:'manuales/lefranc.html',ico:'LEF'},
+  {id:'lugeon',g:'ens',t:'Manual de ensayos de permeabilidad Lugeon',d:'Packer test · presiones · UL con presión total · tipos de flujo (Houlsby) · QA/QC',src:'manuales/lugeon.html',ico:'LUG'},
+  {id:'equipos',g:'perf',t:'Manual de equipos y materiales (español / English)',d:'Perforadora, sarta, barril, packer y testigo · dibujos rotulados, qué revisar y fichas técnicas',src:'manuales/equipos.html',ico:'EQP'},
+  {id:'piezometros',g:'ins',t:'Manual de instalación de piezómetros',d:'Casagrande y cuerda vibrante · materiales, grava, sello, grout, control por tanda y lecturas',src:'manuales/piezometros.html',ico:'PZM'},
+  {id:'soplado',g:'ins',t:'Manual de soplado, desarrollo y niveles de agua',d:'Airlift y otros métodos · volumen a sacar · recuperación · desarrollo · pH, conductividad y temperatura',src:'manuales/soplado.html',ico:'SOP'},
+  {id:'perforacion',g:'perf',t:'Manual de supervisión de la perforación',d:'Inicio, casing, recuperación, retorno, tubería atrapada, desviación y cierre del pozo',src:'manuales/perforacion.html',ico:'PER'},
+  {id:'muestreo',g:'sue',t:'Manual de muestreo y ensayos en suelo',d:'SPT, LPT, tubo Shelby y calicatas · N, rechazo, cantidades, rótulo y envío',src:'manuales/muestreo.html',ico:'MUE'},
+  {id:'orientado',g:'log',t:'Manual de testigo orientado y desviación',d:'Línea BOH, alfa y beta, confianza, buzamiento real, survey y desviación',src:'manuales/orientado.html',ico:'ORI'},
+  {id:'laboratorio',g:'ens',t:'Manual de muestras y ensayos de laboratorio',d:'Elegir, embalar y enviar · revisar UCS, PLT, triaxial y corte directo · observaciones',src:'manuales/laboratorio.html',ico:'LAB'},
+  {id:'spt',g:'sue',t:'Manual del ensayo SPT',d:'Equipo, energía del martillo, paso a paso, rechazo, N₆₀ y (N₁)₆₀, interpretación y QA/QC',src:'manuales/spt.html',ico:'SPT'},
+  {id:'lpt',g:'sue',t:'Manual del ensayo LPT',d:'SPT de gran diámetro para gravas · equipos, registro y correlación con el SPT',src:'manuales/lpt.html',ico:'LPT'},
+  {id:'shelby',g:'sue',t:'Manual de muestreo con tubo Shelby',d:'Muestras inalteradas · relación de áreas, hincado, sellado, guardado y envío',src:'manuales/shelby.html',ico:'SHB'},
+  {id:'cptu',g:'sue',t:'Manual del ensayo CPTu',d:'Piezocono · saturación, ceros, 20 mm/s, disipación t₅₀, qt, Bq, Ic y uso en relaves',src:'manuales/cptu.html',ico:'CPT'},
+  {id:'calicatas',g:'sue',t:'Manual de excavación de calicatas y sus ensayos',d:'Seguridad, registro, muestras, bloque inalterado, cono de arena, DPL e infiltración',src:'manuales/calicatas.html',ico:'CAL'},
+  {id:'geofisica',g:'ens',t:'Manual de geofísica para geotecnia',d:'Refracción, MASW/MAM, Vs₃₀, resistividad (ERT), downhole y crosshole · supervisión',src:'manuales/geofisica.html',ico:'GEO'},
+  {id:'supervisor',g:'perf',t:'Guía del supervisor de campo',d:'Rutina de turno, reporte, relevo, fotos, seguridad y decisiones · une los demás manuales',src:'manuales/supervisor.html',ico:'SUP'}];
 
 /* ---------- almacén del equipo ---------- */
 let IDBP=null;
@@ -130,10 +127,20 @@ async function propios(){try{return(await iget('lista'))||[];}catch(e){return[];
 
 /* ---------- lista ---------- */
 const TIPO=n=>/\.pdf$/i.test(n)?'PDF':/\.(png|jpe?g|webp|gif|heic)$/i.test(n)?'IMG':/\.html?$/i.test(n)?'HTML':'TXT';
-async function pintarLista(){
-  $('incluidos').innerHTML=INCLUIDOS.map(m=>'<div class="man" data-inc="'+m.id+'"><div class="ico">'+m.ico+'</div><div><b>'+esc(m.t)+'</b><span>'+esc(m.d)+'</span></div></div>').join('');
-  const L=await propios();
-  $('propios').innerHTML=L.length?L.map(m=>'<div class="man" data-pro="'+m.id+'"><div class="ico">'+TIPO(m.name)+'</div><div><b>'+esc(m.t)+'</b><span>'+esc(m.name)+' · '+(m.kb>1024?(m.kb/1024).toFixed(1)+' MB':m.kb+' KB')+'</span></div><button class="del" data-del="'+m.id+'" aria-label="Quitar">×</button></div>').join(''):'<div class="hint" style="margin-top:8px">Aún no has subido manuales.</div>';}
+const GRUPOS=[['perf','Perforación'],['ens','Ensayos'],['sue','Suelos'],['ins','Instrumentación y agua'],['log','Logueo']];
+const fila=(m,at,ico,d,ex)=>'<div class="man" '+at+' role="button" tabindex="0"><div class="ico">'+ico+'</div><div><b>'+esc(m.t)+'</b><span>'+d+'</span></div>'+(ex||'')+'</div>';
+/* texto de cada manual, para buscar en todos a la vez (se lee una sola vez, también sin señal) */
+let TEXTOS=null;
+function cargarTextos(){return TEXTOS=TEXTOS||Promise.all(INCLUIDOS.map(async m=>{try{const d=new DOMParser().parseFromString(await(await fetch(m.src)).text(),'text/html');d.querySelectorAll('script,style,[data-l="'+(IDI==='es'?'en':'es')+'"]').forEach(e=>e.remove());return[m.id,sinT(d.body.textContent)];}catch(e){return[m.id,''];}})).then(Object.fromEntries);}
+let NP=0;
+async function pintarLista(){const mio=++NP,q=sinT($('busG').value.trim()),TX=q.length>1?await cargarTextos():null,L=await propios();if(mio!==NP)return;
+  const cuenta=m=>TX?TX[m.id].split(q).length-1:0,va=m=>!TX||sinT(m.t+' '+m.d).includes(q)||cuenta(m)>0;
+  const H=GRUPOS.map(([g,t])=>{const M=INCLUIDOS.filter(m=>m.g===g&&va(m));if(TX)M.sort((a,b)=>cuenta(b)-cuenta(a));
+    return M.length?'<section class="card"><h2>'+t+'</h2>'+M.map(m=>{const n=cuenta(m);return fila(m,'data-inc="'+m.id+'"',m.ico,TX&&n?n+(n===1?' vez':' veces')+' en este manual':esc(m.d));}).join('')+'</section>':'';}).join('');
+  const P=L.filter(m=>!TX||sinT(m.t+' '+m.name).includes(q));
+  $('incluidos').innerHTML=H||(P.length?'':'<section class="card"><div class="hint">Ningún manual tiene «'+esc($('busG').value.trim())+'». Prueba con otra palabra.</div></section>');
+  $('secPropios').classList.toggle('hide',!!TX&&!P.length);
+  $('propios').innerHTML=P.length?P.map(m=>fila(m,'data-pro="'+m.id+'"',TIPO(m.name),esc(m.name)+' · '+(m.kb>1024?(m.kb/1024).toFixed(1)+' MB':m.kb+' KB'),'<button class="del" data-del="'+m.id+'" aria-label="Quitar">×</button>')).join(''):'<div class="hint" style="margin-top:8px">Aún no has subido manuales.</div>';}
 
 /* ---------- idioma (manuales bilingües) ---------- */
 let IDI='es';try{IDI=localStorage.getItem('man_idi')==='en'?'en':'es';}catch(e){}
@@ -191,12 +198,14 @@ function zoom(fig){const im=fig.querySelector('img,svg');if(!im)return;const ov=
   document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.classList.contains('x'))ov.remove();});}
 
 /* ---------- eventos ---------- */
-let tB=null;
+let tB=null,tG=null;
+$('busG').addEventListener('input',()=>{clearTimeout(tG);tG=setTimeout(pintarLista,250);});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('man'))e.target.click();});
 $('bus').addEventListener('input',()=>{clearTimeout(tB);tB=setTimeout(buscar,300);});
 $('bus').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sig();}});
 document.addEventListener('click',async e=>{const t=e.target;
   const del=t.closest('[data-del]');if(del){e.stopPropagation();if(!confirm('¿Quitar este manual del equipo?'))return;let L=await propios();L=L.filter(x=>x.id!==del.dataset.del);await iput('lista',L);await idel('man_'+del.dataset.del);pintarLista();return;}
-  const inc=t.closest('[data-inc]');if(inc){abrirIncluido(inc.dataset.inc);return;}
+  const inc=t.closest('[data-inc]');if(inc){const q=$('busG').value.trim();await abrirIncluido(inc.dataset.inc);if(q.length>1){$('bus').value=q;buscar();}return;}
   const pro=t.closest('[data-pro]');if(pro){abrirPropio(pro.dataset.pro);return;}
   const a=t.closest('.toc a');if(a){e.preventDefault();$('tocDet').open=false;const el=document.getElementById(a.getAttribute('href').slice(1));if(el)el.scrollIntoView();return;}
   const fg=t.closest('#cont figure');if(fg){zoom(fg);return;}
