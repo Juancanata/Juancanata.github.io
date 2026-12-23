@@ -1,0 +1,326 @@
+<article data-titulo="Manual de diseño de piezómetros" data-version="1.0 · diciembre 2026">
+
+<h1>Manual de diseño de piezómetros</h1>
+<p class="sub">Dónde colocarlos, a qué profundidad y cuándo usar Casagrande, cuerda vibrante o mixto · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Para quién es este manual.</b> Para quien tiene que proponer, revisar o entender el diseño de un piezómetro, aunque sea la primera vez. Va paso a paso, desde la pregunta que se quiere responder hasta el plano de instalación. Las palabras técnicas están en el <a href="#c14">glosario</a>. Para instalar, usa los manuales de <a href="manuales.html?m=piezometros">piezómetros</a> y de <a href="manuales.html?m=cuerda">cuerda vibrante</a>.</div>
+<div class="nota"><b>Importante.</b> Este manual ayuda a <b>preparar una propuesta</b>. El diseño lo aprueba el ingeniero responsable, junto con hidrogeología y estabilidad. Los valores marcados como «criterio práctico» son puntos de partida, no normas: se ajustan a cada proyecto.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<figure data-fig="dz_pasos"><figcaption>Figura 1. Los siete pasos del diseño, en orden.</figcaption></figure>
+<table>
+<tr><th>Si necesitas…</th><th>Usa</th></tr>
+<tr><td>Una zona, terreno permeable, muestras de agua o pruebas de permeabilidad</td><td><b>Casagrande</b></td></tr>
+<tr><td>Arcilla, relave fino o roca poco permeable (menos de 10⁻⁶ cm/s)</td><td><b>Cuerda vibrante</b></td></tr>
+<tr><td>Ver cambios rápidos: lluvia, excavación, relleno, bombeo, sismo</td><td><b>Cuerda vibrante</b> con registrador</td></tr>
+<tr><td>Tres o más profundidades en un pozo</td><td><b>Cuerda vibrante</b> (varios sensores)</td></tr>
+<tr><td>Un punto crítico que quieras comprobar a mano, o agua abajo y presión en las capas de arriba</td><td><b>Mixto</b></td></tr>
+</table>
+<ul class="check">
+<li>Cada zona de medida responde <b>una pregunta</b> escrita.</li>
+<li>Cada zona de medida queda dentro de <b>una sola unidad</b> del terreno.</li>
+<li>Hay medida <b>cerca de la superficie de falla probable</b>.</li>
+<li>Todo <b>entra</b> por la broca o el casing.</li>
+<li>El sensor <b>aguanta</b> el grout líquido.</li>
+</ul>
+
+<h2 id="c1">1. Primero, la pregunta</h2>
+<p>Un piezómetro sin pregunta termina en datos que nadie usa. Antes de elegir el tipo o la profundidad, completa esta frase:</p>
+<div class="nota">«Quiero saber <b>[qué]</b> en <b>[qué unidad o superficie]</b>, porque si <b>[pasa esto]</b>, vamos a <b>[hacer esto]</b>.»</div>
+<div class="ej"><b>Ejemplo.</b> «Quiero saber la presión de agua en la falla con arcilla detrás del talud, porque si no baja al ritmo de la excavación, vamos a adelantar los drenes horizontales.»</div>
+<table>
+<tr><th>Pregunta</th><th>Qué se mide</th><th>Tipo que suele convenir</th></tr>
+<tr><td>¿El talud es estable?</td><td>Presión en la superficie de falla probable</td><td>Cuerda vibrante o mixto</td></tr>
+<tr><td>¿Dónde está el agua y cómo cambia en el año?</td><td>Nivel en la unidad permeable</td><td>Casagrande</td></tr>
+<tr><td>¿El agua sube o baja entre capas?</td><td>Presión a dos o más profundidades</td><td>Cuerda vibrante o dos Casagrande</td></tr>
+<tr><td>¿Funciona el drenaje?</td><td>Presión antes y después del dren</td><td>Cuerda vibrante</td></tr>
+<tr><td>¿Sube la presión al poner relleno?</td><td>Presión en la capa fina de la cimentación</td><td>Cuerda vibrante</td></tr>
+<tr><td>¿Cómo es la calidad del agua?</td><td>Muestras</td><td>Casagrande</td></tr>
+</table>
+
+<h2 id="c2">2. Entender el terreno</h2>
+<p>Con los sondajes que ya existen, dibuja una <b>sección</b> (un corte del terreno). Es el paso que más mejora un diseño. Debe tener:</p>
+<ul class="check">
+<li>Topografía actual y la futura: hasta dónde se va a excavar o rellenar.</li>
+<li>Unidades de suelo y roca, fallas y zonas muy fracturadas.</li>
+<li>Permeabilidad de cada unidad (Lefranc, Lugeon).</li>
+<li>Niveles de agua medidos, con fecha, y zonas donde se perdió o ganó agua al perforar.</li>
+<li>Superficie de falla probable, del análisis de estabilidad.</li>
+<li>Drenes, bombeo, pozas o relave cercanos.</li>
+</ul>
+<figure data-fig="dz_modelo"><figcaption>Figura 2. El mismo pozo con cinco puntos posibles. El 3 responde la pregunta de estabilidad; el 4 y el 5 aportan poco en este caso.</figcaption></figure>
+<h3 id="c2-1">2.1 Pistas del sondaje que cambian el diseño</h3>
+<table>
+<tr><th>Lo que se vio</th><th>Qué puede significar</th><th>Qué hacer en el diseño</th></tr>
+<tr><td>Capa de arcilla o panizo de falla</td><td>Barrera: el agua puede ser distinta arriba y abajo</td><td>Medir a los dos lados y, si es crítica, adentro</td></tr>
+<tr><td>El nivel cambia al profundizar</td><td>El agua sube o baja entre capas</td><td>Dos o más zonas de medida</td></tr>
+<tr><td>Pérdida total de agua</td><td>Zona muy fracturada o vacíos</td><td>Buen lugar para medir, pero mal lugar para un sello</td></tr>
+<tr><td>Agua que sale por la boca</td><td>Presión artesiana</td><td>Sensor cerrado, sellos más largos y grout más pesado, con diseño específico</td></tr>
+<tr><td>Permeabilidad muy baja</td><td>Un tubo abierto responde tarde</td><td>Cuerda vibrante</td></tr>
+</table>
+
+<h2 id="c3">3. Dónde poner el pozo</h2>
+<ul>
+<li>Ponlo sobre una <b>sección que se vaya a analizar</b>. Un piezómetro entre dos secciones ayuda poco.</li>
+<li>Usa <b>dos o tres pozos por sección</b> para dibujar la línea de agua. Con uno solo no se conoce su pendiente.</li>
+<li>Elige las secciones por <b>riesgo</b>: la más alta, la de peor terreno, la de más agua y la que tiene gente o instalaciones abajo.</li>
+<li>Revisa si sobrevivirá: minado, relleno, tránsito, voladuras y acceso para leer.</li>
+</ul>
+<h3 id="c3-1">3.1 Tajo abierto y taludes</h3>
+<figure data-fig="dz_tajo"><figcaption>Figura 3. Talud de tajo. Tres pozos en la misma sección: detrás de la cresta, en un banco medio y en el pie.</figcaption></figure>
+<ul>
+<li><b>Detrás de la cresta (A):</b> dura más y muestra el agua que viene hacia el talud. Mide a ambos lados de las fallas.</li>
+<li><b>Banco medio (B):</b> cruza la superficie crítica. Un pozo inclinado corta mejor las fallas paralelas al talud.</li>
+<li><b>Pie (C):</b> muestra si el agua empuja hacia arriba. Se pierde pronto si el tajo profundiza: planifica su reemplazo.</li>
+</ul>
+<h3 id="c3-2">3.2 Presa de relaves</h3>
+<figure data-fig="dz_presa"><figcaption>Figura 4. Presa: relave, cuerpo de la presa, dren, capa débil de la cimentación y aguas abajo.</figcaption></figure>
+<ul>
+<li>En el <b>relave</b>, varios sensores a distinta profundidad muestran si drena o guarda presión.</li>
+<li>En la <b>presa</b>, el objetivo es la línea de agua: que no suba ni salga por el talud.</li>
+<li>Un sensor <b>en el dren o justo encima</b> avisa si se tapa.</li>
+<li>La <b>capa débil</b> de la cimentación es casi siempre prioridad, sobre todo durante el crecimiento de la presa.</li>
+<li><b>No perfores una presa sin un plan aprobado:</b> el lodo o el agua a presión pueden fracturar el núcleo. Nunca cruces un núcleo, una geomembrana o un dren sin autorización del diseñador de la presa.</li>
+</ul>
+<h3 id="c3-3">3.3 Botadero</h3>
+<figure data-fig="dz_botadero"><figcaption>Figura 5. Botadero: lo importante suele estar en la base y en el suelo blando de abajo.</figcaption></figure>
+<ul>
+<li>Mide en la <b>base</b> y en el <b>suelo de cimentación</b>, cerca del pie, donde pasaría la falla.</li>
+<li>Es mejor instalar <b>antes de descargar</b> y sacar los cables en zanja. Desde arriba el pozo es largo, difícil y el desmonte se asienta.</li>
+<li>El asentamiento corta tubos y cables. Deja holgura y piensa en puntos de repuesto.</li>
+</ul>
+<h3 id="c3-4">3.4 Otros casos</h3>
+<table>
+<tr><th>Obra</th><th>Dónde medir</th></tr>
+<tr><td>Ladera inestable</td><td>En la superficie de deslizamiento, ubicada con testigos o inclinómetro, y encima y debajo de ella</td></tr>
+<tr><td>Excavación</td><td>Detrás del sostenimiento y <b>debajo del fondo</b>, por el riesgo de levantamiento</td></tr>
+<tr><td>Relleno sobre suelo blando</td><td>Al centro de la capa blanda, donde la presión tarda más en salir</td></tr>
+<tr><td>Zona de drenes horizontales</td><td>Entre drenes, no junto a uno: junto al dren siempre parece que todo está bien</td></tr>
+</table>
+
+<h2 id="c4">4. A qué profundidad medir</h2>
+<ol>
+<li>Empieza por la <b>superficie de falla probable</b>. Pon un punto en ella o muy cerca.</li>
+<li>Agrega un punto en cada <b>unidad que se comporte distinto</b> y afecte la respuesta.</li>
+<li>Si hay una <b>barrera</b> (arcilla, falla), mide arriba y abajo.</li>
+<li>Piensa en el <b>futuro</b>: si el agua va a bajar, un punto apenas debajo del nivel de hoy pronto quedará seco. Si puede subir, un punto que hoy lee cero puede servir de aviso.</li>
+<li>Quita los puntos que no cambian ninguna decisión.</li>
+</ol>
+<figure data-fig="dz_zona"><figcaption>Figura 6. La zona de medida va dentro de una sola unidad. Si el filtro cruza la arcilla, además conecta dos aguas que estaban separadas.</figcaption></figure>
+<table>
+<tr><th>Regla de ubicación</th><th>Criterio práctico</th></tr>
+<tr><td>Distancia del sensor o del filtro al contacto con otra unidad</td><td>1–2 m o más. En capas delgadas, al centro</td></tr>
+<tr><td>Separación entre sensores con grout</td><td>5 m o más. Menos solo si la capa lo exige y el control es bueno</td></tr>
+<tr><td>Largo del ranurado en un Casagrande</td><td>1.5–3 m. Más largo no es mejor: mezcla presiones</td></tr>
+<tr><td>Sensores por pozo</td><td>2 a 4 es manejable. Con más, los cables ocupan espacio y pueden dejar pasar agua</td></tr>
+<tr><td>Fondo del pozo</td><td>0.5–2 m debajo del punto más profundo, para dejar sedimentos</td></tr>
+</table>
+<h3 id="c4-1">4.1 Por qué medir en dos profundidades</h3>
+<figure data-fig="dz_gradiente"><figcaption>Figura 7. Dos zonas en el mismo lugar muestran si el agua baja o sube.</figcaption></figure>
+<div class="formula">i = diferencia de nivel ÷ diferencia de profundidad</div>
+<div class="ej"><b>Ejemplo.</b> El punto a 40 m marca el nivel a 30 m, y el punto a 60 m marca el nivel a 36 m. Diferencia de nivel: 6 m. Entre los puntos: 20 m. i = 6 ÷ 20 = <b>0.30 hacia abajo</b>. Si solo midieras a 40 m y supusieras agua sin movimiento, a 60 m calcularías 30 m de agua. En realidad hay 24 m.</div>
+
+<h2 id="c5">5. Elegir el tipo</h2>
+<figure data-fig="dz_arbol"><figcaption>Figura 8. Preguntas para elegir. Si varias respuestas son «sí» y apuntan a tipos distintos, piensa en un mixto o en dos pozos.</figcaption></figure>
+<table>
+<tr><th></th><th>Casagrande</th><th>Cuerda vibrante</th><th>Mixto</th></tr>
+<tr><td>Mide</td><td>Nivel en un tubo</td><td>Presión en un punto</td><td>Los dos</td></tr>
+<tr><td>Terreno ideal</td><td>Arena, grava, roca fracturada</td><td>Cualquiera; indispensable en finos</td><td>Unidad permeable abajo y otras unidades arriba</td></tr>
+<tr><td>Zonas por pozo</td><td>1, máximo 2</td><td>Varias</td><td>1 tubo y 1–3 sensores</td></tr>
+<tr><td>Muestras y permeabilidad</td><td>Sí</td><td>No</td><td>Sí, en el tubo</td></tr>
+<tr><td>Se puede comprobar</td><td>Sí, con sonda</td><td>No, una vez instalado</td><td>El tubo sí. El sensor solo se compara si miden la misma zona</td></tr>
+<tr><td>Lectura automática</td><td>Con un sensor adentro</td><td>Sí</td><td>Sí</td></tr>
+<tr><td>Presión negativa o artesiana</td><td>No es adecuado</td><td>Artesiana sí. Negativa con filtro de alta entrada de aire</td><td>Según la zona</td></tr>
+<tr><td>Punto débil</td><td>Lento en finos; se tapa o se rompe</td><td>Rayos, cable y rango; no se repara</td><td>Instalación más difícil: un error afecta a todo</td></tr>
+<tr><td>Costo</td><td>Equipo barato, lectura manual</td><td>Sensor, cable y registrador; menos visitas</td><td>El mayor por pozo, pero evita otra perforación</td></tr>
+</table>
+<h3 id="c5-1">5.1 ¿Cuánto tarda un Casagrande en responder?</h3>
+<p>El tubo tiene que llenarse o vaciarse para mostrar el cambio. En terreno poco permeable eso tarda mucho. El tiempo para mostrar el <b>90 %</b> de un cambio se estima con la fórmula de Hvorslev:</p>
+<div class="formula">t₉₀ = 2.3 × r² × ln(L ÷ R) ÷ (2 × K × L)</div>
+<p>r = radio interior del tubo, L = largo del filtro, R = radio del pozo (en cm) y K en cm/s. El resultado sale en segundos. Sirve cuando L es más de 8 veces R.</p>
+<table>
+<tr><th>K del terreno</th><th>PVC de 1½"</th><th>PVC de 2"</th><th>¿Sirve?</th></tr>
+<tr><td>10⁻⁴ cm/s</td><td>6 min</td><td>10 min</td><td>Sí</td></tr>
+<tr><td>10⁻⁵ cm/s</td><td>1 h</td><td>1.7 h</td><td>Sí</td></tr>
+<tr><td>10⁻⁶ cm/s</td><td>10 h</td><td>17 h</td><td>Para niveles diarios o semanales</td></tr>
+<tr><td>10⁻⁷ cm/s</td><td>4 días</td><td>7 días</td><td>Solo cambios lentos</td></tr>
+<tr><td>10⁻⁸ cm/s</td><td>43 días</td><td>70 días</td><td>No: cuerda vibrante</td></tr>
+</table>
+<p>Calculado con pozo PQ3 (122.6 mm), filtro de 6 m y tubo cédula 40. Un tubo más delgado responde más rápido, porque necesita menos agua.</p>
+
+<h2 id="c6">6. El piezómetro mixto</h2>
+<p>Es un Casagrande con uno o más sensores de cuerda vibrante <b>amarrados por fuera</b> del mismo PVC. El tubo sirve de guía, y los sensores quedan en el grout, encima del sello.</p>
+<figure data-fig="dz_mixto"><figcaption>Figura 9. Diseño mixto: el Casagrande mide la zona más profunda y los sensores miden las unidades de arriba.</figcaption></figure>
+<ul>
+<li><b>El Casagrande va abajo.</b> Así su filtro y su sello se colocan primero y el resto se rellena con grout.</li>
+<li><b>Ningún cable debe cruzar el sello</b> si se puede evitar: es un camino para el agua. Por eso los sensores van arriba.</li>
+<li>Si quieres comparar los dos sistemas, pon un sensor <b>dentro del mismo filtro</b>. Su cable cruza el sello: sepáralo del tubo y hazlo más largo.</li>
+<li>El relleno sobre el sello tiene que ser <b>grout</b>. Con grava, los sensores medirían el agua del relleno.</li>
+<li>Antes del grout, espera la hidratación del sello.</li>
+</ul>
+<h3 id="c6-1">6.1 Cuándo no conviene</h3>
+<ul>
+<li>Cuando no entra todo en el pozo (capítulo 7).</li>
+<li>Cuando se espera que el terreno se mueva o se asiente mucho: un corte rompe todo.</li>
+<li>Cuando el punto es tan crítico que prefieres <b>dos pozos vecinos</b>, separados unos metros. Si uno falla, queda el otro.</li>
+</ul>
+
+<h2 id="c7">7. Revisar que entre y que aguante</h2>
+<h3 id="c7-1">7.1 ¿Entra?</h3>
+<p>No basta con el diámetro del pozo. Todo tiene que pasar por la parte <b>más angosta</b>, que casi siempre es la broca o la zapata.</p>
+<figure data-fig="dz_diametro"><figcaption>Figura 10. Lo que tiene que pasar por la broca, a la misma escala.</figcaption></figure>
+<table>
+<tr><th>Conjunto</th><th>Suma</th><th>HQ (63.5 mm)</th><th>PQ (85 mm)</th></tr>
+<tr><td>PVC 1" (33.4) + sensor (19)</td><td>52.4 mm</td><td>Entra</td><td>Entra</td></tr>
+<tr><td>PVC 1" + tremie 1" (33.4)</td><td>66.8 mm</td><td><b>No entra</b></td><td>Entra</td></tr>
+<tr><td>PVC 1½" (48.3) + tremie 1" + sensor al costado</td><td>81.7 mm</td><td><b>No entra</b></td><td>Entra justo</td></tr>
+<tr><td>PVC 2" (60.3) + sensor</td><td>79.3 mm</td><td><b>No entra</b></td><td>Entra justo</td></tr>
+<tr><td>PVC 2" + tremie 1"</td><td>93.7 mm</td><td><b>No entra</b></td><td><b>No entra</b></td></tr>
+</table>
+<p>Las brocas de triple tubo son un poco más angostas (HQ3 61.1 mm y PQ3 83.1 mm). Confirma con las medidas reales de tus uniones, amarres y centradores. Si no entra, hay tres salidas: tubo más delgado, pozo de mayor diámetro o sacar un sensor.</p>
+<h3 id="c7-2">7.2 ¿Aguanta el sensor?</h3>
+<div class="formula">P (kPa) = 9.81 × densidad del grout × H vertical (m)</div>
+<p>El rango debe cubrir la <b>mayor</b> de estas dos: la columna de grout líquido y la presión máxima de agua que se espera a futuro. Si queda corto, usa el rango siguiente o rellena por etapas.</p>
+<h3 id="c7-3">7.3 Filtro, sello y relleno</h3>
+<table>
+<tr><th>Parte</th><th>Valor guía</th></tr>
+<tr><td>Filtro</td><td>Desde 0.5–1 m debajo del ranurado hasta 3–5 m encima, <b>sin salir de la unidad</b>. Si la unidad es delgada, más corto</td></tr>
+<tr><td>Sello</td><td>1.5–2 m como mínimo. Más largo si hay presión alta, cables que lo cruzan o roca muy fracturada</td></tr>
+<tr><td>Ubicación del sello</td><td>En roca sana o terreno fino. Nunca en la zona más fracturada</td></tr>
+<tr><td>Relleno</td><td>Grout. La mezcla se elige según el terreno: ver el <a href="manuales.html?m=cuerda#c7">manual de cuerda vibrante</a></td></tr>
+</table>
+
+<h2 id="c8">8. Ejemplo completo</h2>
+<p><b>Pregunta.</b> Talud de tajo con una falla con arcilla. ¿Baja la presión en la falla y encima de ella cuando se excava? Además, hidrogeología necesita muestras de agua de la roca de abajo.</p>
+<figure data-fig="dz_ejemplo"><figcaption>Figura 11. Terreno encontrado y diseño mixto propuesto. Pozo vertical PQ3 de 70 m, con agua a 30 m.</figcaption></figure>
+<h3 id="c8-1">8.1 Decisiones</h3>
+<table>
+<tr><th>Punto</th><th>Dónde y por qué</th><th>Tipo y por qué</th></tr>
+<tr><td>Falla, 45–52 m</td><td>48.5 m, al centro de la capa</td><td>Cuerda vibrante: con K 10⁻⁷ un tubo tardaría días</td></tr>
+<tr><td>Roca fracturada, 12–45 m</td><td>40 m: 5 m sobre la falla y 10 m debajo del agua</td><td>Cuerda vibrante: se quiere ver el cambio con la excavación</td></tr>
+<tr><td>Roca maciza, 52–70 m</td><td>Ranurado 65–68 m, filtro 62–69 m, a 10 m de la falla</td><td>Casagrande: piden muestras. Con K 10⁻⁶ responde en unas 9 h, suficiente</td></tr>
+<tr><td>Suelo, 0–12 m</td><td>Ninguno: está seco y no cambia la decisión</td><td>—</td></tr>
+</table>
+<h3 id="c8-2">8.2 Comprobaciones</h3>
+<div class="ej">
+<ul>
+<li><b>Entra:</b> PVC 1½" (48.3) + tremie 1" (33.4) = 81.7 mm. La broca PQ3 deja 83.1 mm: pasa justo, con los sensores de 19 mm al costado. Se prueba en superficie antes de bajar.</li>
+<li><b>S-01 (48.5 m):</b> grout 9.81 × 1.29 × 48.5 = 614 kPa. Agua actual: 18.5 m, 181 kPa. Rango: <b>700 kPa</b>.</li>
+<li><b>S-02 (40 m):</b> grout 506 kPa. Agua actual: 10 m, 98 kPa. Rango: <b>700 kPa</b>.</li>
+</ul></div>
+<h3 id="c8-3">8.3 Materiales</h3>
+<div class="ej">PQ3 con PVC de 1½": 0.000785 × (122.6² − 48.3²) = 9.97 L/m.
+<ul>
+<li><b>PVC:</b> ranurado de 3 m, tapón y liso de 65 m más 0.70 m sobre el terreno: 65.70 m. En tubos de 3 m, 22 tubos y 1 de reserva.</li>
+<li><b>Grava:</b> cama 1 × 11.8 + filtro 7 × 9.97 = 81.6 L. Con 10 % más: 90 L. Son <b>3 sacos</b> de 33 L.</li>
+<li><b>Bentonita:</b> 2 × 9.97 = 19.9 L. Con 10 % más: 22 L. Son <b>2 baldes</b> de 17 L.</li>
+<li><b>Grout:</b> 60 × 9.97 = 598 L. Con 15 % más: 688 L. A 125 L por bolsa, <b>6 bolsas</b> de cemento.</li>
+<li><b>Cable</b> (caja a 20 m): S-01 (48.5 + 20) × 1.10 = 76 m. S-02 (40 + 20) × 1.10 = 66 m.</li>
+</ul></div>
+
+<h2 id="c9">9. Lecturas y valores de alerta</h2>
+<p>El diseño termina cuando se sabe qué hacer con el dato.</p>
+<table>
+<tr><th>Nivel</th><th>Qué significa</th><th>Qué se hace</th></tr>
+<tr><td><b style="color:#3E8E5A">Normal</b></td><td>Dentro de lo previsto en el análisis</td><td>Seguir con la frecuencia normal</td></tr>
+<tr><td><b style="color:#C9A227">Alerta</b></td><td>Se acerca al valor usado en el diseño, o sube más rápido</td><td>Comprobar la lectura, leer más seguido y avisar</td></tr>
+<tr><td><b style="color:#C0392B">Alarma</b></td><td>El factor de seguridad baja del mínimo aceptado</td><td>Aplicar el plan de respuesta: restringir, drenar, parar</td></tr>
+</table>
+<p>Los valores los define el <b>ingeniero de estabilidad</b>, subiendo la presión en el modelo hasta llegar al factor de seguridad límite. No se inventan en campo ni se copian de otro proyecto.</p>
+<ul>
+<li><b>Frecuencia:</b> depende de qué tan rápido puede cambiar la presión. Diaria o con registrador en excavación, relleno y lluvias; semanal o mensual si está estable.</li>
+<li><b>Lecturas de base:</b> instala con tiempo. Lo ideal es tener lecturas antes de excavar o rellenar, y al menos una temporada de lluvias.</li>
+<li><b>Compara</b> con lluvia, avance de minado, bombeo y nivel de la poza en el mismo gráfico.</li>
+</ul>
+
+<h2 id="c10">10. Cuando el pozo real no es como el diseño</h2>
+<p>Es lo normal. El diseño se confirma con el testigo, los ensayos y el nivel de agua <b>antes de instalar</b>.</p>
+<table>
+<tr><th>Lo que pasó</th><th>Propuesta que puedes llevar</th></tr>
+<tr><td>La arcilla o la falla salió a otra profundidad</td><td>Mover el punto con la <b>unidad</b>, no mantener la cota</td></tr>
+<tr><td>El pozo quedó más corto o se derrumbó</td><td>Limpiar o reperforar. Si no se puede, subir la zona solo si sigue en la misma unidad</td></tr>
+<tr><td>El sello cae en roca muy fracturada</td><td>Mover o alargar el sello hacia roca más sana</td></tr>
+<tr><td>El nivel está debajo del punto diseñado</td><td>Consultar si se profundiza o si se deja como aviso</td></tr>
+<tr><td>Apareció otra capa importante</td><td>Agregar un sensor si entra y hay cable</td></tr>
+<tr><td>Terreno menos permeable que lo previsto</td><td>Cambiar el Casagrande por cuerda vibrante</td></tr>
+</table>
+<div class="nota">El supervisor <b>propone y sustenta</b>: testigo, foto, K y nivel. El cambio lo aprueba el responsable del diseño, por escrito, antes de instalar.</div>
+<div class="ej"><b>Mensaje de ejemplo.</b> «La falla salió de 47.80 a 53.50 m (diseño: 45–52 m). Proponemos bajar el S-01 de 48.50 a 50.60 m para mantenerlo al centro. El grout llegaría a 640 kPa, dentro del rango de 700 kPa. ¿Nos confirman para instalar?»</div>
+
+<h2 id="c11">11. Errores frecuentes de diseño</h2>
+<table>
+<tr><th>Error</th><th>Consecuencia</th><th>Mejor así</th></tr>
+<tr><td>Poner el punto siempre en el fondo del pozo</td><td>Mide donde se acabó la perforación, no donde importa</td><td>Elegirlo por la unidad y la falla</td></tr>
+<tr><td>Filtro muy largo «para que agarre agua»</td><td>Mezcla presiones y conecta capas</td><td>Ranurado de 1.5–3 m en una unidad</td></tr>
+<tr><td>Casagrande en arcilla</td><td>Responde tarde: parece estable y no lo está</td><td>Cuerda vibrante</td></tr>
+<tr><td>Un solo punto y suponer lo demás</td><td>No se ve si el agua sube o baja</td><td>Dos profundidades en la sección crítica</td></tr>
+<tr><td>Rango elegido solo por el agua</td><td>El grout malogra el sensor</td><td>Calcular la columna de grout</td></tr>
+<tr><td>No revisar diámetros</td><td>El conjunto no baja, o se sacrifica el tremie</td><td>Sumar y probar en superficie</td></tr>
+<tr><td>Todo junto a un dren</td><td>Lecturas demasiado buenas</td><td>Medir también entre drenes</td></tr>
+<tr><td>Sin repuesto en el punto crítico</td><td>Si falla, no hay dato</td><td>Un segundo sensor o un pozo vecino</td></tr>
+<tr><td>Decir «no hay agua» porque el tubo está seco</td><td>El nivel puede estar más abajo, o el tubo tapado</td><td>Decir «seco hasta X m»</td></tr>
+</table>
+
+<h2 id="c12">12. Revisión final del diseño</h2>
+<ul class="check">
+<li>La pregunta está escrita y cada punto la responde.</li>
+<li>Hay sección con unidades, K, agua y falla probable.</li>
+<li>Cada zona está en una sola unidad y a distancia de los contactos.</li>
+<li>El tipo está justificado con K, rapidez y uso.</li>
+<li>Pasa por la broca o el casing, incluido el tremie.</li>
+<li>Rango del sensor comparado con el grout y con el agua futura.</li>
+<li>Pozo inclinado: profundidades dadas por el pozo <b>y</b> en vertical.</li>
+<li>Materiales, cables y reservas calculados.</li>
+<li>Terminación, cable, registrador y protección contra rayos.</li>
+<li>Frecuencia, valores de alerta y responsable de leer.</li>
+<li>Aprobación con nombre, fecha y número de revisión.</li>
+</ul>
+<h3 id="c12-1">12.1 Hoja de diseño</h3>
+<table>
+<tr><th>Dato</th><th>Ejemplo del capítulo 8</th></tr>
+<tr><td>Pregunta</td><td>¿Baja la presión en la falla al excavar?</td></tr>
+<tr><td>Pozo</td><td>Vertical, PQ3, 70.0 m</td></tr>
+<tr><td>Tipo</td><td>Mixto: 1 Casagrande y 2 sensores</td></tr>
+<tr><td>Casagrande</td><td>PVC 1½", ranurado 65.0–68.0 m</td></tr>
+<tr><td>Cama / filtro / sello</td><td>70–69 / 69–62 / 62–60 m</td></tr>
+<tr><td>S-01</td><td>48.5 m, 700 kPa, cable 76 m</td></tr>
+<tr><td>S-02</td><td>40.0 m, 700 kPa, cable 66 m</td></tr>
+<tr><td>Relleno</td><td>Grout 60–0 m, 688 L con reserva</td></tr>
+<tr><td>Frecuencia</td><td>Registrador cada 1 h; tubo una vez por semana</td></tr>
+<tr><td>Alerta y alarma</td><td>Por definir con estabilidad</td></tr>
+<tr><td>Aprobado por</td><td>Nombre, fecha, revisión</td></tr>
+</table>
+
+<h2 id="c13">13. Seguridad desde el diseño</h2>
+<ul>
+<li>Ubica el pozo donde se pueda perforar y leer sin exponer a nadie: lejos de la cresta, de caída de rocas y del tránsito.</li>
+<li>Si el lugar será peligroso después, diseña <b>lectura remota</b> desde el inicio.</li>
+<li>Revisa servicios enterrados, geomembranas y drenes antes de fijar el punto.</li>
+<li>Con posible presión artesiana, define antes cómo se controlará.</li>
+</ul>
+
+<h2 id="c14">14. Glosario</h2>
+<dl>
+<dt>Agua colgada</dt><dd>Agua retenida sobre una capa poco permeable, encima del nivel principal.</dd>
+<dt>Artesiana</dt><dd>Agua con presión suficiente para salir por la boca del pozo.</dd>
+<dt>Gradiente (i)</dt><dd>Cuánto cambia el nivel del agua por cada metro de distancia. Muestra hacia dónde se mueve.</dd>
+<dt>K</dt><dd>Permeabilidad: qué tan fácil pasa el agua por el terreno.</dd>
+<dt>Línea de agua (freática)</dt><dd>Superficie bajo la cual el terreno está saturado.</dd>
+<dt>Mixto</dt><dd>Casagrande y cuerda vibrante en el mismo pozo.</dd>
+<dt>Panizo</dt><dd>Material fino y arcilloso dentro de una falla.</dd>
+<dt>Sección</dt><dd>Dibujo de un corte vertical del terreno.</dd>
+<dt>Superficie de falla probable</dt><dd>Zona por donde se deslizaría el terreno, según el análisis.</dd>
+<dt>Tiempo de respuesta (t₉₀)</dt><dd>Lo que tarda el piezómetro en mostrar el 90 % de un cambio.</dd>
+<dt>Zona de medida</dt><dd>Tramo del pozo donde el piezómetro siente el agua.</dd>
+</dl>
+
+<h2 id="c15">15. Referencias</h2>
+<ul>
+<li>Hvorslev, M. J. (1951), Time lag and soil permeability in ground-water observations. Boletín 36, USACE.</li>
+<li>USACE EM 1110-2-1908 (2020), Instrumentation of Embankment Dams and Levees.</li>
+<li>USBR, Design Standards No. 13, capítulo 11 (2014), Instrumentation and Monitoring.</li>
+<li>Dunnicliff, J., Geotechnical Instrumentation for Monitoring Field Performance.</li>
+<li>Read, J. y Stacey, P. (2009), Guidelines for Open Pit Slope Design.</li>
+<li>Contreras, Grosser y Ver Strate (2008 y 2012), método fully grouted. Geotechnical News.</li>
+</ul>
+</article>
