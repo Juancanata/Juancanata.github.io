@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>try{(function(){var T=localStorage.getItem("tema")||"auto",h=new Date().getHours(),M=JSON.parse(localStorage.getItem("turno_mano")||"null"),n=M&&M.hasta>Date.now()?M.t=="N":h<7||h>=19,d=document.documentElement;d.dataset.tema=T=="auto"?(n?"oscuro":"claro"):T;if(localStorage.getItem("anim")=="no")d.dataset.anim="no"})()}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuerda vibrante</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);font-size:15px}
+header{padding:14px 16px 0;max-width:860px;margin:auto}
+header h1{margin:0;font-size:20px}
+header p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+main{max-width:860px;margin:auto;padding:12px 14px 40px;display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);border-radius:999px;padding:10px 4px;font:500 14px Roboto,Arial,sans-serif;cursor:pointer}
+.seg button.on{background:var(--btn);color:var(--btnTx);font-weight:700}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:10px 0;font:500 15px Roboto,Arial,sans-serif;cursor:pointer}
+.pane{display:none;flex-direction:column;gap:10px}.pane.on{display:flex}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.card h2{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--pri);text-transform:uppercase}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:640px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.g .w{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+.inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--inp);padding:0 8px}
+.inp:focus-within{border-color:var(--naranja)}
+.inp input,.inp select,textarea{flex:1;min-width:0;border:0!important;background:transparent!important;color:var(--fg);font:16px Roboto,Arial,sans-serif;padding:9px 0;outline:none}
+.inp span{color:var(--muted);font-size:12px;padding-left:4px}
+textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!important;background:var(--inp)!important;resize:vertical;min-height:84px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tr{display:grid;grid-template-columns:28px 72px 1fr 78px;gap:6px;align-items:center;padding:5px 10px;border-top:1px solid var(--line)}
+.tr.h{background:#000;color:#fff;font-size:12px;font-weight:700;border-top:0;padding:9px 10px}
+.tr .n{color:var(--muted);font-size:12px}
+.tr input{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--inp);color:var(--fg);font:16px Roboto,Arial,sans-serif;padding:7px 8px;outline:none}
+.tr input:focus{border-color:var(--naranja)}
+.tr .q{text-align:right;font-weight:700}
+.small{font-size:12.5px;color:var(--muted)}
+.btn{width:100%;cursor:pointer}
+.kbox{background:#000;color:#fff;border-radius:18px;padding:18px;border-bottom:4px solid #ED6631}
+.kbox .l{text-transform:uppercase;font-size:12px;font-weight:700;letter-spacing:.08em;color:#ED6631}
+.kbox .v{font-size:36px;font-weight:700;margin-top:4px}
+.kbox .v small{font-size:16px;color:#C9C4BD;font-weight:500}
+.kbox .s{font-size:13px;color:#C9C4BD;margin-top:4px}
+.mini b{font-size:20px}.mini span{color:var(--muted)}
+.aviso{background:var(--warnbg);color:var(--warn);border-left:4px solid var(--warn);padding:8px 10px;border-radius:6px;font-size:13.5px}
+.fname{font-size:12px;color:var(--muted);text-align:center;word-break:break-all}
+
+.vista{display:none;flex-direction:column;gap:10px}.vista.on{display:flex}
+.miga{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.miga a{color:var(--pri);font-weight:700;text-decoration:none;cursor:pointer}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.item .ico{width:42px;height:42px;border-radius:12px;background:#ED6631;color:#000;display:flex;align-items:center;justify-content:center;flex:none;font-weight:700;font-size:12px}
+.item .tx{flex:1;min-width:0}.item .tx b{display:block;font-size:16px}.item .tx span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.item .x{border:0;background:none;color:var(--muted);font-size:20px;padding:4px 6px;cursor:pointer}
+.res-son{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:6px solid #ED6631;border-radius:14px;padding:12px}
+.res-son .tx{flex:1;min-width:0}.res-son b{display:block;font-size:15px}.res-son span{font-size:12.5px;color:var(--muted)}
+.res-son a{color:var(--pri);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.fila2{display:flex;gap:8px}.fila2 .btn{flex:1}
+.vacio{text-align:center;color:var(--muted);font-size:14px;padding:18px 8px;border:1px dashed var(--line);border-radius:14px}
+.auto{background:var(--soft)!important;border-style:dashed!important}
+.fila{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.fila:first-child{border-top:0}.fila b{text-align:right}
+.okx{background:var(--okbg);color:var(--ok);border-left:4px solid var(--ok);padding:8px 10px;border-radius:6px;font-size:13.5px;margin-top:8px}.aviso{margin-top:8px}
+.scroll{overflow-x:auto}.lt{border-collapse:collapse;width:100%;font-size:13px}.lt th,.lt td{padding:8px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.lt th{color:var(--muted);font-weight:500;border-top:0}.lt th:first-child,.lt td:first-child{text-align:left}.lt tr[data-l]{cursor:pointer}
+.sub{font-size:13px;color:var(--muted);margin:0 0 8px}
+</style>
+<link rel="stylesheet" href="tema.css">
+</head>
+<body>
+<header><h1>Cuerda vibrante</h1><p>Lectura cero, rango del sensor, presión y nivel</p></header>
+<main>
+<section class="vista" id="v-lista"><div class="card" id="sinSon"></div><a class="btn" href="manuales.html?m=cuerda">Manual de cuerda vibrante</a></section>
+
+<section class="vista" id="v-son">
+<div class="res-son"><div class="tx"><b id="sonT"></b><span id="sonS"></span></div><a onclick="formProy(false)">Ver / editar</a></div>
+<button type="button" class="btn pri" onclick="nuevoSen()">+ Nuevo sensor</button>
+<div><h2 style="margin:8px 2px;font-size:16px">Sensores de este sondaje</h2><div id="lsSen" style="display:flex;flex-direction:column;gap:8px"></div></div>
+<div class="item" onclick="verMez()"><span class="ico">GR</span><span class="tx"><b>Grout de la instalación</b><span id="mezS"></span></span></div>
+<a class="btn" href="manuales.html?m=cuerda">Manual de cuerda vibrante</a>
+</section>
+
+<section class="vista" id="v-sen">
+<div class="miga"><a onclick="verSon()">‹ Sensores de <span id="migaS"></span></a></div>
+<div class="res-son"><div class="tx"><b id="senT"></b><span id="senS"></span></div></div>
+<div class="tabs" id="tabs"><button type="button" data-p="dat">Sensor</button><button type="button" data-p="cero">Lectura cero</button><button type="button" data-p="lec">Lecturas</button></div>
+
+<section class="pane" id="p-dat">
+<div class="card"><h2>Sensor</h2><div class="g">
+<label class="f">Nombre<span class="inp"><input data-k="cod" placeholder="A" autocomplete="off"></span></label>
+<label class="f">N° de serie<span class="inp"><input data-k="serie" autocomplete="off"></span></label>
+<label class="f">Modelo<span class="inp"><input data-k="modelo" placeholder="4500SH" autocomplete="off"></span></label>
+<label class="f">Registrador / serie<span class="inp"><input data-k="dl" autocomplete="off"></span></label>
+<label class="f">Rango<span class="inp"><input data-k="rango" inputmode="decimal"></span></label>
+<label class="f">Unidad del rango<span class="inp"><select data-k="uR"><option value="1">kPa</option><option value="1000">MPa</option><option value="6.894757">psi</option></select></span></label>
+<label class="f">Profundidad por el pozo<span class="inp"><input data-k="prof" inputmode="decimal"><span>m</span></span></label>
+<label class="f">Inclinación del pozo<span class="inp"><input data-k="inc" inputmode="decimal" placeholder="90"><span>°</span></span></label>
+<label class="f">Cota de la boca<span class="inp"><input data-k="cota" inputmode="decimal"><span>msnm</span></span></label>
+<label class="f">Largo del cable<span class="inp"><input data-k="cable" inputmode="decimal"><span>m</span></span></label>
+</div></div>
+<div class="card"><h2>Certificado de calibración</h2><div class="g">
+<label class="f">G · factor de presión<span class="inp"><input data-k="G" inputmode="decimal" placeholder="por dígito"></span></label>
+<label class="f">K · factor de temperatura<span class="inp"><input data-k="K" inputmode="text" placeholder="por °C"></span></label>
+<label class="f">Unidad de G y K<span class="inp"><select data-k="uG"><option value="1">kPa</option><option value="1000">MPa</option><option value="6.894757">psi</option></select></span></label>
+<label class="f">Lectura cero de fábrica<span class="inp"><input data-k="R0c" inputmode="decimal"><span>dígitos</span></span></label>
+<label class="f">Temperatura de fábrica<span class="inp"><input data-k="T0c" inputmode="decimal"><span>°C</span></span></label>
+<label class="f">Presión del aire de fábrica<span class="inp"><input data-k="S0c" inputmode="decimal"><span>kPa</span></span></label>
+</div><p class="small" style="margin:8px 0 0">Escribe G positivo. Se usa P = G × (R₀ − R₁) + K × (T₁ − T₀). Si tu certificado trae otra fórmula, manda el certificado.</p></div>
+<div class="card"><h2>¿Aguanta el grout?</h2><div class="g"><label class="f">Densidad del grout<span class="inp"><input data-k="dens" inputmode="decimal"><span>g/cm³</span></span></label></div><div id="oRan"></div></div>
+<button type="button" class="btn pri" onclick="irA('cero')">Siguiente: lectura cero</button>
+</section>
+
+<section class="pane" id="p-cero">
+<div class="card"><h2>Prueba con multímetro</h2><div class="g">
+<label class="f">Rojo – negro<span class="inp"><input data-k="oRB" inputmode="decimal"><span>Ω</span></span></label>
+<label class="f">Verde – blanco<span class="inp"><input data-k="oGW" inputmode="decimal"><span>Ω</span></span></label></div><div id="oOhm"></div></div>
+<div class="card"><h2>Lectura cero en el sitio</h2><p class="sub">Filtro saturado, colgado justo encima del agua, 15 a 20 minutos.</p><div class="g">
+<label class="f">Fecha<span class="inp"><input data-k="fecha" type="date"></span></label>
+<label class="f">Hora<span class="inp"><input data-k="hIni" type="time"></span></label>
+<label class="f">Turno<span class="inp"><select data-k="turno"><option>Día</option><option>Noche</option></select></span></label>
+<label class="f">R₀ · lectura<span class="inp"><input data-k="r0" inputmode="decimal"><span>dígitos</span></span></label>
+<label class="f">T₀ · temperatura<span class="inp"><input data-k="t0" inputmode="decimal"><span>°C</span></span></label>
+<label class="f">S₀ · presión del aire<span class="inp"><input data-k="s0" inputmode="decimal"><span>kPa</span></span></label>
+</div><div id="oCero"></div></div>
+<div class="card"><h2>Comprobar en el agua, antes del grout</h2><div class="g">
+<label class="f">Nivel de agua con sonda<span class="inp"><input data-k="na" inputmode="decimal"><span>m por el pozo</span></span></label>
+<label class="f">Lectura en su profundidad<span class="inp"><input data-k="rv" inputmode="decimal"><span>dígitos</span></span></label>
+<label class="f">Temperatura<span class="inp"><input data-k="tv" inputmode="decimal"><span>°C</span></span></label>
+</div><div id="oVer"></div></div>
+<button type="button" class="btn pri" onclick="irA('lec')">Siguiente: lecturas</button>
+</section>
+
+<section class="pane" id="p-lec">
+<div class="kbox"><div class="l">Última lectura</div><div class="v" id="uP">—</div><div class="s" id="uS"></div></div>
+<div class="card" id="fL"><h2 id="fLT">Nueva lectura</h2><div class="g">
+<label class="f">Fecha<span class="inp"><input data-l="fecha" type="date"></span></label>
+<label class="f">Hora<span class="inp"><input data-l="hIni" type="time"></span></label>
+<label class="f">Turno<span class="inp"><select data-l="turno"><option>Día</option><option>Noche</option></select></span></label>
+<label class="f">Lectura<span class="inp"><input data-l="dg" inputmode="decimal"><span>dígitos</span></span></label>
+<label class="f">Temperatura<span class="inp"><input data-l="t" inputmode="decimal"><span>°C</span></span></label>
+<label class="f">Presión del aire<span class="inp"><input data-l="s" inputmode="decimal" placeholder="opcional"><span>kPa</span></span></label>
+<label class="f w">Comentario<span class="inp"><input data-l="nota" placeholder="ej. durante el bombeo" autocomplete="off"></span></label>
+</div><div id="oL" class="small" style="margin:8px 0"></div><div class="fila2"><button type="button" class="btn pri" id="bL">Guardar lectura</button><button type="button" class="btn" id="bLx" style="display:none">Eliminar</button></div></div>
+<label class="small" style="display:flex;gap:8px;align-items:center;margin:0 2px"><input type="checkbox" id="aire"> Corregir por la presión del aire (sensor no ventilado)</label>
+<div class="card" id="gC"><h2>Presión en el tiempo</h2><div id="graf"></div></div>
+<div class="card"><h2>Lecturas</h2><div id="lsL"></div></div>
+<button type="button" class="btn" id="bCop">Copiar tabla para Excel</button>
+</section>
+</section>
+
+<section class="vista" id="v-mez">
+<div class="miga"><a onclick="verSon()">‹ Sensores de <span id="migaM"></span></a></div>
+<div class="card"><h2>Cuánto preparar</h2><div class="g">
+<label class="f">Diámetro del pozo<span class="inp"><input data-m="D" inputmode="decimal"><span>mm</span></span></label>
+<label class="f">Tubo guía, exterior<span class="inp"><input data-m="d" inputmode="decimal"><span>mm</span></span></label>
+<label class="f">Desde<span class="inp"><input data-m="a" inputmode="decimal"><span>m</span></span></label>
+<label class="f">Hasta<span class="inp"><input data-m="b" inputmode="decimal"><span>m</span></span></label>
+<label class="f w">Receta (agua : cemento : bentonita)<span class="inp"><select data-m="rec"><option value="106.25;12.75">Duro o firme · 2.5 : 1 : 0.3</option><option value="191.25;12.75">Medio · 4.5 : 1 : 0.3</option><option value="276.25;17">Blando · 6.5 : 1 : 0.4</option></select></span></label>
+<label class="f">Reserva<span class="inp"><input data-m="res" inputmode="decimal"><span>%</span></span></label>
+</div><div id="oMez"></div></div>
+<div class="card"><h2 id="fMT">Nueva mezcla bombeada</h2><div class="g">
+<label class="f">Fecha<span class="inp"><input data-z="fecha" type="date"></span></label>
+<label class="f">Hora<span class="inp"><input data-z="hIni" type="time"></span></label>
+<label class="f">Turno<span class="inp"><select data-z="turno"><option>Día</option><option>Noche</option></select></span></label>
+<label class="f">Agua<span class="inp"><input data-z="agua" inputmode="decimal"><span>L</span></span></label>
+<label class="f">Cemento<span class="inp"><input data-z="cem" inputmode="decimal"><span>bolsas 42.5 kg</span></span></label>
+<label class="f">Bentonita<span class="inp"><input data-z="ben" inputmode="decimal"><span>bolsas 50 lb</span></span></label>
+<label class="f">Fluidez<span class="inp"><input data-z="flu" inputmode="decimal"><span>s</span></span></label>
+<label class="f">Densidad medida<span class="inp"><input data-z="den" inputmode="decimal"><span>g/cm³</span></span></label>
+<label class="f">Volumen bombeado<span class="inp"><input data-z="vol" inputmode="decimal"><span>L</span></span></label>
+<label class="f w">Observaciones<span class="inp"><input data-z="obs" autocomplete="off"></span></label>
+</div><div class="small" id="oZ" style="margin:8px 0"></div><div class="fila2"><button type="button" class="btn pri" id="bZ">Guardar mezcla</button><button type="button" class="btn" id="bZx" style="display:none">Eliminar</button></div></div>
+<div class="card"><h2>Mezclas</h2><div id="lsZ"></div></div>
+</section>
+</main>
+<script>
+'use strict';
+var $=function(id){return document.getElementById(id);},$$=function(s){return [].slice.call(document.querySelectorAll(s));};
+var LS={get:function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){alert('No se pudo guardar en el teléfono (memoria llena).');}}};
+var SON=null,SD=null,V=null,S=null,PANE='dat',EL=null,EZ=null; // sondaje, sus datos, sus sensores, sensor abierto, lectura y mezcla en edición
+function n(v){if(v==null||String(v).trim()==='')return null;var x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x;}
+function f(x,d){return x==null||!isFinite(x)?'—':x.toFixed(d==null?1:d);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function p2(x){return String(x).padStart(2,'0');}
+function ahora(){var d=new Date(),h=d.getHours();return{fecha:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),hIni:p2(h)+':'+p2(d.getMinutes()),turno:h>=7&&h<19?'Día':'Noche'};}
+function fF(i){if(!i)return'';var p=i.split('-');return p[2]+'/'+p[1];}
+function vista(v){$$('.vista').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v);});window.scrollTo(0,0);}
+function guardar(){LS.set('vw_'+SON,V);var L=LS.get('sondajes',[]),k=L.findIndex(function(x){return x.id===SON;});if(k>=0){L[k].upd=Date.now();LS.set('sondajes',L);}}
+function nav(o){LS.set('vw_nav',Object.assign({son:SON},o||{}));}
+
+/* ---------- cuentas (kPa y metros) ---------- */
+function sen(s){var i=n(s.inc);return i===null||i===0||Math.abs(i)>=89.5?1:Math.sin(Math.abs(i)*Math.PI/180);}
+function G(s){var g=n(s.G);return g===null?null:Math.abs(g)*n(s.uG||'1');}
+function Kt(s){var k=n(s.K);return k===null?0:k*n(s.uG||'1');}
+function presion(s,r,t,a){var g=G(s),r0=n(s.r0);if(g===null||r0===null||n(r)===null)return null;var P=g*(r0-n(r)),t0=n(s.t0);if(t0!==null&&n(t)!==null)P+=Kt(s)*(n(t)-t0);if(s.aire&&n(s.s0)!==null&&n(a)!==null)P-=n(a)-n(s.s0);return P;}
+function agua(s,P){var pr=n(s.prof),q=sen(s),h=P/9.81,o={h:h};if(pr!==null){o.v=pr*q-h;o.l=o.v/q;var c=n(s.cota);if(c!==null)o.cota=c-o.v;}return o;}
+function aireEn(msnm){return 101.325*Math.pow(1-2.25577e-5*msnm,5.25588);}
+function fila(a,b){return '<div class="fila"><span>'+a+'</span><b>'+b+'</b></div>';}
+function ok(t){return '<div class="okx">'+t+'</div>';}function av(t){return '<div class="aviso">'+t+'</div>';}
+
+/* ---------- sondaje ---------- */
+function verLista(){SON=null;nav();vista('lista');var k=0;(function pon(){if(window.Proyectos&&Proyectos.vacio)Proyectos.vacio('sinSon','Para llenar sus sensores de cuerda vibrante.');else if(++k<60)setTimeout(pon,100);})();}
+function abrirSon(id){SON=id;SD=LS.get('sondaje_'+id,{});V=LS.get('vw_'+id,null)||{sen:[],mez:[],cal:{}};V.sen=V.sen||[];V.mez=V.mez||[];V.cal=V.cal||{};LS.set('proyecto_activo',id);verSon();}
+function formProy(nu){var k=0,t=setInterval(function(){if(window.Proyectos&&Proyectos.formulario){clearInterval(t);Proyectos.formulario(SON,nu,null,function(){SD=LS.get('sondaje_'+SON,{});verSon();});}else if(++k>60)clearInterval(t);},50);}
+function verSon(){S=null;nav();$('sonT').textContent=[SD.codigo,SD.mina,SD.ubic].filter(Boolean).join(' · ');$('sonS').textContent=[SD.incl?'Inclinación '+SD.incl+'°':'',SD.cota?'cota '+SD.cota:'',SD.contr].filter(Boolean).join(' · ')||'Faltan los datos del sondaje';
+  $('lsSen').innerHTML=V.sen.slice().sort(function(a,b){return (n(b.prof)||0)-(n(a.prof)||0);}).map(function(s){var u=ult(s),P=u?presion(s,u.dg,u.t,u.s):null;
+    return '<div class="item" data-s="'+s.id+'"><span class="ico">'+esc(String(s.cod||'?').slice(0,4))+'</span><span class="tx"><b>Sensor '+esc(s.cod||'?')+(n(s.prof)!==null?' · '+f(n(s.prof),2)+' m':'')+'</b><span>'+esc([s.serie?'Serie '+s.serie:'sin serie',n(s.r0)===null?'falta la lectura cero':P===null?'sin lecturas':f(P)+' kPa · nivel '+f(agua(s,P).l,2)+' m'].join(' · '))+'</span></span><button type="button" class="x" data-del="'+s.id+'" aria-label="Eliminar">🗑</button></div>';}).join('')||'<div class="vacio">Aún no hay sensores. Toca «+ Nuevo sensor».</div>';
+  var v=V.mez.reduce(function(a,m){return a+(n(m.vol)||0);},0);$('mezS').textContent=V.mez.length?V.mez.length+' mezcla(s) · '+f(v,0)+' L bombeados':'Cantidades, mezclas y litros bombeados';vista('son');if(!SD.ok)formProy(true);}
+function ult(s){return (s.lect||[]).slice().sort(cmp).pop();}
+function cmp(a,b){return (a.fecha+(a.hIni||'')).localeCompare(b.fecha+(b.hIni||''));}
+function nuevoSen(){var a=ahora(),u=V.sen[V.sen.length-1]||{},L='ABCDEFGHIJKLMNOP'.split('').find(function(c){return !V.sen.some(function(s){return s.cod===c;});});
+  S={id:uid(),cod:L||'',serie:'',modelo:u.modelo||'',dl:u.dl||'',rango:u.rango||'',uR:u.uR||'1',uG:u.uG||'1',G:'',K:'',prof:'',inc:SD.incl||'90',cota:SD.cota||'',dens:u.dens||'1.29',fecha:a.fecha,hIni:a.hIni,turno:a.turno,lect:[],aire:!!u.aire};V.sen.push(S);guardar();abrirSen(S.id,'dat');}
+function abrirSen(id,p){S=V.sen.find(function(x){return x.id===id;});if(!S){verSon();return;}EL=null;$('migaS').textContent=SD.codigo||'';$$('#v-sen [data-k]').forEach(function(i){i.value=S[i.dataset.k]==null?(i.tagName==='SELECT'?'1':''):S[i.dataset.k];if(i.tagName==='SELECT'&&i.selectedIndex<0)i.selectedIndex=0;});$('aire').checked=!!S.aire;nuevaL();vista('sen');irA(p||'dat');}
+function cab(){$('senT').textContent='Sensor '+(S.cod||'?')+(n(S.prof)!==null?' · '+f(n(S.prof),2)+' m':'');$('senS').textContent=[S.modelo,n(S.rango)!==null?S.rango+' '+({1:'kPa',1000:'MPa'}[S.uR]||'psi'):'',S.serie?'Serie '+S.serie:''].filter(Boolean).join(' · ')||'Completa los datos del certificado';}
+function irA(p){PANE=p;$$('.pane').forEach(function(x){x.classList.toggle('on',x.id==='p-'+p);});$$('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.p===p);});window.scrollTo(0,0);nav({sen:S.id,p:p});calc();}
+
+function calc(){if(!S)return;cab();var g=G(S),q=sen(S),pr=n(S.prof),ra=n(S.rango)===null?null:n(S.rango)*n(S.uR||'1'),h='';
+  /* rango */
+  var de=n(S.dens)||1.29;if(pr===null)h='<p class="small">Escribe la profundidad del sensor.</p>';else{var H=pr*q,Pg=9.81*de*H;h=fila('Profundidad vertical',f(H,2)+' m')+fila('Grout líquido hasta la boca',f(Pg,0)+' kPa · '+f(Pg/6.894757,0)+' psi');
+    if(ra){var u=Pg/ra*100,mx=ra*0.9/(9.81*de);h+=fila('Rango del sensor',f(ra,0)+' kPa')+fila('Uso del rango',f(u,0)+' %');
+      h+=u<=90?ok('Aguanta la columna completa.'):u<=100?av('Queda muy justo. Bombea leyendo el sensor o hazlo por etapas.'):av('<b>No aguanta la columna completa.</b> Primera etapa: hasta '+f(Math.max(0,pr-mx/q),1)+' m por el pozo ('+f(mx,1)+' m verticales de grout sobre el sensor, 90 % del rango). Deja fraguar y completa. Confírmalo con la ficha y el diseño.');}}
+  $('oRan').innerHTML=h;
+  /* multímetro */
+  h='';var a=n(S.oRB),b=n(S.oGW),ca=n(S.cable)||0;if(a!==null){var es=180+0.097*ca;h+=a<100?av('Rojo–negro muy bajo: cable en corto o con agua, o un modelo con otra bobina. Revisa la ficha.'):a>es*1.25?av('Rojo–negro alto: se esperan unos '+f(es,0)+' Ω con '+f(ca,0)+' m de cable. Revisa conexión y empalmes.'):ok('Rojo–negro bien: se esperan unos '+f(es,0)+' Ω'+(ca?' con el cable':'')+'.');}
+  if(b!==null&&b>0){var Rl=Math.max(1,b-0.097*ca),l=Math.log(Rl),T=1/(1.4051e-3+2.369e-4*l+1.019e-7*l*l*l)-273.2;h+=T>-20&&T<50?ok('Verde–blanco equivale a '+f(T)+' °C (termistor de 3 kΩ).'):av('Verde–blanco equivale a '+f(T)+' °C: no parece correcto para un termistor de 3 kΩ.');}
+  $('oOhm').innerHTML=h||'<p class="small" style="margin:8px 0 0">Se compara con 180 Ω más el cable y con la temperatura.</p>';
+  /* lectura cero contra la de fábrica */
+  h='';var R0c=n(S.R0c),r0=n(S.r0),s0=n(S.s0),est=false;if(s0===null&&n(S.cota)!==null&&n(S.cota)>0){s0=aireEn(n(S.cota));est=true;}
+  if(r0!==null&&R0c!==null&&g){var S0c=n(S.S0c),dt=n(S.t0)!==null&&n(S.T0c)!==null?n(S.t0)-n(S.T0c):0;if(S0c===null||s0===null)h=av('Falta la presión del aire de fábrica o del sitio para comparar.');else{var esp=R0c+(Kt(S)*dt-(s0-S0c))/g,d=r0-esp;
+      h=fila('Esperada en el sitio',f(esp,0)+' dígitos')+fila('Diferencia',(d>0?'+':'')+f(d,0)+' dígitos')+(est?'<p class="small" style="margin:6px 0 0">Presión del aire estimada por la cota: '+f(s0,1)+' kPa. Mejor mídela con barómetro.</p>':'')+(Math.abs(d)<=50?ok('Coincide con la de fábrica, corregida por aire y temperatura.'):av('Pasa de 50 dígitos. No instales sin consultar: revisa serie, espera de temperatura y presión del aire.'));}}
+  else h='<p class="small" style="margin:8px 0 0">Con los datos del certificado se compara con la lectura de fábrica, corregida por la altura.</p>';
+  $('oCero').innerHTML=h;
+  /* en el agua */
+  h='';var na=n(S.na),rv=n(S.rv);if(na!==null&&pr!==null&&g&&r0!==null){var he=Math.max(0,(pr-na)*q),re=r0-(he*9.81-(n(S.tv)!==null&&n(S.t0)!==null?Kt(S)*(n(S.tv)-n(S.t0)):0))/g;h=fila('Agua sobre el sensor',f(he,2)+' m = '+f(he*9.81,0)+' kPa')+fila('Lectura esperada',f(re,0)+' dígitos');
+    if(rv!==null){var P=presion(Object.assign({},S,{aire:false}),rv,S.tv),df=P/9.81-he,tol=Math.max(0.5,he*0.03);h+=fila('El sensor marca',f(P/9.81,2)+' m de agua')+fila('Diferencia',(df>0?'+':'')+f(df,2)+' m')+(Math.abs(df)<=tol?ok('Coincide con la sonda. Puedes seguir con el grout.'):av('<b>No coincide.</b> No eches el grout: revisa profundidad marcada, aire en el filtro, factor G y que el cable no esté trabado.'));}}
+  else h='<p class="small" style="margin:8px 0 0">Es la última oportunidad de sacar el sensor. Compara con el nivel medido con sonda.</p>';
+  $('oVer').innerHTML=h;lecturas();}
+
+/* ---------- lecturas ---------- */
+function nuevaL(){EL=Object.assign({id:null,dg:'',t:'',s:'',nota:''},ahora());pintaL();}
+function pintaL(){$$('[data-l]').forEach(function(i){i.value=EL[i.dataset.l]==null?'':EL[i.dataset.l];});$('fLT').textContent=EL.id?'Corregir lectura':'Nueva lectura';$('bL').textContent=EL.id?'Guardar cambios':'Guardar lectura';$('bLx').style.display=EL.id?'':'none';prevL();}
+function prevL(){var P=presion(S,EL.dg,EL.t,EL.s);$('oL').innerHTML=n(S.r0)===null||G(S)===null?'Faltan la lectura cero o el factor G del sensor.':P===null?'':'<b>'+f(P)+' kPa</b> · '+f(P/6.894757)+' psi · nivel a '+f(agua(S,P).l,2)+' m por el pozo';}
+function lecturas(){var L=(S.lect||[]).slice().sort(cmp),u=L[L.length-1],P=u?presion(S,u.dg,u.t,u.s):null,ra=n(S.rango)===null?null:n(S.rango)*n(S.uR||'1');
+  if(P===null){$('uP').textContent='—';$('uS').textContent=n(S.r0)===null?'Falta la lectura cero':'Sin lecturas';}
+  else{var A=agua(S,P);$('uP').innerHTML=f(P)+' <small>kPa · '+f(P/6.894757)+' psi</small>';$('uS').textContent='Columna '+f(A.h,2)+' m · nivel a '+f(A.l,2)+' m por el pozo'+(sen(S)<1?' ('+f(A.v,2)+' m vertical)':'')+(A.cota!=null?' · cota '+f(A.cota,2)+' msnm':'')+(P<0?' · Presión negativa: terreno sin agua o lectura cero por revisar':'')+(ra&&P>ra?' · ¡Pasa el rango del sensor!':'');}
+  $('lsL').innerHTML=L.length?'<div class="scroll"><table class="lt"><tr><th>Fecha</th><th>Dígitos</th><th>°C</th><th>kPa</th><th>Nivel (m)</th></tr>'+L.slice().reverse().map(function(x){var p=presion(S,x.dg,x.t,x.s);return '<tr data-l="'+x.id+'"><td>'+fF(x.fecha)+' '+esc(x.hIni||'')+(x.nota?'<br><span class="small">'+esc(x.nota)+'</span>':'')+'</td><td>'+esc(x.dg)+'</td><td>'+esc(x.t)+'</td><td><b>'+f(p)+'</b></td><td>'+(p===null?'—':f(agua(S,p).l,2))+'</td></tr>';}).join('')+'</table></div><p class="small" style="margin:8px 0 0">Toca una lectura para corregirla.</p>':'<p class="small" style="margin:0">Aún no hay lecturas.</p>';
+  $('bCop').style.display=L.length?'':'none';graf(L);}
+function graf(L){var D=L.map(function(x){return{t:new Date(x.fecha+'T'+(x.hIni||'12:00')).getTime(),p:presion(S,x.dg,x.t,x.s)};}).filter(function(x){return x.p!==null&&!isNaN(x.t);});$('gC').style.display=D.length>1?'':'none';if(D.length<2)return;
+  var W=340,H=170,l=40,b=24,t0=D[0].t,t1=D[D.length-1].t||t0+1,mn=Math.min.apply(null,D.map(function(d){return d.p;}).concat(0)),mx=Math.max.apply(null,D.map(function(d){return d.p;}));if(mx-mn<1)mx=mn+1;
+  var X=function(t){return l+(t1>t0?(t-t0)/(t1-t0):0)*(W-l-8);},Y=function(p){return 10+(1-(p-mn)/(mx-mn))*(H-b-10);},g='';
+  [0,.25,.5,.75,1].forEach(function(k){var p=mn+(mx-mn)*k;g+='<line x1="'+l+'" x2="'+(W-8)+'" y1="'+Y(p)+'" y2="'+Y(p)+'" stroke="var(--line)"/><text x="'+(l-5)+'" y="'+(Y(p)+3.5)+'" text-anchor="end">'+f(p,0)+'</text>';});
+  var lab=function(t){var d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+' '+p2(d.getHours())+':'+p2(d.getMinutes());};
+  $('graf').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block" font-size="10" fill="var(--muted)" font-family="Roboto,Arial">'+g+'<text x="'+l+'" y="'+(H-6)+'">'+lab(t0)+'</text><text x="'+(W-8)+'" y="'+(H-6)+'" text-anchor="end">'+lab(t1)+'</text><polyline points="'+D.map(function(d){return X(d.t).toFixed(1)+','+Y(d.p).toFixed(1);}).join(' ')+'" fill="none" stroke="#ED6631" stroke-width="2"/>'+D.map(function(d){return '<circle cx="'+X(d.t).toFixed(1)+'" cy="'+Y(d.p).toFixed(1)+'" r="3" fill="#ED6631"/>';}).join('')+'</svg><p class="small" style="margin:4px 0 0">kPa. Con el grout líquido sube y baja cuando fragua.</p>';}
+
+/* ---------- grout ---------- */
+function volT(z){var a=n(z.agua)||0,c=n(z.cem)||0,b=n(z.ben)||0;return a+c*42.5/3.15+b*22.68/2.4;}
+function verMez(){EZ=null;$('migaM').textContent=SD.codigo||'';var c=V.cal;if(c.D==null){c.D=n(SD.DR)!==null&&SD.reperf?f(n(SD.DR)*10,1):n(SD.D)!==null?f(n(SD.D)*10,1):'122.6';c.d='33.4';c.a='0';c.b=SD.prof||'';c.rec='106.25;12.75';c.res='15';}
+  $$('[data-m]').forEach(function(i){i.value=c[i.dataset.m]==null?'':c[i.dataset.m];});nuevaZ();vista('mez');nav({mez:1});mezcla();}
+function mezcla(){var c=V.cal,D=n(c.D),d=n(c.d)||0,a=n(c.a)||0,b=n(c.b),h='';if(D&&b!==null&&b>a){var r=c.rec.split(';').map(Number),ri=r[0]+42.5/3.15+r[1]/2.4,lm=0.000785398*(D*D-d*d),L=lm*(b-a),T=L*(1+(n(c.res)||0)/100),k=Math.ceil(T/ri-0.02);
+    h=fila('Litros por metro',f(lm,2))+fila('Volumen',f(L,0)+' L · con reserva '+f(T,0)+' L')+fila('Cemento',k+' bolsas de 42.5 kg')+fila('Agua',f(k*r[0],0)+' L')+fila('Bentonita',f(k*r[1],0)+' kg · '+f(k*r[1]/22.68,1)+' bolsas de 50 lb')+fila('Densidad calculada',f((r[0]+42.5+r[1])/ri,2)+' g/cm³');}
+  $('oMez').innerHTML=h||'<p class="small" style="margin:8px 0 0">Completa el diámetro y la profundidad.</p>';
+  var ac=0,L2=V.mez.slice().sort(cmp);$('lsZ').innerHTML=L2.length?'<div class="scroll"><table class="lt"><tr><th>Fecha</th><th>Agua</th><th>Cem.</th><th>Bent.</th><th>Vol. (L)</th><th>Acum.</th></tr>'+L2.map(function(z){ac+=n(z.vol)||0;return '<tr data-z="'+z.id+'"><td>'+fF(z.fecha)+' '+esc(z.hIni||'')+'</td><td>'+esc(z.agua)+'</td><td>'+esc(z.cem)+'</td><td>'+esc(z.ben)+'</td><td><b>'+esc(z.vol)+'</b></td><td>'+f(ac,0)+'</td></tr>';}).join('')+'</table></div>':'<p class="small" style="margin:0">Aún no hay mezclas.</p>';}
+function nuevaZ(){EZ=Object.assign({id:null,agua:'',cem:'',ben:'',flu:'',den:'',vol:'',obs:''},ahora());pintaZ();}
+function pintaZ(){$$('input[data-z],select[data-z]').forEach(function(i){i.value=EZ[i.dataset.z]==null?'':EZ[i.dataset.z];});$('fMT').textContent=EZ.id?'Corregir mezcla':'Nueva mezcla bombeada';$('bZ').textContent=EZ.id?'Guardar cambios':'Guardar mezcla';$('bZx').style.display=EZ.id?'':'none';prevZ();}
+function prevZ(){var v=volT(EZ);$('oZ').innerHTML=v>0?'Esta mezcla rinde unos <b>'+f(v,0)+' L</b>, densidad calculada '+f(((n(EZ.agua)||0)+(n(EZ.cem)||0)*42.5+(n(EZ.ben)||0)*22.68)/v,2)+' g/cm³. Si no escribes el volumen, se usa ese valor.':'';}
+
+/* ---------- eventos ---------- */
+$('lsSen').addEventListener('click',function(e){var d=e.target.closest('[data-del]');if(d){e.stopPropagation();var x=V.sen.find(function(s){return s.id===d.dataset.del;});if(!confirm('¿Eliminar el sensor '+(x.cod||'')+' con sus lecturas? No se puede deshacer.'))return;V.sen=V.sen.filter(function(s){return s!==x;});guardar();verSon();return;}var i=e.target.closest('[data-s]');if(i)abrirSen(i.dataset.s,'lec');});
+['input','change'].forEach(function(ev){$('v-sen').addEventListener(ev,function(e){var t=e.target;if(t.dataset.k){S[t.dataset.k]=t.value;guardar();calc();prevL();}else if(t.dataset.l){EL[t.dataset.l]=t.value;prevL();}else if(t.id==='aire'){S.aire=t.checked;guardar();lecturas();prevL();}});
+  $('v-mez').addEventListener(ev,function(e){var t=e.target;if(t.dataset.m){V.cal[t.dataset.m]=t.value;guardar();mezcla();}else if(t.dataset.z&&t.tagName!=='TR'){EZ[t.dataset.z]=t.value;prevZ();}});});
+$$('#tabs button').forEach(function(b){b.onclick=function(){irA(b.dataset.p);};});
+$('bL').onclick=function(){if(n(EL.dg)===null){alert('Escribe la lectura en dígitos.');return;}if(!EL.id){EL.id=uid();S.lect.push(EL);}else{var k=S.lect.findIndex(function(x){return x.id===EL.id;});S.lect[k]=EL;}guardar();nuevaL();lecturas();window.scrollTo(0,0);};
+$('bLx').onclick=function(){if(!confirm('¿Eliminar esta lectura?'))return;S.lect=S.lect.filter(function(x){return x.id!==EL.id;});guardar();nuevaL();lecturas();};
+$('lsL').addEventListener('click',function(e){var r=e.target.closest('tr[data-l]');if(!r)return;EL=Object.assign({},S.lect.find(function(x){return x.id===r.dataset.l;}));pintaL();$('fL').scrollIntoView({behavior:'smooth',block:'start'});});
+$('bZ').onclick=function(){if(!(volT(EZ)>0)&&n(EZ.vol)===null){alert('Escribe el agua, el cemento y la bentonita, o el volumen.');return;}if(n(EZ.vol)===null)EZ.vol=f(volT(EZ),0);if(!EZ.id){EZ.id=uid();V.mez.push(EZ);}else{var k=V.mez.findIndex(function(x){return x.id===EZ.id;});V.mez[k]=EZ;}guardar();nuevaZ();mezcla();};
+$('bZx').onclick=function(){if(!confirm('¿Eliminar esta mezcla?'))return;V.mez=V.mez.filter(function(x){return x.id!==EZ.id;});guardar();nuevaZ();mezcla();};
+$('lsZ').addEventListener('click',function(e){var r=e.target.closest('tr[data-z]');if(!r)return;EZ=Object.assign({},V.mez.find(function(x){return x.id===r.dataset.z;}));pintaZ();window.scrollTo(0,$('fMT').offsetTop-80);});
+$('bCop').onclick=function(){var t='Fecha\tHora\tTurno\tDígitos\tT (°C)\tPresión (kPa)\tColumna (m)\tNivel por el pozo (m)\tCota del agua (msnm)\tComentario\n'+S.lect.slice().sort(cmp).map(function(x){var p=presion(S,x.dg,x.t,x.s),a=p===null?{}:agua(S,p),g=function(v,d){return v==null?'':v.toFixed(d);};return[x.fecha,x.hIni,x.turno,x.dg,x.t,g(p,1),g(a.h,2),g(a.l,2),g(a.cota,2),x.nota||''].join('\t');}).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alert('Copiado. Pégalo en Excel.');},function(){prompt('Copia este texto:',t);});};
+/* volver a donde estabas */
+(function(){var v=LS.get('vw_nav',{}),a=LS.get('proyecto_activo',null),L=LS.get('sondajes',[]);if(!a||!L.some(function(x){return x.id===a;})){verLista();return;}abrirSon(a);if(v.son===a&&v.sen&&V.sen.some(function(s){return s.id===v.sen;}))abrirSen(v.sen,v.p);else if(v.son===a&&v.mez)verMez();})();
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>

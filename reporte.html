@@ -420,7 +420,7 @@ function tableHtml(k,ti,st){const M=st.M,ed=M.cols.filter(c=>!c.role),sen=M.edit
   if(!M.cols.length)return h+'<div class="note">Cuadro sin filas de datos: se mantiene igual.</div></div>';
   if(M.fixed)h+='<div class="hint">Cuadro sin fecha: puedes corregir todas sus filas.</div>';
   if(cg(M.cols,RE.am)!==undefined)h+=M.L?`<div class="hint">El avance acumulado y el % se calculan con una longitud total de ${M.L} m (sale de las filas anteriores).</div>`:'<div class="hint">El avance acumulado y el % se calculan con la profundidad programada (arriba). Corrígela si el sondaje tiene otra longitud.</div>';
-  h+=st.rows.length?st.rows.map((r,j)=>`<div class="row" data-j="${j}"><b style="font-size:13px">${r.ri?'Fila ya en el reporte':'Fila nueva'}</b><button class="btn sm x" data-delr="${j}">Quitar</button><div class="g4">${ed.map(c=>inp(c,r.v[c.g])).join('')}</div></div>`).join('')
+  h+=st.rows.length?st.rows.map((r,j)=>`<div class="row" data-j="${j}"><b style="font-size:13px">${r.de?'De la app · '+esc(r.de):r.ri?'Fila ya en el reporte':'Fila nueva'}</b><button class="btn sm x" data-delr="${j}">Quitar</button><div class="g4">${ed.map(c=>inp(c,r.v[c.g])).join('')}</div>${r.app&&r.sinK?'<div class="hint">Falta la K: abre el ensayo en la app, pestaña Resultado, y vuelve.</div>':''}${r.com?`<button class="btn sm" data-ulcom="${j}" style="margin-top:6px">Poner la UL en Comentarios</button>`:''}</div>`).join('')
     :`<div class="note">Sin filas${M.fixed?'':' en este turno'}.</div>`;
   h+=`<div class="btns"><button class="btn sm" data-addr="1">+ Agregar fila</button>${sen?'<button class="btn sm" data-dup="1">Duplicar tabla (otro sensor)</button><button class="btn sm" data-rmt="1">Quitar tabla</button>':''}</div>`;
   if(!M.fixed)h+='<div class="hint">Frente, fecha, turno y N° se llenan solos.</div>';
@@ -430,6 +430,7 @@ function renderGen(){let h='';
     h+=`<section class="card" data-sec="${esc(s.k)}"><div class="sh"><h2>${esc(secName(s.k,s.title))}${G.tables.some(x=>!x.M.fixed)?' – <span class="tTxt"></span>':''}</h2><button class="btn sm" data-rmsec="${esc(s.k)}">Quitar cuadro</button></div>`;
     if(!OPT.includes(baseK(s.k)))h+='<div class="hint">Cuadro que no está en el reporte modelo: se leyó del reporte cargado.</div>';
     if(!G.tables.length)h+='<div class="note">Esta sección no tiene cuadros; se mantiene igual en el reporte.</div>';
+    if(baseK(s.k)==='vw'&&SRC.faltaTabla)h+='<div class="warn">Falta una tabla para el sensor '+esc(SRC.faltaTabla)+': toca «Duplicar tabla (otro sensor)» y sus lecturas se llenan solas.</div>';
     G.tables.forEach((st,ti)=>{h+=tableHtml(s.k,ti,st);});h+='</section>';});
   $('genBox').innerHTML=h;setTimeout(()=>$('genBox').querySelectorAll('textarea').forEach(autoH),0);refresh();}
 const stOf=el=>{const b=el.closest('.tb');return b?{k:b.dataset.k,ti:+b.dataset.ti,st:GEN[b.dataset.k].tables[+b.dataset.ti],b}:null;};
@@ -443,13 +444,14 @@ $('genBox').addEventListener('input',e=>{const o=stOf(e.target);if(!o)return;con
 $('genBox').addEventListener('change',e=>{if(e.target.dataset.hist!==undefined)e.target.parentNode.nextElementSibling.classList.toggle('hide',!e.target.checked);});
 $('genBox').addEventListener('click',e=>{const b=e.target;
   if(b.dataset.rmsec!==undefined)return;const o=stOf(b);if(!o)return;
-  if(b.dataset.delr!==undefined){const j=+b.dataset.delr,r=o.st.rows[j];if(r.ri&&!confirm('¿Quitar esta fila del reporte?'))return;if(r.ri)o.st.del.push(r.ri);o.st.rows.splice(j,1);renderGen();saveDraft();}
+  if(b.dataset.delr!==undefined){const j=+b.dataset.delr,r=o.st.rows[j];if(r.ri&&!confirm('¿Quitar esta fila del reporte?'))return;if(r.ri)o.st.del.push(r.ri);if(r.app)NOAPP.push(r.app);o.st.rows.splice(j,1);renderGen();saveDraft();}
+  else if(b.dataset.ulcom!==undefined){const r=o.st.rows[+b.dataset.ulcom],q=r.com.split(':')[0]+':',C=$('com').value.split('\n').filter(x=>x.trim()&&!x.trim().startsWith(q));C.push(r.com);$('com').value=C.join('\n');autoH($('com'));b.textContent='✓ En Comentarios';refresh();saveDraft();}
   else if(b.dataset.addr!==undefined){o.st.rows.push({ri:0,v:{}});renderGen();const bl=$('genBox').querySelector(`.tb[data-k="${CSS.escape(o.k)}"][data-ti="${o.ti}"]`);const rs=bl.querySelectorAll('.row');const f=rs[rs.length-1].querySelector('input,textarea');if(f)f.focus();saveDraft();}
   else if(b.dataset.dup!==undefined)tableOp(o.k,o.ti,'dup');
   else if(b.dataset.rmt!==undefined){if(confirm('¿Quitar esta tabla del reporte?'))tableOp(o.k,o.ti,'rm');}});
 function tableOp(k,ti,op){const old=GEN[k].tables;SRC.tblOps.push({k,ti,op});buildDoc();const s=parseSecs().find(x=>x.k===k);const G=genInit(s,target());
   G.tables.forEach((st,j)=>{const oj=op==='dup'?(j<=ti?j:(j===ti+1?-1:j-1)):(j<ti?j:j+1);if(oj>=0&&old[oj]){st.rows=old[oj].rows;st.del=old[oj].del;st.hdr=old[oj].hdr;}});
-  GEN[k]=G;renderGen();saveDraft();}
+  GEN[k]=G;jalarEns();renderGen();saveDraft();}
 /* agregar / quitar secciones */
 document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.rmsec;if(k===undefined)return;
   if(!confirm('¿Quitar "'+secName(k,SRC.titles[k])+'" de este reporte? Puedes volver a agregarlo con "+ Agregar campos".'))return;
@@ -467,6 +469,67 @@ $('addSec').addEventListener('click',()=>{const L=absent();
   $('addOv').classList.remove('hide');});
 $('addList').addEventListener('click',e=>{if(e.target.dataset.add)secAdd(e.target.dataset.add);});
 $('addClose').addEventListener('click',()=>$('addOv').classList.add('hide'));
+
+/* ---------- ensayos hechos en la app (Lugeon y Lefranc) en la fecha y turno del reporte ----------
+   Solo entran los de este sondaje y de esta guardia. De noche, lo de después de medianoche es del día siguiente en el calendario. */
+let NOAPP=[];
+const lsj=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}},nN=v=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(x)?null:x;};
+function sonIds(H){H=String(H||'').trim().toUpperCase();return!H?[]:lsj('sondajes',[]).filter(s=>String(lsj('sondaje_'+s.id,{}).codigo||s.codigo||'').trim().toUpperCase()===H).map(s=>s.id);}
+function deGuardia(e,t){const noche=/noche/i.test(e.turno||'');if(noche!==(t.turno==='TN'))return false;const f=toISO(t.date);if(!noche)return e.fecha===f;
+  const s2=new Date(t.date);s2.setDate(s2.getDate()+1);const sig=toISO(s2),ini=new Date(t.date);ini.setHours(19,0,0,0);
+  const hh=String(e.hIni||e.hFin||'').split(':')[0],mad=hh!==''&&+hh<12,cr=parseInt(String(e.id||'').slice(0,8),36),en=cr>=+ini&&cr<+ini+432e5;
+  if(mad)return e.fecha===sig||(e.fecha===f&&en);if(hh!=='')return e.fecha===f;
+  const hc=new Date(cr).getHours();return e.fecha===f?!(toISO(new Date(cr))===f&&hc<7):e.fecha===sig&&en;}
+function ensGuardia(t){if(!t.date||!t.hole)return[];const o=[],f2=v=>nN(v)===null?'':nN(v).toFixed(2),kx=k=>typeof k==='number'&&k>0?k.toExponential(2).replace('e','E').replace(/E([+-])(\d)$/,'E$10$2'):'';
+  sonIds(t.hole).forEach(id=>{
+    lsj('lug_'+id,[]).forEach(e=>{if(nN(e.desde)===null||nN(e.hasta)===null||!deGuardia(e,t))return;
+      let q=nN(e.Qmax);if(q===null){const Q=(e.l||[]).map(r=>{const a=nN(r[0]),b=nN(r[10]);return a!==null&&b!==null?(b-a)*100:null;}).filter(x=>x!==null);q=Q.length?Math.max(...Q):null;}
+      const u=x=>x==null?'':x<1?'< 1':x>100?'> 100':(+x).toFixed(2);
+      o.push({id:'L'+e.id,n:'Lugeon PT-'+e.num,k:'lug',tipo:'Lugeon',d:f2(e.desde),h:f2(e.hasta),na:e.seco?'Seco':f2(e.gw),hi:e.hIni||'',hf:e.hFin||'',K:kx(e.K),q:q===null?'':q.toFixed(2),
+        com:e.UL!=null?'Ensayo Lugeon PT-'+e.num+' ('+f2(e.desde)+'–'+f2(e.hasta)+' m): '+u(e.UL)+' UL, '+String(e.flujoTx||'').toLowerCase()+(e.cambia&&e.ULt!=null?' (con presión total: '+u(e.ULt)+' UL, '+String(e.flujoT||'').toLowerCase()+')':'')+'.':''});});
+    lsj('perm_'+id,[]).forEach(e=>{if(nN(e.desde)===null||nN(e.hasta)===null||!deGuardia(e,t))return;const T=String(e.tipo||'').toUpperCase();let q=null;
+      if(T==='CHT')(e.l||[]).forEach((x,i)=>{const a=nN(x),b=i?nN(e.l[i-1]):null,t1=nN((e.t||[])[i]),t0=i?nN((e.t||[])[i-1]):null;if(a!==null&&b!==null&&a>b){const dt=t1!==null&&t0!==null&&t1>t0?t1-t0:1,v=(a-b)*1000/dt;if(q===null||v>q)q=v;}});
+      o.push({id:'P'+e.id,n:'Lefranc '+T+'-'+e.num,k:'lef',tipo:'Lefranc '+T,d:f2(e.desde),h:f2(e.hasta),na:nN(e.gw)===null?'Seco':(nN(e.gw)/100).toFixed(2),hi:e.hIni||'',hf:e.hFin||'',K:kx(e.K),q:q===null?'':q.toFixed(2),com:''});});});
+  return o.sort((a,b)=>a.hi.localeCompare(b.hi)||a.d-b.d);}
+/* pone una fila de la app: corrige lo que esté vacío o igual a lo que trajo antes, nunca lo escrito a mano */
+function filaApp(st,id,au,igual,x){let r=st.rows.find(q=>q.app===id)||st.rows.find(q=>!q.app&&igual(q.v));if(!r){r={ri:0,v:{}};st.rows.push(r);}
+  const an=r.auto||{};Object.keys(au).forEach(col=>{const v=String(r.v[col]==null?'':r.v[col]).trim();if(!v||v==='-'||v===an[col])r.v[col]=au[col];});Object.assign(r,{app:id,auto:au},x);return r;}
+const fuera=(st,ids)=>{st.rows=st.rows.filter(r=>!r.app||ids.includes(r.app)||Object.keys(r.auto||{}).some(x=>r.v[x]!==r.auto[x]));};
+// cuadro que agregó la app sola y que ya no tiene nada (otra fecha o turno): se vuelve a ocultar
+function sobraSec(k){if(!SRC.autoSec||!SRC.autoSec[k]||!GEN[k]||GEN[k].tables.some(st=>st.rows.length))return;SRC.added.delete(k);delete SRC.autoSec[k];delete GEN[k];buildDoc();}
+/* cuadros de cuerda vibrante: lectura cero, lecturas de cada sensor y mezclas de la guardia */
+function jalarVW(t){if(!t.date||!t.hole)return;const D=sonIds(t.hole).map(id=>lsj('vw_'+id,null)).filter(Boolean),S=[].concat(...D.map(d=>d.sen||[])),no=e=>!NOAPP.includes(e.id);
+  const fin=new Date(t.date);fin.setHours(t.turno==='TN'?31:19,0,0,0);
+  const Z=S.filter(s=>nN(s.r0)!==null&&s.fecha&&new Date(s.fecha+'T'+(s.hIni||'12:00'))<=fin).map(s=>({id:'Z'+s.id,s})).filter(no),
+    R=S.map(s=>({s,l:(s.lect||[]).filter(x=>deGuardia(x,t)).map(x=>({id:'V'+x.id,x})).filter(no).sort((a,b)=>String(a.x.fecha+a.x.hIni).localeCompare(b.x.fecha+b.x.hIni))})),M=[].concat(...D.map(d=>d.mez||[])).filter(x=>deGuardia(x,t)).map(x=>({id:'M'+x.id,x})).filter(no);
+  let k=Object.keys(GEN).find(x=>baseK(x)==='vw');const hay=R.some(r=>r.l.length)||M.length||Z.some(z=>deGuardia(z.s,t));
+  if(!k&&hay&&!SRC.removed.has('vw')&&PLANT){SRC.added.add('vw');(SRC.autoSec=SRC.autoSec||{}).vw=1;buildDoc();const s=parseSecs().find(x=>x.k==='vw');if(s)GEN.vw=genInit(s,t);k=GEN.vw?'vw':null;}
+  if(!k)return;const T=GEN[k].tables,cc=(st,re)=>cg(st.M.cols,re),uni={1:'kPa',1000:'MPa'},cap=s=>[s.modelo,nN(s.rango)!==null?s.rango+' '+(uni[s.uR]||'psi'):''].filter(Boolean).join('-')+(s.serie?'/Serie '+s.serie:'');
+  const t0=T.find(st=>st.M.fixed&&cc(st,/digits|zero reading frec/i)!==undefined);
+  if(t0){const c=[cc(t0,/datalogger/i),cc(t0,/^sensores/i),cc(t0,/profundidad/i),cc(t0,/digits|frec/i),cc(t0,/temperatura/i)];fuera(t0,Z.map(z=>z.id));
+    Z.forEach(({id,s})=>{const au={};[s.dl||'',cap(s),nN(s.prof)===null?'':nN(s.prof).toFixed(2),String(s.r0),String(s.t0||'')].forEach((v,i)=>{if(c[i]!==undefined)au[c[i]]=v;});
+      filaApp(t0,id,au,v=>!!s.serie&&String(v[c[1]]||'').includes(s.serie),{de:'Sensor '+(s.cod||'')});});
+    const e=t0.M.edits.find(x=>/^CUADRO/i.test(x.t)),key=e&&e.ri+','+e.ci;if(e&&Z.length&&/15\/02\/25 al 16\/02\/25/.test(t0.hdr[key]||e.t)){const F=Z.map(z=>z.s.fecha).sort(),q=x=>dmy(fromISO(x),'/',true);t0.hdr[key]=(t0.hdr[key]||e.t).replace('15/02/25 al 16/02/25',F[0]===F[F.length-1]?q(F[0]):q(F[0])+' al '+q(F[F.length-1]));}}
+  const tl=T.filter(st=>st.M.edits.some(e=>/^Sensor\s/i.test(e.t))),hd=st=>st.M.edits.find(e=>/^Sensor\s/i.test(e.t)),tx=st=>{const e=hd(st);return st.hdr[e.ri+','+e.ci]||e.t;},us=new Map();
+  tl.forEach(st=>fuera(st,[].concat(...R.map(r=>r.l.map(x=>x.id)))));
+  R.filter(r=>r.s.serie).forEach(r=>{const st=tl.find(x=>!us.has(x)&&tx(x).includes(r.s.serie));if(st)us.set(st,r);});
+  R.filter(r=>r.l.length&&![...us.values()].includes(r)).forEach(r=>{const st=tl.find(x=>!us.has(x)&&!(x.M.hist||[]).length);if(st){us.set(st,r);const e=hd(st);st.hdr[e.ri+','+e.ci]='Sensor '+(r.s.cod||'')+': '+(cap(r.s)||'-');}else SRC.faltaTabla=r.s.cod||'?';});
+  us.forEach((r,st)=>{const c=[cc(st,/^Dg/i),cc(st,/^T\b/i),cc(st,/coment/i)];r.l.forEach(({id,x})=>{const au={};[String(x.dg||''),String(x.t||''),[x.hIni?x.hIni+' h':'',x.nota||''].filter(Boolean).join('. ')].forEach((v,i)=>{if(c[i]!==undefined)au[c[i]]=v;});
+    filaApp(st,id,au,v=>String(v[c[0]]||'').trim()===au[c[0]]&&String(v[c[1]]||'').trim()===au[c[1]],{de:'Sensor '+(r.s.cod||'')+' · '+(x.hIni||'')});});});
+  const tm=T.find(st=>cc(st,/^Cemento/i)!==undefined);
+  if(tm){fuera(tm,M.map(m=>m.id));const c=[cc(tm,/^Agua/i),cc(tm,/^Cemento/i),cc(tm,/^Bentonita/i),cc(tm,RE.vo),cc(tm,/^Fluidez/i),cc(tm,/observ/i)];
+    M.sort((a,b)=>String(a.x.fecha+a.x.hIni).localeCompare(b.x.fecha+b.x.hIni)).forEach(({id,x})=>{const au={};[x.agua,x.cem,x.ben,x.vol,x.flu,[x.den?'Densidad '+x.den+' g/cm³':'',x.obs||''].filter(Boolean).join('. ')].forEach((v,i)=>{if(c[i]!==undefined)au[c[i]]=String(v||'');});
+      filaApp(tm,id,au,v=>String(v[c[3]]||'').trim()===String(x.vol||'')&&String(v[c[0]]||'').trim()===String(x.agua||''),{de:'Mezcla '+(x.hIni||'')});});if(M.length)runCalc(tm);}}
+function jalarEns(){if(!SRC||SRC.flashOnly)return;SRC.faltaTabla='';try{jalarVW(target());sobraSec('vw');}catch(e){console.error(e);}const t=target(),L=ensGuardia(t).filter(e=>!NOAPP.includes(e.id));
+  let k=Object.keys(GEN).find(x=>baseK(x)==='perm');
+  if(!k&&L.length&&!SRC.removed.has('perm')&&PLANT){SRC.added.add('perm');(SRC.autoSec=SRC.autoSec||{}).perm=1;buildDoc();const s=parseSecs().find(x=>x.k==='perm');if(s)GEN.perm=genInit(s,t);k=GEN.perm?'perm':null;}
+  if(!k||!GEN[k].tables[0])return;const st=GEN[k].tables[0],c=st.M.cols,g=re=>cg(c,re),G={tipo:g(/^tipo/i),d:g(RE.d),h:g(RE.h),na:g(/nivel/i),hi:g(/inicio/i),hf:g(/t[eé]rmino|\bfin/i),K:g(/^K\b/i),q:g(/^Q\b/i)};
+  fuera(st,L.map(e=>e.id)); // los que ya no son de esta guardia se van, salvo que se hayan corregido a mano
+  const kind=s=>/lug|packer|^pt/i.test(s)?'lug':/lef|cht|fht/i.test(s)?'lef':'',cer=(a,b)=>nN(a)!==null&&nN(b)!==null&&Math.abs(nN(a)-nN(b))<0.02;
+  L.forEach(e=>{const prev=(st.M.hist||[]).filter(r=>!r.me&&kind(r.vals[G.tipo]||'')===e.k&&(e.k==='lug'||new RegExp(e.tipo.slice(-3),'i').test(r.vals[G.tipo]))).pop(),au={};
+    if((st.M.hist||[]).some(r=>!r.me&&cer(r.vals[G.d],e.d)&&cer(r.vals[G.h],e.h)&&kind(r.vals[G.tipo]||'')===e.k))return; // ya está en un turno anterior
+    Object.entries(G).forEach(([n,col])=>{if(col===undefined)return;au[col]=n==='tipo'?(prev?prev.vals[col]:e.tipo):(e[n]||'');});
+    filaApp(st,e.id,au,v=>cer(v[G.d],e.d)&&cer(v[G.h],e.h),{de:e.n,com:e.com,sinK:!e.K});});sobraSec('perm');}
 
 /* escribe un cuadro genérico en el Word */
 function writeTable(tb,st,t,NU){const own=t.turno,f=dmy(t.date,'/',true),fixed=st.M.fixed;let M=tModel(tb);
@@ -605,7 +668,7 @@ function fillFromDoc(){const t=target();if(!SRC||!t.date)return;
       hv=[...document.querySelectorAll('[data-acc]')].filter(e=>e.dataset.acc%2==1).map((e,i)=>({v:parseFloat(e.value),g:SRC.acc?SRC.acc.groups[i]:null})).filter(x=>!isNaN(x.v)&&x.g&&/perf/i.test(x.g.cat||''));
     if(m&&hv.length){const pc=parseFloat(m[1].replace(',','.')),hm=Math.max(...hv.map(x=>x.v));if(pc>0)$('prog').value=String(Math.round(hm/(pc/100)*10)/10);}
     $('fProg').value=$('prog').value;flashEdited=false;}
-  restoreDraft();renderGen();}
+  NOAPP=[];restoreDraft();jalarEns();renderGen();}
 
 function refresh(){const t=target();$('fname').textContent=fileBase()||'—';pintarNombre();
   document.querySelectorAll('.tTxt').forEach(e=>e.textContent=tName()+(t.date?' '+dmy(t.date,'/',true):''));
@@ -783,18 +846,19 @@ function saveDraft(){if(!SRC||SRC.flashOnly)return;const st=lsGet();st.prog=$('p
   st.drafts=st.drafts||{};st.drafts[draftKey()]=draftData();const ks=Object.keys(st.drafts);if(ks.length>6)delete st.drafts[ks[0]];lsSet(st);autoLocal();clearTimeout(window._edT);window._edT=setTimeout(guardarEstado,1500);}
 function draftData(){const d={};FIDS.forEach(k=>d[k]=$(k).value);FCHK.forEach(k=>d[k]=$(k).checked);d.acc=[...document.querySelectorAll('[data-acc]')].map(e=>e.value);d.tipos=[...document.querySelectorAll('[data-tipo]')].map(e=>e.value);d.acts=actRows;d.caps=photos.map(p=>p.cap);d.none=photos.map(p=>!!p.none);d.fin=[...document.querySelectorAll('[data-fin]')].map(e=>e.checked);
   d.gen={};Object.keys(GEN).forEach(k=>d.gen[k]=GEN[k].tables.map(s=>({rows:s.rows,del:s.del,hdr:s.hdr})));
-  d.ops={added:[...SRC.added],removed:[...SRC.removed],tblOps:SRC.tblOps};return d;}
+  d.noApp=NOAPP;d.ops={added:[...SRC.added],removed:[...SRC.removed],tblOps:SRC.tblOps};return d;}
 function restoreDraft(){if(SRC.flashOnly)return;const st=lsGet(),d=st.drafts&&st.drafts[draftKey()];if(!d)return;
   FIDS.forEach(k=>{if(d[k]!==undefined&&!(k==='com'&&!String(d[k]).trim()))$(k).value=d[k];});FCHK.forEach(k=>{if(d[k]!==undefined)$(k).checked=d[k];});nmUpd();document.querySelectorAll('[data-acc]').forEach((e,i)=>{if(d.acc&&d.acc[i]!==undefined)e.value=d.acc[i];});document.querySelectorAll('[data-tipo]').forEach((e,i)=>{if(d.tipos&&d.tipos[i])e.value=d.tipos[i];});
   if(d.fin)document.querySelectorAll('[data-fin]').forEach((e,i)=>{e.checked=!!d.fin[i];});
   if(d.acts&&d.acts.some(a=>(a[2]||'').trim())){actRows=d.acts;renderActs();$('actHint').textContent='Se recuperaron las actividades que habías escrito para este reporte.';}
+  if(Array.isArray(d.noApp))NOAPP=d.noApp.slice();
   if(d.gen)Object.keys(d.gen).forEach(k=>{if(!GEN[k])return;d.gen[k].forEach((x,ti)=>{const s=GEN[k].tables[ti];if(!s||!x)return;if(x.rows)s.rows=x.rows;s.del=x.del||[];s.hdr=x.hdr||{};});});
   if(d.caps){while(photos.length<d.caps.length)photos.push({file:null,url:'',keep:false,had:false,cap:''});photos.forEach((p,i)=>{if(d.caps[i])p.cap=d.caps[i];});}
   if(d.none)photos.forEach((p,i)=>{p.none=!!d.none[i];});renderPhotos();
   $('loadMsg').innerHTML+='<div class="note">Se recuperó lo que habías escrito antes para este reporte (las fotos hay que elegirlas de nuevo).</div>';}
 document.addEventListener('input',e=>{if(e.target.closest('#form')){if(['nRep','fecha','turno','hole'].includes(e.target.id))return;refresh();saveDraft();}});
 ['nRep','fecha','turno','hole'].forEach(id=>$(id).addEventListener('change',()=>{
-  if(SRC&&SRC.blank){if(id==='turno'&&actRows.length===1&&!actRows[0][1]&&!actRows[0][2].trim()){actRows[0][0]=$('turno').value==='TD'?'07:00':'19:00';renderActs();}refresh();saveDraft();return;}
+  if(SRC&&SRC.blank){if(id==='turno'&&actRows.length===1&&!actRows[0][1]&&!actRows[0][2].trim()){actRows[0][0]=$('turno').value==='TD'?'07:00':'19:00';renderActs();}jalarEns();renderGen();saveDraft();return;}
   fillFromDoc();}));
 $('prog').addEventListener('input',()=>{refresh();saveDraft();});
 $('nuevo').addEventListener('change',()=>{fillFromDoc();});

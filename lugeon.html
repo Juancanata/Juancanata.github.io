@@ -349,8 +349,10 @@ async function resultado(){
     var okK=typeof K==='number'&&isFinite(K),okU=typeof UL==='number'&&isFinite(UL);
     $('rUL').innerHTML=P.code&&okU?fUL(UL)+' <small>UL</small>':'—';
     $('rKs').innerHTML=P.code&&okK?'K = '+cient(K)+' cm/s · '+esc(FLUJOS[P.code])+(ENS.flujo?' (elegido)':''):'Completa las lecturas de las 5 etapas';
-    ENS.UL=P.code&&okU?UL:null;ENS.K=P.code&&okK?K:null;ENS.flujoTx=P.code?FLUJOS[P.code]:'';guardarEns();
-    $('rDet').innerHTML=res.error?'':cardRes(res);
+    ENS.UL=P.code&&okU?UL:null;ENS.K=P.code&&okK?K:null;ENS.flujoTx=P.code?FLUJOS[P.code]:'';ENS.ULt=P.code&&res.tot?res.tot.UL:null;ENS.flujoT=P.code&&res.tot?res.tot.flow:'';ENS.cambia=!!(P.code&&res.tot&&res.tot.recK!==res.man.recK);ENS.Qmax=res.stages&&res.stages.some(function(s){return s.Q!=null;})?Math.max.apply(null,res.stages.map(function(s){return s.Q||0;})):null;guardarEns();
+    $('rDet').innerHTML=res.error?'':cardRes(res)+(P.code&&res.tot?'<button type="button" class="btn" id="bNota">Agregar esta comparación a las observaciones</button>':'');
+    var bn=$('bNota');if(bn)bn.onclick=function(){var tx='UL con presión total: '+res.tot.ULtxt+' ('+res.tot.flow.toLowerCase()+'); con manómetro: '+res.man.ULtxt+' ('+res.man.flow.toLowerCase()+').';
+      var L=(ENS.notas||'').split(/\n/).filter(function(x){return x.trim()&&!/^UL con presión total:/.test(x);});L.push(tx);ENS.notas=L.join('\n');guardarEns();pintarDatos();bn.textContent='✓ Agregado a las observaciones';bn.disabled=true;};
   }catch(e){$('avisos').innerHTML+='<div class="aviso">'+esc(e.message)+'</div>';console.error(e);}
 }
 function cient(k){if(typeof k!=='number'||!isFinite(k)||k<=0)return'—';var e=Math.floor(Math.log10(Math.abs(k))),m=k/Math.pow(10,e);if(m.toFixed(2)==='10.00'){m=1;e++;}
@@ -417,7 +419,20 @@ function analyze(sheets,fileName){
   res.match=[];res.qc=[];
   if(st.every(s=>s.cnt===0)){res.flow='Sin lecturas';res.rule='No hay lecturas del caudalímetro en ninguna etapa.';res.sel=[];return res;}
   if(st.some(s=>s.UL==null)){res.flow='Incompleto';res.rule='Falta alguna etapa completa (presión o lecturas). Se muestra lo calculado, sin clasificar.';res.sel=[];return res;}
-  classify(res);qc(res);return res;}
+  classify(res);qc(res);conTotal(res);return res;}
+/* La UL del formato usa solo el manómetro. Aquí se recalcula con la presión total (manómetro + columna de agua), sin tocar el Excel (manual Lugeon, 6.4) */
+function conTotal(res){const i=res.info,sn=Math.sin(i.alpha*Math.PI/180),mid=(i.top+i.bot)/2,gw=i.gwl==null||i.gwl>mid?mid:i.gwl,col=i.hm+gw*sn;
+  const r2={stages:res.stages.map(s=>Object.assign({},s,{UL:s.Q/i.L*10/((s.PM+col*1.42)*0.06894757)})),warn:[]};classify(r2);
+  res.tot={col,colPsi:col*1.42,stages:r2.stages,flow:r2.flow,recK:r2.recK,code:r2.code,sel:r2.sel,how:r2.how,UL:r2.UL,ULtxt:r2.ULtxt,K:r2.K};
+  res.man={flow:res.flow,recK:res.recK,code:res.code,ULtxt:res.ULtxt,UL:res.UL,K:res.K,sel:res.sel};}
+function selTxt(r){return r.sel.length===1?'L'+r.sel[0]:r.sel.length===5?'L1–L5':r.sel.map(k=>'L'+k).join(', ');}
+function totBlock(r){const t=r.tot,m=r.man;if(!t||!m)return'';const cambia=t.recK!==m.recK,dif=t.UL>0?(m.UL-t.UL)/t.UL*100:0;
+  const fila=(n,x)=>`<tr><td class="l"><b>${n}</b></td><td class="l">${esc(x.flow)}</td><td><b>${x.ULtxt}</b></td><td>${fK(x.K)}</td><td>${selTxt(x)}</td></tr>`;
+  return `<h3>UL con presión total</h3>
+  ${cambia?`<div class="note">⚠ <b>Cambia el tipo de flujo.</b> Con el manómetro sale «${esc(m.flow)}» y con la presión total «${esc(t.flow)}». Revísalo antes de reportar y dilo en los comentarios.</div>`:`<div class="small">El tipo de flujo es el mismo${Math.abs(dif)>=10&&t.UL>=1?', pero la UL del formato sale '+Math.round(Math.abs(dif))+' % '+(dif>0?'más alta':'más baja'):''}.</div>`}
+  <div class="scroll"><table><tr><th class="l">Presión usada</th><th class="l">Flujo sugerido</th><th>UL</th><th>K (cm/s)</th><th>Etapas</th></tr>${fila('Manómetro (formato)',m)}${fila('Total',t)}</table></div>
+  <div class="scroll"><table><tr><th class="l">UL por etapa</th>${r.stages.map(s=>`<th>L${s.n}</th>`).join('')}</tr><tr><td class="l">Manómetro</td>${r.stages.map(s=>`<td>${f1(s.UL,2)}</td>`).join('')}</tr><tr><td class="l">Total</td>${t.stages.map(s=>`<td>${f1(s.UL,2)}</td>`).join('')}</tr></table></div>
+  <div class="small">Presión total = manómetro + columna de agua (${f1(t.col,1)} m = ${f1(t.colPsi,1)} psi). Es la que actúa en el tramo y la que ya usa la K. El Excel no cambia: sigue el formato. <a href="manuales.html?m=lugeon#c6-4" style="color:var(--pri)">Por qué</a></div>`;}
 const TYPES=[
  {k:'LAM',name:'Laminar',shape:[0,0,0,0,0],use:'Media geométrica L1–L5',sel:[1,2,3,4,5]},
  {k:'TUR',name:'Turbulento',shape:[1,0,-1,0,1],use:'La UL más baja',sel:'min'},
@@ -479,7 +494,7 @@ function cardRes(r){const ok=r.sel.length>0;
   <div class="resg"><div><b>UL a reportar</b><span>${r.ULtxt??'–'}</span>${r.ULtxt==='< 1'?`<b>calculada ${f1(r.UL,2)}</b>`:''}</div><div><b>K (cm/s)</b><span>${fK(r.K)}</span></div><div><b>K (m/s)</b><span>${r.K==null?'–':fK(r.K/100)}</span></div><div><b>Q (L/min)</b><span>${f1(r.Q,2)}</span></div><div><b>Valores usados</b><span style="font-size:14px">${selTxt}</span></div></div>
   <div class="rule">${esc(r.rule)}</div>${r.warn.map(w=>`<div class="note">⚠ ${esc(w)}</div>`).join('')}
   <h3>Etapas</h3><div class="scroll"><table><tr><th>Etapa</th><th>PM (psi)</th><th>H total (m)</th><th>Lect.</th><th>Q (L/min)</th><th>UL</th><th>K (cm/s)</th><th>Usar</th></tr>${rows}</table></div>
-  ${typesBlock(r)}${qcBlock(r)}</div>`;}
+  ${totBlock(r)}${typesBlock(r)}${qcBlock(r)}</div>`;}
 /* vista de Excel cargados */
 let results=[];
 function verInterp(){VOLVER=SON?'son':'lista';vista('interp');}
