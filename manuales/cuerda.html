@@ -1,0 +1,289 @@
+<article data-titulo="Manual de instalación de piezómetros de cuerda vibrante" data-version="1.0 · diciembre 2026">
+
+<h1>Manual de instalación de piezómetros de cuerda vibrante</h1>
+<p class="sub">Revisión del sensor, lectura cero, instalación con grout, lecturas y cálculo de la presión · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Para quién es este manual.</b> Para quien instala o supervisa un piezómetro de cuerda vibrante en un sondaje, aunque sea la primera vez. Explica qué revisar antes de bajar el sensor, cómo se instala y cómo saber si la lectura es buena. Las palabras técnicas están en el <a href="#c15">glosario</a>. Para tubo abierto, ve al <a href="manuales.html?m=piezometros">manual de piezómetros</a>.</div>
+<div class="nota"><b>Importante.</b> Mandan el diseño aprobado, el PETS, el certificado y la ficha de <b>ese</b> sensor. Los valores de aquí son una guía de campo. Una vez que el grout fragua, el sensor <b>no se puede sacar ni reparar</b>: todo lo que no se revisó antes ya no tiene arreglo.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<table>
+<tr><th>Paso</th><th>Qué hacer</th><th>No sigas si…</th></tr>
+<tr><td>1. Papeles</td><td>Número de serie del sensor igual al del certificado. Rango suficiente para la columna de grout.</td><td>No coincide la serie o el rango queda corto</td></tr>
+<tr><td>2. Prueba eléctrica</td><td>Rojo–negro cerca de 180 Ω más el cable. Verde–blanco según la temperatura.</td><td>Da cero, infinito o la lectura salta</td></tr>
+<tr><td>3. Saturar</td><td>Filtro lleno de agua, sin burbujas. Ya no se saca del agua más de lo necesario.</td><td>El filtro se secó</td></tr>
+<tr><td>4. Lectura cero</td><td>Colgado justo encima del agua del pozo, 15–20 min. Anotar dígitos, temperatura y presión del aire.</td><td>La lectura todavía se mueve</td></tr>
+<tr><td>5. Bajar</td><td>Sensor amarrado al tubo guía, cable con holgura y marcado cada metro.</td><td>Algo jala o aprieta el cable</td></tr>
+<tr><td>6. Comprobar</td><td>A la cota, la presión debe coincidir con la columna de agua medida con sonda.</td><td>La diferencia no se explica</td></tr>
+<tr><td>7. Grout</td><td>De abajo hacia arriba, leyendo el sensor mientras se bombea.</td><td>La presión se acerca al límite del sensor</td></tr>
+<tr><td>8. Casing</td><td>Sacarlo por tramos, <b>sin girar</b>, y completar el grout.</td><td>El tubo o el cable suben con el casing</td></tr>
+<tr><td>9. Superficie</td><td>Etiqueta, protector, caja seca y puesta a tierra.</td><td>El cable quedó sin código</td></tr>
+<tr><td>10. Seguir leyendo</td><td>Hasta que la presión se estabilice.</td><td>—</td></tr>
+</table>
+<div class="formula">P = G × (R₀ − R₁) + K × (T₁ − T₀) − (S₁ − S₀)</div>
+<p>G y K salen del certificado. R = lectura en dígitos, T = temperatura, S = presión del aire. El 0 es la lectura cero y el 1 es la lectura de ahora.</p>
+
+<h2 id="c1">1. Qué es y cómo funciona</h2>
+<p>Es un sensor de presión del tamaño de un dedo grueso que se deja enterrado a una profundidad. Adentro tiene una <b>cuerda de acero tensada</b>, unida a una membrana (diafragma). El agua empuja la membrana, la cuerda se afloja y vibra más lento. Una bobina la hace sonar y mide su frecuencia.</p>
+<figure data-fig="pz_sensor"><figcaption>Figura 1. Partes del sensor: filtro, diafragma, cuerda, bobina, termistor y cable.</figcaption></figure>
+<figure data-fig="cv_principio"><figcaption>Figura 2. Con más presión la cuerda vibra más lento y los dígitos bajan.</figcaption></figure>
+<div class="ej"><b>Ejemplo.</b> Si la cuerda vibra a 2 828 Hz: 2 828² ÷ 1 000 = <b>7 998 dígitos</b>. La caja lectora hace esta cuenta sola.</div>
+<ul>
+<li><b>Mide presión, no nivel.</b> El nivel se calcula después.</li>
+<li><b>Responde rápido</b>, incluso en arcilla o relave, porque casi no necesita que entre agua.</li>
+<li><b>Aguanta cables largos</b>, porque lo que viaja es una frecuencia y no un voltaje.</li>
+<li><b>No reemplaza al Casagrande en todo:</b> no permite tomar muestras de agua ni hacer pruebas de permeabilidad.</li>
+</ul>
+
+<h2 id="c2">2. Formas de instalarlo</h2>
+<figure data-fig="cv_metodos"><figcaption>Figura 3. Tres formas de instalar el mismo sensor.</figcaption></figure>
+<table>
+<tr><th>Método</th><th>Cuándo</th><th>Cuidado</th></tr>
+<tr><td><b>A. Todo con grout</b> (<i>fully grouted</i>)</td><td>El más usado en sondajes. Permite varios sensores en un pozo.</td><td>La mezcla y que el grout llegue a todo el pozo</td></tr>
+<tr><td><b>B. Con zona de arena</b></td><td>Cuando el diseño lo pide. Arena fina limpia, al menos 15 cm debajo y 15 cm encima del sensor.</td><td>Sello de bentonita hidratado antes del grout; el grout no debe entrar a la arena</td></tr>
+<tr><td><b>C. Dentro de un tubo PVC</b></td><td>Para automatizar un Casagrande que ya existe.</td><td>El tubo responde igual de lento que antes; el sensor se puede sacar y revisar</td></tr>
+</table>
+<div class="nota">El método A funciona porque la presión del terreno llega al sensor por los pocos centímetros de grout que lo rodean. Hacia arriba y hacia abajo hay metros de grout, y eso es lo que sella. Los estudios publicados piden que el grout sea poco permeable, de unos 10⁻⁶ cm/s o menos.</div>
+
+<h2 id="c3">3. Elegir y revisar el sensor</h2>
+<h3 id="c3-1">3.1 El rango: el error más caro</h3>
+<p>El sensor tiene que aguantar <b>la columna de grout líquido</b>, que pesa más que la de agua, y no solo la presión final.</p>
+<div class="formula">P (kPa) = 9.81 × densidad del grout × H vertical (m)</div>
+<figure data-fig="cv_rango"><figcaption>Figura 4. Altura vertical de grout que llega al rango de cada sensor.</figcaption></figure>
+<div class="ej"><b>Ejemplo.</b> Sensor a 60 m verticales, grout de 1.29 g/cm³ hasta la boca: 9.81 × 1.29 × 60 = <b>759 kPa</b>. Un sensor de 700 kPa queda corto. Opciones: uno de 1 000 kPa, o poner el grout por etapas y dejar fraguar entre ellas.</div>
+<p>Muchos sensores admiten una sobrepresión mayor que su rango, pero ese límite está en la ficha: no lo supongas. Tampoco elijas un rango enorme «por si acaso», porque pierdes precisión.</p>
+<h3 id="c3-2">3.2 Al recibirlo</h3>
+<ul class="check">
+<li>Certificado con el <b>mismo número de serie</b> que el sensor y su cable.</li>
+<li>Rango, factores G y K, lectura cero de fábrica, y su temperatura y presión del aire.</li>
+<li>Largo de cable: profundidad por el pozo + tramo hasta la caja + 10 % de reserva. Mejor <b>sin empalmes</b> dentro del pozo.</li>
+<li>Cable sin cortes ni golpes. Punta seca y tapada.</li>
+<li>Si es de rango bajo, no lo golpees ni presiones el filtro con el dedo: puedes pasarlo de su límite.</li>
+</ul>
+<h3 id="c3-3">3.3 Prueba eléctrica</h3>
+<figure data-fig="cv_cables"><figcaption>Figura 5. Colores usuales y resistencia que se espera en cada par.</figcaption></figure>
+<table>
+<tr><th>Medida con multímetro</th><th>Qué significa</th></tr>
+<tr><td>Rojo–negro cerca de 180 Ω + cable</td><td>Bien. Con 100 m de cable se suman unos 10 Ω (ida y vuelta). Algunos modelos traen otra bobina: mira la ficha.</td></tr>
+<tr><td>Muy baja (menos de 100 Ω en un sensor de 180 Ω)</td><td>Cable en corto o con agua</td></tr>
+<tr><td>Infinita</td><td>Cable cortado o mal conectado</td></tr>
+<tr><td>Verde–blanco</td><td>Termistor de 3 kΩ: unos 9 800 Ω a 0 °C, 6 000 Ω a 10 °C, 3 750 Ω a 20 °C y 3 000 Ω a 25 °C</td></tr>
+<tr><td>Cualquier hilo contra la malla</td><td>Debe ser infinita. Si no, entró agua o está pelado</td></tr>
+</table>
+<p>Después conecta la caja lectora: la lectura debe ser <b>estable</b>, moverse solo unos pocos dígitos y dar una temperatura razonable.</p>
+
+<h2 id="c4">4. Saturar el filtro</h2>
+<p>El espacio entre el filtro y la membrana debe estar <b>lleno de agua</b>. Si queda aire, el sensor responde tarde y puede medir mal.</p>
+<ol>
+<li>Usa agua limpia; mejor si está desaireada (hervida y enfriada tapada).</li>
+<li>Con filtro normal que se puede sacar: sácalo con cuidado, pon el sensor con la punta hacia arriba y llena el hueco de agua.</li>
+<li>Vuelve a poner el filtro <b>despacio</b>, para que el agua salga por los poros. En sensores de rango bajo, hazlo mirando la lectura: apurarse puede pasarlo de su límite.</li>
+<li>Déjalo dentro de un balde con agua hasta que baje.</li>
+</ol>
+<div class="nota"><b>Filtro cerámico de alta entrada de aire:</b> no se satura así. Necesita agua desaireada y vacío, y puede tardar hasta 24 h. Lo mejor es pedirlo saturado de fábrica. <b>Si el filtro no se puede sacar</b> (algunos modelos delgados), no lo fuerces: se malogra el sensor.</div>
+<div class="nota"><b>Heladas:</b> un sensor saturado no se puede congelar, porque el hielo daña la membrana y cambia su lectura cero. En altura, no lo dejes en la plataforma ni en la camioneta de noche.</div>
+
+<h2 id="c5">5. La lectura cero</h2>
+<p>Es la lectura <b>sin agua encima</b>, solo con la presión del aire. Todos los cálculos futuros dependen de ella y después ya no se puede repetir.</p>
+<figure data-fig="cv_cero"><figcaption>Figura 6. Lectura cero: el sensor cuelga justo encima del agua, a la temperatura del pozo.</figcaption></figure>
+<ol>
+<li>Con el filtro ya saturado, cuelga el sensor <b>justo encima del agua</b> del pozo.</li>
+<li>Espera <b>15 a 20 minutos</b>, o hasta que la lectura deje de cambiar.</li>
+<li>Anota: dígitos, temperatura, presión del aire, fecha y hora.</li>
+<li>Repite y confirma que da lo mismo.</li>
+</ol>
+<p>Si el pozo está seco o no se puede colgar, déjalo 15–20 min en un balde con agua, levántalo <b>por el cable</b> (sin tocar el cuerpo, porque la mano lo calienta) y lee enseguida. Protégelo del sol.</p>
+<h3 id="c5-1">5.1 Compararla con la de fábrica: ojo con la altura</h3>
+<p>Un sensor sin ventilación también siente la presión del aire, que en altura es mucho menor. Por eso, a 4 000 m la lectura cero <b>no sale igual</b> a la del certificado, y eso no significa que esté malo.</p>
+<table>
+<tr><th>Altura (msnm)</th><th>Presión del aire aproximada</th></tr>
+<tr><td>0</td><td>101 kPa</td></tr><tr><td>3 000</td><td>70 kPa</td></tr><tr><td>4 000</td><td>62 kPa</td></tr><tr><td>4 200</td><td>60 kPa</td></tr><tr><td>4 500</td><td>58 kPa</td></tr>
+</table>
+<div class="ej"><b>Ejemplo.</b> El certificado dice 8 920 dígitos a 99 kPa, con G = 0.10 kPa por dígito. En la plataforma, a 4 200 m, hay 60 kPa. Son 39 kPa menos: 39 ÷ 0.10 = 390 dígitos más. Se espera 8 920 + 390 = <b>9 310</b>. Ya corregido por aire y temperatura, debería quedar a unos <b>50 dígitos</b> o menos. Si no, avisa antes de instalar.</div>
+<div class="nota">Usa el valor de un barómetro en el sitio. El «QNH» o la presión del pronóstico del clima está llevada al nivel del mar y no sirve.</div>
+
+<h2 id="c6">6. Preparar el pozo y el conjunto</h2>
+<ul class="check">
+<li>Pozo unos <b>15 a 30 cm más profundo</b> que el sensor, como mínimo.</li>
+<li>Lavado con agua limpia hasta que salga clara. Si se usó lodo o polímero, que sea degradable y se lava más tiempo.</li>
+<li>Fondo medido con cinta lastrada y nivel de agua medido con sonda.</li>
+<li>Inclinación real del pozo anotada, porque se necesita para el cálculo.</li>
+<li>Tubo guía (PVC o similar) medido y numerado. Por dentro baja el grout y se queda en el pozo.</li>
+</ul>
+<figure data-fig="cv_amarre"><figcaption>Figura 7. Amarre del sensor al tubo guía. El cable lleva holgura y las cintas no lo aprietan.</figcaption></figure>
+<ol>
+<li>Marca el cable <b>cada metro desde el filtro</b>, no desde el extremo del cuerpo.</li>
+<li>Pon una etiqueta con código, serie y profundidad en la punta del cable, y otra a un metro. Que resistan agua.</li>
+<li>Amarra el sensor al tubo guía. Muchos lo ponen con el <b>filtro hacia arriba</b> para que no pierda el agua; sigue la ficha o el diseño.</li>
+<li>Deja una curva de holgura junto al sensor. El peso del cable no debe colgar del sensor.</li>
+</ol>
+
+<h2 id="c7">7. Instalación paso a paso (todo con grout)</h2>
+<figure data-fig="cv_pasos"><figcaption>Figura 8. Orden de la instalación.</figcaption></figure>
+<h3 id="c7-1">7.1 Bajar</h3>
+<ol>
+<li>Baja el tubo guía con el sensor, despacio, y ve amarrando el cable cada 1.5 a 3 m.</li>
+<li>Nadie pisa el cable ni lo deja pasar por el filo del casing.</li>
+<li>Con la caja conectada, mira la lectura: los dígitos deben <b>bajar</b> a medida que entra al agua.</li>
+</ol>
+<h3 id="c7-2">7.2 Comprobar antes del grout</h3>
+<p>Es la última oportunidad de sacar el sensor. Con el sensor en su cota, espera 15–20 min y compara:</p>
+<div class="ej"><b>Ejemplo.</b> Pozo vertical, sensor a 60 m, agua a 40 m con la sonda: hay 20 m de agua, que son 20 × 9.81 = 196 kPa. Con G = 0.10, los dígitos deben bajar unos 1 960 desde la lectura cero. Si bajan 1 940, está bien. Si bajan 1 200, algo pasa: profundidad equivocada, aire en el filtro o factor de otro sensor.</div>
+<h3 id="c7-3">7.3 Preparar el grout</h3>
+<p>Cantidades por <b>bolsa de cemento de 42.5 kg</b>, las mismas del manual de piezómetros:</p>
+<table>
+<tr><th>Terreno</th><th>Agua : cemento : bentonita (peso)</th><th>Agua</th><th>Bentonita</th><th>Rinde</th><th>Densidad calculada</th></tr>
+<tr><td>Duro o firme</td><td>2.5 : 1 : 0.3</td><td>106 L</td><td>12.8 kg</td><td>125 L</td><td>1.29 g/cm³</td></tr>
+<tr><td>Medio</td><td>4.5 : 1 : 0.3</td><td>191 L</td><td>12.8 kg</td><td>210 L</td><td>1.17 g/cm³</td></tr>
+<tr><td>Blando</td><td>6.5 : 1 : 0.4</td><td>276 L</td><td>17 kg</td><td>297 L</td><td>1.13 g/cm³</td></tr>
+</table>
+<ol>
+<li><b>Agua</b> medida, circulando.</li>
+<li><b>Cemento</b>, de a poco, hasta que no queden grumos.</li>
+<li><b>Bentonita</b> en polvo, de a poco, 5 a 10 min, hasta una crema espesa y pareja que todavía se pueda bombear.</li>
+</ol>
+<p>Primero el cemento y después la bentonita: así la relación agua–cemento, que define la resistencia, no cambia. Mide la densidad con balanza de lodos y anota los kilos reales. La <b>densidad objetivo</b> es por confirmar con la especificación del proyecto.</p>
+<div class="ej"><b>Cuánto preparar.</b> Pozo HQ (96.1 mm, 7.25 L/m) de 65 m: 65 × 7.25 = 471 L. Con 15 % más: 542 L. Con 125 L por bolsa: 4.3, se preparan <b>5 bolsas</b>, con 530 L de agua y 64 kg de bentonita. En roca muy fracturada, ten más reserva.</div>
+<h3 id="c7-4">7.4 Bombear</h3>
+<ol>
+<li>Bombea por el tubo guía o tremie, <b>desde el fondo hacia arriba</b>. Nunca lo eches desde la boca del pozo: se separa, deja huecos y puede dañar el sensor.</li>
+<li><b>Lee el sensor mientras bombeas</b> y compara con el máximo permitido. Si se acerca, para.</li>
+<li>Sigue hasta que por arriba salga grout con la <b>misma densidad</b> que entró, y no agua sucia.</li>
+<li>Anota los litros bombeados y compáralos con los calculados.</li>
+</ol>
+<div class="nota"><b>Por etapas:</b> si la columna completa pasa el límite del sensor, pon una parte, deja fraguar (lo usual es hasta el día siguiente) y completa. Anota la profundidad del techo de cada etapa.</div>
+<h3 id="c7-5">7.5 Sacar el casing</h3>
+<ul>
+<li>Por tramos y <b>sin girar</b>: si gira, enrolla el cable y lo corta.</li>
+<li>Antes de que el grout fragüe, y completando el nivel después de cada tramo.</li>
+<li>Una persona mira el cable y el tubo guía todo el tiempo. Si suben, se detiene la maniobra.</li>
+<li>Lee el sensor al terminar cada tramo.</li>
+<li>Completa el grout al día siguiente, porque se asienta.</li>
+</ul>
+
+<h2 id="c8">8. Varios sensores en un pozo</h2>
+<figure data-fig="cv_varios"><figcaption>Figura 9. Tres sensores en un pozo, con los cables repartidos y separados.</figcaption></figure>
+<ul>
+<li>Numera desde el más profundo: S-01, S-02, S-03. Etiqueta <b>antes</b> de bajar.</li>
+<li>No juntes los cables en un solo paquete: el agua puede correr entre ellos y conectar los niveles. Repártelos alrededor del tubo.</li>
+<li>Haz la lectura cero y la comprobación <b>de cada sensor</b>.</li>
+<li>Revisa el rango de cada uno: el más profundo lleva más grout encima.</li>
+<li>Si al final dos sensores marcan el mismo nivel y se mueven igual, puede haber conexión por el grout o por el terreno. Revisa los registros antes de concluir.</li>
+</ul>
+
+<h2 id="c9">9. Superficie, cable y registrador</h2>
+<figure data-fig="cv_superficie"><figcaption>Figura 10. Terminación: protector, cable enterrado, caja con registrador y puesta a tierra.</figcaption></figure>
+<ul class="check">
+<li>Protector metálico con dado y candado, con el código pintado.</li>
+<li>Cable en zanja, dentro de tubo corrugado, con holgura y lejos del paso de equipos.</li>
+<li>Etiqueta en cada cable, también dentro de la caja.</li>
+<li>Empalmes solo con kit relleno de resina, nunca con cinta aislante sola. La malla también se empalma.</li>
+<li>Punta del cable seca, sin tocar el piso y dentro de caja hermética.</li>
+<li><b>Tormentas eléctricas:</b> protección contra rayos conectada a una puesta a tierra. Sin tierra no protege.</li>
+<li>Registrador: hora correcta, canal de cada sensor, frecuencia de lectura, batería y una descarga de prueba antes de irse.</li>
+</ul>
+
+<h2 id="c10">10. De dígitos a presión y a nivel</h2>
+<div class="formula">P = G × (R₀ − R₁) + K × (T₁ − T₀) − (S₁ − S₀)</div>
+<ul>
+<li><b>G</b> y <b>K</b>: del certificado de ese sensor, con sus unidades (kPa, psi o MPa).</li>
+<li>El signo puede cambiar según el fabricante, y algunos dan un polinomio. Usa <b>la fórmula del certificado</b>. Si usas el polinomio, su constante también se ajusta con la lectura cero del sitio.</li>
+<li>El último término corrige la presión del aire. No se usa en sensores ventilados. En un sensor enterrado, el efecto del aire puede llegar atenuado: aplica la corrección como la defina el proyecto.</li>
+</ul>
+<h3 id="c10-1">10.1 Ejemplo completo en pozo inclinado</h3>
+<figure data-fig="cv_inclinado"><figcaption>Figura 11. En un pozo inclinado, la presión se relaciona con la profundidad vertical, no con el largo del pozo.</figcaption></figure>
+<div class="ej">Pozo a −65°, boca a 4 210.50 msnm, sensor a 62 m medidos por el pozo. G = 0.10 kPa por dígito, K = 0.05 kPa/°C. Lectura cero: 9 310 dígitos y 10 °C. Lectura de hoy: 7 110 dígitos y 8 °C. La presión del aire no cambió.
+<ol>
+<li>Presión: 0.10 × (9 310 − 7 110) + 0.05 × (8 − 10) = 220.0 − 0.1 = <b>219.9 kPa</b>.</li>
+<li>Columna de agua: 219.9 ÷ 9.81 = <b>22.42 m</b>.</li>
+<li>Profundidad vertical del sensor: 62 × sen(65°) = <b>56.19 m</b>.</li>
+<li>Cota del sensor: 4 210.50 − 56.19 = 4 154.31 msnm.</li>
+<li>Cota del agua: 4 154.31 + 22.42 = <b>4 176.73 msnm</b>.</li>
+<li>Profundidad del nivel: 56.19 − 22.42 = <b>33.77 m verticales</b>, que son 37.26 m por el pozo.</li>
+</ol></div>
+<div class="nota"><b>Error frecuente:</b> restar los 22.42 m de los 62 m del pozo inclinado. Daría 39.58 m, y eso no es ni la profundidad vertical ni la del pozo.</div>
+<p>Si el pozo tiene medición de desviación, usa la profundidad vertical real del sensor y no solo la inclinación de la boca.</p>
+
+<h2 id="c11">11. Qué se espera ver en las lecturas</h2>
+<figure data-fig="cv_curva"><figcaption>Figura 12. Curva típica: la presión sube con el grout líquido, baja cuando fragua y luego se estabiliza.</figcaption></figure>
+<table>
+<tr><th>Cuándo leer</th><th>Para qué</th></tr>
+<tr><td>Antes de bajar</td><td>Lectura cero</td></tr>
+<tr><td>En la cota, antes del grout</td><td>Comprobar contra la sonda</td></tr>
+<tr><td>Durante el bombeo, seguido</td><td>No pasar el límite del sensor</td></tr>
+<tr><td>Al terminar y después de sacar el casing</td><td>Ver que sigue vivo</td></tr>
+<tr><td>Primer día, cada 1 a 2 h si se puede</td><td>Ver el fraguado</td></tr>
+<tr><td>Una vez al día hasta estabilizar</td><td>Definir la lectura inicial de monitoreo</td></tr>
+</table>
+<p>Las frecuencias son una guía: manda el plan de monitoreo. En terreno poco permeable la presión puede tardar días o semanas en volver a su valor natural.</p>
+<ul>
+<li><b>Presión negativa pequeña:</b> puede ser succión en terreno no saturado, o una lectura cero mala.</li>
+<li><b>Temperatura:</b> sube con el fraguado del cemento y luego baja. Abajo casi no cambia. Si varía con el día y la noche, sospecha del termistor o de las conexiones.</li>
+</ul>
+
+<h2 id="c12">12. Problemas frecuentes</h2>
+<table>
+<tr><th>Problema</th><th>Qué puede ser</th><th>Qué hacer</th></tr>
+<tr><td>No hay lectura</td><td>Cable cortado, pinzas mal puestas o batería baja</td><td>Medir resistencia, probar con otro sensor y revisar colores</td></tr>
+<tr><td>Lectura que salta</td><td>Ruido de generador o motor, malla suelta, humedad</td><td>Alejar o apagar el equipo, conectar la malla a tierra, secar las puntas</td></tr>
+<tr><td>Cero muy distinto al de fábrica</td><td>Altura, temperatura, golpe o serie equivocada</td><td>Corregir por aire y temperatura. Si pasa de 50 dígitos, no instalar sin consultar</td></tr>
+<tr><td>No coincide con la sonda</td><td>Profundidad mal marcada, aire en el filtro, factor de otro sensor o cable trabado</td><td>Subir y bajar una distancia conocida y comparar. Sacar y revisar antes del grout</td></tr>
+<tr><td>La presión sube demasiado al bombear</td><td>Columna de grout alta o tubo tapado</td><td>Parar, revisar y seguir por etapas</td></tr>
+<tr><td>El grout no llega arriba</td><td>Se va por fracturas</td><td>Dejar fraguar y completar por etapas. Anotar el volumen</td></tr>
+<tr><td>Se perdió la lectura al sacar el casing</td><td>Cable cortado o jalado</td><td>Detener y medir resistencia. La distancia al corte se estima con los ohmios del cable</td></tr>
+<tr><td>Agua que sale por la boca</td><td>Presión artesiana</td><td>Parar y avisar: cambian la mezcla y el procedimiento</td></tr>
+</table>
+
+<h2 id="c13">13. Control de calidad y registro</h2>
+<ul class="check">
+<li>Código, número de serie, rango, G, K y copia del certificado.</li>
+<li>Resistencias medidas antes de bajar, en la cota y al terminar.</li>
+<li>Lectura cero: dígitos, temperatura, presión del aire, hora y método usado.</li>
+<li>Profundidad del sensor por el pozo y en vertical, con la inclinación usada.</li>
+<li>Comprobación en agua: valor esperado, valor leído y nivel de la sonda.</li>
+<li>Grout: kilos reales, densidad, litros calculados y bombeados, hora de inicio y fin.</li>
+<li>Lecturas durante el bombeo y al sacar el casing, con la presión máxima alcanzada.</li>
+<li>Coordenadas y cota de la boca.</li>
+<li>Fotos: sensor con su serie, amarre, etiquetas y terminación.</li>
+<li>Esquema de cómo quedó (as built) con profundidades medidas.</li>
+</ul>
+<h3 id="c13-1">13.1 Comentarios de ejemplo para el reporte</h3>
+<div class="ej">«Se instaló piezómetro de cuerda vibrante S-01, serie 123456, rango 1 000 kPa, a 62.00 m por el pozo (56.19 m verticales, inclinación −65°).»</div>
+<div class="ej">«Lectura cero a las 08:40 h: 9 310 dígitos, 10.0 °C, presión del aire 60.1 kPa. Sensor colgado sobre el nivel de agua por 20 min.»</div>
+<div class="ej">«Relleno con grout cemento–bentonita 2.5 : 1 : 0.3, densidad 1.29 g/cm³, 510 L bombeados (calculado: 471 L). Retorno de grout en superficie a las 13:20 h.»</div>
+<div class="ej">«Presión máxima durante el bombeo: 705 kPa. Sensor operativo después del retiro del casing.»</div>
+
+<h2 id="c14">14. Seguridad</h2>
+<ul>
+<li><b>Tormenta eléctrica:</b> el cable es un conductor largo. Desconéctalo, aléjate y no tomes lecturas.</li>
+<li><b>Carga suspendida:</b> nadie debajo de la tubería ni del casing.</li>
+<li><b>Manos:</b> cuidado entre el cable, el tubo guía y el borde del casing.</li>
+<li><b>Bomba de grout:</b> manguera asegurada y despresurizada antes de abrir.</li>
+<li><b>Cemento y bentonita:</b> respirador, lentes y guantes. El cemento mojado quema la piel, y la bentonita en el piso es resbalosa.</li>
+</ul>
+
+<h2 id="c15">15. Glosario</h2>
+<dl>
+<dt>Bobina</dt><dd>Parte que hace vibrar la cuerda y mide su frecuencia.</dd>
+<dt>Certificado de calibración</dt><dd>Hoja con los factores propios de cada sensor. No sirve la de otro.</dd>
+<dt>Diafragma</dt><dd>Membrana metálica que el agua empuja.</dd>
+<dt>Dígitos</dt><dd>Unidad de lectura: frecuencia al cuadrado dividida entre 1 000. También se llaman unidades B.</dd>
+<dt>Filtro de alta entrada de aire</dt><dd>Filtro cerámico de poro muy fino, para terrenos no saturados.</dd>
+<dt>Fully grouted</dt><dd>Método en que todo el pozo, con el sensor adentro, se rellena con grout.</dd>
+<dt>Lectura cero</dt><dd>Lectura del sensor sin presión de agua, en el sitio.</dd>
+<dt>Rango</dt><dd>Presión máxima para la que está calibrado el sensor.</dd>
+<dt>Registrador (datalogger)</dt><dd>Equipo que lee y guarda datos solo.</dd>
+<dt>Termistor</dt><dd>Sensor de temperatura que va dentro del piezómetro.</dd>
+<dt>Tremie</dt><dd>Tubo que lleva el grout hasta el fondo.</dd>
+<dt>Tubo guía</dt><dd>Tubo al que se amarra el sensor para bajarlo. Se queda en el pozo.</dd>
+</dl>
+
+<h2 id="c16">16. Referencias</h2>
+<ul>
+<li>Geokon, manual de la serie 4500: saturación, lectura cero, instalación en sondajes y revisión eléctrica.</li>
+<li>RST Instruments, guía de revisión con multímetro para piezómetros de cuerda vibrante.</li>
+<li>Mikkelsen, P. E. y Green, G. E. (2003), Piezometers in fully grouted boreholes. FMGM, Oslo.</li>
+<li>Contreras, Grosser y Ver Strate (2008 y 2012), método fully grouted. Geotechnical News.</li>
+<li>Dunnicliff, J., Geotechnical Instrumentation for Monitoring Field Performance.</li>
+</ul>
+</article>
