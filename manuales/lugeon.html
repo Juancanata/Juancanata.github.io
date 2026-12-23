@@ -1,7 +1,7 @@
-<article data-titulo="Manual de ensayos de permeabilidad Lugeon" data-version="1.1 · diciembre 2026">
+<article data-titulo="Manual de ensayos de permeabilidad Lugeon" data-version="1.2 · diciembre 2026">
 
 <h1>Manual de ensayos de permeabilidad Lugeon</h1>
-<p class="sub">Ensayo de presión de agua con packer (packer test) en roca · Versión 1.1 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+<p class="sub">Ensayo de presión de agua con packer (packer test) en roca · Versión 1.2 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
 
 <div class="nota"><b>Para quién es este manual.</b> Para cualquier persona que tenga que hacer, supervisar o revisar un ensayo Lugeon, aunque nunca lo haya hecho. Explica cómo se arma, cómo se calculan las presiones, cómo se toman las lecturas, cómo se calcula la UL y la K, y cómo se interpreta el tipo de flujo con el método de Houlsby. Las palabras técnicas están en el <a href="#glosario">glosario</a>.</div>
 
@@ -152,6 +152,7 @@
 <div class="ej"><b>Ejemplo: la roca toma toda el agua.</b> Tramo de 5 m, la bomba da 120 L/min y PM = 0. Columna de agua = 12.8 m → 18.2 psi = 1.25 bar. UL = (120 / 5) × 10 / 1.25 = 192. Con el manómetro en cero la tubería puede no estar llena y la presión real ser menor, así que se reporta <b>«&gt; 100 UL»</b> con el caudal medido.</div>
 
 <h2 id="c5">5. Ejecución paso a paso</h2>
+<figure data-fig="lg_pasos"><figcaption>Figura 9. La ejecución en ocho pasos, con un tramo de 15 a 20 m como ejemplo.</figcaption></figure>
 <ol>
 <li><b>ATS y PETS</b> revisados; nitrógeno y mangueras asegurados.</li>
 <li><b>Perforar el tramo</b> y circular agua limpia hasta que el retorno salga claro.</li>
@@ -180,6 +181,10 @@
 <li>En roca muy fracturada el consumo sube mucho: a 100 L/min, las 5 etapas gastan 5000 L. Coordina la cisterna antes de empezar.</li>
 </ul>
 
+<h3 id="c5-2">5.2 Míralo en movimiento</h3>
+<p>Elige un tipo de flujo y mira qué hace la UL en cada etapa. Los números son los del cuadro 7.4.</p>
+<figure class="anim" data-ani="lugeon"><figcaption>Animación. Del pozo perforado a las cinco UL. Toca ▶ o avanza paso a paso.</figcaption></figure>
+
 <h2 id="c6">6. Cálculo de la UL y la K</h2>
 
 <h3 id="c6-1">6.1 Caudal de cada etapa</h3>
@@ -188,7 +193,7 @@
 
 <h3 id="c6-2">6.2 Presión total en el tramo</h3>
 <p>En el tramo no empuja solo lo que marca el manómetro: también empuja la columna de agua desde el manómetro hasta el nivel de agua.</p>
-<figure data-fig="lg_presion"><figcaption>Figura 9. La presión total en el tramo es la del manómetro más la columna de agua.</figcaption></figure>
+<figure data-fig="lg_presion"><figcaption>Figura 10. La presión total en el tramo es la del manómetro más la columna de agua.</figcaption></figure>
 <ul>
 <li><b>Columna de agua (m)</b> = hm + GW × sen α, si el nivel de agua está sobre el centro del tramo.</li>
 <li>Si no hay agua, o está bajo el centro del tramo: hm + (centro del tramo) × sen α.</li>
@@ -215,7 +220,7 @@ Control: K / UL = 1.2 × 10⁻⁵ cm/s por UL, cerca del 1.3 × 10⁻⁵ de refe
 
 <h3 id="c6-4">6.4 Nota: por qué se usa la presión total</h3>
 <p>Algunas plantillas calculan la UL solo con la presión del manómetro (PM), aunque calculan la K con la presión total. Así la UL sale más alta, sobre todo en ensayos poco profundos y con presiones bajas, y puede <b>cambiar el tipo de flujo</b>. Con las mismas lecturas del ejemplo:</p>
-<figure data-fig="lg_comparacion"><figcaption>Figura 10. Mismas lecturas, dos formas de calcular. Con presión total la UL es igual en las 5 etapas (laminar). Con solo el manómetro parece turbulento.</figcaption></figure>
+<figure data-fig="lg_comparacion"><figcaption>Figura 11. Mismas lecturas, dos formas de calcular. Con presión total la UL es igual en las 5 etapas (laminar). Con solo el manómetro parece turbulento.</figcaption></figure>
 <ul>
 <li>La presión total, descontando la pérdida de carga (6.5), es la que actúa en el tramo, y es la misma que usa la K.</li>
 <li>Con presión total, K / UL da siempre cerca de 1.3 × 10⁻⁵ cm/s, como debe ser. Con solo el manómetro, esa relación cambia de un ensayo a otro.</li>
@@ -238,7 +243,7 @@ Control: K / UL = 1.2 × 10⁻⁵ cm/s por UL, cerca del 1.3 × 10⁻⁵ de refe
 
 <h2 id="c7">7. Interpretación: tipo de flujo (Houlsby)</h2>
 <p>El método de Houlsby (1976) compara las 5 UL para saber qué le pasó a la roca durante el ensayo.</p>
-<figure data-fig="lg_houlsby"><figcaption>Figura 11. Los gráficos tipo de Houlsby. En naranja, los valores que se usan para el resultado.</figcaption></figure>
+<figure data-fig="lg_houlsby"><figcaption>Figura 12. Los gráficos tipo de Houlsby. En naranja, los valores que se usan para el resultado.</figcaption></figure>
 <table>
 <tr><th>Flujo</th><th>Cómo se ve</th><th>Qué pasa en la roca</th><th>Qué se reporta</th></tr>
 <tr><td>Laminar</td><td>Las 5 UL parecidas (±20 %)</td><td>Fracturas finas; el agua pasa igual a cualquier presión</td><td>Media geométrica de las 5</td></tr>
@@ -250,7 +255,7 @@ Control: K / UL = 1.2 × 10⁻⁵ cm/s por UL, cerca del 1.3 × 10⁻⁵ de refe
 </table>
 
 <h3 id="c7-1">7.1 Cómo decidir: dos pasos</h3>
-<figure data-fig="lg_decision"><figcaption>Figura 12. Decisión en dos pasos: primero la reversibilidad, después la forma con la presión.</figcaption></figure>
+<figure data-fig="lg_decision"><figcaption>Figura 13. Decisión en dos pasos: primero la reversibilidad, después la forma con la presión.</figcaption></figure>
 <ol>
 <li><b>Primero, la reversibilidad.</b> Compara L1 con L5 y L2 con L4: son la misma presión en distinto momento. Si cambió y no volvió, algo cambió en la roca: sube = lavado, baja = relleno. Eso manda.</li>
 <li><b>Si es reversible, mira L3</b> (la presión máxima): las 5 parecidas = laminar; L3 la menor = turbulento; L3 la mayor = dilatación.</li>
@@ -299,7 +304,7 @@ Control: K / UL = 1.2 × 10⁻⁵ cm/s por UL, cerca del 1.3 × 10⁻⁵ de refe
 
 <h3 id="c8-1">8.1 Fuga por el anular</h3>
 <p>Si sale agua por el anular en superficie, el packer no sella: el caudal medido incluye la fuga y la UL es falsa. Se detiene el ensayo, se reubica el packer en roca sana o se pasa a Lefranc.</p>
-<figure data-fig="lg_fuga"><figcaption>Figura 13. Fuga por el anular: el agua rodea el packer y sale en superficie.</figcaption></figure>
+<figure data-fig="lg_fuga"><figcaption>Figura 14. Fuga por el anular: el agua rodea el packer y sale en superficie.</figcaption></figure>
 
 <h3 id="c8-2">8.2 Problemas comunes</h3>
 <table>

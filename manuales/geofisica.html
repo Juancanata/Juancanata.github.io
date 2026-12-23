@@ -1,7 +1,7 @@
-<article data-titulo="Manual de geofísica para geotecnia" data-version="1.0 · diciembre 2026">
+<article data-titulo="Manual de geofísica para geotecnia" data-version="1.1 · diciembre 2026">
 
 <h1>Manual de geofísica para geotecnia</h1>
-<p class="sub">Refracción sísmica, MASW y MAM, resistividad eléctrica (ERT), downhole y otros métodos · supervisión e interpretación básica · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+<p class="sub">Refracción sísmica, MASW y MAM, resistividad eléctrica (ERT), downhole y otros métodos · supervisión e interpretación básica · Versión 1.1 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
 
 <div class="nota"><b>Para quién es este manual.</b> Para quien supervisa una campaña de geofísica o usa sus resultados, sin ser geofísico. Explica qué mide cada método, para qué sirve, cómo se hace en campo y qué revisar para que el resultado sea confiable. Las palabras técnicas están en el <a href="#c10">glosario</a>.</div>
 <div class="nota"><b>Importante.</b> La geofísica <b>no ve el suelo</b>: mide una propiedad física (velocidad de ondas o resistividad) y de ahí se interpreta. Siempre debe calibrarse con sondajes o calicatas. Manda la especificación del proyecto.</div>
@@ -35,19 +35,38 @@
 <tr><td>Suelo seco suelto, relleno</td><td>200 – 800</td></tr><tr><td>Suelo saturado</td><td>1 400 – 2 000</td></tr>
 <tr><td>Roca muy alterada o fracturada</td><td>1 000 – 2 500</td></tr><tr><td>Roca sana</td><td>3 000 – 6 000</td></tr></table>
 <p>Los rangos son de referencia: la interpretación final la hace el geofísico con los datos del sitio.</p>
+<h3 id="c2-1">2.1 Ejemplo: del golpe a la profundidad de la roca</h3>
+<p>Una línea tiene un geófono cada 5 m. Se anota cuántos milisegundos (ms) tarda en llegar la primera onda a cada uno. Aquí van algunos:</p>
+<table><tr><th>Distancia (m)</th><td>5</td><td>10</td><td>15</td><td>20</td><td>25</td><td>45</td></tr>
+<tr><th>Tiempo (ms)</th><td>10.0</td><td>20.0</td><td>30.0</td><td>39.4</td><td>41.4</td><td>49.4</td></tr></table>
+<figure data-fig="gf_tiempos"><figcaption>Figura 2. Los mismos tiempos en un gráfico. Donde la línea se quiebra, la onda que va por la roca empieza a llegar primero.</figcaption></figure>
+<ol>
+<li><b>Primera recta.</b> En 10 m tarda 20 ms: V₁ = 10 ÷ 0.020 = <b>500 m/s</b>. Es suelo.</li>
+<li><b>Segunda recta.</b> De 20 a 45 m tarda 10 ms más: V₂ = 25 ÷ 0.010 = <b>2 500 m/s</b>. Es roca fracturada.</li>
+<li><b>Punto de quiebre.</b> Las rectas se cruzan a xc = 19.6 m.</li>
+<li><b>Profundidad.</b></li>
+</ol>
+<p class="formula">h = (xc ÷ 2) × √[(V₂ − V₁) ÷ (V₂ + V₁)]</p>
+<p>h = 9.8 × √(2 000 ÷ 3 000) = <b>8.0 m</b>. La fórmula vale para dos capas planas. Con capas inclinadas se golpea en los dos extremos y se comparan.</p>
 
 <h2 id="c3">3. MASW y MAM: velocidad de onda de corte</h2>
-<figure data-fig="gf_masw"><figcaption>Figura 2. MASW: de las ondas superficiales se obtiene una curva de dispersión y de ahí el perfil de Vs.</figcaption></figure>
+<figure data-fig="gf_masw"><figcaption>Figura 3. MASW: de las ondas superficiales se obtiene una curva de dispersión y de ahí el perfil de Vs.</figcaption></figure>
 <ul>
 <li><b>MASW (activa):</b> se golpea el suelo y una línea de geófonos registra las ondas superficiales. Como las ondas de distinta frecuencia "sienten" distintas profundidades, se arma una curva de dispersión y, por inversión, un perfil de Vs. Alcanza unos 20 a 30 m.</li>
 <li><b>MAM o ReMi (pasiva):</b> registra el ruido ambiental (tráfico, viento, máquinas) con arreglos de geófonos, en línea o en forma de L o círculo. Llega más profundo (decenas de metros).</li>
 <li>Se combinan para obtener el <b>Vs₃₀</b> (velocidad media de corte de los primeros 30 m), que la norma sísmica usa para clasificar el suelo.</li>
 </ul>
-<figure data-fig="gf_vs30"><figcaption>Figura 3. Clasificación de perfiles de suelo por Vs₃₀ (E.030, versión 2018).</figcaption></figure>
+<figure data-fig="gf_vs30"><figcaption>Figura 4. Clasificación de perfiles de suelo por Vs₃₀ (E.030, versión 2018).</figcaption></figure>
 <p><b>Ojo:</b> la norma E.030 fue modificada en junio de 2026 con nuevos criterios de clasificación de perfiles. Usa siempre la versión vigente que indique el proyecto.</p>
+<h3 id="c3-1">3.1 Ejemplo: calcular Vs₃₀</h3>
+<p class="formula">Vs₃₀ = 30 ÷ suma de (espesor ÷ Vs)</p>
+<div class="ej"><b>Tres capas.</b> 5 m a 180 m/s, 10 m a 300 m/s y 15 m a 600 m/s.
+<ul><li>Tiempos: 5 ÷ 180 = 0.0278 s; 10 ÷ 300 = 0.0333 s; 15 ÷ 600 = 0.0250 s. Suman 0.0861 s.</li>
+<li>Vs₃₀ = 30 ÷ 0.0861 = <b>348 m/s</b>.</li></ul>
+El error común es promediar por espesor: saldría 430 m/s, más alto que el real. Las capas lentas pesan más porque la onda pasa más tiempo en ellas.</div>
 
 <h2 id="c4">4. Resistividad eléctrica (ERT)</h2>
-<figure data-fig="gf_ert"><figcaption>Figura 4. Tomografía de resistividad: electrodos en línea y una sección del terreno.</figcaption></figure>
+<figure data-fig="gf_ert"><figcaption>Figura 5. Tomografía de resistividad: electrodos en línea y una sección del terreno.</figcaption></figure>
 <p><b>Cómo funciona.</b> Se clavan electrodos en línea a igual distancia. El equipo inyecta corriente por dos de ellos y mide el voltaje en otros dos, cambiando de combinación automáticamente. Con miles de medidas se arma una sección (tomografía) de resistividad (ASTM D6431).</p>
 <ul>
 <li><b>Configuraciones:</b> Wenner (buena para capas horizontales), Schlumberger y dipolo–dipolo (mejor para cambios laterales como fallas o diques).</li>
@@ -60,7 +79,7 @@
 <tr><td>Arena y grava saturadas</td><td>50 – 500</td></tr><tr><td>Grava seca, roca sana</td><td>&gt; 1 000</td></tr></table>
 
 <h2 id="c5">5. Métodos en sondaje: downhole, crosshole y SCPTu</h2>
-<figure data-fig="gf_downhole"><figcaption>Figura 5. Ensayo downhole: fuente en superficie y geófono bajando por el sondaje.</figcaption></figure>
+<figure data-fig="gf_downhole"><figcaption>Figura 6. Ensayo downhole: fuente en superficie y geófono bajando por el sondaje.</figcaption></figure>
 <ul>
 <li><b>Downhole</b> (ASTM D7400): fuente en superficie junto al pozo y un geófono que se baja metro a metro. Con los tiempos de llegada se obtiene Vp y Vs por tramo.</li>
 <li><b>Crosshole</b> (ASTM D4428): fuente en un sondaje y receptores en uno o dos sondajes vecinos a la misma profundidad. Es el más exacto, pero necesita varios sondajes y medir su desviación.</li>
@@ -85,7 +104,7 @@
 <li>Certificado de calibración y prueba de los equipos.</li>
 </ul>
 <h3 id="c7-2">7.2 Durante</h3>
-<figure data-fig="gf_tendido"><figcaption>Figura 6. Tendido de una línea: geófonos o electrodos a igual distancia y bien clavados.</figcaption></figure>
+<figure data-fig="gf_tendido"><figcaption>Figura 7. Tendido de una línea: geófonos o electrodos a igual distancia y bien clavados.</figcaption></figure>
 <ul class="check">
 <li>Línea recta, con distancias iguales medidas con wincha.</li>
 <li>Geófonos verticales y bien clavados; electrodos con buen contacto (se humedece el suelo si hace falta).</li>
@@ -112,6 +131,24 @@
 <li>Compara siempre con los sondajes: si no coincide, pregunta por qué antes de usar el resultado.</li>
 <li>Combinar métodos reduce la incertidumbre (por ejemplo, refracción + MASW + ERT en la misma línea).</li>
 <li>La geofísica orienta dónde perforar; no reemplaza a los sondajes.</li>
+</ul>
+<h3 id="c8-1">8.1 Ejemplo: leer una sección y compararla con sondajes</h3>
+<figure data-fig="gf_seccion"><figcaption>Figura 8. Sección de refracción de 110 m con dos sondajes. Los triángulos azules son los geófonos.</figcaption></figure>
+<table><tr><th>Pregunta</th><th>Respuesta en este caso</th></tr>
+<tr><td>1. ¿Qué se midió?</td><td>Vp. Dos capas: 500 y 2 500 m/s</td></tr>
+<tr><td>2. ¿Qué puede ser cada una?</td><td>500 m/s: suelo seco o relleno. 2 500 m/s: roca fracturada</td></tr>
+<tr><td>3. ¿Coincide con S-1?</td><td>Sí. La sección dice 8.0 m y el testigo 7.4 m. La diferencia es de 0.6 m, normal en un contacto alterado</td></tr>
+<tr><td>4. ¿Coincide con S-2?</td><td>En el contacto, sí. Pero el testigo muestra una falla de 12 a 14 m que la sección no tiene</td></tr>
+<tr><td>5. ¿Por qué no se ve?</td><td>Es una capa lenta debajo de una rápida. La refracción no puede verla (capítulo 2)</td></tr>
+<tr><td>6. ¿Qué se propone?</td><td>Corregir el contacto con los sondajes y buscar la falla con ERT, downhole u otro sondaje</td></tr></table>
+<div class="ej"><b>Cómo se escribe.</b> «El contacto suelo–roca está entre 6.4 y 9.8 m según la refracción, y se comprobó en S-1 y S-2 con una diferencia menor a 1 m. La falla de S-2 (12–14 m) no se detecta en la sección, porque está debajo de una capa más rápida. Se recomienda una línea de ERT.»</div>
+<h3 id="c8-2">8.2 Ejemplo: un color puede ser dos cosas</h3>
+<p>En una sección de ERT aparece una zona de 8 ohm·m al pie de una presa. Puede ser <b>arcilla saturada</b> o <b>agua con sales que se filtra</b>. Para saberlo:</p>
+<ul>
+<li>Mide la conductividad del agua cercana. Resistividad del agua = 10 000 ÷ conductividad en µS/cm: un agua de 5 000 µS/cm tiene 2 ohm·m.</li>
+<li>Mira el testigo o haz una calicata: ¿hay arcilla?</li>
+<li>Repite la línea en otra época. La arcilla no cambia de lugar; el agua sí.</li>
+<li>Hasta comprobarlo, se escribe «zona de baja resistividad», no «filtración».</li>
 </ul>
 
 <h2 id="c9">9. Seguridad</h2>

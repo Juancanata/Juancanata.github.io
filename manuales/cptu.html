@@ -1,7 +1,7 @@
-<article data-titulo="Manual del ensayo CPTu" data-version="1.0 · diciembre 2026">
+<article data-titulo="Manual del ensayo CPTu" data-version="1.1 · diciembre 2026">
 
 <h1>Manual del ensayo de piezocono (CPTu)</h1>
-<p class="sub">Qué mide, preparación, ensayo, disipación, control de calidad e interpretación básica · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+<p class="sub">Qué mide, preparación, ensayo, disipación, control de calidad e interpretación básica · Versión 1.1 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
 
 <div class="nota"><b>Para quién es este manual.</b> Para quien supervisa un CPTu en campo (en suelos naturales o en relaves) y necesita saber si el ensayo salió bien. El ensayo lo hace una contratista especializada con su equipo; el supervisor controla que se cumpla el procedimiento y que los datos sirvan. Las palabras técnicas están en el <a href="#c11">glosario</a>.</div>
 <div class="nota"><b>Importante.</b> Manda la especificación del proyecto. La norma de referencia es la ASTM D5778 (o la ISO 22476-1 si el proyecto la pide).</div>
@@ -97,6 +97,33 @@
 <li>El CPTu clasifica por <b>comportamiento</b>, no por granulometría. Por eso se calibra con sondajes y muestras cercanas.</li>
 <li>Con correlaciones se estima la resistencia no drenada (su), la densidad relativa, el ángulo de fricción, el N₆₀ equivalente y el potencial de licuación. Eso lo hace el especialista.</li>
 <li>En relaves, el CPTu ayuda a ver si el material es <b>contractivo</b> (tiende a perder resistencia) o <b>dilatante</b>, y a medir las presiones de poros reales en la presa.</li>
+</ul>
+
+<h3 id="c6-1">6.1 Ejemplo: leer un perfil capa por capa</h3>
+<p>Se lee de arriba hacia abajo. En cada cambio se miran las cuatro curvas <b>juntas</b>: una sola no alcanza para saber qué suelo es.</p>
+<figure data-fig="cp_completo"><figcaption>Figura 5. Perfil completo con cinco capas. A la derecha de Ic = 2.6 el suelo se comporta como arcilla o limo; a la izquierda, como arena.</figcaption></figure>
+<table><tr><th>Capa</th><th>Qué se ve</th><th>Qué es</th></tr>
+<tr><td>1 · 0–2 m</td><td>qt 4 MPa. u₂ en cero: está sobre el agua. Ic 2.0</td><td>Relleno de arena, seco</td></tr>
+<tr><td>2 · 2–6 m</td><td>qt cae a 0.5 MPa. u₂ sube mucho más que u₀. Ic 3.0</td><td>Arcilla blanda a media. Es la capa débil</td></tr>
+<tr><td>3 · 6–11 m</td><td>qt 11 MPa. u₂ vuelve a u₀: drena rápido. Ic 1.7</td><td>Arena media a densa</td></tr>
+<tr><td>4 · 11–15 m</td><td>qt 1.7 MPa, tres veces la capa 2. u₂ alta. Ic 3.0</td><td>Arcilla firme a muy firme</td></tr>
+<tr><td>5 · 15–18 m</td><td>qt 20 MPa. u₂ casi igual a u₀. Ic 1.6</td><td>Arena densa. El equipo llegó a su límite</td></tr></table>
+<div class="ej"><b>Cuentas de la capa 4, a 13 m.</b> qc = 1 600 kPa, fs = 55 kPa, u₂ = 520 kPa, a = 0.80. Terreno de 18 kN/m³ y agua a 2 m.
+<ul>
+<li>qt = 1 600 + 520 × (1 − 0.80) = <b>1 704 kPa</b> (1.7 MPa).</li>
+<li>Rf = 55 ÷ 1 704 × 100 = <b>3.2 %</b>. Alta: arcilla.</li>
+<li>σv = 13 × 18 = 234 kPa. u₀ = 11 × 9.81 = 108 kPa.</li>
+<li>qn = 1 704 − 234 = 1 470 kPa.</li>
+<li>Bq = (520 − 108) ÷ 1 470 = <b>0.28</b>. No drena mientras se empuja.</li>
+<li>Resistencia no drenada: su = qn ÷ N<sub>kt</sub> = 1 470 ÷ 14 = <b>105 kPa</b>.</li>
+</ul>
+N<sub>kt</sub> suele estar entre 10 y 18. El valor lo define el proyecto, comparando con triaxiales o veleta.</div>
+<h3 id="c6-2">6.2 Qué haces con esa lectura en campo</h3>
+<ul>
+<li><b>Capas 2 y 4:</b> son buenas para una disipación y para sacar un tubo Shelby en un sondaje vecino.</li>
+<li><b>Capa 3:</b> compárala con el SPT más cercano. Si allí hay arcilla, revisa las profundidades antes de culpar al suelo.</li>
+<li><b>Capa 5:</b> escribe el motivo de término: «se alcanzó la carga máxima del equipo a 18.0 m». No significa que haya roca.</li>
+<li>Una capa de pocos centímetros puede verse solo como un pico. Anótala: en relaves puede ser la capa que manda.</li>
 </ul>
 
 <h2 id="c7">7. Errores y cómo detectarlos</h2>

@@ -1,7 +1,7 @@
-<article data-titulo="Manual del ensayo LPT" data-version="1.0 · diciembre 2026">
+<article data-titulo="Manual del ensayo LPT" data-version="1.1 · diciembre 2026">
 
 <h1>Manual del ensayo de penetración de gran diámetro (LPT)</h1>
-<p class="sub">Para suelos con grava · equipo, paso a paso, registro y correlación con el SPT · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+<p class="sub">Para suelos con grava · equipo, paso a paso, registro y correlación con el SPT · Versión 1.1 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
 
 <div class="nota"><b>Para quién es este manual.</b> Para quien supervisa un LPT en un sondaje. Conviene leer antes el <a href="manuales.html?m=spt">manual del SPT</a>, porque el LPT es un SPT más grande y muchas reglas son las mismas. Las palabras técnicas están en el <a href="#c9">glosario</a>.</div>
 <div class="nota"><b>Importante.</b> No hay un solo LPT en el mundo. Cada proyecto define su equipo (peso, caída y cuchara) y la correlación con el SPT. Sigue siempre la especificación del proyecto.</div>
@@ -43,6 +43,7 @@
 </ul>
 
 <h2 id="c4">4. Paso a paso</h2>
+<figure data-fig="lpt_pasos"><figcaption>Figura 3. El LPT en seis pasos. Las medidas son las del LPT japonés: usa las de tu proyecto.</figcaption></figure>
 <ol>
 <li><b>Prepara el pozo</b> como en el SPT: fondo limpio y medido, pozo lleno sobre el freático, casing arriba del tramo de ensayo. En grava el derrumbe es más común: mide el fondo siempre.</li>
 <li><b>Baja la cuchara</b> sin dejarla caer y anota si se hunde por el peso.</li>
@@ -73,6 +74,18 @@
 <li>La mejor forma de calibrarlo es hacer <b>pares SPT–LPT</b> cercanos en una misma capa de arena o arena con poca grava. Si el pozo lo permite, propónlo.</li>
 <li>Primero se corrige cada ensayo por su energía y después se aplica la correlación.</li>
 </ul>
+<h3 id="c6-1">6.1 Ejemplo completo: de N<sub>LPT</sub> a N del SPT</h3>
+<p>En una arena con poca grava se hicieron cinco pares: un SPT y un LPT a la misma profundidad, en sondajes vecinos. Los dos ya están llevados al 60 % de energía.</p>
+<table><tr><th>Par</th><th>LPT</th><th>SPT</th><th>SPT ÷ LPT</th></tr>
+<tr><td>1</td><td>8</td><td>12</td><td>1.50</td></tr><tr><td>2</td><td>12</td><td>18</td><td>1.50</td></tr><tr><td>3</td><td>15</td><td>23</td><td>1.53</td></tr><tr><td>4</td><td>20</td><td>29</td><td>1.45</td></tr><tr><td>5</td><td>26</td><td>39</td><td>1.50</td></tr></table>
+<figure data-fig="lpt_pares"><figcaption>Figura 4. Los cinco pares y la recta que mejor los une. Con ella se pasa de LPT a SPT.</figcaption></figure>
+<ol>
+<li><b>Factor del sitio.</b> La recta que pasa por cero y mejor se ajusta a los pares da C = <b>1.49</b>.</li>
+<li><b>Energía.</b> En la capa con grava, el LPT del capítulo 4 dio N<sub>LPT</sub> = 20 con ER 70 %. Al 60 %: 20 × 70 ÷ 60 = <b>23</b>.</li>
+<li><b>Correlación.</b> 23.3 × 1.49 = <b>35</b>. Ese es el N₆₀ equivalente del SPT.</li>
+<li><b>Revisar.</b> 23 está entre 8 y 26, el rango de los pares. Si saliera 40, la recta no lo respalda y hay que decirlo.</li>
+</ol>
+<div class="nota">Los números son del ejemplo. El factor de tu proyecto sale de tus propios pares y lo aprueba el diseñador. Se escribe siempre al lado del resultado: «N₆₀ equivalente = 35, con C = 1.49 de cinco pares».</div>
 
 <h2 id="c7">7. Errores frecuentes</h2>
 <table><tr><th>Error</th><th>Efecto</th></tr>
