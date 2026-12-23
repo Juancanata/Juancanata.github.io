@@ -1,7 +1,7 @@
-<article data-titulo="Manual de soplado, desarrollo y niveles de agua" data-version="1.0 · diciembre 2026">
+<article data-titulo="Manual de soplado, recuperación y desarrollo" data-version="1.1 · diciembre 2026">
 
-<h1>Manual de soplado, desarrollo y niveles de agua</h1>
-<p class="sub">Sacar el agua del pozo, limpiar el piezómetro y medir bien el nivel y la calidad del agua · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+<h1>Manual de soplado, recuperación y desarrollo</h1>
+<p class="sub">Vaciar el sondaje, ver cómo se recupera el agua para conocer el nivel real, y limpiar el piezómetro · Versión 1.1 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
 
 <div class="nota"><b>Para quién es este manual.</b> Para quien tiene que vaciar un pozo, limpiar un piezómetro o seguir la recuperación del nivel. Explica qué método usar, cuánta agua debe salir y cuándo una lectura es confiable. Las palabras técnicas están en el <a href="#c12">glosario</a>.</div>
 <div class="nota"><b>Importante.</b> Manda el PETS y el permiso de descarga de agua de la unidad minera. Los tiempos y límites de aquí son una guía de campo.</div>
@@ -26,17 +26,28 @@
 <tr><td>Turbidez</td><td>Estable o menor a 10 NTU</td></tr>
 </table>
 
-<h2 id="c1">1. Tres trabajos que se confunden</h2>
+<h2 id="c1">1. Nivel de agua y soplado no son lo mismo</h2>
+<figure data-fig="sp_dos"><figcaption>Figura 1. El nivel de agua se mide mientras se perfora. En el soplado se saca el agua, y la recuperación muestra el nivel real.</figcaption></figure>
+<table>
+<tr><th></th><th>Nivel de agua</th><th>Soplado o vaciado del pozo</th></tr>
+<tr><td>Qué es</td><td>Una lectura con la sonda</td><td>Un trabajo: se saca el agua del sondaje y se mide cómo vuelve</td></tr>
+<tr><td>Cuándo</td><td>Durante la perforación, al inicio (Nai) y al final (Naf) de cada guardia</td><td>Con la perforación detenida, por lo general al terminar el pozo</td></tr>
+<tr><td>Para qué</td><td>Ver cambios mientras el pozo avanza</td><td>Conocer la recuperación y el nivel real</td></tr>
+<tr><td>Cuidado</td><td>Tiene agua de perforación: no lo reportes como nivel real</td><td>Vale cuando ya está estable, no a los pocos minutos</td></tr>
+<tr><td>Dónde se anota</td><td>Reporte diario y hoja NA del logueo</td><td>App <a href="soplado.html?tab=cal">Soplado del pozo</a> y comentarios del reporte</td></tr>
+</table>
+<div class="nota">El nivel real puede quedar <b>más arriba o más abajo</b> que el medido al perforar. En un sondaje abierto mezcla el agua de todas las capas. Para conocer el de una sola capa hace falta un piezómetro.</div>
+<h3 id="c1-1">1.1 Soplado, desarrollo y purga</h3>
 <table>
 <tr><th></th><th>Soplado</th><th>Desarrollo</th><th>Purga</th></tr>
 <tr><td>Para qué</td><td>Vaciar el pozo y ver cómo se recupera, o limpiar el fondo</td><td>Sacar los finos del filtro para que el piezómetro responda</td><td>Cambiar el agua vieja antes de tomar una muestra</td></tr>
-<tr><td>Dónde</td><td>Pozo en perforación</td><td>Piezómetro ya instalado</td><td>Piezómetro ya desarrollado</td></tr>
+<tr><td>Dónde</td><td>Sondaje abierto, antes de instalar</td><td>Piezómetro ya instalado</td><td>Piezómetro ya desarrollado</td></tr>
 <tr><td>Cuánta agua</td><td>Toda la que se pueda</td><td>Hasta que salga clara</td><td>3 a 5 volúmenes</td></tr>
 <tr><td>Fuerza</td><td>Alta</td><td>Media, con cuidado</td><td>Baja</td></tr>
 </table>
 
 <h2 id="c2">2. Cómo trabaja el airlift</h2>
-<figure data-fig="sp_airlift"><figcaption>Figura 1. El aire sale por la punta y se mezcla con el agua. La mezcla pesa menos y el agua del pozo la empuja hacia arriba.</figcaption></figure>
+<figure data-fig="sp_airlift"><figcaption>Figura 2. El aire sale por la punta y se mezcla con el agua. La mezcla pesa menos y el agua del pozo la empuja hacia arriba.</figcaption></figure>
 <h3 id="c2-1">2.1 Sumergencia</h3>
 <p class="formula">Sumergencia (%) = Ls ÷ H × 100</p>
 <p>Ls es el largo de manguera bajo el agua y H el largo total desde la punta hasta la descarga. Con 60 % o más trabaja bien. Con menos, sopla aire pero levanta poca agua. Cuando el nivel baja, la sumergencia también baja y el airlift termina por detenerse.</p>
@@ -44,7 +55,7 @@
 <p class="formula">Presión (psi) ≈ columna vertical de agua sobre la punta (m) × 1.42 + pérdidas</p>
 <div class="ej"><b>Ejemplo.</b> Nivel a 45.2 m y punta a 100 m: 54.8 m de columna. En pozo vertical hacen falta 78 psi (5.4 bar). Si el pozo está inclinado 60° desde la horizontal, la columna vertical es 54.8 × sen 60° = 47.5 m: 67 psi (4.7 bar). La sumergencia es 54.8 ÷ 100 = 55 %: va a arrancar, pero se quedará sin fuerza antes de llegar al fondo.</div>
 <h3 id="c2-3">2.3 Dos caminos para el agua</h3>
-<figure data-fig="sp_caminos"><figcaption>Figura 2. Con manguera, el agua sube por dentro de la tubería. Sin manguera, el aire baja por la tubería y el agua sube por el anular.</figcaption></figure>
+<figure data-fig="sp_caminos"><figcaption>Figura 3. Con manguera, el agua sube por dentro de la tubería. Sin manguera, el aire baja por la tubería y el agua sube por el anular.</figcaption></figure>
 <table>
 <tr><th></th><th>Con manguera</th><th>Aire directo por la tubería</th></tr>
 <tr><td>Ventaja</td><td>Se controla mejor y se mide bien el agua</td><td>No necesita manguera</td></tr>
@@ -83,7 +94,7 @@ Total: 69.7 + 335.1 − 79.8 = <b>325 L</b>. En campo salieron 322 L.</div>
 <tr><td>Mucho más</td><td>El terreno aporta agua mientras soplas: es un dato, anótalo con el caudal</td></tr>
 <tr><td>Mucho menos</td><td>Quedó agua: poca sumergencia, punta muy arriba o agua atrapada</td></tr>
 </table>
-<p>Si mides el nivel y el fondo a lo largo del sondaje, la inclinación <b>no cambia el volumen</b>. Solo cambia la presión. La app <a href="soplado.html">Nivel de agua tras el soplado</a> hace todas estas cuentas.</p>
+<p>Si mides el nivel y el fondo a lo largo del sondaje, la inclinación <b>no cambia el volumen</b>. Solo cambia la presión. La app <a href="soplado.html?tab=cal">Soplado del pozo</a> hace todas estas cuentas.</p>
 
 <h2 id="c5">5. Procedimiento de soplado</h2>
 <h3 id="c5-1">5.1 Antes</h3>
@@ -94,7 +105,7 @@ Total: 69.7 + 335.1 − 79.8 = <b>325 L</b>. En campo salieron 322 L.</div>
 <li>Amarra la descarga hacia los recipientes o la poza autorizada.</li>
 <li>Pon cable de seguridad en cada unión de aire.</li>
 </ol>
-<figure data-fig="sp_whip"><figcaption>Figura 3. Cable de seguridad en la unión de una manguera de aire.</figcaption></figure>
+<figure data-fig="sp_whip"><figcaption>Figura 4. Cable de seguridad en la unión de una manguera de aire.</figcaption></figure>
 <h3 id="c5-2">5.2 Durante</h3>
 <ol>
 <li>Abre el aire <b>de a poco</b> hasta que empiece a salir agua.</li>
@@ -104,7 +115,7 @@ Total: 69.7 + 335.1 − 79.8 = <b>325 L</b>. En campo salieron 322 L.</div>
 </ol>
 <div class="ej"><b>Caudal con balde.</b> Un balde de 20 L que se llena en 30 s da 20 ÷ 30 × 60 = 40 L/min. En airlift el agua sale a golpes: mide más tiempo y repite tres veces.</div>
 <h3 id="c5-3">5.3 Por etapas, si la presión no alcanza</h3>
-<figure data-fig="sp_etapas"><figcaption>Figura 4. Soplado por etapas. Se baja la manguera a medida que baja el nivel.</figcaption></figure>
+<figure data-fig="sp_etapas"><figcaption>Figura 5. Soplado por etapas. Se baja la manguera a medida que baja el nivel.</figcaption></figure>
 <p>Con 100 psi en la punta se vencen unos 70 m de agua en vertical. Si hay más columna, empieza con la punta más arriba, sopla, mide el nivel y baja. Repite hasta el fondo.</p>
 <h3 id="c5-4">5.4 Al terminar</h3>
 <ol>
@@ -130,15 +141,15 @@ Total: 69.7 + 335.1 − 79.8 = <b>325 L</b>. En campo salieron 322 L.</div>
 <tr><td>Sigue turbia</td><td>Finos en el pozo o zona de falla</td><td>Más tiempo. Si no mejora, anotarlo</td></tr>
 </table>
 
-<h2 id="c6">6. Seguir la recuperación</h2>
-<figure data-fig="sp_curva"><figcaption>Figura 5. Curva típica de recuperación. Al inicio se lee seguido y al final más espaciado.</figcaption></figure>
+<h2 id="c6">6. Seguir la recuperación y conocer el nivel real</h2>
+<figure data-fig="sp_curva"><figcaption>Figura 6. Curva típica de recuperación. Al inicio se lee seguido y al final más espaciado.</figcaption></figure>
 <table>
 <tr><th>Tiempo desde el corte</th><th>Leer cada</th></tr>
 <tr><td>0–30 min</td><td>2–5 min</td></tr>
 <tr><td>30 min–2 h</td><td>10–15 min</td></tr>
 <tr><td>Más de 2 h</td><td>30–60 min</td></tr>
 </table>
-<p>Se toma como <b>estable</b> cuando 3 lecturas seguidas cambian menos de 2 cm. Si no llega a estabilizarse, reporta el último nivel medido y escribe «en recuperación».</p>
+<p>Cuando 3 lecturas seguidas cambian menos de 2 cm, el agua está <b>estable</b>: ese es el <b>nivel real</b>. Si no llega a estabilizarse, reporta el último nivel medido y escribe «en recuperación».</p>
 <h3 id="c6-1">6.1 Agua que parece recarga y no lo es</h3>
 <ul>
 <li><b>Agua atrapada en el casing:</b> cae después de cortar el aire y sube el nivel en los primeros minutos.</li>
@@ -148,7 +159,8 @@ Total: 69.7 + 335.1 − 79.8 = <b>325 L</b>. En campo salieron 322 L.</div>
 <h3 id="c6-2">6.2 Si el nivel no sube</h3>
 <p>No significa que «no hay agua». Puede ser un terreno muy poco permeable, un pozo sobre el nivel freático o paredes tapadas con lodo. Escribe lo que mediste: «sin recuperación en X horas».</p>
 
-<h2 id="c7">7. Medir bien el nivel</h2>
+<h2 id="c7">7. Medir bien con la sonda</h2>
+<p>Sirve igual para el nivel de agua durante la perforación y para las lecturas de recuperación. Lo que cambia es <b>cómo se llama</b> en el reporte.</p>
 <ol>
 <li>Prueba la sonda en un balde con agua antes de bajarla. Revisa la pila.</li>
 <li>Mide siempre desde el <b>mismo punto</b>, marcado en el tubo.</li>
@@ -169,7 +181,7 @@ Total: 69.7 + 335.1 − 79.8 = <b>325 L</b>. En campo salieron 322 L.</div>
 <h2 id="c8">8. Desarrollo del piezómetro</h2>
 <h3 id="c8-1">8.1 Para qué</h3>
 <p>Al instalar quedan finos, lodo y polvo de bentonita en la grava y en la pared. El desarrollo los saca. Un piezómetro sin desarrollar responde lento o marca un nivel falso.</p>
-<figure data-fig="sp_desarrollo"><figcaption>Figura 6. Desarrollo con pistón o cuchara. El agua entra y sale por el ranurado y arrastra los finos.</figcaption></figure>
+<figure data-fig="sp_desarrollo"><figcaption>Figura 7. Desarrollo con pistón o cuchara. El agua entra y sale por el ranurado y arrastra los finos.</figcaption></figure>
 <h3 id="c8-2">8.2 Paso a paso</h3>
 <ol>
 <li>Espera a que el sello esté hidratado y el grout fraguado: <b>24 h como mínimo</b>, y muchas especificaciones piden 48 h. Manda la del proyecto.</li>
@@ -207,7 +219,7 @@ Total: 69.7 + 335.1 − 79.8 = <b>325 L</b>. En campo salieron 322 L.</div>
 <li>Anota fecha, lote y vencimiento de las soluciones.</li>
 </ol>
 <h3 id="c9-3">9.3 Medir</h3>
-<figure data-fig="sp_multi"><figcaption>Figura 7. Medidor de bolsillo: sumergir hasta la marca, sin tocar fondo ni paredes.</figcaption></figure>
+<figure data-fig="sp_multi"><figcaption>Figura 8. Medidor de bolsillo: sumergir hasta la marca, sin tocar fondo ni paredes.</figcaption></figure>
 <ol>
 <li>Mide <b>rápido</b>, apenas sale el agua: el pH y la CE cambian con el aire.</li>
 <li>Enjuaga el sensor con la misma muestra.</li>
@@ -243,6 +255,7 @@ Total: 69.7 + 335.1 − 79.8 = <b>325 L</b>. En campo salieron 322 L.</div>
 <div class="ej">
 <p>«Se sopló con manguera a 98.00 m, 75 psi, de 09:10 a 10:25 h. Salieron 322 L (calculado: 325 L). Agua turbia al inicio y clara al final.»</p>
 <p>«Corte del aire 10:25 h, pozo seco. Tubería a 94.00 m. A las 14:25 h el nivel estaba en 61.20 m, en recuperación.»</p>
+<p>«Nivel de agua al inicio de la guardia (Nai): 45.20 mbnt. Nivel real después del soplado: 58.40 mbnt, estable desde las 20:25 h.»</p>
 <p>«Subida de 0.40 m en los primeros 5 min. Puede ser agua atrapada en el casing (capacidad: 16 L).»</p>
 <p>«Desarrollo con cuchara: 6 volúmenes. Últimas 3 lecturas: pH 7.6, 7.6, 7.5; CE 412, 408, 410 µS/cm; turbidez 8 NTU.»</p>
 </div>
@@ -264,8 +277,12 @@ Total: 69.7 + 335.1 − 79.8 = <b>325 L</b>. En campo salieron 322 L.</div>
 <dt>Bailer</dt><dd>Cuchara con válvula para sacar agua.</dd>
 <dt>CE</dt><dd>Conductividad eléctrica. Mide las sales del agua.</dd>
 <dt>Hora cero</dt><dd>Momento en que se corta el aire y empieza la recuperación.</dd>
+<dt>Nivel de agua</dt><dd>El que se mide durante la perforación, en cada guardia.</dd>
+<dt>Nivel real</dt><dd>El que queda estable después del soplado y la recuperación.</dd>
 <dt>NTU</dt><dd>Unidad de turbidez.</dd>
 <dt>Purga</dt><dd>Sacar el agua vieja antes de tomar una muestra.</dd>
+<dt>Recuperación</dt><dd>Subida del agua después de vaciar el pozo.</dd>
+<dt>Soplado o vaciado</dt><dd>Sacar el agua del sondaje, casi siempre con aire, para ver cómo se recupera.</dd>
 <dt>Sumergencia</dt><dd>Parte de la manguera que está bajo el agua, en porcentaje.</dd>
 <dt>Swab</dt><dd>Pistón de goma para mover o sacar agua.</dd>
 <dt>Whip check</dt><dd>Cable de seguridad de la unión de una manguera.</dd>

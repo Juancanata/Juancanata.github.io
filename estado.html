@@ -78,6 +78,7 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 
 <section class="card">
 <h2>Niveles de agua</h2>
+<div class="hint">Medidos durante la perforación (Nai y Naf). El nivel real, después de vaciar el pozo, se ve en <a href="soplado.html?tab=mon">Soplado del pozo</a>.</div>
 <div id="agua"></div>
 </section>
 
@@ -203,7 +204,7 @@ function datosRep(){const R=get('estado_rep_'+COD,null);if(!R)return null;
 function turnosMetros(a,b){let t=0;CFG.ritmo.forEach(r=>{const x=num(r[0])||0,y=num(r[1])!==null?num(r[1]):Infinity,v=num(r[2]);if(!v||v<=0)return;const ov=Math.min(b,y)-Math.max(a,x);if(ov>0)t+=ov/v;});return t;}
 /* ---------- litología → ensayo sugerido ---------- */
 function logRuns(){let L=get('estado_log_'+COD,null);
-  if(!L){const sp=get('nivelAgua_v7',null);if(sp&&Array.isArray(sp.runs)&&String((sp.logMeta&&sp.logMeta.hole)||sp.codigo||'').trim().toUpperCase()===COD)L={de:'app Nivel de agua',runs:sp.runs};}
+  if(!L){const sp=get('nivelAgua_v7',null);if(sp&&Array.isArray(sp.runs)&&String((sp.logMeta&&sp.logMeta.hole)||sp.codigo||'').trim().toUpperCase()===COD)L={de:'app Soplado del pozo',runs:sp.runs};}
   if(!L)return null;const runs=(L.runs||[]).map(r=>({a:num(r.a),b:num(r.b),rec:num(r.rec),rqd:num(r.rqd),f:!!r.f})).filter(r=>r.a!==null&&r.b!==null&&r.b>r.a);
   return runs.length?{de:L.de||L.file||'logueo',runs}:null;}
 function sugEnsayo(lito,LG,prof){const t=String(lito||'');

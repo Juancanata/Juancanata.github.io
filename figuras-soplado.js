@@ -1,4 +1,4 @@
-/* ---------- Figuras del manual de soplado, desarrollo y niveles ---------- */
+/* ---------- Figuras del manual de soplado, recuperación y desarrollo ---------- */
 (function(){
 const {AG,NA,GR,VE,RO,S,T,L,R,D,C,ARW,WAR,NAR,DSH,FILL,COTA,SUELO,HUECO,AGUA,NIVEL,GRAVA,BENT,TUBO,ROT}=window.FC;
 const F={};
@@ -19,6 +19,14 @@ F.sp_airlift=()=>S(360,350,
  ROT(212,296,158,296,'Punta de la manguera','aquí sale el aire')+
  ROT(212,322,186,322,'Esta agua no sale','queda debajo de la punta')
 );
+
+/* Nivel de agua durante la perforación, soplado y recuperación */
+F.sp_dos=()=>{const P=(x,t,b,a,c)=>HUECO(x,x+46,64,228)+T(x+23,16,t,'middle',{b:1})+T(x+23,29,b,'middle',{s:8.5,c:GR})+T(x+23,246,a,'middle',{s:8.5})+T(x+23,257,c,'middle',{s:8.5});
+ return S(360,268,SUELO(10,64,340,172)+
+ P(38,'Nivel de agua','durante la perforación','tiene agua','de perforación')+AGUA(39,104,44,123)+L(61,42,61,216,' stroke-width="4" stroke="'+GR+'"')+L(50,40,50,96,WAR)+NIVEL(16,38,104)+
+ P(157,'Soplado','vaciado del pozo','se saca el agua','hasta dejarlo seco')+AGUA(158,218,44,9)+R(173,42,14,168,' fill="var(--card,#fff)"')+L(180,206,180,46,WAR)+
+ P(276,'Recuperación','el agua vuelve','cuando ya no cambia,','ese es el nivel real')+AGUA(277,152,44,75)+L(299,218,299,164,WAR)+NIVEL(254,276,152)+T(341,150,'nivel','middle',{s:8.5,c:AG,b:1})+T(341,161,'real','middle',{s:8.5,c:AG,b:1})+
+ L(104,130,136,130,ARW)+L(222,130,254,130,ARW));};
 
 /* 2. Dos caminos del agua */
 F.sp_caminos=()=>{const P=(x,t)=>HUECO(x,x+74,50,230)+T(x+37,16,t,'middle',{b:1});

@@ -166,7 +166,7 @@
     setTimeout(function () { document.addEventListener('click', function cerrar(e) { if (!o.contains(e.target)) { o.remove(); document.removeEventListener('click', cerrar); } }); }, 0);
   }
   // Último cálculo abierto (para "Seguir donde te quedaste" en el inicio)
-  try { var pag = location.pathname.split('/').pop(); if (/^(soplado|sarta|lugeon|casagrande|perm)\.html$/.test(pag)) localStorage.setItem('ultimoCalculo', pag); } catch (e) {}
+  try { var pag = location.pathname.split('/').pop(); if (/^(soplado|sarta|lugeon|casagrande|perm)\.html$/.test(pag)) localStorage.setItem('ultimoCalculo', pag + (pag === 'soplado.html' && /[?&]tab=niv\b/.test(location.search) ? '?tab=niv' : '')); } catch (e) {}
   function botonInicio() {
     if (document.getElementById('pwaMenuBtn')) return;
     var tm = document.getElementById('pwaTabMenu');
@@ -176,7 +176,7 @@
     d.id = 'pwaHome';
     d.setAttribute('style', 'position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#000;color:#fff;border-bottom:3px solid #ED6631;font:500 15px Roboto,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 14px 10px');
     // Ruta arriba: Apps de campo › nombre de la app (el primer tramo vuelve al inicio, en su pestaña)
-    var PAG = { 'soplado.html': ['Nivel de agua', 'cal'], 'sarta.html': ['Sarta', 'cal'], 'lugeon.html': ['Lugeon', 'cal'], 'casagrande.html': ['Casagrande', 'cal'], 'perm.html': ['Lefranc', 'cal'], 'vibrante.html': ['Cuerda vibrante', 'cal'], 'reporte.html': ['Reporte diario', 'rep'], 'fotos.html': ['Fotos de cajas', 'rep'], 'relevo.html': ['Cambio de guardia', 'rep'], 'estado.html': ['Estado del sondaje', 'rep'], 'logueo.html': ['Logueo', 'rep'], 'manuales.html': ['Manuales', 'rep'] };
+    var PAG = { 'soplado.html': [/[?&]tab=niv\b/.test(location.search) ? 'Nivel de agua' : 'Soplado del pozo', 'cal'], 'sarta.html': ['Sarta', 'cal'], 'lugeon.html': ['Lugeon', 'cal'], 'casagrande.html': ['Casagrande', 'cal'], 'perm.html': ['Lefranc', 'cal'], 'vibrante.html': ['Cuerda vibrante', 'cal'], 'reporte.html': ['Reporte diario', 'rep'], 'fotos.html': ['Fotos de cajas', 'rep'], 'relevo.html': ['Cambio de guardia', 'rep'], 'estado.html': ['Estado del sondaje', 'rep'], 'logueo.html': ['Logueo', 'rep'], 'manuales.html': ['Manuales', 'rep'] };
     var pg = PAG[location.pathname.split('/').pop()];
     var ruta = document.createElement('a');
     ruta.href = './'; ruta.className = 'pwaRuta';
