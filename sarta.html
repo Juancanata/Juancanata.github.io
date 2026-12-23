@@ -65,7 +65,10 @@ svg{width:100%;height:auto;display:block}
 <style>.chips{display:flex;flex-wrap:wrap;gap:8px}.chips.c5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.chips.c5 .btn{padding:0}
 .chp{min-height:44px;border:0;border-radius:99px;background:var(--fg);color:var(--card);font:700 15px Roboto,Arial,sans-serif;padding:0 14px;cursor:pointer}
 .mani{display:flex;gap:14px;background:#000;color:#fff;border-radius:16px;border-bottom:4px solid #ED6631;padding:14px;margin-bottom:10px}.mani .big{margin:0 0 6px;font-size:19px;line-height:1.3}.mani .d{font-size:14px;line-height:1.6;color:#C9C4BD}
-.mfig{flex:none;position:relative;width:84px;height:190px;background:#1C1A18;border-radius:12px;overflow:hidden}.mfig span{position:absolute;box-sizing:border-box}</style>
+.mfig{flex:none;position:relative;width:84px;height:190px;background:#1C1A18;border-radius:12px;overflow:hidden}.mfig span{position:absolute;box-sizing:border-box}
+main{display:flex!important;flex-direction:column;align-items:stretch}main>section{width:100%}.s-res{order:1}.s-draw{order:2}.s-zoom{order:3}.pasoNav{order:4}
+.s-form details.grp{border-top:0;margin-top:0;padding-top:0}.s-form details.grp+details.grp{margin-top:8px}
+body[data-paso="4"] .bar{display:none}body.vacio .s-draw,body.vacio .s-zoom{display:none}</style>
 <link rel="stylesheet" href="tema.css">
 </head>
 <body>
@@ -74,27 +77,34 @@ svg{width:100%;height:auto;display:block}
 <p>Llena los datos. El esquema y el resultado se actualizan solos. Funciona sin internet.</p>
 </header>
 <main>
-<section class="s-form">
+<nav class="pasos" id="pasos" aria-label="Pasos"></nav>
+<section class="s-form" data-p="1 2 3">
 <div class="card form">
+<div id="esq" data-p="2 3"></div>
 <div id="deEns" class="note" style="display:none;margin:0 0 6px;padding:10px 12px;border-radius:10px;background:var(--accbg);color:var(--fg);font-size:14px"></div>
-<details class="grp" open><summary>Equipo en el pozo</summary><div class="hint" id="eqDe" style="margin:-4px 0 8px;font-size:13px"></div><div class="fm">
+<details class="grp" open data-p="1"><summary>Equipo en el pozo</summary><div class="hint" id="eqDe" style="margin:-4px 0 8px;font-size:13px"></div><div class="fm">
 <div><label>Largo del barril (m)</label><input id="bar" type="number" inputmode="decimal" step="0.01" value="2.60"><div class="err"></div></div><div><label>Largo de tubo (m)</label><input id="T" type="number" inputmode="decimal" step="0.01" value="3"><div class="err"></div></div><div id="brocaBox" style="display:none" data-off="1"><label>Largo broca aparte (m)</label><input id="bro" type="number" inputmode="decimal" step="0.01" value="0.20"><div class="err"></div></div><label class="full"><input id="incl" type="checkbox" checked> El barril ya incluye la broca</label>
 <div style="display:none"><div><label>Pateros ya en la sarta (m)</label><input id="patEx" type="number" inputmode="decimal" step="0.01" value="0"><div class="err"></div></div></div>
 <div style="grid-column:1/3"><label style="font-size:13px">Pateros que ya están dentro</label><div id="patL" class="chips"></div>
 <label style="font-size:13px;margin-top:8px">Agregar patero (m)</label><div class="chips c5"><button type="button" class="btn" data-pa="0.5">+ 0.50</button><button type="button" class="btn" data-pa="1">+ 1.00</button><button type="button" class="btn" data-pa="1.5">+ 1.50</button><button type="button" class="btn" data-pa="2">+ 2.00</button><button type="button" class="btn" data-pa="x">Otro</button></div></div>
 </div></details>
-<details class="grp" open><summary>Estado actual (antes)</summary><div class="fm">
-<div><label>Prof. actual de la broca (m)</label><input id="profAct" type="number" inputmode="decimal" step="0.01" value="239.95"><div class="err"></div></div>
-<div><label>Sobrante actual sobre el terreno (m)</label><input id="sob" type="number" inputmode="decimal" step="0.01" value="0.90"><div class="err"></div></div>
-<div><label>Prof. del fondo del pozo (m)</label><input id="fondo" type="number" inputmode="decimal" step="0.01" value="239.95"><div class="err"></div></div>
+<details class="grp" open data-p="2"><summary>Cómo está ahora</summary><button type="button" class="btn" id="usaRep" hidden style="width:100%;margin-bottom:12px"></button><div class="fm">
+<div><label>Broca, prof. actual (m)</label><input id="profAct" type="number" inputmode="decimal" step="0.01"><div class="err"></div></div>
+<div><label>Sobrante actual (m)</label><input id="sob" type="number" inputmode="decimal" step="0.01"><div class="err"></div></div>
+<div><label>Fondo del pozo (m)</label><input id="fondo" type="number" inputmode="decimal" step="0.01"><div class="err"></div></div>
 
-<div><label>Tubo en el cabezal (fuera del pozo)</label><select id="hang"><option value="0">Ninguno</option><option value="1">3 m (1 tubo)</option><option value="2" selected>6 m (1 parada)</option></select></div>
-<div></div>
+<div><label>Tubo suelto en el cabezal</label><select id="hang"><option value="0">Ninguno</option><option value="1">3 m (1 tubo)</option><option value="2" selected>6 m (1 parada)</option></select></div>
+<div style="grid-column:1/3"><button type="button" class="btn sm" id="alFondo">La broca está en el fondo</button></div>
 </div></details>
-<details class="grp" open><summary>Objetivo</summary><div class="fm">
+<details class="grp" id="grpPozo" open data-p="2"><summary>Inclinación, casing y agua</summary><div class="fm">
+<div><label>Inclinación (°)</label><input id="inc" type="number" inputmode="decimal" step="1" value="" placeholder="-90"><div class="hint">Vacío o 0 = vertical · 60 = −60°</div><div class="err"></div></div>
+<div><label>Prof. del casing (m)</label><input id="cas" type="number" inputmode="decimal" step="0.5"><div class="hint">Vacío = sin casing</div><div class="err"></div></div>
+<div><label>Nivel de agua (m)</label><input id="nw" type="number" inputmode="decimal" step="0.01"><div class="hint">Vacío = sin agua</div><div class="err"></div></div>
+</div></details>
+<details class="grp" open data-p="3"><summary>Qué quieres hacer</summary><div class="fm">
 <div><label>Tipo de maniobra</label><select id="modo"><option value="broca">Llevar la broca a una profundidad</option><option value="packer">Ensayo con packer (Lugeon / Lefranc)</option></select></div>
-<div id="boxObj"><label>Prof. objetivo de la broca (m)</label><input id="profObj" type="number" inputmode="decimal" step="0.01" value="218"><div class="err"></div></div>
-<div id="boxIni" style="display:none" data-off="1"><label>Inicio del tramo de ensayo (m)</label><input id="tIni" type="number" inputmode="decimal" step="0.01" value="219"><div class="hint">El tramo termina en el fondo</div><div class="err"></div></div>
+<div id="boxObj"><label>Dejar la broca en (m)</label><input id="profObj" type="number" inputmode="decimal" step="0.01"><div class="err"></div></div>
+<div id="boxIni" style="display:none" data-off="1"><label>Inicio del tramo de ensayo (m)</label><input id="tIni" type="number" inputmode="decimal" step="0.01"><div class="hint">El tramo termina en el fondo</div><div class="err"></div></div>
 <div id="boxPkF" style="display:none" data-off="1"><label>Packer adelante de la broca (m)</label><input id="pkF" type="number" inputmode="decimal" step="0.01" value="1"><div class="err"></div></div>
 <div id="boxPkB" style="display:none" data-off="1"><label>Packer atrás, dentro (m)</label><input id="pkB" type="number" inputmode="decimal" step="0.01" value="1"><div class="err"></div></div>
 <div><label class="chk"><input id="useDes" type="checkbox" checked> Sobrante deseado (m)</label><input id="sobDes" type="number" inputmode="decimal" step="0.01" value="0.90"><div class="err"></div></div>
@@ -107,19 +117,11 @@ svg{width:100%;height:auto;display:block}
 <label><input class="pat" type="checkbox" value="2" checked> 2.00</label></div>
 <label class="full"><input id="allowRem" type="checkbox" checked> Permitir quitar los pateros que ya están en la sarta</label>
 </div></details>
-<details class="grp" id="grpPozo" open><summary>Pozo y equipo</summary><div class="fm">
-<div><label>Inclinación (°)</label><input id="inc" type="number" inputmode="decimal" step="1" value="" placeholder="-90"><div class="hint">Vacío o 0 = vertical · 60 = −60°</div><div class="err"></div></div>
-<div><label>Prof. del casing (m)</label><input id="cas" type="number" inputmode="decimal" step="0.5" value="12"><div class="err"></div></div>
-<div><label>Nivel de agua (m)</label><input id="nw" type="number" inputmode="decimal" step="0.01" value="45" placeholder="—"><div class="hint">Vacío = sin agua</div><div class="err"></div></div>
 
-
-
-
-</div></details>
 </div>
 </section>
 
-<section class="s-draw">
+<section class="s-draw" data-p="4">
 <div class="card"><h2>Esquema del pozo</h2>
 <svg id="v" viewBox="0 0 380 940" role="img" aria-label="Esquema de la sarta en el pozo">
 <defs><pattern id="mz" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0 L6 6 M6 0 L0 6" stroke="var(--muted)" stroke-width="0.6" fill="none"/></pattern></defs>
@@ -148,10 +150,10 @@ svg{width:100%;height:auto;display:block}
 </div>
 </section>
 
-<section class="s-res">
+<section class="s-res" data-p="4">
 <div id="res" class="card"></div>
 </section>
-<section class="s-zoom">
+<section class="s-zoom" data-p="4">
 <div id="zoomCard" class="card" style="display:none"><h2>Zoom del packer</h2>
 <svg viewBox="0 0 340 330" role="img" aria-label="Detalle del packer con dos sellos">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#185FA5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
@@ -199,9 +201,13 @@ svg{width:100%;height:auto;display:block}
 <div class="note">Dibujo de referencia, no a escala. El agua baja por la tubería y el mandril hasta el tramo de ensayo.</div>
 </div>
 </section>
+<div class="pasoNav" id="pasoNav"><button type="button" class="btn" id="pasoAnt">‹ Anterior</button><button type="button" class="btn pri" id="pasoSig">Siguiente ›</button></div>
 </main>
-<div class="bar" id="bar"><span id="barTxt">—</span><button id="barBtn">Ver</button></div>
+<div class="bar" id="barra"><span id="barTxt">—</span><button id="barBtn">Ver</button></div>
 
+<script src="ayudas.js"></script>
+<script src="esquemas.js"></script>
+<script src="resumen.js"></script>
 <script>
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const P='var(--fg)',Q='var(--muted)',BR='#854F0B',AZ='#185FA5',RJ='#D9342B',AM='#BA7517',UM=30,UML=21.4,yG=230,KEY='calcSarta_v2';
@@ -210,13 +216,18 @@ const f2=x=>(Math.round(x*100)/100).toFixed(2);
 function el(t,a,par){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||G).appendChild(e);return e;}
 function tx(x,y,s,anchor,fill,par){const e=el('text',{x,y,class:'ts','text-anchor':anchor||'start','dominant-baseline':'central'},par);if(fill)e.style.fill=fill;e.textContent=s;return e;}
 function errOf(id){return $(id).parentNode.querySelector('.err');}
+/* lo que falta llenar: nombre de la casilla y su paso */
+let FALTA=[],PAS=null,CONF=null;
+const NOM={profAct:['Broca, prof. actual',2],sob:['Sobrante actual',2],fondo:['Fondo del pozo',2],inc:['Inclinación',2],cas:['Casing',2],nw:['Nivel de agua',2],patEx:['Pateros',1],T:['Largo de tubo',1],bar:['Largo del barril',1],bro:['Largo de la broca',1],profObj:['Dónde dejar la broca',3],tIni:['Inicio del tramo de ensayo',3],pkF:['Packer adelante',3],pkB:['Packer atrás',3],sobDes:['Sobrante deseado',3],sobMin:['Sobrante mínimo',3],sobMax:['Sobrante máximo',3]};
+function falta(id){FALTA.push({t:NOM[id][0],q:'#'+id,p:NOM[id][1]});}
 function val(id,ok,msg){const i=$(id),e=errOf(id);if(i.disabled||i.closest('[data-off]')){if(e)e.textContent='';return 0;}const v=parseFloat(i.value);
-  if(i.value===''||isNaN(v)||!ok(v)){e.textContent=msg;return null;}e.textContent='';return v;}
+  if(i.value===''){e.textContent='';falta(id);return null;}
+  if(isNaN(v)||!ok(v)){e.textContent=msg;falta(id);return null;}e.textContent='';return v;}
 function valInc(){const i=$('inc'),e=errOf('inc'),v=parseFloat(i.value);
   if(i.value===''||isNaN(v)||v===0){e.textContent='';return -90;}
-  if(Math.abs(v)<30||Math.abs(v)>90){e.textContent='Entre −30° y −90°';return null;}e.textContent='';return -Math.abs(v);}
+  if(Math.abs(v)<30||Math.abs(v)>90){e.textContent='Entre −30° y −90°';falta('inc');return null;}e.textContent='';return -Math.abs(v);}
 function valNw(){const i=$('nw'),e=errOf('nw'),v=parseFloat(i.value);
-  if(i.value===''){e.textContent='';return -1;}if(isNaN(v)||v<0){e.textContent='Ingresa 0 o más';return null;}e.textContent='';return v;}
+  if(i.value===''){e.textContent='';return -1;}if(isNaN(v)||v<0){e.textContent='Ingresa 0 o más';falta('nw');return null;}e.textContent='';return v;}
 function combos(av){const out=[{L:0,txt:'Ninguno',k:0}];av.forEach(a=>out.push({L:a,txt:f2(a)+' m',k:1,ls:[a]}));
   for(let i=0;i<av.length;i++)for(let j=i+1;j<av.length;j++)out.push({L:av[i]+av[j],txt:f2(av[i])+' + '+f2(av[j])+' m',k:2,ls:[av[i],av[j]]});return out;}
 function accion(a,patEx){const n=a.n,mv=Math.abs(n),par=Math.floor(mv/2),su=mv%2;const parts=[];
@@ -234,8 +245,8 @@ function ground(a,b){el('line',{x1:10,x2:370,y1:yG,y2:yG,stroke:BR,'stroke-width
 
 const IDS=['profAct','sob','fondo','patEx','hang','modo','profObj','tIni','pkF','pkB','useDes','sobDes','useMin','sobMin','sobMax','allowRem','inc','cas','nw','T','bar','bro','incl'];
 function save(){try{const d={};IDS.forEach(id=>{const i=$(id);d[id]=i.type==='checkbox'?i.checked:i.value;});
-  d.pats=[...document.querySelectorAll('.pat')].map(c=>c.checked);localStorage.setItem(KEY,JSON.stringify(d));
-  if(SID)localStorage.setItem('sarta_eq_'+SID,JSON.stringify({bar:$('bar').value,T:$('T').value,bro:$('bro').value,incl:$('incl').checked,pats:PATS,profAct:$('profAct').value,sob:$('sob').value,fondo:$('fondo').value,upd:Date.now()}));}catch(e){}}
+  d.pats=[...document.querySelectorAll('.pat')].map(c=>c.checked);d.sid=SID;localStorage.setItem(KEY,JSON.stringify(d));
+  if(SID)localStorage.setItem('sarta_eq_'+SID,JSON.stringify({v:3,conf:CONF,x:d,bar:$('bar').value,T:$('T').value,bro:$('bro').value,incl:$('incl').checked,pats:PATS,profAct:$('profAct').value,sob:$('sob').value,fondo:$('fondo').value,upd:Date.now()}));}catch(e){}}
 /* ---- equipo en el pozo: barril, tubo y pateros, guardados por sondaje ---- */
 let PATS=[],SID=null,SCOD='';
 const lj=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
@@ -244,16 +255,36 @@ function pintarPats(){$('patEx').value=f2(PATS.reduce((a,x)=>a+x,0));
 document.addEventListener('click',e=>{const q=e.target.closest('[data-pq]'),a=e.target.closest('[data-pa]');if(!q&&!a)return;
   if(q)PATS.splice(+q.dataset.pq,1);else{let v=a.dataset.pa;if(v==='x'){v=prompt('Largo del patero (m):','');if(v===null)return;v=String(v).replace(',','.');}v=Math.round(parseFloat(v)*100)/100;if(!(v>0&&v<6)){alert('Escribe un largo entre 0 y 6 m.');return;}PATS.push(v);}
   sel=0;pintarPats();if($('deEns').dataset.on)sobranteAuto();save();draw();});
-function cargarEquipo(){const id=lj('proyecto_activo',null),p=id&&lj('sondaje_'+id,null);const px=parseFloat($('patEx').value);PATS=px>0?[px]:[];
-  if(p){SID=id;SCOD=p.codigo||'';const q=lj('sarta_eq_'+id,null);
-    if(q){['bar','T','bro','profAct','sob','fondo'].forEach(k=>{if(q[k]!=null&&q[k]!=='')$(k).value=q[k];});$('incl').checked=q.incl!==false;PATS=(q.pats||[]).map(Number).filter(x=>x>0);}
-    else{PATS=[];['T','bar','bro'].forEach(k=>{const v=parseFloat(String(p[k]||'').replace(',','.'));if(v>0)$(k).value=f2(v);});if(parseFloat(String(p.bro||'').replace(',','.'))>0)$('incl').checked=false;}}
+/* Los datos del pozo son de cada sondaje: nunca pasan de uno a otro ni salen de un ejemplo.
+   Lo demás (tipo de maniobra, sobrante deseado, pateros disponibles…) se recuerda como lo dejaste. */
+const DEL_POZO=['profAct','sob','fondo','profObj','tIni','cas','nw','inc','patEx'];
+const esEj=d=>!!d&&+d.profAct===239.95&&+d.fondo===239.95&&+d.sob===0.9;
+const poner=(d,ids)=>ids.forEach(id=>{if(!d||!(id in d)||d[id]==null)return;const i=$(id);if(i.type==='checkbox')i.checked=!!d[id];else i.value=d[id];});
+function cargarEquipo(){const id=lj('proyecto_activo',null),p=id&&lj('sondaje_'+id,null),g=lj(KEY,null);PATS=[];CONF=null;
+  if(p){SID=id;SCOD=p.codigo||'';const q=lj('sarta_eq_'+id,null),eq=q&&!esEj(q)?q:null;
+    if(eq&&eq.v===3){poner(eq.x,IDS);CONF=eq.conf||null;}
+    if(eq){['bar','T','bro','profAct','sob','fondo'].forEach(k=>{if(eq[k]!=null)$(k).value=eq[k];});$('incl').checked=eq.incl!==false;PATS=(eq.pats||[]).map(Number).filter(x=>x>0);
+      if(eq.v!==3&&(eq.profAct||eq.fondo)){ // guardado con la versión anterior, que podía copiar los datos de otro sondaje
+        if(g&&!g.sid&&g.profAct===eq.profAct&&g.fondo===eq.fondo)poner(g,['profObj','tIni','cas','nw','inc'].filter(k=>!({cas:'12',nw:'45',profObj:'218',tIni:'219'}[k]===String(g[k]))));
+        const otro=lj('sondajes',[]).find(o=>{const w=o.id!==id&&lj('sarta_eq_'+o.id,null);return w&&w.profAct===eq.profAct&&w.fondo===eq.fondo&&w.sob===eq.sob;});
+        if(otro)CONF=otro.codigo||'otro sondaje';}}
+    else{['T','bar','bro'].forEach(k=>{const v=parseFloat(String(p[k]||'').replace(',','.'));if(v>0)$(k).value=f2(v);});if(parseFloat(String(p.bro||'').replace(',','.'))>0)$('incl').checked=false;}}
+  else if(g&&!g.sid&&!esEj(g)){poner(g,DEL_POZO);const px=parseFloat($('patEx').value);PATS=px>0?[px]:[];}
   $('eqDe').textContent=SID?'Se guarda en '+SCOD+' para la siguiente vez.':'Elige un sondaje arriba para guardarlo.';pintarPats();}
+function confHtml(){return '<h2>Confirma antes de calcular</h2><div class="falta"><b>Estos datos son iguales a los de '+CONF.replace(/</g,'&lt;')+'</b><span class="falta-s">¿Son de '+SCOD.replace(/</g,'&lt;')+'? Broca '+$('profAct').value+' m, fondo '+$('fondo').value+' m, sobrante '+$('sob').value+' m.</span><div class="falta-l"><button type="button" class="fch" data-conf="si">Sí, son correctos</button><button type="button" class="fch" data-conf="no">No, vaciarlos</button></div></div>';}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-conf]');if(!b)return;CONF=null;if(b.dataset.conf==='no'){['profAct','sob','fondo','profObj','tIni','cas','nw'].forEach(k=>$(k).value='');PATS=[];pintarPats();}save();draw();if(b.dataset.conf==='no')PAS.ir(2);});
+/* último reporte del sondaje: fondo y nivel de agua, con un toque */
+let REP=null;
+function delReporte(){const b=$('usaRep');b.hidden=true;if(!SID||!window.resumenSondaje)return;try{const R=resumenSondaje(Object.assign({},lj('sondaje_'+SID,{}),{id:SID})),na=R.na[R.na.length-1];REP={fondo:R.prof>0?f2(R.prof):null,nw:na&&na.v>=0?f2(na.v):null};}catch(e){return;}
+  const dif=k=>REP[k]!==null&&!(Math.abs(parseFloat($(k).value)-REP[k])<0.005);if(!dif('fondo')&&!dif('nw'))return;
+  b.textContent='Usar del último reporte: '+[REP.fondo!==null?'fondo '+REP.fondo+' m':'',REP.nw!==null?'agua '+REP.nw+' m':''].filter(Boolean).join(' · ');b.hidden=false;}
+$('usaRep').addEventListener('click',()=>{if(REP.fondo!==null)$('fondo').value=REP.fondo;if(REP.nw!==null)$('nw').value=REP.nw;sel=0;save();draw();delReporte();});
+$('alFondo').addEventListener('click',()=>{if($('fondo').value===''){Falta.ir('#fondo',2);return;}$('profAct').value=$('fondo').value;sel=0;save();draw();});
 /* con la broca en el fondo, el sobrante sale de los tubos completos; se corrige con lo medido */
 function sobranteAuto(){const n=k=>parseFloat($(k).value)||0,T=n('T')||3,fl=n('bar')+($('incl').checked?0:n('bro'))+PATS.reduce((a,x)=>a+x,0),N=Math.ceil((n('profAct')+0.3-fl)/T-1e-9);$('sob').value=f2(fl+N*T-n('profAct'));}
 /* viene de "Próximo ensayo" del inicio: ?d=desde&h=hasta */
 function deEnsayo(){const q=new URLSearchParams(location.search),d=parseFloat(q.get('d')),h=parseFloat(q.get('h'));if(!(d>=0&&h>d))return;
-  $('modo').value='packer';$('tIni').value=f2(d);$('fondo').value=f2(h);$('profAct').value=f2(h);sobranteAuto();
+  CONF=null;$('modo').value='packer';$('tIni').value=f2(d);$('fondo').value=f2(h);$('profAct').value=f2(h);sobranteAuto();
   const b=$('deEns');b.dataset.on=1;b.style.display='';b.innerHTML='<b>Para el ensayo '+f2(d)+' – '+f2(h)+' m</b><br>Con el pozo en '+f2(h)+' m y la broca en el fondo. El sobrante está calculado con tubos completos: corrígelo con el que mides.';}
 /* ---- la maniobra en movimiento ---- */
 let rafM=0;
@@ -263,30 +294,32 @@ function figM(k){const f=$('mfig');if(!f||!last)return;const H=190,t0=26,top=Mat
 function verManiobra(){cancelAnimationFrame(rafM);if(document.documentElement.dataset.anim==='no'||matchMedia('(prefers-reduced-motion: reduce)').matches){figM(1);return;}const t0=performance.now();(function paso(t){const k=Math.min(1,Math.max(0,(t-t0)/1200));figM(1-Math.pow(1-k,3));if(k<1)rafM=requestAnimationFrame(paso);})(t0);}
 
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;
-  IDS.forEach(id=>{if(!(id in d))return;const i=$(id);if(i.type==='checkbox')i.checked=d[id];else i.value=d[id];});
+  poner(d,IDS.filter(id=>!DEL_POZO.includes(id)));
   if(d.pats)document.querySelectorAll('.pat').forEach((c,k)=>{if(k in d.pats)c.checked=d.pats[k];});}catch(e){}}
 
 function show(id,on){const e=$(id);e.style.display=on?'block':'none';if(on)e.removeAttribute('data-off');else e.setAttribute('data-off','1');}
-function draw(){draw0();cancelAnimationFrame(rafM);figM(1);const b=$('res').querySelector('.big');$('barTxt').textContent=b?b.textContent:'—';}
+function draw(){draw0();cancelAnimationFrame(rafM);figM(1);const b=$('res').querySelector('.big,.falta>b');$('barTxt').textContent=b?b.textContent:'—';if(PAS)PAS.marcar();}
 function draw0(){
   const modo=$('modo').value,pk=modo==='packer';
   show('brocaBox',!$('incl').checked);
   show('boxObj',!pk);['boxIni','boxPkF','boxPkB'].forEach(id=>show(id,pk));
   const useDes=$('useDes').checked,useMin=$('useMin').checked;
   $('sobDes').disabled=!useDes;$('sobMin').disabled=!useMin;show('boxMax',!useDes);
+  FALTA=[];if($('cas').value==='')errOf('cas').textContent='';
   const profAct=val('profAct',v=>v>=1,'Ingresa una profundidad'),sob=val('sob',v=>v>=0,'Ingresa el sobrante'),
     fondo=val('fondo',v=>v>=1,'Ingresa el fondo'),patEx=val('patEx',v=>v>=0,'Ingresa 0 o más'),
     profObjIn=val('profObj',v=>v>=1,'Ingresa una profundidad'),tIni=val('tIni',v=>v>=1,'Ingresa el inicio'),
     pkF=val('pkF',v=>v>=0,'Ingresa 0 o más'),pkB=val('pkB',v=>v>=0,'Ingresa 0 o más'),
     sobDes=val('sobDes',v=>v>=0,'Ingresa 0 o más'),sobMin0=val('sobMin',v=>v>=0,'Ingresa 0 o más'),sobMax=val('sobMax',v=>v>0,'Ingresa un valor'),
-    inc=valInc(),nw=valNw(),cas=val('cas',v=>v>=0,'Ingresa 0 o más'),
+    inc=valInc(),nw=valNw(),cas=$('cas').value===''?0:val('cas',v=>v>=0,'Ingresa 0 o más'),
     T=val('T',v=>v>=0.5,'Largo no válido'),bar=val('bar',v=>v>=0,'Ingresa el largo'),bro=val('bro',v=>v>=0,'Ingresa el largo');
-  const R=$('res');G.innerHTML='';W.innerHTML='';last=null;
-  if([profAct,sob,fondo,patEx,profObjIn,tIni,pkF,pkB,sobDes,sobMin0,sobMax,inc,nw,cas,T,bar,bro].some(v=>v===null)){R.innerHTML='<div class="big">Completa los datos marcados en rojo</div>';return;}
+  const R=$('res');G.innerHTML='';W.innerHTML='';last=null;document.body.classList.add('vacio');$('zoomCard').style.display='none';
+  if(CONF){R.innerHTML=confHtml();return;}
+  if([profAct,sob,fondo,patEx,profObjIn,tIni,pkF,pkB,sobDes,sobMin0,sobMax,inc,nw,cas,T,bar,bro].some(v=>v===null)){R.innerHTML='<h2>Maniobra</h2>'+Falta.html(FALTA);return;}
   if(profAct>fondo+1e-6){errOf('profAct').textContent='La broca no puede estar debajo del fondo';R.innerHTML='<div class="big">Revisa la profundidad de la broca y del fondo</div>';return;}
   if(pk&&tIni>=fondo){errOf('tIni').textContent='Debe ser menor que el fondo';R.innerHTML='<div class="big">El tramo debe empezar antes del fondo</div>';return;}
   const profObj=pk?tIni-pkF:profObjIn;
-  $('zoomCard').style.display=pk?'block':'none';
+  $('zoomCard').style.display=pk?'block':'none';document.body.classList.remove('vacio');
   const sobMin=useMin?sobMin0:0,hangN=parseInt($('hang').value),hangL=hangN*T,allowRem=$('allowRem').checked;
   const fondoL=bar+($('incl').checked?0:bro),total=profAct+sob,tub=total-fondoL-patEx;
   if(tub<0){R.innerHTML='<div class="big">Datos no cuadran: revisa profundidad y barril</div>';return;}
@@ -321,8 +354,8 @@ function draw0(){
       ['Broca al fondo: antes → después',f2(fondo-profAct)+' → '+f2(fondo-profObj)+' m'],['Tubos en el pozo: antes → después',nAct+' → '+(nAct-n)]);
     if(pk)rows.push(['Tramo de ensayo',f2(tIni)+' – '+f2(fondo)+' m ('+f2(fondo-tIni)+' m)']);
     let altHtml='';
-    if(alts.length>1)altHtml='<div class="note" style="margin-top:10px">Opciones (clic para ver en el esquema):</div>'+alts.map((a,i)=>`<button class="alt${i===sel?' on':''}" data-i="${i}">${i+1}. ${accion(a,patEx)} → sobrante ${f2(a.s)} m</button>`).join('');
-    R.innerHTML=`<h2>Resultado</h2><div class="mani"><div class="mfig" id="mfig" aria-hidden="true"></div><div><div class="big">${act}</div><div class="d">Broca: ${f2(profAct)} → ${f2(profObj)} m<br>Sobrante: ${f2(sob)} → ${f2(best.s)} m<br>Pateros dentro: ${f2(patEx)} → ${f2((best.rem?0:patEx)+best.c.L)} m</div></div></div><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>${notas}${altHtml}
+    if(alts.length>1)altHtml='<div class="note" style="margin-top:10px">Opciones (toca una para verla en el esquema):</div>'+alts.map((a,i)=>`<button class="alt${i===sel?' on':''}" data-i="${i}">${i+1}. ${accion(a,patEx)} → sobrante ${f2(a.s)} m</button>`).join('');
+    R.innerHTML=`<h2>Maniobra</h2><div class="mani"><div class="mfig" id="mfig" aria-hidden="true"></div><div><div class="big">${act}</div><div class="d">Broca: ${f2(profAct)} → ${f2(profObj)} m<br>Sobrante: ${f2(sob)} → ${f2(best.s)} m<br>Pateros dentro: ${f2(patEx)} → ${f2((best.rem?0:patEx)+best.c.L)} m</div></div></div>${notas}${altHtml}${plegar('sarta','Ver el detalle','<table>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>')}
 <div class="btns"><button class="btn" id="bVerM">Ver la maniobra</button><button class="btn" id="bCopy">Copiar resultado</button></div><div class="btns"><button class="btn pri" id="bApply">Maniobra hecha: actualizar la sarta</button></div><div class="note" id="msgBtn"></div>`;
     last={best,profObj,profAct,fondo,tIni:pk?tIni:null,pkF,patEx,act,text:act+'\n'+rows.map(r=>r[0]+': '+r[1]).join('\n')};
   }
@@ -431,9 +464,12 @@ document.querySelectorAll('main input,main select').forEach(i=>{const h=()=>{sel
 $('res').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){sel=+b.dataset.i;draw();return;}
   if(e.target.id==='bCopy'&&last)copyText('Calculadora de sarta\n'+last.text);
   if(e.target.id==='bVerM')verManiobra();if(e.target.id==='bApply')apply();});
-$('barBtn').addEventListener('click',()=>$('res').scrollIntoView({behavior:'smooth',block:'start'}));
-if(window.innerWidth<700)$('grpPozo').removeAttribute('open');
-load();cargarEquipo();deEnsayo();save();draw();
+$('barBtn').addEventListener('click',()=>PAS.ir(4));
+let ESQ=null;PAS=Pasos({raiz:document.body,nav:$('pasos'),ant:$('pasoAnt'),sig:$('pasoSig'),nombres:['Equipo','Ahora','Objetivo','Maniobra'],clave:'sarta_paso',alCambiar:p=>{if(ESQ)ESQ.ver(null);if(p===4&&last)verManiobra();}});
+window.irFalta=p=>{if(+p&&PAS.actual()!==+p)PAS.ir(p);};
+ESQ=Esquema.montar($('esq'),'sarta',[['#bar','bar'],['#T','T'],['#bro','bar'],['#profAct','profAct'],['#sob,#sobDes,#sobMin,#sobMax','sob'],['#fondo','fondo'],['#hang','hang'],['#cas','cas'],['#nw','nw'],['#profObj','obj'],['#tIni','ens']]);
+load();cargarEquipo();const vieneDe=new URLSearchParams(location.search).has('d');deEnsayo();save();draw();delReporte();
+PAS.ir(vieneDe?2:lj('sarta_paso',1),true);
 </script>
 <script src="pwa.js"></script>
 </body>

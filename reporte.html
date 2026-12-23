@@ -480,14 +480,16 @@ function deGuardia(e,t){const noche=/noche/i.test(e.turno||'');if(noche!==(t.tur
   const hh=String(e.hIni||e.hFin||'').split(':')[0],mad=hh!==''&&+hh<12,cr=parseInt(String(e.id||'').slice(0,8),36),en=cr>=+ini&&cr<+ini+432e5;
   if(mad)return e.fecha===sig||(e.fecha===f&&en);if(hh!=='')return e.fecha===f;
   const hc=new Date(cr).getHours();return e.fecha===f?!(toISO(new Date(cr))===f&&hc<7):e.fecha===sig&&en;}
+// un ensayo nuevo (v2) entra al reporte cuando ya tiene lecturas
+const conLect=e=>!e.v2||[].concat(...(e.l||[])).filter(x=>nN(x)!==null).length>1;
 function ensGuardia(t){if(!t.date||!t.hole)return[];const o=[],f2=v=>nN(v)===null?'':nN(v).toFixed(2),kx=k=>typeof k==='number'&&k>0?k.toExponential(2).replace('e','E').replace(/E([+-])(\d)$/,'E$10$2'):'';
   sonIds(t.hole).forEach(id=>{
-    lsj('lug_'+id,[]).forEach(e=>{if(nN(e.desde)===null||nN(e.hasta)===null||!deGuardia(e,t))return;
+    lsj('lug_'+id,[]).filter(conLect).forEach(e=>{if(nN(e.desde)===null||nN(e.hasta)===null||!deGuardia(e,t))return;
       let q=nN(e.Qmax);if(q===null){const Q=(e.l||[]).map(r=>{const a=nN(r[0]),b=nN(r[10]);return a!==null&&b!==null?(b-a)*100:null;}).filter(x=>x!==null);q=Q.length?Math.max(...Q):null;}
       const u=x=>x==null?'':x<1?'< 1':x>100?'> 100':(+x).toFixed(2);
       o.push({id:'L'+e.id,n:'Lugeon PT-'+e.num,k:'lug',tipo:'Lugeon',d:f2(e.desde),h:f2(e.hasta),na:e.seco?'Seco':f2(e.gw),hi:e.hIni||'',hf:e.hFin||'',K:kx(e.K),q:q===null?'':q.toFixed(2),
         com:e.UL!=null?'Ensayo Lugeon PT-'+e.num+' ('+f2(e.desde)+'–'+f2(e.hasta)+' m): '+u(e.UL)+' UL, '+String(e.flujoTx||'').toLowerCase()+(e.cambia&&e.ULt!=null?' (con presión total: '+u(e.ULt)+' UL, '+String(e.flujoT||'').toLowerCase()+')':'')+'.':''});});
-    lsj('perm_'+id,[]).forEach(e=>{if(nN(e.desde)===null||nN(e.hasta)===null||!deGuardia(e,t))return;const T=String(e.tipo||'').toUpperCase();let q=null;
+    lsj('perm_'+id,[]).filter(conLect).forEach(e=>{if(nN(e.desde)===null||nN(e.hasta)===null||!deGuardia(e,t))return;const T=String(e.tipo||'').toUpperCase();let q=null;
       if(T==='CHT')(e.l||[]).forEach((x,i)=>{const a=nN(x),b=i?nN(e.l[i-1]):null,t1=nN((e.t||[])[i]),t0=i?nN((e.t||[])[i-1]):null;if(a!==null&&b!==null&&a>b){const dt=t1!==null&&t0!==null&&t1>t0?t1-t0:1,v=(a-b)*1000/dt;if(q===null||v>q)q=v;}});
       o.push({id:'P'+e.id,n:'Lefranc '+T+'-'+e.num,k:'lef',tipo:'Lefranc '+T,d:f2(e.desde),h:f2(e.hasta),na:nN(e.gw)===null?'Seco':(nN(e.gw)/100).toFixed(2),hi:e.hIni||'',hf:e.hFin||'',K:kx(e.K),q:q===null?'':q.toFixed(2),com:''});});});
   return o.sort((a,b)=>a.hi.localeCompare(b.hi)||a.d-b.d);}

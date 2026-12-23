@@ -86,7 +86,7 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 #avEst table,#zRes table,#avPrev table,#avReps table{table-layout:fixed}#avEst td,#zRes td,#avPrev td,#avReps td{white-space:normal;overflow-wrap:anywhere}#avEst td:first-child,#zRes td:first-child{width:38%}#avEst td.num input{width:100px!important;display:inline-block}#avEst td.num .btn,#zRes td.num .btn{margin-top:4px}
 #instT table{min-width:820px}#instT td input{width:76px;min-width:76px}#instT td select{width:130px}#instT td.w{min-width:150px;max-width:170px}#instR table{min-width:680px}#instR td,#instR th{white-space:nowrap}
 #cSum td,#cSum .num{white-space:normal}.plg:not(.all) .old{display:none}.plgb{margin-top:6px}details.card>summary,details.sec>summary{cursor:pointer;font-weight:bold;font-size:14px;list-style:none}details.card>summary::before,details.sec>summary::before{content:"\25B8  ";color:var(--muted)}details.card[open]>summary::before,details.sec[open]>summary::before{content:"\25BE  "}
-#pBar{display:flex;gap:8px;align-items:center;margin:0 auto;padding:14px 14px 0}#pBar b{font-size:16px}
+#pBar{display:flex;gap:8px;align-items:center;margin:0 auto;padding:14px 14px 0}#pBar b{font-size:16px}#p-dat.cerrado .pasos,#p-dat.cerrado .pasoNav,#p-dat.cerrado .esq{display:none!important}#p-dat details.grp{border-top:0;margin-top:0;padding-top:0}
 .pj{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}.pj b{font-size:16px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
 #disImg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
@@ -108,12 +108,14 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <main>
 <section class="pane" id="p-dat"><div class="card" style="max-width:760px">
 <div id="lockBox"></div>
-<details class="grp" open data-lock><summary>Diseño del piezómetro <button class="q" data-proc="pr-diseno">? Cargar diseño</button></summary>
+<nav class="pasos" id="pasos" aria-label="Pasos"></nav>
+<div id="esq"></div>
+<details class="grp" open data-lock data-p="1"><summary>Diseño del piezómetro <button class="q" data-proc="pr-diseno">? Cargar diseño</button></summary>
 <div class="btns" style="margin-top:0"><label class="btn pri" style="text-align:center">Cargar diseño (PDF)<input type="file" id="disFile" accept="application/pdf,.pdf" style="display:none"></label><button class="btn" id="disEj">Ejemplo A4149</button></div>
 <div class="note" id="disMsg"></div><div id="disSaved"></div>
 </details>
 
-<details class="grp" open data-lock><summary>Pozo</summary><div class="fm">
+<details class="grp" open data-lock data-p="1"><summary>Pozo</summary><div class="fm">
 <div><label>Código del sondaje</label><input id="codigo" type="text" value="A4149"></div>
 <div><label>Prof. del fondo (m)</label><input id="fondo" type="number" inputmode="decimal" step="0.01" value="150"></div>
 <div><label>Inclinación (°)</label><input id="inc" type="number" inputmode="decimal" step="1" value="65"><div class="hint">Del diseño (Dip). Vacío o 90 = vertical</div></div>
@@ -122,21 +124,21 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <div><label>Diámetro (mm)</label><input id="dHole" type="number" inputmode="decimal" step="0.1" value="122.6"></div>
 </div></details>
 
-<details class="grp" open data-lock><summary>Tuberías de perforación <button class="q" data-proc="pr-tuberias">?</button></summary>
+<details class="grp" open data-lock data-p="2"><summary>Tuberías de perforación <button class="q" data-proc="pr-tuberias">?</button></summary>
 <div class="hint" style="margin-bottom:6px">Casing y barras que están en el pozo al instalar. El material cae por dentro de la más interna. Si se retira, al final el material ocupa el <b>diámetro del hueco</b> (lo que corta la zapata o la broca, un poco más que el diámetro exterior).</div>
 <div id="perfL"></div><div class="btns" style="margin-top:0"><button class="btn sm" id="perfAdd">+ Casing o barras</button></div><div class="fm" style="margin-top:8px"><div><label>Largo de cada barra / tubo (m)</label><input id="lBar" type="number" inputmode="decimal" step="0.5" value="3"><div class="hint">"Hasta" = dónde está ahora la zapata. Al levantar, corrígelo en la pestaña Avance. <button class="q" data-proc="pr-casing">? Cuánto levantar</button></div></div></div>
 </details>
-<details class="grp" open data-lock><summary>Tubería de instalación (PVC)</summary>
+<details class="grp" open data-lock data-p="3"><summary>Tubería de instalación (PVC)</summary>
 <div class="hint" style="margin-bottom:6px">Un PVC por piezómetro. Ranurado: tramos separados por punto y coma, por ejemplo <b>251-269</b> o <b>89-96; 102-108</b>.</div>
 <div id="piezL"></div><div class="btns" style="margin-top:0"><button class="btn sm" id="piezAdd">+ Piezómetro</button></div><div id="ordenPz"></div>
 <div class="fm" style="margin-top:8px"><div><label>Parte más angosta por donde pasa todo</label><select id="broca"><option value="auto">Según las barras de arriba</option><option value="no">Sin broca (zapata de casing)</option><option value="47.6">Broca NQ (47.6 mm)</option><option value="63.5">Broca HQ (63.5 mm)</option><option value="61.1">Broca HQ3 (61.1 mm)</option><option value="85">Broca PQ (85 mm)</option><option value="83.1">Broca PQ3 (83.1 mm)</option></select><div class="hint">El PVC, el tremie y los sensores bajan por dentro de la broca, que es más angosta que las barras.</div></div><div><label>Sensores de cuerda vibrante amarrados</label><input id="vwN" type="number" inputmode="numeric" step="1" min="0" value="0"><div class="hint">Solo si es mixto. Se cuentan de 19 mm.</div></div></div>
 </details>
-<details class="grp" open data-lock><summary>Por dónde se echa el material <button class="q" data-proc="pr-tremie">? Tremie</button></summary><div class="fm">
+<details class="grp" open data-lock data-p="4"><summary>Por dónde se echa el material <button class="q" data-proc="pr-tremie">? Tremie</button></summary><div class="fm">
 <div class="full"><select id="met"><option value="tremie">Por tremie (tubo auxiliar en el anular)</option><option value="directo">Directo por el anular, sin tremie</option></select></div>
 <div id="tremBox" class="full"><div class="row" style="margin:0"><div class="s2"><label>Tremie</label><select id="tTipo"></select></div><div><label>Punta a (m)</label><input id="tB" type="number" inputmode="decimal" step="0.01" value="128"></div><div></div><div><label>Diám. ext. (mm)</label><input id="tOD" type="number" inputmode="decimal" step="0.1" value="33.4"></div><div><label>Diám. int. (mm)</label><input id="tID" type="number" inputmode="decimal" step="0.1" value="26.6"></div></div></div>
 </div></details>
 
-<details class="grp" open data-lock><summary>Jarra, sacos y pellets (para convertir litros)</summary>
+<details class="grp" open data-lock data-p="4"><summary>Jarra, sacos y pellets (para convertir litros)</summary>
 <div class="hint" style="margin-bottom:6px">La app calcula todo en litros. Estos datos sirven para pasar los litros a jarras y sacos, y para revisar si los pellets pasan por el tremie.</div><div class="fm">
 <div><label>Litros de la jarra</label><input id="jarra" type="number" inputmode="decimal" step="0.1" value="1"><div class="hint">La jarra con la que echan. Mídela: llénala de agua y vacíala en un balde con marcas.</div></div>
 <div><label>Pérdidas (%)</label><input id="perd" type="number" inputmode="decimal" step="5" value="10"><div class="hint">Material extra a pedir por lo que se queda en el tremie, se pega o se va a cavidades.</div></div>
@@ -144,7 +146,8 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <div><label>Litros de un saco o balde de bentonita</label><input id="sacoB" type="number" inputmode="decimal" step="0.5" value="21.5"><div class="hint">Balde de pellets: ~17 L. Revisa la etiqueta.</div></div>
 <div><label>Tamaño del pellet (mm)</label><input id="pellet" type="number" inputmode="decimal" step="0.1" value="9.5"><div class="hint">⅜" = 9.5 mm. Sirve para revisar si el tremie se tapa.</div></div>
 </div></details>
-<div id="lockBox2"></div></div></section>
+<div class="pasoNav" id="pasoNav" style="margin-top:14px"><button type="button" class="btn" id="pasoAnt">‹ Anterior</button><button type="button" class="btn pri" id="pasoSig">Siguiente ›</button></div>
+<div id="lockBox2" data-p="4"></div></div></section>
 <section class="pane on" id="p-cal"><div class="grid">
 <div class="s-form"><div class="card">
 <details class="grp" open><summary>Tramos de relleno y material <button class="q" data-proc="pr-zonas">? Zonas</button></summary>
@@ -375,6 +378,8 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <p class="note"><a href="#" data-back="1">← Volver</a></p>
 </div></section>
 </main>
+<script src="ayudas.js"></script>
+<script src="esquemas.js"></script>
 <script>
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',KEY='casagrande_v2',LK='casagrande_list';
 let curId=(location.hash.match(/p=([\w-]+)/)||[])[1]||null;const pKey=id=>'casagrande_p_'+id,iKey=id=>'casagrande_img_'+id,PDFK=()=>'pdf_'+curId;
@@ -411,7 +416,7 @@ function renderPerf(){$('perfL').innerHTML=perf.map((p,i)=>`<div class="row" dat
 <div class="s4 chk"><input type="checkbox" data-f="r"${p.r?' checked':''}> Se retira durante la instalación</div></div>`).join('')||'<div class="hint">Sin tuberías: se instala en pozo abierto.</div>';}
 function renderPiez(){$('piezL').innerHTML=piez.map((p,i)=>`<div class="row" data-i="${i}"><div><label>Nombre</label><input type="text" data-f="n" value="${esc(p.n)}"></div><div class="s2"><label>Tubo</label><select data-f="t">${opts(PVC,p.t)}</select></div><button class="btn sm" data-del="${i}">×</button>
 <div><label>Fondo del tubo (m)</label><input type="number" inputmode="decimal" step="0.01" data-f="b" value="${p.b}"></div><div><label>Diám. ext. (mm)</label><input type="number" inputmode="decimal" step="0.1" data-f="od" value="${p.od}"></div><div><label>Diám. int. (mm)</label><input type="number" inputmode="decimal" step="0.1" data-f="id" value="${p.id}"></div><div></div>
-<div class="s4"><label>Ranurado (m)</label><input type="text" data-f="ran" value="${esc(p.ran)}" placeholder="251-269"></div><div class="s4 chk"><input type="checkbox" data-f="ins"${p.ins!==false?' checked':''}> Ya instalado (desmarca si se baja después)</div></div>`).join('');}
+<div class="s4"><label>Ranurado (m)</label><input type="text" data-f="ran" value="${esc(p.ran)}" placeholder="ej. 251-269"></div><div class="s4 chk"><input type="checkbox" data-f="ins"${p.ins!==false?' checked':''}> Ya instalado (desmarca si se baja después)</div></div>`).join('');}
 const MSH={concreto:'Concreto',grout:'Grout',bent:'Bentonita',chips:'Chips',filtro:'Filtro',relleno:'Relleno',otro:'Otro'};let zEdI=false,zSig='';
 function zEst(z,T){const a=num(z.a),b=num(z.b);if(T===null||a===null)return'fal';if(T<=a+0.005)return'ins';if(b!==null&&T<b-0.005)return'cur';return'fal';}
 function renderZon(){const T=techoAct();zSig=zon.map(z=>zEst(z,T)==='ins'&&!zEdI?1:0).join('');$('zEdI').style.display=zon.some(z=>zEst(z,T)==='ins')?'':'none';$('zEdI').textContent=zEdI?'Bloquear instalados':'Editar instalados';
@@ -487,11 +492,16 @@ const zonAt=(z,g)=>g.zon.find(q=>z>=q.a&&z<q.b)||null;
 
 /* ---------- cálculo ---------- */
 let lastG=null;
-function calc(){const g=geom();lastG=g;const H=$('resHead');
- if(g.err){H.innerHTML='<div class="estado no">'+g.err+'</div>';return;}
+/* lo que falta llenar, con el paso de Datos donde está */
+function faltaDat(){const F=[],p=(t,q,k)=>F.push({t,q,p:k});if(!val('fondo'))p('Fondo del pozo','#fondo',1);if(!val('dHole'))p('Diámetro del pozo','#dHole',1);
+ perf.forEach((x,i)=>{if(num(x.b)===null)p('Hasta dónde llega '+short(x.t),'#perfL [data-i="'+i+'"] [data-f="b"]',2);});
+ if(!piez.length)p('Agregar el PVC','#piezAdd',3);piez.forEach((x,i)=>{if(num(x.b)===null)p('Fondo de '+(x.n||'PVC'),'#piezL [data-i="'+i+'"] [data-f="b"]',3);if(!parseRan(x.ran).length)p('Ranurado de '+(x.n||'PVC'),'#piezL [data-i="'+i+'"] [data-f="ran"]',3);});
+ if($('met').value==='tremie'&&!tremFuera&&val('tB')===null)p('Punta del tremie','#tB',4);if(!zon.length)p('Tramos de relleno','#zonAdd','cal');return F;}
+function calc(){const g=geom();lastG=g;const H=$('resHead'),fa=faltaDat(),fh=Falta.html(fa);
+ if(g.err){H.innerHTML=fh;return;}
  const J=val('jarra')||1,SG=val('sacoG')||33,SB=val('sacoB')||21.5,pf=1+(val('perd')||0)/100;
  const Tq=techoAct(),deep=g.piez.length?Math.max(...g.piez.map(p=>p.b)):g.fondo,zRef=(Tq!==null&&Tq>0?Tq:Math.min(deep,g.fondo))-0.01,lmF=Lm(zRef,g,true),tpq=tremPunta(),lmE=Lm(zRef,g,false,tpq!==null?tpq:-1);
- H.innerHTML=`<h2>${Tq!==null?'En el techo actual':'En el fondo'}: ${f2(zRef+0.01)} m (${Dat(zRef,g,true).txt}${g.piez.filter(p=>p.ins&&p.b>zRef).length?' + '+g.piez.filter(p=>p.ins&&p.b>zRef).map(p=>p.t.replace('PVC ','')).join(' + ')+' PVC':''})</h2><div class="estado"><span class="big">${f1(lmE)} L</span> por metro de pozo</div>
+ H.innerHTML=fh+`<h2>${Tq!==null?'En el techo actual':'En el fondo'}: ${f2(zRef+0.01)} m (${Dat(zRef,g,true).txt}${g.piez.filter(p=>p.ins&&p.b>zRef).length?' + '+g.piez.filter(p=>p.ins&&p.b>zRef).map(p=>p.t.replace('PVC ','')).join(' + ')+' PVC':''})</h2><div class="estado"><span class="big">${f1(lmE)} L</span> por metro de pozo</div>
  <table><tr><td>Jarras de ${J} L por metro</td><td class="num"><b>${f1(lmE/J)}</b></td></tr><tr><td>1 jarra sube el techo</td><td class="num"><b>${f0(J/lmE*100)} cm</b></td></tr>
  <tr><td>1 saco de grava (${SG} L) llena</td><td class="num"><b>${f1(SG/lmE)} m</b></td></tr><tr><td>1 saco de bentonita (${SB} L) llena</td><td class="num"><b>${f1(SB/lmE)} m</b></td></tr></table>${g.pend.length?'<div class="warnbox">'+g.pend.map(p=>'<b>'+esc(p.n)+'</b>').join(', ')+' todavía no se bajó: no se resta en los cálculos. Cuando lo bajes, toca <b>Ya se bajó</b> y los litros se recalculan.</div>':''}
  <div class="note">Cuánto material entra en 1 m de pozo justo donde está el techo ahora (cambia solo con cada reporte o tanda). El material va en el espacio entre los PVC y la pared, no dentro del tubo.</div>`;
@@ -1036,7 +1046,7 @@ function renderHome(){if(!window.Proyectos||!Proyectos.vacio){if(++hInt<60)setTi
 $('home').addEventListener('click',async e=>{const o=e.target.dataset.open,d=e.target.dataset.pdel;if(o)abrir(o);
  if(d){const p=pList().find(x=>x.id===d);if(!confirm('¿Eliminar '+(p?p.code:'este piezómetro')+' con su diseño, tandas y niveles? No se puede deshacer.'))return;localStorage.removeItem(pKey(d));localStorage.removeItem(iKey(d));await idbDel('pdf_'+d);localStorage.setItem(LK,JSON.stringify(pList().filter(x=>x.id!==d)));renderHome();}});
 $('pAdd').addEventListener('click',()=>{const a=window.Proyectos&&Proyectos.activo();if(!a)return;const c=a.codigo,id='p'+Date.now().toString(36);
- localStorage.setItem(pKey(id),JSON.stringify({codigo:c,fondo:'',inc:'',stick:'',perf:[],piez:[],zon:[],rows:[],na:[],gv:[],reps:[],tab:'dat'}));const L=pList();L.push({id,code:c,upd:Date.now()});localStorage.setItem(LK,JSON.stringify(L));abrir(id);});
+ localStorage.setItem(pKey(id),JSON.stringify({codigo:c,fondo:'',inc:'',stick:'',perf:[],piez:[],zon:[],rows:[],na:[],gv:[],reps:[],tab:'dat',tB:'',zProf:'',tMaq:a.maq||''}));try{localStorage.setItem('casa_paso',1);}catch(e){}const L=pList();L.push({id,code:c,upd:Date.now()});localStorage.setItem(LK,JSON.stringify(L));abrir(id);});
 $('pBack').addEventListener('click',()=>{save();location.hash='';location.reload();});
 
 /* ---------- reportes cargados y Word ---------- */
@@ -1099,7 +1109,7 @@ let avSrc='',avInst=null;
 
 /* ---------- confirmar pozo y tuberías ---------- */
 function setH(el,h){if(el._h!==h){el.innerHTML=h;el._h=h;}}
-function renderLock(g){document.querySelectorAll('[data-lock]').forEach(d=>d.style.display=locked?'none':'');
+function renderLock(g){$('p-dat').classList.toggle('cerrado',!!locked);document.querySelectorAll('[data-lock]').forEach(d=>d.style.display=locked?'none':'');
  const B=$('lockBox'),B2=$('lockBox2');
  if(!locked){setH(B,'<div class="hint" style="margin-bottom:8px">Datos que se llenan una sola vez. Revísalos y al final toca <b>Datos revisados</b>: se ocultan para no cambiarlos por error.</div>');
   setH(B2,'<div class="btns"><button class="btn pri" id="lockOn">✓ Datos revisados: ocultar</button></div>');return;}
@@ -1259,7 +1269,11 @@ document.querySelectorAll('#p-dat .fm input,#p-dat .fm select,#p-cal .s-form .fm
 ['broca','vwN','grRec','grAgua','grBen','grSaco','grRes','rpK'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{save();calc();})));
 (async()=>{await migrar();if(!curId||!pList().some(x=>x.id===curId)){curId=null;document.body.classList.add('home');renderHome();return;}
 document.body.classList.remove('home');$('pName').textContent=(pList().find(x=>x.id===curId)||{}).code||'';
-load();rows.forEach(r=>{if(num(r.j)!==null&&num(r.l)===null&&!r.jv){let J=val('jarra')||1;if(r.jsrc==='rep'){const o=null;}r.jv=String(J);}});if(!pqMig&&/A4149/i.test($('codigo').value)){if(!perf.some(p=>/PQ/i.test(p.t))){const it=PERF.find(x=>x[0]==='Barras PQ');perf.push({t:it[0],b:'80',b0:'80',od:String(it[1]),id:String(it[2]),c:String(it[3]),r:true,src:'agregada 05/12 (zapata a 80 m)'});}pqMig=true;save();}if(!$('tFecha').value){$('tFecha').value=hoy();const hh=new Date().getHours();$('tTurno').value=(hh>=7&&hh<19)?'D':'N';}renderNA();renderGV();renderPerf();renderPiez();renderZon();$('tremBox').style.display=$('met').value==='tremie'?'':'none';showDis();calc();renderCtl();renderReps();})();
+load();rows.forEach(r=>{if(num(r.j)!==null&&num(r.l)===null&&!r.jv){let J=val('jarra')||1;if(r.jsrc==='rep'){const o=null;}r.jv=String(J);}});if(!pqMig&&/A4149/i.test($('codigo').value)){if(!perf.some(p=>/PQ/i.test(p.t))){const it=PERF.find(x=>x[0]==='Barras PQ');perf.push({t:it[0],b:'80',b0:'80',od:String(it[1]),id:String(it[2]),c:String(it[3]),r:true,src:'agregada 05/12 (zapata a 80 m)'});}pqMig=true;save();}if(!$('tFecha').value){$('tFecha').value=hoy();const hh=new Date().getHours();$('tTurno').value=(hh>=7&&hh<19)?'D':'N';}renderNA();renderGV();renderPerf();renderPiez();renderZon();$('tremBox').style.display=$('met').value==='tremie'?'':'none';showDis();calc();renderCtl();renderReps();
+ let ESQ=null;const PAS=Pasos({raiz:$('p-dat'),nav:$('pasos'),ant:$('pasoAnt'),sig:$('pasoSig'),nombres:['Pozo','Tuberías','PVC','Material'],clave:'casa_paso',fin:'Ver el cálculo ›',alCambiar:()=>{if(ESQ)ESQ.ver(null);},alFin:()=>{setTab('cal');window.scrollTo(0,0);}});
+ PAS.ir(localStorage.getItem('casa_paso')||1,true);
+ window.irFalta=p=>{if(p==='cal'){setTab('cal');return;}setTab('dat');if(PAS.actual()!==+p)PAS.ir(p);};
+ ESQ=Esquema.montar($('esq'),'casagrande',[['#fondo','fondo'],['#stick','stick'],['#dHole,#dSel','dHole'],['#perfL [data-f]','cas'],['#piezL [data-f="ran"]','ran'],['#piezL [data-f]','pvc'],['#tB,#tOD,#tID,#tTipo','tremT']]);})();
 </script>
 <script src="pwa.js"></script>
 </body>

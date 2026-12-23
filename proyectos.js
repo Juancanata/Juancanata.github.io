@@ -162,7 +162,7 @@
     var b = f.querySelector('#prBorrar');
     if (b) b.onclick = function () {
       if (!confirm('¿Eliminar el proyecto ' + d.codigo + ' con sus ensayos de permeabilidad? No se puede deshacer.')) return;
-      try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); ls.removeItem('lug_' + id); ls.removeItem('vw_' + id); ls.removeItem('sarta_eq_' + id); ls.removeItem('estado_prox_' + id); } catch (e) {}
+      try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); ls.removeItem('lug_' + id); ls.removeItem('vw_' + id); ls.removeItem('sarta_eq_' + id); ls.removeItem('sopl_' + id); ls.removeItem('estado_prox_' + id); } catch (e) {}
       put('sondajes', get('sondajes', []).filter(function (x) { return x.id !== id; }));
       if (activoId() === null || get('proyecto_activo', null) === id) put('proyecto_activo', null);
       f.remove(); selector(alElegir);

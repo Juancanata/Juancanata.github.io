@@ -204,7 +204,7 @@ function datosRep(){const R=get('estado_rep_'+COD,null);if(!R)return null;
 function turnosMetros(a,b){let t=0;CFG.ritmo.forEach(r=>{const x=num(r[0])||0,y=num(r[1])!==null?num(r[1]):Infinity,v=num(r[2]);if(!v||v<=0)return;const ov=Math.min(b,y)-Math.max(a,x);if(ov>0)t+=ov/v;});return t;}
 /* ---------- litología → ensayo sugerido ---------- */
 function logRuns(){let L=get('estado_log_'+COD,null);
-  if(!L){const sp=get('nivelAgua_v7',null);if(sp&&Array.isArray(sp.runs)&&String((sp.logMeta&&sp.logMeta.hole)||sp.codigo||'').trim().toUpperCase()===COD)L={de:'app Soplado del pozo',runs:sp.runs};}
+  if(!L){const sp=Ensayos.logueoNivel(SON.id,COD);if(sp)L={de:'app Soplado del pozo',runs:sp};}
   if(!L)return null;const runs=(L.runs||[]).map(r=>({a:num(r.a),b:num(r.b),rec:num(r.rec),rqd:num(r.rqd),f:!!r.f})).filter(r=>r.a!==null&&r.b!==null&&r.b>r.a);
   return runs.length?{de:L.de||L.file||'logueo',runs}:null;}
 function sugEnsayo(lito,LG,prof){const t=String(lito||'');
@@ -223,8 +223,8 @@ function programa(prog){const T=[];CFG.regla.forEach(r=>{const a=num(r[0])||0,b=
   return T.filter(t=>t[1]>t[0]&&(!prog||t[0]<prog-1e-6));}
 function hechos(rep){const L=[];
   (rep&&rep.R.ens||[]).forEach(e=>L.push({tipo:e.tipo,d:e.d,h:e.h,de:'reporte'}));
-  get('lug_'+SON.id,[]).forEach(e=>{const d=num(e.desde),h=num(e.hasta);if(d!==null&&h!==null)L.push({tipo:'Lugeon',d,h,de:'app'});});
-  get('perm_'+SON.id,[]).forEach(e=>{const d=num(e.desde),h=num(e.hasta);if(d!==null&&h!==null)L.push({tipo:'Lefranc '+String(e.tipo||'').toUpperCase(),d,h,de:'app'});});
+  get('lug_'+SON.id,[]).filter(Ensayos.cuenta).forEach(e=>{const d=num(e.desde),h=num(e.hasta);if(d!==null&&h!==null)L.push({tipo:'Lugeon',d,h,de:'app'});});
+  get('perm_'+SON.id,[]).filter(Ensayos.cuenta).forEach(e=>{const d=num(e.desde),h=num(e.hasta);if(d!==null&&h!==null)L.push({tipo:'Lefranc '+String(e.tipo||'').toUpperCase(),d,h,de:'app'});});
   return L;}
 function tipoCorto(t){t=String(t||'');return /lug|packer/i.test(t)?'Lugeon':/lef|cht|fht/i.test(t)?'Lefranc':/desc|bombeo|pump/i.test(t)?'Descarga':t;}
 

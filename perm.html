@@ -97,31 +97,36 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <div class="card"><h2>Este ensayo</h2><div class="g">
 <label class="f">N° de ensayo<span class="inp"><span id="pref" style="padding:0 2px 0 0;font-size:16px;color:var(--fg)">CHT-</span><input data-k="num" inputmode="numeric"></span></label>
 <label class="f">Fecha<span class="inp"><input data-k="fecha" type="date"></span></label>
-<label class="f">Desde<span class="inp"><input data-k="desde" inputmode="decimal" placeholder="7.50"><span>m</span></span></label>
-<label class="f">Hasta<span class="inp"><input data-k="hasta" inputmode="decimal" placeholder="14.00"><span>m</span></span></label>
+<label class="f">Desde<span class="inp"><input data-k="desde" inputmode="decimal" placeholder="ej. 7.50"><span>m</span></span></label>
+<label class="f">Hasta<span class="inp"><input data-k="hasta" inputmode="decimal" placeholder="ej. 14.00"><span>m</span></span></label>
 <label class="f">Hora de inicio<span class="inp"><input data-k="hIni" type="time"></span></label>
 <label class="f">Hora de fin<span class="inp"><input data-k="hFin" type="time"></span></label>
 <label class="f">Turno<span class="inp"><select data-k="turno"><option>Día</option><option>Noche</option></select></span></label>
-<label class="f">a · tubo sobre el suelo<span class="inp"><input data-k="a" inputmode="decimal"><span>cm</span></span></label>
 <label class="f">Responsable del contratista<span class="inp"><input data-k="resp"></span></label>
-<label class="f" data-solo="cht">GWI · nivel de agua inicial<span class="inp"><input data-k="gw" inputmode="decimal"><span>cm</span></span></label>
-<label class="f" data-solo="cht">Z · agua dentro del tubo<span class="inp"><input data-k="z" inputmode="decimal"><span>cm</span></span></label>
-<label class="f" data-solo="fht">GW · nivel de agua antes del ensayo<span class="inp"><input data-k="gw" inputmode="decimal"><span>cm</span></span></label>
-<label class="f">DC · profundidad del casing<span class="inp auto"><input id="aDC" readonly tabindex="-1"><span>cm · auto</span></span></label>
-<label class="f">L · largo del tramo<span class="inp auto"><input id="aL" readonly tabindex="-1"><span>cm · auto</span></span></label>
-<label class="f w">Litología<span class="inp"><input data-k="lito" placeholder="Arena mal gradada con limo y grava"></span></label>
-<label class="f w">Notas (hasta 4 líneas)<textarea data-k="notas" rows="3"></textarea></label>
-</div><p class="small" style="margin:8px 0 0">Si no hay agua en el pozo, deja el nivel de agua vacío: se calcula como ensayo seco. En FHT la app escribe en el Excel la profundidad del fondo (Hasta), porque la plantilla toma la casilla vacía como agua en la superficie.</p></div>
+</div><p class="small" style="margin:8px 0 0" id="notaTramo" hidden>El tramo viene del «Próximo ensayo» del inicio. Corrígelo si cambió.</p></div>
+<div class="card"><h2>Alturas y agua</h2><div id="esq"></div><div class="g">
+<label class="f" data-solo="cht">GWI · nivel de agua inicial<span class="inp"><input data-k="gw" data-cm="1" inputmode="decimal" placeholder="ej. 3.20"><span>m</span></span></label>
+<label class="f" data-solo="fht">GW · nivel de agua antes del ensayo<span class="inp"><input data-k="gw" data-cm="1" inputmode="decimal" placeholder="ej. 3.20"><span>m</span></span></label>
+<label class="f">a · tubo sobre el suelo<span class="inp"><input data-k="a" data-cm="1" inputmode="decimal" placeholder="ej. 0.60"><span>m</span></span></label>
+<label class="f" data-solo="cht">Z · agua dentro del tubo<span class="inp"><input data-k="z" data-cm="1" inputmode="decimal" placeholder="ej. 0.05"><span>m</span></span></label>
+<label class="f">DC · profundidad del casing<span class="inp auto"><input id="aDC" readonly tabindex="-1"><span>m · auto</span></span></label>
+<label class="f">L · largo del tramo<span class="inp auto"><input id="aL" readonly tabindex="-1"><span>m · auto</span></span></label>
+</div><div id="avUni"></div><p class="small" style="margin:8px 0 0">Escribe todo en metros: el Excel sale en cm, como pide el formato.</p><p class="small" style="margin:8px 0 0">Si no hay agua en el pozo, deja el nivel de agua vacío: se calcula como ensayo seco. En FHT la app escribe en el Excel la profundidad del fondo (Hasta), porque la plantilla toma la casilla vacía como agua en la superficie.</p></div>
 <div class="card"><h2>Tubería de este ensayo</h2><div class="g">
 <label class="f">Perforación<span class="inp"><select data-k="tubD" data-tub="D"></select></span></label>
 <label class="f">D · diámetro del pozo<span class="inp"><input data-k="D" inputmode="decimal"><span>cm</span></span></label>
 <label class="f" data-solo="fht">Casing / donde se mide<span class="inp"><select data-k="tubd" data-tub="d"></select></span></label>
 <label class="f" data-solo="fht">d · diámetro interior<span class="inp"><input data-k="d" inputmode="decimal"><span>cm</span></span></label>
 </div><p class="small" style="margin:8px 0 0">Viene del sondaje. Cámbiala solo si en este tramo usaron otra.</p></div>
+<div class="card"><h2>Litología y notas</h2><div class="g">
+<label class="f w">Litología<span class="inp"><input data-k="lito" placeholder="ej. Arena mal gradada con limo"></span></label>
+<label class="f w">Notas (hasta 4 líneas)<textarea data-k="notas" rows="3"></textarea></label>
+</div></div>
 <button type="button" class="btn pri" onclick="irA('lect')">Siguiente: lecturas</button>
 </section>
 
 <section class="pane" id="p-lect">
+<div class="crono" id="crono"></div>
 <div class="tbl" id="tabla"></div>
 <p class="small" id="ayudaLect"></p>
 <button type="button" class="btn pri" onclick="irA('res')">Ver resultado</button>
@@ -140,6 +145,9 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 </section>
 </main>
 
+<script src="ayudas.js"></script>
+<script src="esquemas.js"></script>
+<script src="resumen.js"></script>
 <script src="perm-motor.js"></script>
 <script>
 'use strict';
@@ -161,7 +169,7 @@ var LS={get:function(k,def){try{var v=JSON.parse(localStorage.getItem(k));return
 function sonList(){return LS.get('sondajes',[]);}
 function sonGet(id){return LS.get('sondaje_'+id,{});}
 function ensList(id){return LS.get('perm_'+id,[]);}
-var SON=null, SD=null, ENS=null, TIPO='cht', PANE='datos';   // sondaje abierto, sus datos, ensayo abierto
+var SON=null, SD=null, ENS=null, TIPO='cht', PANE='datos', CRO=null;   // sondaje abierto, sus datos, ensayo abierto
 function tubDe(D){var x=n(D);if(x===null)return'';for(var k in TUB_D)if(Math.abs(TUB_D[k]-x)<0.03)return k;return'';}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
 function hoyISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -200,9 +208,14 @@ function pintarEns(){var L=ensList(SON).slice().sort(function(a,b){return (b.upd
   L.forEach(function(e){h+='<div class="item" data-ens="'+e.id+'"><span class="ico">'+e.tipo.toUpperCase()+'</span><span class="tx"><b>'+e.tipo.toUpperCase()+'-'+esc(e.num)+' · '+(n(e.desde)!==null?n(e.desde).toFixed(2):'?')+' – '+(n(e.hasta)!==null?n(e.hasta).toFixed(2):'?')+' m</b><span>'+esc([fFecha(e.fecha),e.K?('K = '+cient(e.K)+' cm/s'):'sin resultado'].filter(Boolean).join(' · '))+'</span></span><button type="button" class="x" data-del="'+e.id+'" aria-label="Eliminar">🗑</button></div>';});
   $('listaEns').innerHTML=h||'<div class="vacio">Aún no hay ensayos. Toca «+ Nuevo CHT» o «+ Nuevo FHT».</div>';}
 function sigOrden(){var m=0;LS.get('perm_'+SON,[]).concat(LS.get('lug_'+SON,[])).forEach(function(e){m=Math.max(m,parseInt(e.pre,10)||0);});return m?m+1:0;}// N° de archivo: sigue del último usado en el sondaje
-function nuevoEns(t){var L=ensList(SON),mx=0;L.forEach(function(e){if(e.tipo===t)mx=Math.max(mx,parseInt(e.num,10)||0);});
+// el tramo del «Próximo ensayo» del inicio (sigue del último realizado)
+function proxTramo(){try{var R=resumenSondaje(Object.assign({},SD,{id:SON})),x=R.prox;if(!x.fin&&x.h>x.d)return{d:x.d.toFixed(2),h:x.h.toFixed(2)};}catch(e){}return{d:'',h:''};}
+/* En pantalla todo va en metros; se guarda en cm, que es lo que pide el formato */
+function aM(v){var x=n(v);return x===null?'':String(Math.round(x*1e4)/1e6);}
+function aCm(v){var x=n(v);return x===null?'':String(Math.round(x*1e6)/1e4);}
+function nuevoEns(t){var L=ensList(SON),mx=0,px=proxTramo();L.forEach(function(e){if(e.tipo===t)mx=Math.max(mx,parseInt(e.num,10)||0);});
   var ult=L.filter(function(e){return e.tipo===t;}).sort(function(a,b){return b.upd-a.upd;})[0]||{},h=new Date().getHours();
-  ENS={id:uid(),tipo:t,num:String(mx+1),pre:L.some(function(e){return e.pre;})?String(sigOrden()):'',fecha:hoyISO(),turno:(h>=7&&h<19)?'Día':'Noche',desde:'',hasta:'',hIni:'',hFin:'',a:ult.a||'',gw:'',z:ult.z||'',lito:'',notas:'',resp:SD.resp||'',
+  ENS={id:uid(),tipo:t,num:String(mx+1),pre:L.some(function(e){return e.pre;})?String(sigOrden()):'',fecha:hoyISO(),turno:(h>=7&&h<19)?'Día':'Noche',desde:px.d,hasta:px.h,deIni:!!px.d,v2:1,hIni:'',hFin:'',a:ult.a||'',gw:'',z:ult.z||'',lito:'',notas:'',resp:SD.resp||'',
     tubD:tubVig().tubD,D:tubVig().D,tubd:SD.tubd||'',d:SD.d||'',t:t==='cht'?TFHT.map(function(x,i){return String(i);}):TFHT.map(String),l:t==='fht'?['0'].concat(Array(15).fill('')):Array(16).fill(''),upd:Date.now()};
   guardarEns();abrirEns(ENS.id,'datos');}
 function abrirEns(id,pane){ENS=ensList(SON).find(function(e){return e.id===id;});if(!ENS){verSon();return;}TIPO=ENS.tipo;if(ENS.resp==null)ENS.resp=SD.resp||'';
@@ -211,19 +224,25 @@ function cabEns(){$('ensT').textContent=TIPO.toUpperCase()+'-'+(ENS.num||'?')+' 
   $('ensS').textContent=[n(ENS.desde)!==null&&n(ENS.hasta)!==null?n(ENS.desde).toFixed(2)+' – '+n(ENS.hasta).toFixed(2)+' m':'',fFecha(ENS.fecha),ENS.turno].filter(Boolean).join(' · ');}
 function pintarDatos(){$('pref').textContent=TIPO.toUpperCase()+'-';
   document.querySelectorAll('#p-datos [data-solo]').forEach(function(l){l.style.display=l.dataset.solo===TIPO?'':'none';});
-  document.querySelectorAll('#p-datos [data-k]').forEach(function(i){if(i.dataset.tub)opcionesTub(i,i.dataset.tub);var so=i.closest('[data-solo]');if(so&&so.dataset.solo!==TIPO)return;var v=ENS[i.dataset.k];i.value=v==null?'':v;});
-  autos();cabEns();}
-function autos(){var de=n(ENS.desde),ha=n(ENS.hasta);$('aDC').value=de===null?'':Math.round(de*10000)/100;$('aL').value=(de===null||ha===null)?'':Math.round((ha-de)*10000)/100;}
+  document.querySelectorAll('#p-datos [data-k]').forEach(function(i){if(i.dataset.tub)opcionesTub(i,i.dataset.tub);var so=i.closest('[data-solo]');if(so&&so.dataset.solo!==TIPO)return;var v=ENS[i.dataset.k];i.value=v==null?'':i.dataset.cm?aM(v):v;});
+  autos();cabEns();$('notaTramo').hidden=!ENS.deIni;avisoUni();}
+function autos(){var de=n(ENS.desde),ha=n(ENS.hasta);$('aDC').value=de===null?'':Math.round(de*1e4)/1e4;$('aL').value=(de===null||ha===null)?'':Math.round((ha-de)*1e4)/1e4;}
 function pintarTabla(){
-  var s=ENS,h='<div class="tr h"><span>#</span><span>t (min)</span><span>'+(TIPO==='cht'?'Caudalímetro (m³)':'Zn · agua en tubo (cm)')+'</span><span style="text-align:right">'+(TIPO==='cht'?'Q (L/min)':'ΔZ (cm)')+'</span></div>';
-  for(var i=0;i<16;i++)h+='<div class="tr"><span class="n">'+i+'</span><input data-t="'+i+'" inputmode="decimal" value="'+esc(s.t[i]||'')+'"><input data-l="'+i+'" inputmode="decimal" value="'+esc(s.l[i]||'')+'" placeholder="'+(i===0?(TIPO==='cht'?'lectura inicial':'0'):'')+'"><span class="q" id="q'+i+'"></span></div>';
+  var s=ENS,h='<div class="tr h"><span>#</span><span>t (min)</span><span>'+(TIPO==='cht'?'Caudalímetro (m³)':'Zn · agua en tubo (m)')+'</span><span style="text-align:right">'+(TIPO==='cht'?'Q (L/min)':'ΔZ (m)')+'</span></div>';
+  for(var i=0;i<16;i++)h+='<div class="tr"><span class="n">'+i+'</span><input data-t="'+i+'" inputmode="decimal" aria-label="Tiempo de la fila '+i+', en minutos" value="'+esc(s.t[i]||'')+'"><input data-l="'+i+'" inputmode="decimal" aria-label="'+(TIPO==='cht'?'Caudalímetro':'Zn, agua en el tubo')+', fila '+i+'" value="'+esc(TIPO==='cht'?(s.l[i]||''):aM(s.l[i]))+'" placeholder="'+(i===0?(TIPO==='cht'?'lectura inicial':'0'):'')+'"><span class="q" id="q'+i+'"></span><p class="rm" id="m'+i+'"></p></div>';
   $('tabla').innerHTML=h;
-  $('ayudaLect').textContent=TIPO==='cht'?'Lectura del caudalímetro cada minuto, de 0 a 15. Q = diferencia × 1000. Deja vacías las filas que no uses.':'Profundidad del agua dentro del tubo (Zn). Tiempos de la plantilla: 0, 1, 3, 5, 7, 9, 12, 15, 20, 25, 30, 40, 50, 60, 90, 120 (puedes cambiarlos).';
-  calcFilas();}
-function calcFilas(){var s=ENS;for(var i=0;i<16;i++){var q='';if(i>0){var a=n(s.l[i]),b=n(s.l[i-1]);if(a!==null&&a!==0&&b!==null)q=TIPO==='cht'?((a-b)*1000).toFixed(1):String(Math.round((a-b)*100)/100);}else if(n(s.l[0])!==null)q='—';var e=$('q'+i);if(e)e.textContent=q;}}
+  $('ayudaLect').textContent=TIPO==='cht'?'Lectura del caudalímetro cada minuto, de 0 a 15. Q = diferencia × 1000. Si termina antes, deja vacías solo las últimas filas.':'Profundidad del agua dentro del tubo (Zn), en metros desde el tope. Tiempos de la plantilla: 0, 1, 3, 5, 7, 9, 12, 15, 20, 25, 30, 40, 50, 60, 90, 120 (puedes cambiarlos).';
+  calcFilas();if(CRO&&PANE==='lect')CRO.pinta();}
+/* lecturas que parecen error de tecleo */
+function rarasDe(l){return TIPO==='cht'?Lecturas.caudalimetro(l,{min:function(i){return ENS.t[i]||i;}}):Lecturas.nivel(l.map(aM),{tope:topeZ()});}
+function topeZ(){var h=n(ENS.hasta);return h===null?null:h+(n(ENS.a)||0)/100+0.01;}
+function marcarRaras(){var m={};rarasDe(ENS.l).forEach(function(x){m[x.i]=x.m;});for(var i=0;i<16;i++){var e=$('m'+i),c=document.querySelector('[data-l="'+i+'"]');if(!e)continue;e.textContent=m[i]||'';c.classList.toggle('raro',!!m[i]);c.setAttribute('aria-invalid',!!m[i]);$('q'+i).classList.toggle('raro',!!m[i]);}}
+/* si escribió en cm por costumbre: 60 en vez de 0.60 */
+function avisoUni(){var h=n(ENS.hasta),L=[];[['a','a',3],['gw',TIPO==='cht'?'GWI':'GW',h===null?300:h+3],['z','Z',h===null?300:h+3]].forEach(function(k){if(k[0]==='z'&&TIPO!=='cht')return;var x=n(ENS[k[0]]);if(x===null)return;x/=100;if(x>k[2])L.push('<div class="aviso" style="margin-top:8px">«'+k[1]+'» quedó en '+x+' m. ¿Lo escribiste en cm? <button type="button" class="fch" data-uni="'+k[0]+'">Cambiar a '+(x/100)+' m</button></div>');});$('avUni').innerHTML=L.join('');}
+function calcFilas(){var s=ENS;for(var i=0;i<16;i++){var q='';if(i>0){var a=n(s.l[i]),b=n(s.l[i-1]);if(a!==null&&a!==0&&b!==null)q=TIPO==='cht'?((a-b)*1000).toFixed(1):String(Math.round((a-b)*100)/1e4);}else if(n(s.l[0])!==null)q='—';var e=$('q'+i);if(e)e.textContent=q;}marcarRaras();}
 function irA(p){PANE=p;document.querySelectorAll('.pane').forEach(function(x){x.classList.toggle('on',x.id==='p-'+p);});
   document.querySelectorAll('#tabs button').forEach(function(b){var on=b.dataset.p===p;b.style.background=on?'var(--btn)':'';b.style.color=on?'var(--btnTx)':'';b.style.fontWeight=on?'700':'';b.style.borderColor=on?'var(--btn)':'';});
-  window.scrollTo(0,0);if(ENS)LS.set('perm_nav',{son:SON,ens:ENS.id,pane:p});if(p==='res')resultado();}
+  window.scrollTo(0,0);if(ENS)LS.set('perm_nav',{son:SON,ens:ENS.id,pane:p});if(CRO){if(p==='lect')CRO.pinta();else CRO.parar();}if(p==='res')resultado();}
 
 /* ---------- Excel ---------- */
 var PLANT={};
@@ -262,12 +281,14 @@ function nombreBase(){var nn=String(parseInt(ENS.num,10)||1).padStart(2,'0'),de=
   return nn+'.-'+TIPO.toUpperCase()+'-'+nn+'_'+(de===null?'0.00':de.toFixed(2))+'_m_-'+(ha===null?'0.00':ha.toFixed(2))+'_m_'+(String(SD.codigo||'POZO').trim().replace(/[^\w.-]+/g,'-'))+'_V3.xlsx';}
 function cient(k){if(typeof k!=='number'||!isFinite(k))return'—';var e=Math.floor(Math.log10(Math.abs(k))),m=k/Math.pow(10,e);if(m.toFixed(2)==='10.00'){m=1;e++;}
   var sup={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return m.toFixed(2)+' × 10'+String(e).split('').map(function(c){return sup[c];}).join('');}
-function faltan(){var s=ENS,f=[];if(!String(SD.codigo||'').trim())f.push('código del sondaje');if(n(s.desde)===null)f.push('desde');if(n(s.hasta)===null)f.push('hasta');if(n(s.D)===null)f.push('D');if(n(s.a)===null)f.push('a');
-  if(TIPO==='cht'&&n(s.z)===null)f.push('Z');if(TIPO==='fht'&&n(s.d)===null)f.push('d');
-  var k=s.l.filter(function(x){return n(x)!==null;}).length;if(k<2)f.push('al menos 2 lecturas');return f;}
+function faltan(){var s=ENS,f=[],p=function(t,k){f.push({t:t,q:'#p-datos [data-solo="'+TIPO+'"] [data-k="'+k+'"],#p-datos label:not([data-solo]) [data-k="'+k+'"]',p:'datos'});};
+  if(n(s.desde)===null)p('Desde','desde');if(n(s.hasta)===null)p('Hasta','hasta');if(n(s.D)===null)p('D','D');if(n(s.a)===null)p('a','a');
+  if(TIPO==='cht'&&n(s.z)===null)p('Z','z');if(TIPO==='fht'&&n(s.d)===null)p('d','d');
+  if(s.l.filter(function(x){return n(x)!==null;}).length<2)f.push({t:'Al menos 2 lecturas',q:'[data-l="'+Math.max(0,s.l.findIndex(function(x){return n(x)===null;}))+'"]',p:'lect'});return f;}
 async function resultado(){
   var s=ENS,f=faltan();$('rNom').textContent=nombre();
-  $('avisos').innerHTML=f.length?'<div class="aviso">Falta: '+f.join(', ')+'.</div>':'';
+  var rr=rarasDe(s.l).map(function(x){return{t:'Minuto '+(s.t[x.i]||x.i),q:'[data-l="'+x.i+'"]',p:'lect'};});
+  $('avisos').innerHTML=Falta.html(f)+(rr.length?Falta.html(rr,rr.length===1?'Revisa 1 lectura':'Revisa '+rr.length+' lecturas').replace('Tócalo para llenarlo','Parece un error de tecleo. Tócala para corregirla'):'');
   if(n(s.desde)!==null&&n(s.hasta)!==null&&n(s.hasta)<=n(s.desde))$('avisos').innerHTML+='<div class="aviso">«Hasta» debe ser mayor que «Desde».</div>';
   try{
     var L=await plantilla(TIPO);llenar(L);var B=new PermMotor.Book(L.sheets),g=function(r){return B.cell('CALC FORM',r);};
@@ -275,11 +296,11 @@ async function resultado(){
     $('rK').innerHTML=PermMotor.isErr(K)?'—':cient(K)+' <small>cm/s</small>';
     if(TIPO==='cht'){
       var Q=g('H53'),Hg=g('Q57');$('rKs').textContent='Media geométrica de las lecturas';
-      $('rMini').innerHTML='<div class="card mini"><h2>Caudal Q</h2><b>'+(typeof Q==='number'?Q.toFixed(2):'—')+'</b> <span>L/min</span></div><div class="card mini"><h2>Carga Hg</h2><b>'+(typeof Hg==='number'?Math.round(Hg*100)/100:'—')+'</b> <span>cm</span></div>';
-      $('rCond').innerHTML=seco?'Ensayo <b>seco</b>: el agua está bajo el centro del tramo o no hay agua.<br><span class="small">Hg = L/2 + DC + a − Z</span>':'Ensayo <b>saturado</b>: el agua está sobre el centro del tramo.<br><span class="small">Hg = GWI + a − Z = '+gw+' + '+(n(s.a)||0)+' − '+(n(s.z)||0)+'</span>';
+      $('rMini').innerHTML='<div class="card mini"><h2>Caudal Q</h2><b>'+(typeof Q==='number'?Q.toFixed(2):'—')+'</b> <span>L/min</span></div><div class="card mini"><h2>Carga Hg</h2><b>'+(typeof Hg==='number'?Math.round(Hg*10)/1000:'—')+'</b> <span>m</span></div>';
+      $('rCond').innerHTML=seco?'Ensayo <b>seco</b>: el agua está bajo el centro del tramo o no hay agua.<br><span class="small">Hg = L/2 + DC + a − Z</span>':'Ensayo <b>saturado</b>: el agua está sobre el centro del tramo.<br><span class="small">Hg = GWI + a − Z = '+gw/100+' + '+(n(s.a)||0)/100+' − '+(n(s.z)||0)/100+'</span>';
     }else{
       var H1=g('F62'),H2=g('F63'),t2=g('L63');$('rKs').textContent='Entre t = 0 y t = '+(typeof t2==='number'?t2:'—')+' min';
-      $('rMini').innerHTML='<div class="card mini"><h2>Carga inicial H1</h2><b>'+(typeof H1==='number'?Math.round(H1*10)/10:'—')+'</b> <span>cm</span></div><div class="card mini"><h2>Carga final H2</h2><b>'+(typeof H2==='number'?Math.round(H2*10)/10:'—')+'</b> <span>cm</span></div>';
+      $('rMini').innerHTML='<div class="card mini"><h2>Carga inicial H1</h2><b>'+(typeof H1==='number'?Math.round(H1*10)/1000:'—')+'</b> <span>m</span></div><div class="card mini"><h2>Carga final H2</h2><b>'+(typeof H2==='number'?Math.round(H2*10)/1000:'—')+'</b> <span>m</span></div>';
       $('rCond').innerHTML=seco?'Ensayo <b>seco</b>: el agua está bajo el centro del tramo o no hay agua.<br><span class="small">H = L/2 + DC + a − Zn</span>':'Ensayo <b>saturado</b>: el agua está sobre el centro del tramo.<br><span class="small">H = GW + a − Zn</span>';
     }
     if(PermMotor.isErr(K))$('avisos').innerHTML+='<div class="aviso">K no se puede calcular con estos datos. Revisa las lecturas.</div>';
@@ -301,11 +322,22 @@ $('listaEns').addEventListener('click',function(e){var d=e.target.closest('[data
     LS.set('perm_'+SON,ensList(SON).filter(function(y){return y.id!==d.dataset.del;}));pintarEns();return;}
   var it=e.target.closest('[data-ens]');if(it)abrirEns(it.dataset.ens,'datos');});
 function cambioTub(el,obj,campoDia){var T=el.dataset.tub==='D'?TUB_D:TUB_d;if(T[el.value]!=null){obj[campoDia]=T[el.value].toFixed(2);var inp=el.closest('.g').querySelector('[data-'+(obj===SD?'s':'k')+'="'+campoDia+'"]');if(inp)inp.value=obj[campoDia];}}
-function datoEns(e){var k=e.target.dataset.k;if(!k)return;ENS[k]=e.target.value;if(e.target.dataset.tub)cambioTub(e.target,ENS,e.target.dataset.tub);if(k==='desde'||k==='hasta')autos();cabEns();guardarEns();}
+function datoEns(e){var k=e.target.dataset.k;if(!k)return;ENS[k]=e.target.dataset.cm?aCm(e.target.value):e.target.value;if(k==='desde'||k==='hasta'){ENS.deIni=false;$('notaTramo').hidden=true;}if(e.type==='change')avisoUni();if(e.target.dataset.tub)cambioTub(e.target,ENS,e.target.dataset.tub);if(k==='desde'||k==='hasta')autos();cabEns();guardarEns();}
 $('p-datos').addEventListener('input',datoEns);$('p-datos').addEventListener('change',datoEns);
-$('tabla').addEventListener('input',function(e){var t=e.target;if(t.dataset.t!=null)ENS.t[+t.dataset.t]=t.value;if(t.dataset.l!=null)ENS.l[+t.dataset.l]=t.value;calcFilas();guardarEns();});
+$('tabla').addEventListener('input',function(e){var t=e.target;if(t.dataset.t!=null)ENS.t[+t.dataset.t]=t.value;if(t.dataset.l!=null)ENS.l[+t.dataset.l]=TIPO==='cht'?t.value:aCm(t.value);calcFilas();guardarEns();CRO.pinta();});
+$('avUni').addEventListener('click',function(e){var k=e.target.dataset.uni;if(!k)return;ENS[k]=String(Math.round(n(ENS[k])*1e4)/1e6);guardarEns();pintarDatos();});
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){irA(b.dataset.p);};});
 $('bajar').onclick=bajar;$('camNom').onclick=function(){cambiarNombre(false);};
+/* cronómetro con los tiempos de la tabla (CHT: cada minuto; FHT: los de la plantilla) */
+CRO=Crono({el:$('crono'),get sufijo(){return TIPO==='cht'?'m³':'m';},clave:function(){return ENS?'perm:'+ENS.id:'';},nombre:function(){return TIPO.toUpperCase()+'-'+(ENS.num||'?');},
+  tiempos:function(){var T=[];for(var i=0;i<16;i++){var x=n(ENS.t[i]);if(x===null)break;T.push(x);}return T;},valor:function(i){return ENS.l[i];},
+  pista:function(i){return i&&n(ENS.l[i-1])!==null?'ej. '+(TIPO==='cht'?ENS.l[i-1]:aM(ENS.l[i-1])):'';},
+  dato:function(i){var a=n(ENS.l[i]),b=i?n(ENS.l[i-1]):null;return 'Minuto '+ENS.t[i]+': '+(TIPO==='cht'?ENS.l[i]+' m³'+(b!==null?' · '+((a-b)*1000).toFixed(1)+' L/min':''):aM(ENS.l[i])+' m');},
+  revisar:function(i,v){var r=ENS.l.slice();r[i]=TIPO==='cht'?v:aCm(v);var x=rarasDe(r).filter(function(y){return y.i===i;})[0];return x?x.m:'';},
+  poner:function(i,v){ENS.l[i]=TIPO==='cht'?v:aCm(v);guardarEns();var c=document.querySelector('[data-l="'+i+'"]');if(c)c.value=v;calcFilas();},
+  completo:function(){return '<button type="button" class="btn pri" onclick="irA(\'res\')">Ver resultado ›</button>';}});
+Esquema.montar($('esq'),'lefranc',[['[data-k=desde]','desde'],['[data-k=hasta]','hasta'],['[data-k=a]','a'],['[data-k=gw]','gw'],['[data-k=z]','z'],['[data-k=D],[data-k=tubD]','D'],['[data-k=d],[data-k=tubd]','d']]);
+window.irFalta=function(p){if(PANE!==p)irA(p);};
 /* volver a donde estabas */
 (function(){var nv=LS.get('perm_nav',{}),act=LS.get('proyecto_activo',null);
   if(act&&sonList().some(function(x){return x.id===act;})&&nv.son!==act){abrirSon(act);return;}

@@ -88,21 +88,21 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 
 <section class="pane" id="p-dat">
 <div class="card"><h2>Sensor</h2><div class="g">
-<label class="f">Nombre<span class="inp"><input data-k="cod" placeholder="A" autocomplete="off"></span></label>
-<label class="f">N° de serie<span class="inp"><input data-k="serie" autocomplete="off"></span></label>
-<label class="f">Modelo<span class="inp"><input data-k="modelo" placeholder="4500SH" autocomplete="off"></span></label>
+<label class="f">Nombre<span class="inp"><input data-k="cod" placeholder="ej. A" autocomplete="off"></span></label>
 <label class="f">Registrador / serie<span class="inp"><input data-k="dl" autocomplete="off"></span></label>
+<label class="f">Profundidad por el pozo<span class="inp"><input data-k="prof" inputmode="decimal"><span>m</span></span></label>
+<label class="f">Inclinación del pozo<span class="inp"><input data-k="inc" inputmode="decimal" placeholder="ej. 90"><span>°</span></span></label>
+<label class="f">Cota de la boca<span class="inp"><input data-k="cota" inputmode="decimal"><span>msnm</span></span></label>
+</div></div>
+<div class="card"><h2>Certificado de calibración</h2><div id="esq"></div><div class="g">
+<label class="f">Modelo<span class="inp"><input data-k="modelo" placeholder="ej. 4500SH" autocomplete="off"></span></label>
+<label class="f">N° de serie<span class="inp"><input data-k="serie" autocomplete="off"></span></label>
 <label class="f">Rango<span class="inp"><input data-k="rango" inputmode="decimal"></span></label>
 <label class="f">Unidad del rango<span class="inp"><select data-k="uR"><option value="1">kPa</option><option value="1000">MPa</option><option value="6.894757">psi</option></select></span></label>
-<label class="f">Profundidad por el pozo<span class="inp"><input data-k="prof" inputmode="decimal"><span>m</span></span></label>
-<label class="f">Inclinación del pozo<span class="inp"><input data-k="inc" inputmode="decimal" placeholder="90"><span>°</span></span></label>
-<label class="f">Cota de la boca<span class="inp"><input data-k="cota" inputmode="decimal"><span>msnm</span></span></label>
 <label class="f">Largo del cable<span class="inp"><input data-k="cable" inputmode="decimal"><span>m</span></span></label>
-</div></div>
-<div class="card"><h2>Certificado de calibración</h2><div class="g">
+<label class="f">Unidad de G y K<span class="inp"><select data-k="uG"><option value="1">kPa</option><option value="1000">MPa</option><option value="6.894757">psi</option></select></span></label>
 <label class="f">G · factor de presión<span class="inp"><input data-k="G" inputmode="decimal" placeholder="por dígito"></span></label>
 <label class="f">K · factor de temperatura<span class="inp"><input data-k="K" inputmode="text" placeholder="por °C"></span></label>
-<label class="f">Unidad de G y K<span class="inp"><select data-k="uG"><option value="1">kPa</option><option value="1000">MPa</option><option value="6.894757">psi</option></select></span></label>
 <label class="f">Lectura cero de fábrica<span class="inp"><input data-k="R0c" inputmode="decimal"><span>dígitos</span></span></label>
 <label class="f">Temperatura de fábrica<span class="inp"><input data-k="T0c" inputmode="decimal"><span>°C</span></span></label>
 <label class="f">Presión del aire de fábrica<span class="inp"><input data-k="S0c" inputmode="decimal"><span>kPa</span></span></label>
@@ -132,6 +132,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 </section>
 
 <section class="pane" id="p-lec">
+<div id="faltV"></div>
 <div class="kbox"><div class="l">Última lectura</div><div class="v" id="uP">—</div><div class="s" id="uS"></div></div>
 <div class="card" id="fL"><h2 id="fLT">Nueva lectura</h2><div class="g">
 <label class="f">Fecha<span class="inp"><input data-l="fecha" type="date"></span></label>
@@ -174,6 +175,8 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <div class="card"><h2>Mezclas</h2><div id="lsZ"></div></div>
 </section>
 </main>
+<script src="ayudas.js"></script>
+<script src="esquemas.js"></script>
 <script>
 'use strict';
 var $=function(id){return document.getElementById(id);},$$=function(s){return [].slice.call(document.querySelectorAll(s));};
@@ -216,7 +219,9 @@ function abrirSen(id,p){S=V.sen.find(function(x){return x.id===id;});if(!S){verS
 function cab(){$('senT').textContent='Sensor '+(S.cod||'?')+(n(S.prof)!==null?' · '+f(n(S.prof),2)+' m':'');$('senS').textContent=[S.modelo,n(S.rango)!==null?S.rango+' '+({1:'kPa',1000:'MPa'}[S.uR]||'psi'):'',S.serie?'Serie '+S.serie:''].filter(Boolean).join(' · ')||'Completa los datos del certificado';}
 function irA(p){PANE=p;$$('.pane').forEach(function(x){x.classList.toggle('on',x.id==='p-'+p);});$$('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.p===p);});window.scrollTo(0,0);nav({sen:S.id,p:p});calc();}
 
-function calc(){if(!S)return;cab();var g=G(S),q=sen(S),pr=n(S.prof),ra=n(S.rango)===null?null:n(S.rango)*n(S.uR||'1'),h='';
+function faltanV(){var F=[],p=function(t,k,o){F.push({t:t,q:'#v-sen [data-k="'+k+'"]',p:o});};if(n(S.prof)===null)p('Profundidad del sensor','prof','dat');if(n(S.G)===null)p('G · factor de presión','G','dat');if(n(S.r0)===null)p('R₀ · lectura cero','r0','cero');return F;}
+window.irFalta=function(p){if(PANE!==p)irA(p);};
+function calc(){if(!S)return;cab();$('faltV').innerHTML=Falta.html(faltanV());var g=G(S),q=sen(S),pr=n(S.prof),ra=n(S.rango)===null?null:n(S.rango)*n(S.uR||'1'),h='';
   /* rango */
   var de=n(S.dens)||1.29;if(pr===null)h='<p class="small">Escribe la profundidad del sensor.</p>';else{var H=pr*q,Pg=9.81*de*H;h=fila('Profundidad vertical',f(H,2)+' m')+fila('Grout líquido hasta la boca',f(Pg,0)+' kPa · '+f(Pg/6.894757,0)+' psi');
     if(ra){var u=Pg/ra*100,mx=ra*0.9/(9.81*de);h+=fila('Rango del sensor',f(ra,0)+' kPa')+fila('Uso del rango',f(u,0)+' %');
@@ -279,6 +284,7 @@ $('bZx').onclick=function(){if(!confirm('¿Eliminar esta mezcla?'))return;V.mez=
 $('lsZ').addEventListener('click',function(e){var r=e.target.closest('tr[data-z]');if(!r)return;EZ=Object.assign({},V.mez.find(function(x){return x.id===r.dataset.z;}));pintaZ();window.scrollTo(0,$('fMT').offsetTop-80);});
 $('bCop').onclick=function(){var t='Fecha\tHora\tTurno\tDígitos\tT (°C)\tPresión (kPa)\tColumna (m)\tNivel por el pozo (m)\tCota del agua (msnm)\tComentario\n'+S.lect.slice().sort(cmp).map(function(x){var p=presion(S,x.dg,x.t,x.s),a=p===null?{}:agua(S,p),g=function(v,d){return v==null?'':v.toFixed(d);};return[x.fecha,x.hIni,x.turno,x.dg,x.t,g(p,1),g(a.h,2),g(a.l,2),g(a.cota,2),x.nota||''].join('\t');}).join('\n');
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alert('Copiado. Pégalo en Excel.');},function(){prompt('Copia este texto:',t);});};
+Esquema.montar($('esq'),'certificado',[['[data-k=modelo]','modelo'],['[data-k=serie]','serie'],['[data-k=rango],[data-k=uR]','rango'],['[data-k=cable]','cable'],['[data-k=G]','G'],['[data-k=K]','K'],['[data-k=uG]','uG'],['[data-k=R0c]','R0c'],['[data-k=T0c]','T0c'],['[data-k=S0c]','S0c']]);
 /* volver a donde estabas */
 (function(){var v=LS.get('vw_nav',{}),a=LS.get('proyecto_activo',null),L=LS.get('sondajes',[]);if(!a||!L.some(function(x){return x.id===a;})){verLista();return;}abrirSon(a);if(v.son===a&&v.sen&&V.sen.some(function(s){return s.id===v.sen;}))abrirSen(v.sen,v.p);else if(v.son===a&&v.mez)verMez();})();
 </script>

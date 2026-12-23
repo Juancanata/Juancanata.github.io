@@ -29,11 +29,21 @@
   function regla(id) { var c = get('estado_cfg_' + id, {}) || {}; return c.regla || REGLA0; }
   function pasoEn(R, x) { for (var i = 0; i < R.length; i++) { var p = num(R[i][0]) || 0, q = num(R[i][1]), c = num(R[i][2]); if (c > 0 && x >= p - 1e-6 && (q === null || x < q - 1e-6)) return { c: c, hasta: q, sig: q !== null && R[i + 1] ? num(R[i + 1][2]) : null }; } return { c: 10, hasta: null, sig: null }; }
 
+  /* Los ensayos creados desde la versión con cronómetro (v2) cuentan como hechos recién cuando tienen lecturas:
+     abrir uno nuevo ya no marca el tramo como ensayado. */
+  function conLecturas(e) { var L = e.l || []; if (Array.isArray(L[0])) return L.some(function (r) { return r.filter(function (x) { return num(x) !== null; }).length > 1; }); return L.filter(function (x) { return num(x) !== null; }).length > 1; }
+  function cuenta(e) { return !e.v2 || conLecturas(e); }
+  /* Logueo de ejemplo que versiones anteriores cargaban solo en Nivel de agua: no es de ningún sondaje */
+  function esEjemplo(runs) { var p = [[0, 5], [1, 5], [2, 6], [3, 6]]; if (!Array.isArray(runs) || runs.length < 5) return false; var rnd = function (x) { var v = Math.sin(x * 12.9898) * 43758.5453; return v - Math.floor(v); };
+    return p.every(function (q) { var r = runs[q[0]], a = q[0] * 3; return num(r.a) === a && num(r.b) === a + 3 && num(r.rec) === Math.round(a < 12 ? 35 + 25 * rnd(a + 1) : 92 + 8 * rnd(a + 1)) && num(r.rqd) === Math.round(a < 12 ? 10 * rnd(a + 7) : 78 + 20 * rnd(a + 7)); }); }
+  /* logueo que se cargó en Nivel de agua para este sondaje */
+  function logueoNivel(id, cod) { var s = get('sopl_' + id, null); if (!s) { s = get('nivelAgua_v7', null); if (s && String((s.logMeta && s.logMeta.hole) || s.codigo || '').trim().toUpperCase() !== cod) s = null; } return s && Array.isArray(s.runs) && s.runs.length && !(s.ej && s.ej.log) && !esEjemplo(s.runs) ? s.runs : null; }
+
   function hechos(id, cod) {
     var L = [], R = get('estado_rep_' + cod, null);
     ((R && R.ens) || []).forEach(function (e) { L.push({ tipo: e.tipo, d: +e.d, h: +e.h, de: 'reporte' }); });
-    get('lug_' + id, []).forEach(function (e) { var d = num(e.desde), h = num(e.hasta); if (d !== null && h !== null && h > d) L.push({ tipo: 'Lugeon', d: d, h: h, de: 'app', fecha: e.fecha, turno: e.turno }); });
-    get('perm_' + id, []).forEach(function (e) { var d = num(e.desde), h = num(e.hasta); if (d !== null && h !== null && h > d) L.push({ tipo: 'Lefranc ' + String(e.tipo || '').toUpperCase(), d: d, h: h, de: 'app', fecha: e.fecha, turno: e.turno }); });
+    get('lug_' + id, []).filter(cuenta).forEach(function (e) { var d = num(e.desde), h = num(e.hasta); if (d !== null && h !== null && h > d) L.push({ tipo: 'Lugeon', d: d, h: h, de: 'app', fecha: e.fecha, turno: e.turno }); });
+    get('perm_' + id, []).filter(cuenta).forEach(function (e) { var d = num(e.desde), h = num(e.hasta); if (d !== null && h !== null && h > d) L.push({ tipo: 'Lefranc ' + String(e.tipo || '').toUpperCase(), d: d, h: h, de: 'app', fecha: e.fecha, turno: e.turno }); });
     return L.sort(function (x, y) { return x.h - y.h || x.d - y.d; });
   }
   function corto(t) { t = String(t || ''); return /lug|packer|^pt/i.test(t) ? 'Lugeon' : /lef|cht|fht/i.test(t) ? 'Lefranc' : /desc|bombeo|pump/i.test(t) ? 'Descarga' : (t || 'Ensayo'); }
@@ -95,7 +105,7 @@
     var cod = String(p.codigo || '').trim().toUpperCase(), cfg = get('estado_cfg_' + p.id, {}) || {}, A = avance(cod), prof = A.prof;
     if (!A.R) { // sin reportes: lo que diga el logueo
       var L = get('estado_log_' + cod, null);
-      if (!L) { var sp = get('nivelAgua_v7', null); if (sp && Array.isArray(sp.runs) && String((sp.logMeta && sp.logMeta.hole) || sp.codigo || '').trim().toUpperCase() === cod) L = { runs: sp.runs }; }
+      if (!L) { var sp = logueoNivel(p.id, cod); if (sp) L = { runs: sp }; }
       ((L && L.runs) || []).forEach(function (r) { var x = num(r.a), b = num(r.b); if (x !== null && b !== null && b > x && b > prof) prof = b; });
       niveles(cod).forEach(function (x) { if (x.p !== null && x.p > prof) prof = x.p; });
     }
@@ -105,5 +115,5 @@
     return { id: p.id, cod: cod, prof: prof, prog: prog, pct: prog ? Math.min(100, prof / prog * 100) : null, ult: S[S.length - 1] || null, serie: S, ritmo: ritmo, real: prom > 0, hEns: num(cfg.hEns) || 3,
       prox: proximo(p.id, cod, prog), tramos: tramos(p.id, cod, prog), na: nivelesGuardia(cod) };
   };
-  window.Ensayos = { hechos: hechos, proximo: proximo, guardarProximo: guardarProximo, tramos: tramos, corto: corto, regla: regla, REGLA0: REGLA0, nivelesGuardia: nivelesGuardia };
+  window.Ensayos = { cuenta: cuenta, esEjemplo: esEjemplo, logueoNivel: logueoNivel, hechos: hechos, proximo: proximo, guardarProximo: guardarProximo, tramos: tramos, corto: corto, regla: regla, REGLA0: REGLA0, nivelesGuardia: nivelesGuardia };
 })();

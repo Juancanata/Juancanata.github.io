@@ -111,6 +111,10 @@ body.tab-niv .not-proc,body.tab-niv .not-niv,body.tab-niv .bar,body:not(.tab-niv
 .nivL{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:8px}.nivL span{display:flex;align-items:center;gap:6px}.nivL i{width:18px;height:0}
 .nivD{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;background:var(--soft);border-radius:12px;padding:12px}.nivD span{display:block;font-size:13px;color:var(--muted)}.nivD b{font-size:15px}
 @media print{.pasos,.pasoNav{display:none!important}}
+body:not(.tab-niv).vacio .siDatos{display:none!important}
+.avz{display:flex;gap:14px;align-items:stretch}.avz .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.avz .fa{font-size:22px;font-weight:700;line-height:1.2}
+.avp{flex:none;position:relative;width:74px;min-height:230px;background:var(--soft);border-radius:12px;overflow:hidden}.avp span{position:absolute;box-sizing:border-box}.avp .w{transition:top .7s cubic-bezier(.2,.8,.3,1)}
+.avb{display:flex;gap:8px;margin-top:12px}.avb .btn.pri{flex:1;min-height:56px;font-size:17px}.avb .btn:not(.pri){flex:none;width:64px;min-height:56px}
 </style>
 <link rel="stylesheet" href="tema.css">
 </head>
@@ -136,9 +140,10 @@ body.tab-niv .not-proc,body.tab-niv .not-niv,body.tab-niv .bar,body:not(.tab-niv
 <nav class="pasos not-proc" id="pasos" aria-label="Pasos"><button type="button" data-ir="1"><i>1</i>Pozo</button><button type="button" data-ir="2"><i>2</i>Tuberías</button><button type="button" data-ir="3"><i>3</i>Lecturas</button><button type="button" data-ir="4"><i>4</i>Resultado</button></nav>
 <section class="s-form not-proc" data-p="1 2 3">
 <div class="card">
-<details class="grp" open data-p="1"><summary>Pozo</summary><div class="fm">
-<div class="full"><label>Código del sondaje</label><input id="codigo" type="text" value="DDH-001"></div>
-<div><label>Prof. del fondo (m)</label><input id="fondo" type="number" inputmode="decimal" step="0.01" value="150"><div class="err"></div></div>
+<div id="esq"></div>
+<details class="grp" open data-p="1"><summary>Pozo</summary><button type="button" class="btn" id="usaRep" hidden style="width:100%;margin-bottom:12px"></button><div class="fm">
+<div class="full"><label>Código del sondaje</label><input id="codigo" type="text" value=""></div>
+<div><label>Prof. del fondo (m)</label><input id="fondo" type="number" inputmode="decimal" step="0.01"><div class="err"></div></div>
 <div><label>Inclinación (°)</label><input id="inc" type="number" inputmode="decimal" step="1" value="" placeholder="-90"><div class="hint">Vacío o 0 = vertical · 60 = −60°</div><div class="err"></div></div>
 <div><label>Diámetro del pozo</label><select id="dSel"><option value="48">AQ (48.0 mm)</option><option value="60">BQ (60.0 mm)</option><option value="75.7">NQ (75.7 mm)</option><option value="96" selected>HQ (96.0 mm)</option><option value="122.6">PQ (122.6 mm)</option><option value="x">Otro</option></select></div>
 <div><label>Diámetro (mm)</label><input id="dHole" type="number" inputmode="decimal" step="0.1" value="96"><div class="err"></div></div>
@@ -148,7 +153,7 @@ body.tab-niv .not-proc,body.tab-niv .not-niv,body.tab-niv .bar,body:not(.tab-niv
 <div id="pipes"></div>
 <div class="btns"><button class="btn sm" id="pipeAdd">+ Agregar tubería</button></div>
 <div class="fm" style="margin-top:10px">
-<div><label>Sobrante de la tubería principal (m)</label><input id="sob" type="number" inputmode="decimal" step="0.01" value="0.90"><div class="hint">Referencia de la sonda</div><div class="err"></div></div>
+<div><label>Sobrante de la tubería (m)</label><input id="sob" type="number" inputmode="decimal" step="0.01"><div class="hint">Referencia de la sonda</div><div class="err"></div></div>
 <div><label>Largo de tubo (m)</label><input id="T" type="number" inputmode="decimal" step="0.01" value="3"><div class="err"></div></div>
 <div><label>Largo del barril (m)</label><input id="bar" type="number" inputmode="decimal" step="0.01" value="2.60"><div class="err"></div></div>
 </div>
@@ -159,7 +164,7 @@ body.tab-niv .not-proc,body.tab-niv .not-niv,body.tab-niv .bar,body:not(.tab-niv
 <div class="full"><label>Método</label><div style="display:flex;gap:8px"><select id="met" style="flex:1"></select><button class="btn sm" id="bProc">Procedimiento</button></div></div>
 <div><label>Objetivo</label><select id="obj"><option value="secar">Dejar el pozo seco</option><option value="muestreo">Purga para muestreo</option></select></div>
 <div id="boxNv"><label>Volúmenes de pozo a purgar</label><input id="nVol" type="number" inputmode="decimal" step="1" value="3"><div class="hint">EPA: 3 a 5 volúmenes</div><div class="err"></div></div>
-<div><label>Lectura de la sonda antes del soplado (m)</label><input id="na0" type="number" inputmode="decimal" step="0.01" value="36.00"><div class="hint">Desde el tope de la tubería principal</div><div class="err"></div></div>
+<div><label>Sonda antes de soplar (m)</label><input id="na0" type="number" inputmode="decimal" step="0.01"><div class="hint">Desde el tope de la tubería principal</div><div class="err"></div></div>
 <div id="boxToma"><label id="lblToma">Prof. de la toma (m)</label><input id="toma" type="number" inputmode="decimal" step="0.01" value="" placeholder="auto"><div class="hint" id="hToma"></div><div class="err"></div></div>
 <div id="boxPmax"><label>Presión máx. del compresor (bar)</label><input id="pmax" type="number" inputmode="decimal" step="0.5" value="10"><div class="hint">10 bar ≈ 145 psi</div><div class="err"></div></div>
 <div id="boxPerd"><label>Pérdidas en línea (%)</label><input id="perd" type="number" inputmode="decimal" step="5" value="10"><div class="hint">Presión que se pierde en mangueras y uniones</div><div class="err"></div></div>
@@ -174,7 +179,7 @@ body.tab-niv .not-proc,body.tab-niv .not-niv,body.tab-niv .bar,body:not(.tab-niv
 <div><label>Recipientes ya llenados</label><input id="nRec" type="number" inputmode="decimal" step="1" value="" placeholder="0"><div class="err"></div></div>
 </div></details>
 <details class="grp only-mon" open data-p="3"><summary>Programa de lecturas</summary>
-<div class="fm"><div><label>Fin del soplado (hora)</label><input id="fin" type="time" value="08:00"></div>
+<div class="fm"><div><label>Fin del soplado (hora)</label><input id="fin" type="time"></div>
 <div><label>Duración máxima (h)</label><input id="durMax" type="number" inputmode="decimal" step="1" value="12"><div class="err"></div></div></div>
 <table class="tbl-prog" style="margin-top:8px"><thead><tr><th>Desde (min)</th><th>Hasta (min)</th><th>Cada (min)</th><th></th></tr></thead><tbody id="prog"></tbody></table>
 <div class="btns"><button class="btn sm" id="pAdd">+ Periodo</button><button class="btn" id="pGen">Rehacer tabla de lecturas</button></div>
@@ -188,7 +193,7 @@ body.tab-niv .not-proc,body.tab-niv .not-niv,body.tab-niv .bar,body:not(.tab-niv
 </div>
 </section>
 
-<section class="s-draw not-proc" data-p="4"><div class="card"><h2>Esquema del pozo</h2>
+<section class="s-draw not-proc siDatos" data-p="4"><div class="card"><h2>Esquema del pozo</h2>
 <svg id="v" viewBox="0 0 380 900" role="img" aria-label="Esquema del pozo con el nivel de agua">
 <defs><pattern id="mz" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0 L6 6 M6 0 L0 6" stroke="var(--muted)" stroke-width="0.6" fill="none"/></pattern></defs>
 <g id="agua"></g>
@@ -214,7 +219,7 @@ body.tab-niv .not-proc,body.tab-niv .not-niv,body.tab-niv .bar,body:not(.tab-niv
 <g id="pozo"></g>
 </svg></div></section>
 
-<section class="s-res not-proc" data-p="4"><div id="chkMon" class="card only-mon"></div><div id="res" class="card only-mon"></div><div id="resCal" class="card only-cal"></div><div class="card only-cal"><h2>Avance del soplado</h2><div id="av"></div></div><div class="card only-cal" id="posCard"></div><div class="card only-cal"><h2>Litros por metro por tramo</h2><div id="lpm"></div></div></section>
+<section class="s-res not-proc" data-p="4"><div id="chkMon" class="card only-mon"></div><div id="res" class="card only-mon"></div><div id="ejAv" class="falta" hidden></div><div id="resCal" class="card only-cal"></div><div class="card only-cal siDatos" id="avCard"><h2>Avance del soplado</h2><div id="av"></div></div><div class="card only-cal siDatos" id="planCal"></div><div class="card only-cal siDatos" id="posCard"></div><div class="card only-cal siDatos" id="detCal"></div></section>
 <section class="s-chart only-mon not-proc" data-p="4"><div class="card"><h2>Recuperación tras el soplado</h2><svg id="ch" viewBox="0 0 380 270" role="img" aria-label="Gráfico de recuperación del nivel de agua"></svg>
 <div class="note">Puntos: lecturas. Línea punteada: curva ajustada. Línea horizontal: nivel real estimado.</div></div></section>
 
@@ -375,22 +380,32 @@ body.tab-niv .not-proc,body.tab-niv .not-niv,body.tab-niv .bar,body:not(.tab-niv
 </main>
 <div class="bar"><span id="barTxt">—</span><button id="barBtn">Ver</button></div>
 
+<script src="ayudas.js"></script>
+<script src="esquemas.js"></script>
 <script src="resumen.js"></script>
 <script>
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
-const P='var(--fg)',Q='var(--muted)',BR='#854F0B',AZ='#185FA5',RJ='#D9342B',VE='#2e7d32',UM=30,yG=230,KEY='nivelAgua_v7';
+const P='var(--fg)',Q='var(--muted)',BR='#854F0B',AZ='#185FA5',RJ='#D9342B',VE='#2e7d32',UM=30,yG=230;
+/* Cada sondaje guarda lo suyo (sopl_<id>). Sin sondaje elegido se usa la clave de siempre */
+const KEY0='nivelAgua_v7',lj=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
+const SID=(()=>{const id=lj('proyecto_activo',null);return id&&lj('sondaje_'+id,null)?id:null;})(),SDAT=SID?lj('sondaje_'+SID,{}):{},KEY=SID?'sopl_'+SID:KEY0;
 const f2=x=>(Math.round(x*100)/100).toFixed(2),f1=x=>(Math.round(x*10)/10).toFixed(1);
 let G=$('pozo'),W=$('agua'),lastRef=0;
 let prog=[{a:0,b:10,c:2},{a:10,b:30,c:5},{a:30,b:120,c:15},{a:120,b:240,c:30},{a:240,b:720,c:60}];
 let lect=[];let summary='';
 function el(t,a,par){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||G).appendChild(e);return e;}
 function tx(x,y,s,anchor,fill,par){const e=el('text',{x,y,class:'ts','text-anchor':anchor||'start','dominant-baseline':'central'},par);if(fill)e.style.fill=fill;e.textContent=s;return e;}
+/* lo que falta llenar: nombre de la casilla y su paso */
+let FALTA=[],CONF=null,ej={log:false,lec:false};
+const NOM={fondo:['Fondo del pozo',1],dHole:['Diámetro del pozo',1],inc:['Inclinación',1],sob:['Sobrante de la tubería',2],T:['Largo de tubo',2],bar:['Largo del barril',2],na0:['Sonda antes de soplar',3],cap:['Capacidad del recipiente',3],fs:['Factor de seguridad',3],nVol:['Volúmenes a purgar',3],smin:['Sumergencia mínima',3],capV:['Volumen por viaje',3],vel:['Velocidad del cable',3],pmax:['Presión del compresor',3],perd:['Pérdidas en línea',3],toma:['Toma',3],qs:['Caudal de salida',3],qr:['Recarga',3],nRec:['Recipientes llenados',3],lMang:['Largo de manguera',3],tol:['Cambio máximo',3],nCrit:['Lecturas seguidas',3],critFrom:['Aplicar desde',3],durMax:['Duración máxima',3]};
+function falta(id){if(NOM[id]&&!FALTA.some(x=>x.q==='#'+id))FALTA.push({t:NOM[id][0],q:'#'+id,p:NOM[id][1]});}
 function num(id,ok,msg){const i=$(id),e=i.parentNode.querySelector('.err'),v=parseFloat(i.value);
-  if(i.value===''||isNaN(v)||!ok(v)){if(e)e.textContent=msg;return null;}if(e)e.textContent='';return v;}
+  if(i.value===''){if(e)e.textContent='';falta(id);return null;}
+  if(isNaN(v)||!ok(v)){if(e)e.textContent=msg;falta(id);return null;}if(e)e.textContent='';return v;}
 function valInc(){const i=$('inc'),e=i.parentNode.querySelector('.err'),v=parseFloat(i.value);
   if(i.value===''||isNaN(v)||v===0){e.textContent='';return -90;}
-  if(Math.abs(v)<30||Math.abs(v)>90){e.textContent='Entre −30° y −90°';return null;}e.textContent='';return -Math.abs(v);}
-function hora(t){const [h,m]=($('fin').value||'00:00').split(':').map(Number);let tot=Math.round(h*60+m+t);const d=Math.floor(tot/1440);tot=((tot%1440)+1440)%1440;
+  if(Math.abs(v)<30||Math.abs(v)>90){e.textContent='Entre −30° y −90°';falta('inc');return null;}e.textContent='';return -Math.abs(v);}
+function hora(t){if(!$('fin').value)return '+'+durTxt(t);const [h,m]=$('fin').value.split(':').map(Number);let tot=Math.round(h*60+m+t);const d=Math.floor(tot/1440);tot=((tot%1440)+1440)%1440;
   return String(Math.floor(tot/60)).padStart(2,'0')+':'+String(tot%60).padStart(2,'0')+(d>0?' (+'+d+'d)':'');}
 function durTxt(min){if(min<60)return Math.round(min)+' min';const h=Math.floor(min/60),m=Math.round(min-h*60);return h+' h'+(m?' '+m+' min':'');}
 
@@ -416,9 +431,9 @@ function renderLect(){const tb=$('lec');tb.innerHTML='';
     tb.appendChild(tr);});}
 $('lec').addEventListener('input',e=>{const i=e.target.dataset.i;if(i===undefined)return;lect[+i][e.target.dataset.k]=e.target.value;save();calc();});
 $('lAdd').addEventListener('click',()=>{const last=lect.length?parseFloat(lect[lect.length-1].t)||0:0;const c=prog[prog.length-1].c;lect.push({t:String(last+c),v:''});renderLect();save();calc();});
-$('bClr').addEventListener('click',()=>{if(!confirm('¿Borrar todas las lecturas?'))return;lect.forEach(r=>r.v='');renderLect();save();calc();});
+$('bClr').addEventListener('click',()=>{if(!confirm('¿Borrar todas las lecturas?'))return;ej.lec=false;lect.forEach(r=>r.v='');renderLect();save();calc();});
 $('bDemo').addEventListener('click',()=>{if(lect.some(r=>r.v!=='')&&!confirm('Se reemplazarán las lecturas por datos de ejemplo. ¿Continuar?'))return;
-  const sob=parseFloat($('sob').value)||0.9;lect=plan().filter(t=>t<=300).map(t=>({t:String(t),v:f2(35+105*Math.exp(-t/90)+sob+(Math.sin(t)*0.01))}));
+  ej.lec=true;const sob=parseFloat($('sob').value)||0.9;lect=plan().filter(t=>t<=300).map(t=>({t:String(t),v:f2(35+105*Math.exp(-t/90)+sob+(Math.sin(t)*0.01))}));
   plan().filter(t=>t>300).forEach(t=>lect.push({t:String(t),v:''}));renderLect();save();calc();});
 
 /* ---- ajuste exponencial ---- */
@@ -458,7 +473,8 @@ const CAT={casing:[['AW',57.2,48.4],['BW',73.0,60.3],['NW',88.9,76.2],['HW',114.
  hose:[['Manguera ½"',19,12.7],['Manguera ¾"',27,19.1],['Manguera 1"',34,25.4]],
  otro:[['Otro casing','',''],['Otra tubería','','']]};
 const GRP={casing:'Casing',rod:'Tubería wireline',tremie:'Tremie / PVC cédula 40',hose:'Manguera de aire',otro:'Otro'};
-let pipes=[{s:'casing|HW',od:'114.3',id:'101.6',b:'12'},{s:'rod|HQ',od:'88.9',id:'77.8',b:'148'}];
+/* pozo nuevo: el casing y la tubería con que se perfora, sin profundidad hasta que la escribas */
+let pipes=(()=>{const t=['AQ','BQ','NQ','HQ','PQ'].includes(SDAT.reperf?SDAT.tubR:SDAT.tubD)?(SDAT.reperf?SDAT.tubR:SDAT.tubD):'HQ',c={PQ:'PW',HQ:'HW',NQ:'NW',BQ:'BW',AQ:'AW'}[t],f=(g,n)=>{const x=CAT[g].find(q=>q[0]===n);return{s:g+'|'+n,od:String(x[1]),id:String(x[2]),b:''};};return[f('casing',c),f('rod',t)];})();
 const kindOf=s=>{const [g,n]=s.split('|');return g==='otro'?(n==='Otro casing'?'casing':'rod2'):g;};
 function optHtml(sel){let h='';for(const k in CAT)h+=`<optgroup label="${GRP[k]}">`+CAT[k].map(it=>`<option value="${k}|${it[0]}"${sel===k+'|'+it[0]?' selected':''}>${it[0]}</option>`).join('')+'</optgroup>';return h;}
 function renderPipes(){const box=$('pipes');box.innerHTML='';
@@ -470,10 +486,11 @@ $('pipes').addEventListener('input',e=>{const r=e.target.closest('.pipe');if(!r|
   save();calc();});
 $('pipes').addEventListener('change',e=>{if(e.target.dataset.f==='s'){/* manejado en input */}});
 $('pipes').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;pipes.splice(+d,1);renderPipes();save();calc();});
-$('pipeAdd').addEventListener('click',()=>{const f=parseFloat($('fondo').value)||0;pipes.push({s:'hose|Manguera ¾"',od:'27',id:'19.1',b:String(f)});renderPipes();save();calc();});
+$('pipeAdd').addEventListener('click',()=>{const f=parseFloat($('fondo').value);pipes.push({s:'hose|Manguera ¾"',od:'27',id:'19.1',b:isNaN(f)?'':String(f)});renderPipes();save();calc();});
 function leerTuberias(fondo){let msg='';const out=[];
   pipes.forEach((p,i)=>{const r=document.querySelector(`.pipe[data-i="${i}"]`),e=r?r.querySelector('.pe'):null;let m='';
     const b=parseFloat(p.b),od=parseFloat(p.od),id=parseFloat(p.id);
+    if(String(p.b).trim()===''){if(e)e.textContent='';FALTA.push({t:(kindOf(p.s)==='casing'?'Hasta dónde llega el casing ':'Hasta dónde llega ')+p.s.split('|')[1],q:'.pipe[data-i="'+i+'"] [data-f="b"]',p:2});return;}
     if(isNaN(b)||b<=0)m='Ingresa la profundidad';else if(b>fondo+1e-6)m='No puede pasar el fondo';
     else if(isNaN(od)||isNaN(id)||od<=0||id<=0)m='Ingresa los diámetros';else if(id>=od)m='El interno debe ser menor que el externo';
     if(e)e.textContent=m;if(m&&!msg)msg='Revisa la tubería '+(i+1)+': '+m.toLowerCase();
@@ -484,15 +501,19 @@ function leerTuberias(fondo){let msg='';const out=[];
 function nivelTrasVolumen(h0,V,g){if(V<=0)return h0;if(vol(0,h0,g)<=V)return 0;let lo=0,hi=h0;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(vol(m,h0,g)>V)lo=m;else hi=m;}return (lo+hi)/2;}
 
 function calc(){
+  FALTA=[];const cal=document.body.classList.contains('tab-cal');document.body.classList.add('vacio');avEj();
+  if(CONF){const h=confHtml();$('res').innerHTML=h;$('resCal').innerHTML=h;$('barTxt').textContent='Confirma los datos';return;}
   const g={fondo:num('fondo',v=>v>0,'Ingresa el fondo'),dHole:num('dHole',v=>v>10,'Diámetro no válido'),
     sob:num('sob',v=>v>=0,'Ingresa el sobrante'),T:num('T',v=>v>=0.5,'Largo no válido'),bar:num('bar',v=>v>=0,'Ingresa el largo'),
     tol:num('tol',v=>v>0,'Ingresa un valor'),nCrit:num('nCrit',v=>v>=2,'Mínimo 2'),critFrom:num('critFrom',v=>v>=0,'Ingresa 0 o más'),inc:valInc()};
   const R=$('res');
-  if(Object.values(g).some(v=>v===null)){R.innerHTML='<div class="estado no">Completa los datos marcados en rojo</div>';bar();return;}
-  const tb=leerTuberias(g.fondo);g.pipes=tb.list;g.cas_=g.pipes.filter(p=>p.k==='casing');g.tub_=g.pipes.filter(p=>p.k!=='casing');
+  const tb=leerTuberias(g.fondo===null?1e9:g.fondo);if(cal&&$('na0').value==='')falta('na0');
+  if(FALTA.length){FALTA.sort((a,b)=>a.p-b.p);const h=Falta.html(FALTA);R.innerHTML='<h2>Resultado</h2>'+h;$('resCal').innerHTML='<h2>Cálculo del soplado</h2>'+h;$('av').innerHTML='';$('barTxt').textContent=FALTA.length===1?'Falta 1 dato':'Faltan '+FALTA.length+' datos';return;}
+  g.pipes=tb.list;g.cas_=g.pipes.filter(p=>p.k==='casing');g.tub_=g.pipes.filter(p=>p.k!=='casing');
   g.main_=g.tub_.find(p=>p.k==='rod')||null;g.rod=!!g.main_;g.rOD=g.rod?g.main_.od:0;g.rID=g.rod?g.main_.id:0;g.bit=g.rod?g.main_.b:0;
   g.casOn=g.cas_.length>0;g.cas=g.casOn?Math.max(...g.cas_.map(c=>c.b)):0;
   if(tb.msg){R.innerHTML='<div class="estado no">'+tb.msg+'</div>';bar();return;}
+  document.body.classList.remove('vacio');
   const sen=Math.sin(Math.abs(g.inc)*Math.PI/180),vertical=Math.abs(g.inc)>=89.5,vt=x=>vertical?'':' (vert. '+f2(x*sen)+')';
   const ref=g.rod?g.sob:0;lastRef=ref;
   const pts=lect.map((r,i)=>({i,t:parseFloat(r.t),v:parseFloat(r.v)})).filter(p=>!isNaN(p.t)&&!isNaN(p.v)).map(p=>({...p,h:p.v-ref})).sort((a,b)=>a.t-b.t);
@@ -512,7 +533,7 @@ function calc(){
     tr.querySelector('.rc').textContent=(p&&hFin!==null&&h0-hFin>0.01)?Math.max(0,Math.min(100,Math.round((h0-p.h)/(h0-hFin)*100))):'';});
   /* resultado */
   let html='',barTxt='',trapMsg='';
-  if(!pts.length){html='<div class="estado no">Sin lecturas todavía</div><div class="note">Primera lectura a las '+(lect[0]?hora(parseFloat(lect[0].t)):'—')+'. Puedes tocar "Cargar ejemplo" para ver cómo funciona.</div>';barTxt='Sin lecturas';}
+  if(!pts.length){html='<div class="estado no">Sin lecturas todavía</div><div class="note">Primera lectura: '+(lect[0]?hora(parseFloat(lect[0].t)):'—')+'. Anótalas en el paso 3.</div>';barTxt='Sin lecturas';}
   else{
     if(est>=0){html+=`<div class="estado ok">Nivel estable: ${f2(pts[est].h)} m</div>`;barTxt='Estable: '+f2(pts[est].h)+' m';}
     else{html+=`<div class="estado no">Aún no estable</div>`;barTxt='Aún no estable · último '+f2(last.h)+' m';}
@@ -538,7 +559,8 @@ function calc(){
   html='<h2>Resultado</h2>'+html+'<div class="btns"><button class="btn" id="bCopy">Copiar resumen</button><button class="btn pri" id="bCsv">Exportar CSV</button><button class="btn" data-print>Imprimir / PDF</button></div><div class="note" id="msgBtn"></div>';
   R.innerHTML=html;$('barTxt').textContent=barTxt;
   chart(pts,fit,est,g,g.casOn&&pts.length?nivelTrasVolumen(pts[0].h,volTrap(g),g):null);
-  const sop=calcSop(g,fit,vertical,sen);
+  posMon=null;const sop=calcSop(g,fit,vertical,sen);
+  if(!cal&&!posMon){lastG=g;posMon=calcPos(g,g.bit,null);renderChk();}
   if(document.body.classList.contains('tab-cal')){$('barTxt').textContent=sop.bar;draw(g,sop.h0,null,false,vertical,sen,false,'NA inicial ',sopMarks);}
   else draw(g,last?last.h:null,hFin,fit&&est<0,vertical,sen,true);
 }
@@ -666,11 +688,12 @@ function calcSop(g,fit,vertical,sen){
   const nVol=obj==='muestreo'?num('nVol',v=>v>=1,'Mínimo 1'):1,smin=M.tipo==='aire'?num('smin',v=>v>=0&&v<100,'Entre 0 y 99'):0;
   const capV=M.tipo==='viaje'?num('capV',v=>v>0,'Ingresa el volumen'):1,vel=M.tipo==='viaje'?num('vel',v=>v>0,'Ingresa la velocidad'):1;
   const tomaIn=optNum('toma',v=>v>0,'Mayor que 0'),qs=M.tipo==='viaje'?null:optNum('qs',v=>v>0,'Debe ser mayor que 0'),qr=optNum('qr',v=>v>=0,'Ingresa 0 o más'),nRec=optNum('nRec',v=>v>=0,'Ingresa 0 o más');
-  const fail=m=>{R.innerHTML=head+'<div class="estado no">'+m+'</div>';$('av').innerHTML='';$('lpm').innerHTML='';return{h0:null,bar:m};};
+  const fail=m=>{if(document.body.classList.contains('tab-cal'))document.body.classList.add('vacio');R.innerHTML=head+(FALTA.length?Falta.html(FALTA):'<div class="estado no">'+m+'</div>');$('av').innerHTML='';return{h0:null,bar:FALTA.length?(FALTA.length===1?'Falta 1 dato':'Faltan '+FALTA.length+' datos'):m};};
+  let lpm='';
   if([lec,cap,fs,nVol,smin,capV,vel].some(v=>v===null)||[tomaIn,qs,qr,nRec].some(v=>v===false))return fail('Completa los datos marcados en rojo');
   const toma=Math.min(tomaIn===null?tomaDef:tomaIn,g.fondo),h0=lec-ref;
-  lpmTabla(g,Math.max(h0,0));
-  if(h0>=g.fondo){R.innerHTML=head+'<div class="estado ok">El nivel está en el fondo o más abajo: el pozo ya está seco</div>';$('av').innerHTML='';return{h0:null,bar:'Pozo seco'};}
+  lpm=lpmTabla(g,Math.max(h0,0));
+  if(h0>=g.fondo){R.innerHTML=head+'<div class="estado ok">El nivel está en el fondo o más abajo: el pozo ya está seco</div>';$('av').innerHTML='';if(document.body.classList.contains('tab-cal'))document.body.classList.add('vacio');return{h0:null,bar:'Pozo seco'};}
   const top=Math.max(h0,0),zap=g.casOn?Math.min(g.cas,g.fondo):0;
   const vCas=vol(top,zap,g)*1000,vOpen=vol(Math.max(top,zap),g.fondo,g)*1000,V=vCas+vOpen;
   const vBel=g.rod?vol(Math.max(top,g.bit),g.fondo,g)*1000:0;
@@ -719,12 +742,12 @@ function calcSop(g,fit,vertical,sen){
   if(noArr){est='El método no puede sacar agua así';cls='no';}
   else if(obj==='secar'&&vRes>0.5){est='Saldrán ≈ '+Math.round(total)+' L · quedarán ≈ '+Math.round(vRes)+' L';cls='no';}
   else{est='Debe salir ≈ '+Math.round(total)+' L ('+nCont+' recipientes)';cls=msgQ?'no':'ok';}
-  let html=head+`<div class="estado ${cls}">${est}</div><table class="tbl-res">`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>';
+  let html=head+`<div class="estado ${cls}" style="font-size:20px">${est}</div><div class="note">${M.n} · NA ${f2(h0)} m · ${nCont} recipiente${nCont===1?'':'s'} de ${cap} L${t!==null?' · '+durTxt(t):''}</div>`,ph='',nt='';
   if(plan&&plan.et.length){
-    html+='<h2 style="margin-top:12px">Plan de soplado por etapas</h2><div class="scroll"><table class="tbl-res tbl-lpm"><tr><th>Etapa</th><th>Tubería</th><th>'+(M.desc==='tub'?'Manguera a':'Aire sale a')+'</th><th>NA inicio → fin</th><th>Presión</th><th>Agua</th></tr>'+
+    ph+='<h2>Plan de soplado por etapas</h2><div class="scroll"><table class="tbl-res tbl-lpm"><tr><th>Etapa</th><th>Tubería</th><th>'+(M.desc==='tub'?'Manguera a':'Aire sale a')+'</th><th>NA inicio → fin</th><th>Presión</th><th>Agua</th></tr>'+
       plan.et.map(e=>`<tr><td>${e.k}</td><td>${g.rod?(e.addT?'Bajar '+e.addT+' tubo'+(e.addT>1?'s':'')+' → broca '+f2(e.bit)+' m':'Broca '+f2(e.bit)+' m'):'—'}</td><td>${f2(e.toma)} m</td><td>${f2(e.ini)} → ${f2(e.fin)} m</td><td>${f1(e.p)} bar</td><td>${Math.round(e.v)} L</td></tr>`).join('')+'</table></div>';
-    html+='<div class="note">Presión = columna de agua sobre la toma al inicio de la etapa (≈ 0.1 bar por metro vertical), sin pérdidas. Sumergencia inicial de la etapa 1: '+f1(plan.et[0].S)+' %.'+(plan.razon?' El plan se detiene porque '+plan.razon+'.':'')+'</div>';
-    const tt=plan.et.reduce((a,e)=>a+e.addT,0);if(tt>0)html+='<div class="warnbox">En total hay que bajar '+tt+' tubo'+(tt>1?'s':'')+' ('+f2(tt*g.T)+' m). Al bajar tubería el nivel sube un poco por el volumen del acero; vuelve a medir el NA antes de cada etapa.</div>';}
+    ph+='<div class="note">Presión = columna de agua sobre la toma al inicio de la etapa (≈ 0.1 bar por metro vertical), sin pérdidas. Sumergencia inicial de la etapa 1: '+f1(plan.et[0].S)+' %.'+(plan.razon?' El plan se detiene porque '+plan.razon+'.':'')+'</div>';
+    const tt=plan.et.reduce((a,e)=>a+e.addT,0);if(tt>0)ph+='<div class="warnbox">En total hay que bajar '+tt+' tubo'+(tt>1?'s':'')+' ('+f2(tt*g.T)+' m). Al bajar tubería el nivel sube un poco por el volumen del acero; vuelve a medir el NA antes de cada etapa.</div>';}
   if(noArr)html+='<div class="warnbox">'+noArr+'</div>';
   if(!noArr&&obj==='secar'&&vRes>0.5)html+='<div class="warnbox">Quedarán ≈ '+Math.round(vRes)+' L entre '+f2(hLim)+' m y el fondo: '+razon+'. Para secarlo más, baja la toma o cambia de método.</div>';
   if(msgQ)html+='<div class="warnbox">'+msgQ+'</div>';
@@ -732,12 +755,13 @@ function calcSop(g,fit,vertical,sen){
   if(mk==='aireTub'&&g.casOn)html+='<div class="warnbox">Con aire directo, el agua sube por el anular y el casing: es el método que más agua deja atrapada en el casing (hasta '+Math.round(vT)+' L).</div>';
   if(!plan&&g.rod&&vBel>0.5&&g.fondo-g.bit>0.3&&M.tipo==='aire')html+='<div class="warnbox">La broca está a '+f2(g.fondo-g.bit)+' m del fondo: el agua de abajo ('+Math.round(vBel)+' L) no sube con el aire. Baja la broca para secarlo por completo.</div>';
   if(g.casOn&&top<zap)html+='<div class="warnbox">El NA está por encima de la zapata: el agua dentro del casing ('+Math.round(vCas)+' L) también debe salir y ya está sumada.</div>';
-  if(g.casOn)html+='<div class="note">Hasta '+Math.round(vT)+' L pueden quedar en el anular del casing y caer después al pozo. En la recuperación eso parece recarga: el resultado lo compara.</div>';
-  html+='<div class="note">Modelo: interior del casing hasta la zapata + pozo abierto debajo − paredes de las tuberías sumergidas (validado en campo: 325 L calculados vs. 322 L sacados). Sumergencia mínima y límite de succión son reglas prácticas: ajústalas a tu equipo.</div>';
+  if(g.casOn)nt+='<div class="note">Hasta '+Math.round(vT)+' L pueden quedar en el anular del casing y caer después al pozo. En la recuperación eso parece recarga: el resultado lo compara.</div>';
+  nt+='<div class="note">Modelo: interior del casing hasta la zapata + pozo abierto debajo − paredes de las tuberías sumergidas (validado en campo: 325 L calculados vs. 322 L sacados). Sumergencia mínima y límite de succión son reglas prácticas: ajústalas a tu equipo.</div>';
   html+='<div class="btns"><button class="btn" id="bCopyCal">Copiar resumen</button><button class="btn" data-print>Imprimir / PDF</button></div><div class="note" id="msgCal"></div>';
-  R.innerHTML=html;
+  R.innerHTML=html;$('planCal').innerHTML=ph;$('planCal').style.display=ph?'':'none';
+  $('detCal').innerHTML=plegar('so_det','Ver el cálculo completo','<table class="tbl-res">'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>'+nt)+plegar('so_lpm','Litros por metro en cada tramo',lpm);
   const done=(nRec||0)*cap,pct=total>0?Math.min(100,done/total*100):0,falta=Math.max(0,total-done);
-  $('av').innerHTML=`<div class="pbar"><div style="width:${pct.toFixed(1)}%"></div></div><table class="tbl-res"><tr><td>Agua sacada</td><td>${Math.round(done)} L (${Math.round(pct)} %)</td></tr><tr><td>Falta sacar</td><td>${Math.round(falta)} L · ${Math.ceil(falta/cap-1e-9)} recipientes</td></tr></table><div class="note">Anota los recipientes llenados en "Datos del soplado" (Recipientes ya llenados).</div>`;
+  $('avCard').style.display=noArr?'none':'';$('av').innerHTML=noArr?'':avHtml(g,h0,done,total,falta,pct,cap,nRec||0,obj==='secar');
   sopMarks=plan&&plan.et.length?plan.et.slice(0,4).map(e=>({z:e.toma,t:'Etapa '+e.k+': '+f2(e.toma)+' m',c:'#BA7517'})):[{z:toma,t:'Toma '+f2(toma)+' m',c:'#BA7517'}];if(!noArr&&obj==='secar'&&hLim<g.fondo-0.05)sopMarks.push({z:hLim,t:'Nivel mínimo '+f2(hLim)+' m',c:RJ});
   sopSummary=`Sondaje ${$('codigo').value} · cálculo del soplado\n`+rows.map(r=>r[0].replace('· ','')+': '+r[1]).join('\n')+`\nAvance: ${Math.round(done)} L (${Math.round(pct)} %)`;
   const bitNow=plan&&plan.et.length?plan.et[plan.et.length-1].bit:g.bit,hEnd=(!noArr&&obj==='secar')?hLim:h0;
@@ -745,6 +769,16 @@ function calcSop(g,fit,vertical,sen){
   if(posMon)sopMarks.push({z:posMon.bitF,t:'Monitoreo: '+f2(posMon.bitF)+' m',c:VE});
   return{h0,bar:noArr?'El método no saca agua':(pct>=100?'Listo: ':'')+'Sale ≈ '+Math.round(total)+' L · avance '+Math.round(pct)+' %'};}
 /* plan de soplado por etapas para métodos con aire */
+/* nivel del agua después de sacar V litros desde h0 (sin recarga) */
+function nivelAlSacar(h0,V,g){let lo=Math.max(h0,0),hi=g.fondo;if(vol(lo,hi,g)*1000<=V)return hi;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(vol(Math.max(h0,0),m,g)*1000<V)lo=m;else hi=m;}return (lo+hi)/2;}
+/* avance: se cuenta un recipiente con cada toque y el agua baja en el dibujo */
+function avHtml(g,h0,done,total,falta,pct,cap,nr,secar){const H=230,top=22,S=(H-top-14)/g.fondo,y=z=>top+z*S,n=secar?nivelAlSacar(h0,done,g):Math.max(h0,0),y0=AVY===null?y(Math.max(h0,0)):AVY;AVY=y(n);
+  setTimeout(()=>{const w=document.querySelector('.avp .w');if(w)w.style.top=AVY+'px';},30);
+  return `<div class="avz"><div class="avp" aria-hidden="true"><span style="left:0;right:0;top:${top}px;height:2px;background:#854F0B"></span><span class="w" style="left:20px;width:34px;top:${y0}px;bottom:${H-y(g.fondo)}px;background:#7DB3E8;border-top:2px solid #2F7FD1"></span><span style="left:18px;width:38px;top:${top}px;height:${y(g.fondo)-top+2}px;border:2px solid var(--fg);border-top:0"></span>${g.casOn?`<span style="left:14px;width:46px;top:${top}px;height:${Math.max(3,(y(Math.min(g.cas,g.fondo))-top))}px;border:4px solid #8C857D;border-width:0 4px"></span>`:''}${g.rod?`<span style="left:33px;width:8px;top:8px;height:${Math.max(0,y(Math.min(g.bit,g.fondo))-8)}px;background:var(--card);border:1px solid var(--fg)"></span>`:''}</div>
+  <div class="tx"><div class="fa">${falta>0.5?'Faltan ≈ '+Math.round(falta)+' L':'✓ Ya salió el agua calculada'}</div><div class="note" style="margin:0">${falta>0.5?Math.ceil(falta/cap-1e-9)+' recipiente'+(Math.ceil(falta/cap-1e-9)===1?'':'s')+' de '+cap+' L':'Mide el nivel con la sonda para confirmar.'}</div><div class="pbar" style="margin:0"><div style="width:${pct.toFixed(1)}%"></div></div><div>Sacados: <b>${nr}</b> recipiente${nr===1?'':'s'} · <b>${Math.round(done)} L</b> (${Math.round(pct)} %)</div>${secar?`<div class="note" style="margin:0">Nivel estimado: <b>${f2(n)} m</b>, sin contar la recarga.</div>`:''}</div></div>
+  <div class="avb"><button type="button" class="btn pri" data-rec="1">+1 recipiente (${cap} L)</button><button type="button" class="btn" data-rec="-1" aria-label="Quitar un recipiente"${nr>0?'':' disabled'}>−1</button></div><div class="note">Toca +1 cada vez que se llene uno.</div>`;}
+let AVY=null;
+$('av').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;const v=Math.max(0,(parseFloat($('nRec').value)||0)+ +b.dataset.rec);$('nRec').value=v?String(v):'';if(navigator.vibrate)navigator.vibrate(30);save();calc();});
 function planAire(g,M,top,toma0,ref,sen,smin,pEff,lMang){
   const tub=M.desc==='tub',hd=tub?ref:0,Hp=pEff/0.0981,lmax=(tub&&lMang)?lMang-hd:Infinity;
   let lvl=top,bit=g.rod?g.bit:g.fondo;const et=[];let razon='';
@@ -848,7 +882,7 @@ async function readXlsx(buf){const get=await unzipX(buf),XP=x=>new DOMParser().p
   for(const x of sh){const xml=await get(x.path);if(!xml)continue;const r=tableToRuns(sheetRows(XP(xml),sst));if(r.header&&r.runs.length)return{...r,sheet:x.name};}
   for(const x of sh){const xml=await get(x.path);if(!xml)continue;const r=tableToRuns(sheetRows(XP(xml),sst));if(r.runs.length)return{...r,sheet:x.name};}
   return{runs:[]};}
-function aplicarLog(r,file){runs=r.runs;logMeta={file:file||'',sheet:r.sheet||'',hole:r.hole||''};
+function aplicarLog(r,file){ej.log=false;runs=r.runs;logMeta={file:file||'',sheet:r.sheet||'',hole:r.hole||''};
   const cod=$('codigo');if(r.hole&&(!cod.value.trim()||cod.value==='DDH-001'))cod.value=r.hole;
   renderLog();save();calc();}
 
@@ -879,8 +913,8 @@ $('logb').addEventListener('change',e=>{const tr=e.target.closest('tr'),f=e.targ
   if(e.target.type==='checkbox')runs[+tr.dataset.i][f]=e.target.checked;else if(f==='obs')runs[+tr.dataset.i].obs=e.target.value;else return;save();calc();renderLogSum();});
 $('logb').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;runs.splice(+d,1);renderLog();save();calc();});
 $('logAdd').addEventListener('click',()=>{const L=runs.length?parseFloat(runs[runs.length-1].b)||0:0;runs.push({a:f2(L),b:f2(L+3),rec:'',rqd:'',obs:'',f:false,w:false,k:false,d:'',lin:'',t:''});renderLog();save();calc();});
-$('logDemo').addEventListener('click',()=>{if(runs.length&&!confirm('Se reemplazará el logueo por datos de ejemplo. ¿Continuar?'))return;runs=demoRuns(parseFloat($('fondo').value)||150);logMeta={};renderLog();save();calc();$('logMsg').textContent='Datos de ejemplo inventados: reemplázalos con tu logueo.';});
-$('logClr').addEventListener('click',()=>{if(!confirm('¿Borrar todo el logueo?'))return;runs=[];logMeta={};renderLog();save();calc();});
+$('logDemo').addEventListener('click',()=>{if(runs.length&&!confirm('Se reemplazará el logueo por datos de ejemplo. ¿Continuar?'))return;runs=demoRuns(parseFloat($('fondo').value)||150);logMeta={};ej.log=true;renderLog();save();calc();$('logMsg').textContent='Datos de ejemplo inventados: reemplázalos con tu logueo.';});
+$('logClr').addEventListener('click',()=>{if(!confirm('¿Borrar todo el logueo?'))return;runs=[];logMeta={borrado:1};ej.log=false;renderLog();save();calc();});
 $('logPaste').addEventListener('click',()=>{$('pasteBox').style.display='';$('pasteTxt').focus();});
 $('pasteNo').addEventListener('click',()=>{$('pasteBox').style.display='none';});
 $('pasteOk').addEventListener('click',()=>{const r=parseLog($('pasteTxt').value);if(!r.runs.length){$('logMsg').textContent='No se encontraron corridas válidas. Revisa que estén las columnas Desde y Hasta.';return;}
@@ -931,7 +965,7 @@ function renderChk(){const pm=posMon;$('chkMon').innerHTML='<h2>Antes de medir l
   '<li>Anota la hora de fin del soplado en el programa de lecturas.</li>'+
   '<li>Mide la recuperación sin volver a mover la tubería.</li></ol>'+recargaTxt(lastG);}
 function lpmTabla(g,top){const T=tramos(g);
-  $('lpm').innerHTML='<div class="scroll"><table class="tbl-res tbl-lpm"><tr><th>Tramo (m)</th><th>Espacio del agua</th><th>L/m</th><th>Agua (L)</th></tr>'+
+  return '<div class="scroll"><table class="tbl-res tbl-lpm"><tr><th>Tramo (m)</th><th>Espacio del agua</th><th>L/m</th><th>Agua (L)</th></tr>'+
   T.map(r=>`<tr><td>${f2(r.a)} – ${f2(r.b)}</td><td>${r.desc}</td><td>${f2(r.lpm)}</td><td>${Math.round(vol(Math.max(r.a,top),r.b,g)*1000)}</td></tr>`).join('')+'</table></div><div class="note">L/m = litros de agua por metro de pozo en ese tramo (ya descuenta las paredes de las tuberías).</div>';}
 function setTab(t,quiet){['niv','cal','mon','log','proc'].forEach(k=>document.body.classList.toggle('tab-'+k,t===k));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(t==='mon'?'cal':t)));document.querySelectorAll('#segSo .btn').forEach(b=>b.classList.toggle('on',b.dataset.so===t));if(t==='niv')pintarNiv();if(t==='log')renderLogSum();if(!quiet){save();calc();}}
@@ -944,9 +978,36 @@ document.querySelector('.s-form').addEventListener('click',e=>{if(e.target.id===
 
 /* ---- guardar / cargar ---- */
 const IDS=['pmax','perd','lMang','met','obj','nVol','toma','smin','capV','vel','na0','cap','fs','qs','qr','nRec','codigo','fondo','inc','dSel','dHole','sob','T','bar','fin','durMax','tol','nCrit','critFrom'];
-function save(){try{const d={prog,lect,pipes,runs,logMeta,useFD:$('useFD').checked,tab:['cal','mon','log','proc'].find(k=>document.body.classList.contains('tab-'+k))||'cal'};IDS.forEach(id=>d[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('nivelAgua_v6')||'null');if(!d)return false;IDS.forEach(id=>{if(id in d)$(id).value=d[id];});
-  if(Array.isArray(d.prog)&&d.prog.length)prog=d.prog;if(Array.isArray(d.lect))lect=d.lect;if(Array.isArray(d.pipes))pipes=d.pipes;if(Array.isArray(d.runs))runs=d.runs;if(d.logMeta)logMeta=d.logMeta;if('useFD' in d)$('useFD').checked=!!d.useFD;if(d.tab)setTab(d.tab==='niv'?'cal':d.tab,true);return true;}catch(e){return false;}}
+/* Lo que es del pozo no pasa de un sondaje a otro. Lo del equipo (compresor, recipiente, programa de lecturas…) se copia del último usado */
+const DEL_POZO=['codigo','fondo','inc','dSel','dHole','sob','na0','toma','lMang','qs','qr','nRec','fin'];
+function save(){try{const d={v:3,conf:CONF,ej,prog,lect,pipes,runs,logMeta,useFD:$('useFD').checked,tab:['cal','mon','log','proc'].find(k=>document.body.classList.contains('tab-'+k))||'cal'};IDS.forEach(id=>d[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+const esEj=d=>+d.fondo===150&&+d.na0===36&&Array.isArray(d.pipes)&&d.pipes.length===2&&+d.pipes[0].b===12&&+d.pipes[1].b===148;
+function poner(d,ids){ids.forEach(id=>{if(id in d&&d[id]!=null)$(id).value=d[id];});}
+function load(){try{const cod=String(SDAT.codigo||'').trim().toUpperCase(),viejo=lj(KEY0,null)||lj('nivelAgua_v6',null);let d=lj(KEY,null);
+  if(!d&&SID){ // primera vez de este sondaje con esta versión
+    const ult=lj('sondajes',[]).slice().sort((a,b)=>(b.upd||0)-(a.upd||0)).map(x=>lj('sopl_'+x.id,null)).find(Boolean)||viejo;
+    if(ult){poner(ult,IDS.filter(id=>!DEL_POZO.includes(id)));if(Array.isArray(ult.prog)&&ult.prog.length)prog=ult.prog;if('useFD' in ult)$('useFD').checked=!!ult.useFD;}
+    if(viejo&&cod&&String(viejo.codigo||'').trim().toUpperCase()===cod){d=viejo;if(!esEj(d)&&(lj('sondajes',[]).length>1||String(d.na0)==='36.00'))CONF='viejo';}}
+  const ok=!!d;if(d){const E=!d.v&&esEj(d);poner(d,E?IDS.filter(id=>!DEL_POZO.includes(id)):IDS);
+    if(Array.isArray(d.prog)&&d.prog.length)prog=d.prog;if(Array.isArray(d.lect))lect=d.lect;if(Array.isArray(d.pipes)&&!E)pipes=d.pipes;
+    if(Array.isArray(d.runs))runs=d.runs;if(d.logMeta)logMeta=d.logMeta;if(!d.v&&Ensayos.esEjemplo(runs)){runs=[];logMeta={};}
+    if('useFD' in d)$('useFD').checked=!!d.useFD;if(d.v){CONF=d.conf||null;ej=d.ej||ej;}else if(d.codigo==='DDH-001')$('codigo').value='';if(d.tab)setTab(d.tab==='niv'?'cal':d.tab,true);}
+  if(SID){$('codigo').value=SDAT.codigo||'';
+    if(!d||esEj(d)&&!d.v){const nn=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isNaN(x)?null:x;},D=nn(SDAT.reperf&&nn(SDAT.DR)!==null?SDAT.DR:SDAT.D),i=nn(SDAT.incl);
+      if(D!==null){const m=Math.round(D*100)/10,o=[...$('dSel').options].find(q=>Math.abs(parseFloat(q.value)-m)<0.6);$('dHole').value=m;$('dSel').value=o?o.value:'x';}if(i!==null)$('inc').value=-Math.abs(i);}
+    if(!runs.length&&!logMeta.borrado){const L=lj('estado_log_'+cod,null); // el logueo que ya cargaste en Logueo o en Estado del sondaje
+      if(L&&Array.isArray(L.runs)&&L.runs.length&&!Ensayos.esEjemplo(L.runs)){runs=L.runs.map(x=>({a:f2(+x.a),b:f2(+x.b),rec:x.rec==null?'':String(x.rec),rqd:x.rqd==null?'':String(x.rqd),obs:'',f:!!x.f,w:false,k:false,d:'',lin:'',t:''}));logMeta={file:L.file||L.de||'logueo del sondaje',hole:cod};}}}
+  return ok;}catch(e){console.error(e);return false;}}
+function confHtml(){const e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));return '<h2>Confirma antes de calcular</h2><div class="falta"><b>¿Estos datos son de '+e($('codigo').value||'este sondaje')+'?</b><span class="falta-s">La versión anterior guardaba un solo pozo para todos. Hay: fondo '+e($('fondo').value||'—')+' m, sonda '+e($('na0').value||'—')+' m, '+pipes.map(p=>e(p.s.split('|')[1])+' hasta '+e(p.b||'—')+' m').join(', ')+(runs.length?', '+runs.length+' corridas de logueo':'')+'.</span><div class="falta-l"><button type="button" class="fch" data-conf="si">Sí, son correctos</button><button type="button" class="fch" data-conf="no">No, vaciarlos</button></div></div>';}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-conf]');if(!b)return;CONF=null;
+  if(b.dataset.conf==='no'){['fondo','sob','na0','toma','lMang','qs','qr','nRec','fin'].forEach(k=>$(k).value='');pipes.forEach(p=>p.b='');lect.forEach(r=>r.v='');runs=[];logMeta={};AVY=null;renderPipes();renderLect();renderLog();irPaso(1);}save();calc();});
+/* aviso cuando lo que se ve es un ejemplo */
+function avEj(){const on=ej.log||ej.lec,B=$('ejAv');B.hidden=!on;if(on)B.innerHTML='<b>Hay datos de ejemplo</b><span class="falta-s">'+[ej.log?'El logueo':'',ej.lec?'Las lecturas':''].filter(Boolean).join(' y ').replace(' y Las',' y las')+' no '+(ej.log&&ej.lec||ej.lec?'son':'es')+' de este sondaje.</span><div class="falta-l"><button type="button" class="fch" data-ejq="1">Quitar el ejemplo</button></div>';}
+$('ejAv').addEventListener('click',e=>{if(!e.target.dataset.ejq)return;if(ej.log){runs=[];logMeta={};renderLog();}if(ej.lec){lect.forEach(r=>r.v='');renderLect();}ej={log:false,lec:false};save();calc();});
+/* fondo del último reporte, con un toque */
+let REP=null;
+function delReporte(){const b=$('usaRep');b.hidden=true;if(!SID)return;try{const R=resumenSondaje(Object.assign({},SDAT,{id:SID}));REP=R.prof>0?f2(R.prof):null;}catch(e){return;}if(REP===null||Math.abs(parseFloat($('fondo').value)-REP)<0.005)return;b.textContent='Usar del último reporte: fondo '+REP+' m';b.hidden=false;}
+$('usaRep').addEventListener('click',()=>{$('fondo').value=REP;save();calc();delReporte();});
 $('dSel').addEventListener('change',()=>{const v=$('dSel').value;if(v!=='x')$('dHole').value=v;});
 
 document.querySelectorAll('.s-form input,.s-form select').forEach(i=>{if(i.closest('#prog'))return;i.addEventListener('input',()=>{save();calc();});i.addEventListener('change',()=>{save();calc();});});
@@ -992,7 +1053,9 @@ irPaso(localStorage.getItem('soplado_paso')||1,true);
 $('barBtn').addEventListener('click',()=>irPaso(4));
 if(!load())lect=plan().map(t=>({t:String(t),v:''}));
 if(window.innerWidth<700)document.querySelectorAll('details.grp').forEach((d,i)=>{if(i>1&&!d.classList.contains('only-cal'))d.removeAttribute('open');});
-if(!localStorage.getItem(KEY)&&!localStorage.getItem('nivelAgua_v6'))runs=demoRuns(150);renderPipes();renderLog();renderProg();renderLect();calc();
+{const t=['niv','cal','mon','log','proc'].find(k=>document.body.classList.contains('tab-'+k))||'cal';setTab(t,true);}renderPipes();renderLog();renderProg();renderLect();calc();if(SID)save();delReporte();
+window.irFalta=p=>{if(+p&&+document.body.dataset.paso!==+p)irPaso(p);};
+Esquema.montar($('esq'),'soplado',[['#fondo','fondo'],['#dHole,#dSel','dHole'],['#sob','sob'],['#na0','na0'],['#toma,#lMang','toma'],['.pipe [data-f]',t=>({casing:'casT',hose:'toma'}[kindOf(pipes[+t.closest('.pipe').dataset.i].s)]||'bit')]]);
 // dos pantallas: ?tab=niv es el nivel de agua durante la perforación; el resto es el soplado (vaciado) y su recuperación
 {const q=new URLSearchParams(location.search).get('tab');if(q==='niv'){document.title=$('hTit').textContent='Nivel de agua';$('hSub').textContent='Se mide con la sonda durante la perforación, en cada guardia. No es el nivel real del terreno.';setTab('niv',true);}else if(q==='cal'||q==='mon')setTab(q);}
 </script>
