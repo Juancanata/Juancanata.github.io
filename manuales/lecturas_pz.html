@@ -1,0 +1,186 @@
+<article data-titulo="Manual de lectura e interpretación de piezómetros" data-version="1.0 · diciembre 2026">
+
+<h1>Manual de lectura e interpretación de piezómetros</h1>
+<p class="sub">Gráficos, lecturas malas, comparación con lluvia y excavación, y valores de alerta · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Para quién es este manual.</b> Para quien recibe lecturas de piezómetros y tiene que decir qué significan, aunque sea la primera vez. No hace falta saber hidrogeología. Completa los manuales de <a href="manuales.html?m=diseno_pz">diseño</a> y de <a href="manuales.html?m=cuerda">instalación</a>. Las palabras técnicas están en el <a href="#c12">glosario</a>.</div>
+<div class="nota"><b>Importante.</b> Los valores de alerta y las decisiones sobre un talud o una presa son del ingeniero responsable. Tu trabajo es entregar un dato bueno, a tiempo y bien explicado.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<table>
+<tr><th>Paso</th><th>Pregunta</th><th>Si la respuesta es no</th></tr>
+<tr><td>1. ¿El dato es bueno?</td><td>¿Mismo punto, equipo que funciona, valor posible?</td><td>Repite la lectura antes de graficar</td></tr>
+<tr><td>2. ¿Está en cota?</td><td>¿Se puede comparar con otros pozos?</td><td>Convierte a msnm</td></tr>
+<tr><td>3. ¿Cambió?</td><td>¿Se sale de lo que hacía antes?</td><td>Anota «sin cambios» y sigue</td></tr>
+<tr><td>4. ¿Por qué?</td><td>¿Coincide con lluvia, excavación, bombeo o relleno?</td><td>Busca otra causa, primero en el instrumento</td></tr>
+<tr><td>5. ¿Importa?</td><td>¿Se acerca a la alerta? ¿En cuántos días?</td><td>Frecuencia normal</td></tr>
+<tr><td>6. ¿A quién le digo?</td><td>¿Avisé el mismo día, con gráfico?</td><td>Avisa ahora</td></tr>
+</table>
+<div class="formula">Cota del agua = cota del punto de medida − profundidad vertical del agua</div>
+
+<h2 id="c1">1. De la lectura al dato</h2>
+<table>
+<tr><th>Instrumento</th><th>Lo que lees</th><th>Lo que necesitas</th></tr>
+<tr><td>Casagrande</td><td>Metros desde el tope del tubo</td><td>Restar la altura del tubo, pasar a vertical si es inclinado y llevar a cota</td></tr>
+<tr><td>Cuerda vibrante</td><td>Dígitos y temperatura</td><td>Presión, metros de agua y cota (la app Cuerda vibrante lo hace)</td></tr>
+</table>
+<div class="ej"><b>Casagrande.</b> Tope del tubo a 4 210.90 msnm, pozo vertical. La sonda marca 34.17 m. Cota del agua = 4 210.90 − 34.17 = <b>4 176.73 msnm</b>.</div>
+<div class="ej"><b>Cuerda vibrante.</b> Sensor a 4 154.31 msnm. Presión 219.9 kPa ÷ 9.81 = 22.42 m. Cota del agua = 4 154.31 + 22.42 = <b>4 176.73 msnm</b>.</div>
+<p>Los dos dan lo mismo. Por eso se trabaja <b>en cota</b>: la profundidad cambia de un pozo a otro y no se puede comparar.</p>
+
+<h2 id="c2">2. Ordenar los datos</h2>
+<p>Una fila por lectura. Nunca borres un dato raro: márcalo y escribe por qué.</p>
+<table>
+<tr><th>Columna</th><th>Ejemplo</th></tr>
+<tr><td>Piezómetro y unidad que mide</td><td>P-2, roca fracturada</td></tr>
+<tr><td>Fecha y hora</td><td>22/12/2026 08:40</td></tr>
+<tr><td>Lectura original</td><td>34.17 m o 7 110 dígitos</td></tr>
+<tr><td>Temperatura y presión del aire</td><td>8.0 °C, 60.1 kPa</td></tr>
+<tr><td>Cota del agua</td><td>4 176.73 msnm</td></tr>
+<tr><td>Calidad</td><td>Buena, dudosa o mala</td></tr>
+<tr><td>Qué pasaba en el sitio</td><td>Lluvia 24 mm ayer; banco 4 195 en excavación</td></tr>
+<tr><td>Quién leyó y con qué equipo</td><td>Iniciales y serie</td></tr>
+</table>
+
+<h2 id="c3">3. Hacer un buen gráfico</h2>
+<figure data-fig="ip_grafico"><figcaption>Figura 1. Nivel de agua y lluvia con la misma escala de tiempo. Se ve el retraso entre la lluvia y la subida.</figcaption></figure>
+<ul class="check">
+<li>Eje vertical en <b>cota</b> (msnm). Hacia arriba es más agua.</li>
+<li>Escala fija entre un reporte y otro. Cambiarla hace ver problemas donde no hay, o los esconde.</li>
+<li>Puntos medidos visibles, no solo la línea.</li>
+<li>Lluvia, avance de excavación, bombeo o nivel de la poza en el mismo tiempo.</li>
+<li>Líneas de alerta y alarma, si están definidas.</li>
+<li>Cota del sensor o del ranurado. Si el agua llega ahí, el piezómetro se queda seco.</li>
+<li>Título con piezómetro, unidad y fecha de la última lectura.</li>
+</ul>
+
+<h2 id="c4">4. ¿La lectura es buena?</h2>
+<figure data-fig="ip_errores"><figcaption>Figura 2. Seis formas que casi siempre vienen del instrumento y no del terreno.</figcaption></figure>
+<table>
+<tr><th>Forma</th><th>Qué suele ser</th><th>Cómo comprobarlo</th></tr>
+<tr><td>Pico suelto</td><td>Error al leer o al escribir</td><td>Repetir. Revisar si se cambió un dígito</td></tr>
+<tr><td>Escalón que no vuelve</td><td>Cambio de punto de medida, de equipo, de factor o tubo recortado</td><td>¿El salto es igual a la altura del tubo (por ejemplo, 0.70 m)?</td></tr>
+<tr><td>Línea plana perfecta</td><td>Tubo tapado, sonda atrapada o registrador repitiendo el último dato</td><td>Echar un poco de agua y ver si responde. Leer el sensor a mano</td></tr>
+<tr><td>Deriva lenta</td><td>Sensor que envejece, filtro que se tapa, o un cambio real</td><td>Comparar con un pozo vecino</td></tr>
+<tr><td>Sube y baja cada día</td><td>Temperatura en el cable o presión del aire</td><td>Graficar junto a la temperatura y al barómetro</td></tr>
+<tr><td>Salta sin orden</td><td>Humedad, empalme malo o ruido eléctrico</td><td>Medir resistencias, secar, alejar generadores</td></tr>
+</table>
+<h3 id="c4-1">4.1 Cinco comprobaciones rápidas</h3>
+<ol>
+<li><b>¿Es posible?</b> El agua no puede estar encima de la boca, salvo que sea artesiana, ni debajo del fondo del tubo.</li>
+<li><b>¿Cambió demasiado rápido?</b> Un metro en un día puede ser real en roca fracturada, pero es raro en arcilla.</li>
+<li><b>¿El vecino hizo lo mismo?</b> Si solo cambió uno, empieza por el instrumento.</li>
+<li><b>¿Hubo mantenimiento, golpe o cambio de lector?</b></li>
+<li><b>¿El tubo está seco?</b> Se escribe «seco hasta X m», no «sin agua» ni cero.</li>
+</ol>
+
+<h2 id="c5">5. Qué está pasando en el terreno</h2>
+<figure data-fig="ip_patrones"><figcaption>Figura 3. Respuestas típicas. La línea punteada marca el momento del evento.</figcaption></figure>
+<table>
+<tr><th>Patrón</th><th>Qué significa</th><th>Qué mirar después</th></tr>
+<tr><td>Sube después de llover y baja</td><td>El agua de lluvia llega a esa unidad</td><td>Retraso y cuánto sube por cada lluvia</td></tr>
+<tr><td>Cada año termina un poco más arriba</td><td>Entra más agua de la que sale</td><td>Drenaje, canales, pozas cercanas</td></tr>
+<tr><td>Baja por escalones al excavar</td><td>El talud se descarga y drena</td><td>Si baja al ritmo previsto en el diseño</td></tr>
+<tr><td>No baja al excavar</td><td>Terreno poco permeable o agua atrapada detrás de una falla</td><td><b>Avisar:</b> el diseño suele contar con que baje</td></tr>
+<tr><td>Sube al poner relleno y luego baja</td><td>La carga aprieta el agua del suelo fino</td><td>Si no baja antes de la siguiente capa, avisar</td></tr>
+<tr><td>Baja al abrir un dren</td><td>El dren trabaja y conecta con ese punto</td><td>Si después sube, el dren puede estar tapándose</td></tr>
+<tr><td>Dos puntos se mueven igual</td><td>Están conectados</td><td>¿Por el terreno o por un sello malo?</td></tr>
+<tr><td>Nunca se mueve nada</td><td>Terreno estable, tubo tapado o respuesta muy lenta</td><td>Prueba de respuesta y tiempo t₉₀ del <a href="manuales.html?m=diseno_pz#c5-1">manual de diseño</a></td></tr>
+</table>
+<h3 id="c5-1">5.1 Medir el retraso con la lluvia</h3>
+<div class="ej"><b>Ejemplo.</b> Llovieron 60 mm entre el 3 y el 5. El nivel empezó a subir el 9 y llegó al máximo el 14, con 1.8 m más. Retraso al máximo: unos <b>10 días</b>. Con otra lluvia parecida ya sabes cuándo leer más seguido.</div>
+<p>Compara con la <b>lluvia acumulada</b> de 7, 15 o 30 días y no solo con la del día. En terreno lento manda la suma de semanas.</p>
+<h3 id="c5-2">5.2 Presión del aire</h3>
+<p>1 kPa equivale a unos <b>10 cm de agua</b>. En un día normal el aire cambia pocas décimas de kPa y con mal tiempo puede cambiar 1 kPa o más. Si buscas cambios de centímetros con un sensor no ventilado, tienes que corregirlo.</p>
+
+<h2 id="c6">6. Comparar en profundidad</h2>
+<figure data-fig="ip_perfil"><figcaption>Figura 4. Presión medida a dos profundidades. Si el agua estuviera quieta, los puntos caerían en la línea azul.</figcaption></figure>
+<div class="ej"><b>Ejemplo.</b> A 40 m hay 98 kPa y a 60 m hay 235 kPa. Entre los dos sube 137 kPa. Con agua quieta subiría 20 × 9.81 = 196 kPa. 137 ÷ 196 = 0.70: falta el 30 %, así que el agua <b>baja</b> con un gradiente de 0.30.</div>
+<ul>
+<li><b>Menos que la línea:</b> el agua baja. Suele haber drenaje debajo.</li>
+<li><b>Más que la línea:</b> el agua sube. En el pie de un talud o en un fondo de excavación hay que avisar.</li>
+<li>Si calculas todo el talud como agua quieta, puedes usar una presión mayor o menor que la real.</li>
+</ul>
+
+<h2 id="c7">7. Dibujar la línea de agua</h2>
+<figure data-fig="ip_seccion"><figcaption>Figura 5. Línea de agua en una sección con tres pozos leídos el mismo día.</figcaption></figure>
+<ol>
+<li>Usa niveles de la <b>misma fecha</b> y de la <b>misma unidad</b>.</li>
+<li>Une los puntos medidos con línea continua. Donde no hay dato, línea punteada.</li>
+<li>Respeta las filtraciones que se ven en la cara: ahí el agua toca la superficie.</li>
+<li>Una falla con arcilla puede hacer un <b>salto</b>. No la suavices.</li>
+</ol>
+<div class="ej"><b>Pendiente del agua.</b> P-1 marca 4 181 y P-2 marca 4 172, a 90 m de distancia. Gradiente = 9 ÷ 90 = <b>0.10</b>.</div>
+<h3 id="c7-1">7.1 El número rᵤ</h3>
+<p>Algunos diseños usan <b>rᵤ</b>, que compara la presión del agua con el peso del terreno de encima.</p>
+<div class="formula">rᵤ = presión del agua ÷ (peso unitario × profundidad vertical)</div>
+<div class="ej"><b>Ejemplo.</b> 220 kPa a 56.19 m verticales, con terreno de 20 kN/m³: 220 ÷ (20 × 56.19) = <b>0.20</b>. Si el diseño usó 0.15, hay más agua de la prevista y se avisa.</div>
+
+<h2 id="c8">8. ¿Cuándo llega a la alerta?</h2>
+<figure data-fig="ip_proy"><figcaption>Figura 6. Proyección simple: si sigue al mismo ritmo, llega a la alerta en 22 días.</figcaption></figure>
+<div class="formula">Días = (cota de alerta − cota de hoy) ÷ metros que sube por día</div>
+<ul>
+<li>Usa el ritmo de las <b>últimas</b> lecturas, no el promedio del año.</li>
+<li>Es una estimación. Si llueve o cambia el ritmo, se calcula otra vez.</li>
+<li>Una subida rápida preocupa <b>antes</b> de llegar a la alerta. Reporta el valor y el ritmo.</li>
+</ul>
+
+<h2 id="c9">9. Si algo se sale de lo normal</h2>
+<figure data-fig="ip_decide"><figcaption>Figura 7. Qué hacer con una lectura fuera de lo normal.</figcaption></figure>
+<div class="nota">Repetir la lectura toma minutos. <b>No esperes al reporte del mes</b> para avisar, y tampoco descartes el dato porque «debe ser error»: primero se comprueba.</div>
+<div class="ej"><b>Mensaje de ejemplo.</b> «El P-2 subió 1.8 m en 5 días: de 4 174.9 a 4 176.7 msnm. Repetí la lectura y confirma. Llovieron 60 mm la semana pasada y el P-1 también subió 0.9 m. La alerta está en 4 180.0. A este ritmo llegaría en 9 días. Paso a lectura diaria. Adjunto gráfico.»</div>
+
+<h2 id="c10">10. Escribir el reporte</h2>
+<table>
+<tr><th>Parte</th><th>Qué lleva</th></tr>
+<tr><td>Resumen</td><td>Tres líneas: qué cambió, si importa y qué se propone</td></tr>
+<tr><td>Estado</td><td>Tabla: piezómetro, última cota, cambio del mes, alerta y estado</td></tr>
+<tr><td>Gráficos</td><td>Uno por sección, con lluvia y excavación</td></tr>
+<tr><td>Datos dudosos</td><td>Cuáles y qué se hizo para comprobarlos</td></tr>
+<tr><td>Acciones</td><td>Qué, quién y cuándo</td></tr>
+</table>
+<div class="ej">«Los niveles de la sección 3 subieron entre 0.9 y 1.8 m después de las lluvias del 3 al 5 de diciembre, con un retraso de 10 días. Están por debajo de la alerta.»</div>
+<div class="ej">«El P-4 no se considera este mes: marca el mismo valor desde el 28/11. Se hará prueba de respuesta el 26/12.»</div>
+<div class="ej">«La presión en la falla no bajó con la excavación del banco 4 195. El diseño preveía una reducción de 3 m. Se recomienda revisar el drenaje.»</div>
+<p>Escribe primero lo que <b>se midió</b> y aparte lo que <b>interpretas</b>: «puede deberse a…», «es coherente con…».</p>
+
+<h2 id="c11">11. Errores frecuentes y lista de control</h2>
+<table>
+<tr><th>Error</th><th>Mejor así</th></tr>
+<tr><td>Comparar profundidades de pozos con distinta cota</td><td>Pasar todo a msnm</td></tr>
+<tr><td>Unir pozos que miden unidades distintas</td><td>Una línea por unidad</td></tr>
+<tr><td>Decir que la lluvia es la causa solo porque llovió</td><td>Ver si el retraso se repite y si otros pozos responden</td></tr>
+<tr><td>Usar lecturas de los primeros días tras instalar</td><td>Esperar a que se estabilice</td></tr>
+<tr><td>Poner cero cuando está seco</td><td>«Seco hasta X m»</td></tr>
+<tr><td>Borrar el dato raro</td><td>Marcarlo como dudoso y explicarlo</td></tr>
+<tr><td>Usar un factor G de otro sensor</td><td>Comprobar serie y certificado</td></tr>
+</table>
+<ul class="check">
+<li>Lecturas completas, con fecha, hora y equipo.</li>
+<li>Conversión revisada con un cálculo a mano.</li>
+<li>Inclinación y altura del tubo aplicadas.</li>
+<li>Gráfico con lluvia, excavación y alertas.</li>
+<li>Cambios comparados con el pozo vecino.</li>
+<li>Datos dudosos marcados y explicados.</li>
+<li>Avisos enviados el mismo día, con respuesta guardada.</li>
+</ul>
+
+<h2 id="c12">12. Glosario</h2>
+<dl>
+<dt>Alerta y alarma</dt><dd>Valores que obligan a actuar. Los define el responsable del diseño.</dd>
+<dt>Cota</dt><dd>Altura sobre el nivel del mar (msnm).</dd>
+<dt>Deriva</dt><dd>Cambio lento y continuo de la lectura, a veces por el propio sensor.</dd>
+<dt>Gradiente</dt><dd>Cuánto cambia el nivel por cada metro de distancia.</dd>
+<dt>Línea de agua</dt><dd>Nivel bajo el cual el terreno está saturado.</dd>
+<dt>Retraso</dt><dd>Tiempo entre la causa, como una lluvia, y el cambio en el piezómetro.</dd>
+<dt>rᵤ</dt><dd>Presión del agua dividida entre el peso del terreno de encima.</dd>
+</dl>
+
+<h2 id="c13">13. Referencias</h2>
+<ul>
+<li>Dunnicliff, J., Geotechnical Instrumentation for Monitoring Field Performance.</li>
+<li>USACE EM 1110-2-1908 (2020), Instrumentation of Embankment Dams and Levees.</li>
+<li>USBR, Design Standards No. 13, capítulo 11 (2014), Instrumentation and Monitoring.</li>
+<li>Read, J. y Stacey, P. (2009), Guidelines for Open Pit Slope Design.</li>
+</ul>
+</article>

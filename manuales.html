@@ -96,6 +96,7 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 <script src="figuras-ensayos.js"></script>
 <script src="figuras-cuerda.js"></script>
 <script src="figuras-diseno.js"></script>
+<script src="figuras-avanzado.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -108,10 +109,14 @@ const INCLUIDOS=[{id:'logueo',g:'log',t:'Manual maestro de logueo geotécnico',d
   {id:'diseno_pz',g:'ins',t:'Manual de diseño de piezómetros',d:'Dónde colocarlos, a qué profundidad, Casagrande, cuerda vibrante o mixto, y ejemplo completo',src:'manuales/diseno_pz.html',ico:'DIS'},
   {id:'piezometros',g:'ins',t:'Manual de instalación de piezómetros',d:'Casagrande y cuerda vibrante · materiales, grava, sello, grout, control por tanda y lecturas',src:'manuales/piezometros.html',ico:'PZM'},
   {id:'cuerda',g:'ins',t:'Manual de piezómetros de cuerda vibrante',d:'Revisión del sensor, saturación, lectura cero, grout, varios sensores, registrador y cálculo de presión',src:'manuales/cuerda.html',ico:'PCV'},
+  {id:'lecturas_pz',g:'ins',t:'Manual de lectura e interpretación de piezómetros',d:'Gráficos, lecturas malas, lluvia, excavación, línea de agua y valores de alerta',src:'manuales/lecturas_pz.html',ico:'LEC'},
+  {id:'instrumentacion',g:'ins',t:'Manual de inclinómetros y otra instrumentación',d:'Inclinómetro, TDR, extensómetro, asentamiento, grietas y velocidad de movimiento',src:'manuales/instrumentacion.html',ico:'INC'},
   {id:'soplado',g:'ins',t:'Manual de soplado, desarrollo y niveles de agua',d:'Airlift y otros métodos · volumen a sacar · recuperación · desarrollo · pH, conductividad y temperatura',src:'manuales/soplado.html',ico:'SOP'},
   {id:'perforacion',g:'perf',t:'Manual de supervisión de la perforación',d:'Inicio, casing, recuperación, retorno, tubería atrapada, desviación y cierre del pozo',src:'manuales/perforacion.html',ico:'PER'},
   {id:'muestreo',g:'sue',t:'Manual de muestreo y ensayos en suelo',d:'SPT, LPT, tubo Shelby y calicatas · N, rechazo, cantidades, rótulo y envío',src:'manuales/muestreo.html',ico:'MUE'},
   {id:'orientado',g:'log',t:'Manual de testigo orientado y desviación',d:'Línea BOH, alfa y beta, confianza, buzamiento real, survey y desviación',src:'manuales/orientado.html',ico:'ORI'},
+  {id:'descarga',g:'ens',t:'Manual de ensayos de descarga y bombeo',d:'Descarga con aire, bombeo, recuperación, caudal y transmisividad',src:'manuales/descarga.html',ico:'DES'},
+  {id:'parametros',g:'ens',t:'De los ensayos a los parámetros de diseño',d:'Cohesión, fricción, Hoek–Brown, fracturas, agua y factor de seguridad',src:'manuales/parametros.html',ico:'FS'},
   {id:'laboratorio',g:'ens',t:'Manual de muestras y ensayos de laboratorio',d:'Elegir, embalar y enviar · revisar UCS, PLT, triaxial y corte directo · observaciones',src:'manuales/laboratorio.html',ico:'LAB'},
   {id:'spt',g:'sue',t:'Manual del ensayo SPT',d:'Equipo, energía del martillo, paso a paso, rechazo, N₆₀ y (N₁)₆₀, interpretación y QA/QC',src:'manuales/spt.html',ico:'SPT'},
   {id:'lpt',g:'sue',t:'Manual del ensayo LPT',d:'SPT de gran diámetro para gravas · equipos, registro y correlación con el SPT',src:'manuales/lpt.html',ico:'LPT'},
@@ -119,6 +124,7 @@ const INCLUIDOS=[{id:'logueo',g:'log',t:'Manual maestro de logueo geotécnico',d
   {id:'cptu',g:'sue',t:'Manual del ensayo CPTu',d:'Piezocono · saturación, ceros, 20 mm/s, disipación t₅₀, qt, Bq, Ic y uso en relaves',src:'manuales/cptu.html',ico:'CPT'},
   {id:'calicatas',g:'sue',t:'Manual de excavación de calicatas y sus ensayos',d:'Seguridad, registro, muestras, bloque inalterado, cono de arena, DPL e infiltración',src:'manuales/calicatas.html',ico:'CAL'},
   {id:'geofisica',g:'ens',t:'Manual de geofísica para geotecnia',d:'Refracción, MASW/MAM, Vs₃₀, resistividad (ERT), downhole y crosshole · supervisión',src:'manuales/geofisica.html',ico:'GEO'},
+  {id:'seguridad',g:'perf',t:'Manual de seguridad del supervisor',d:'IPERC continuo, permisos, controles críticos, inspección planeada y OPT',src:'manuales/seguridad.html',ico:'SEG'},
   {id:'supervisor',g:'perf',t:'Guía del supervisor de campo',d:'Rutina de turno, reporte, relevo, fotos, seguridad y decisiones · une los demás manuales',src:'manuales/supervisor.html',ico:'SUP'}];
 
 /* ---------- almacén del equipo ---------- */

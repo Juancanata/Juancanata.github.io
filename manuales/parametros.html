@@ -1,0 +1,277 @@
+<article data-titulo="Manual: de los ensayos a los parámetros de diseño" data-version="1.0 · diciembre 2026">
+
+<h1>Manual: de los ensayos a los parámetros de diseño</h1>
+<p class="sub">Cohesión, fricción, Hoek–Brown, fracturas, agua y factor de seguridad · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Para quién es este manual.</b> Para quien conoce los ensayos y ahora tiene que decir <b>qué número va al modelo y por qué</b>. Empieza desde cero: qué es la cohesión, qué es la fricción y cómo se llega al factor de seguridad. Cómo revisar cada ensayo está en el <a href="manuales.html?m=laboratorio">manual de laboratorio</a>. Las palabras técnicas están en el <a href="#c14">glosario</a>.</div>
+<div class="nota"><b>Importante.</b> Los parámetros de un diseño los aprueba el ingeniero responsable. Los ejemplos son ilustrativos: <b>no copies sus valores</b> a un proyecto real.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<figure data-fig="pd_camino"><figcaption>Figura 1. El camino de un ensayo a un parámetro.</figcaption></figure>
+<table>
+<tr><th>Si la falla es por…</th><th>Se usa</th><th>Sale de</th></tr>
+<tr><td>Suelo que drena</td><td>c′ y φ′</td><td>Corte directo, triaxial CD o CU con presión de poros</td></tr>
+<tr><td>Suelo fino cargado rápido</td><td>Resistencia no drenada (Su)</td><td>Triaxial, veleta, CPTu</td></tr>
+<tr><td>Una fractura o una falla</td><td>c y φ de esa superficie, o JRC–JCS</td><td>Corte directo en la fractura, logueo</td></tr>
+<tr><td>Todo el macizo de roca</td><td>Hoek–Brown: UCS, mᵢ, GSI, D</td><td>UCS, triaxial, logueo y voladura</td></tr>
+<tr><td>Terreno que ya se deslizó</td><td>Resistencia <b>residual</b></td><td>Corte directo con mucho desplazamiento</td></tr>
+</table>
+<div class="formula">τ = c′ + (σ − u) × tan φ′     ·     FS = resistencia ÷ lo que empuja</div>
+
+<h2 id="c1">1. Primero, cómo puede fallar</h2>
+<p>El mismo talud tiene resistencias distintas según por dónde falle. Por eso se empieza por el <b>mecanismo</b> y no por la tabla de ensayos.</p>
+<figure data-fig="pd_escala"><figcaption>Figura 2. Una probeta sana es muy resistente. El macizo, con todas sus fracturas, lo es mucho menos.</figcaption></figure>
+<table>
+<tr><th>Escala</th><th>Falla típica</th><th>Lo que manda</th></tr>
+<tr><td>Banco</td><td>Bloque plano, cuña, volcamiento</td><td>Orientación y resistencia de las fracturas</td></tr>
+<tr><td>Varios bancos</td><td>Mixta: fracturas largas y roca</td><td>Fallas, puentes de roca, agua</td></tr>
+<tr><td>Talud completo</td><td>Circular o combinada</td><td>Macizo, fallas mayores y agua</td></tr>
+<tr><td>Botadero o relave</td><td>Circular o por la base</td><td>Suelo de cimentación, presión de agua</td></tr>
+</table>
+
+<h2 id="c2">2. Cohesión y fricción</h2>
+<ul>
+<li><b>Fricción (φ):</b> lo que frena porque una cara <b>aprieta</b> a la otra. Más apriete, más resistencia. Es como empujar una caja cargada.</li>
+<li><b>Cohesión (c):</b> lo que resiste <b>aunque nada apriete</b>. Es como un pegamento.</li>
+</ul>
+<figure data-fig="pd_mohr"><figcaption>Figura 3. La resistencia sube con el esfuerzo que aprieta. El agua reduce ese esfuerzo.</figcaption></figure>
+<div class="ej"><b>Ejemplo.</b> c′ = 20 kPa, φ′ = 32°, esfuerzo total 300 kPa.
+<ul>
+<li>Sin agua: 20 + 300 × 0.625 = <b>207 kPa</b>.</li>
+<li>Con 100 kPa de agua: 20 + 200 × 0.625 = <b>145 kPa</b>. Se perdió el 30 % sin que cambie el terreno.</li>
+</ul></div>
+<h3 id="c2-1">2.1 Pico y residual</h3>
+<p>Al cortar un suelo o una fractura, la resistencia llega a un <b>máximo (pico)</b> y luego baja hasta un valor que ya no cambia <b>(residual)</b>.</p>
+<ul>
+<li>Pico: terreno que nunca se movió.</li>
+<li>Residual: fallas, deslizamientos antiguos, panizos con caras pulidas.</li>
+<li>La cohesión residual es <b>cero o casi cero</b>.</li>
+</ul>
+<h3 id="c2-2">2.2 Con drenaje o sin drenaje</h3>
+<ul>
+<li><b>Drenado:</b> el agua tiene tiempo de salir. Arena, grava, roca, y arcilla a largo plazo. Se usa c′ y φ′ con la presión de agua <b>medida</b>.</li>
+<li><b>No drenado:</b> la carga es rápida y el agua no sale. Arcilla y relave fino al poner relleno o en un sismo. Se usa Su.</li>
+<li>En relaves sueltos y saturados puede haber <b>licuación</b>: la resistencia cae de golpe. Lo evalúa un especialista.</li>
+</ul>
+<div class="nota"><b>El error más caro:</b> usar parámetros totales con la presión de agua, o efectivos sin agua. En el primer caso el agua se cuenta dos veces, y en el segundo, ninguna.</div>
+
+<h2 id="c3">3. Agrupar y limpiar</h2>
+<ol>
+<li>Agrupa por <b>unidad geotécnica</b>: misma roca, alteración, dureza y estructura. No por sondaje.</li>
+<li>Pon los ensayos en una tabla con sondaje, profundidad, unidad, tipo, resultado y foto.</li>
+<li>Marca los inválidos: rotura por vetilla, probeta corta, saturación incompleta, unidades mal.</li>
+<li>Un valor raro <b>no se borra por ser raro</b>. Se busca el motivo. Si no hay, se queda.</li>
+<li>Si salen dos grupos claros, quizá son dos unidades.</li>
+</ol>
+<div class="ej"><b>Frase para el informe.</b> «De 12 ensayos UCS en la caliza se usaron 8. Se excluyeron 4 porque rompieron por estructuras previas (fotos en el anexo B).»</div>
+
+<h2 id="c4">4. Dispersión: no basta el promedio</h2>
+<div class="ej"><b>Ejemplo.</b> UCS (MPa): 62, 70, 74, 78, 81, 85, 92, 98.
+<ul>
+<li>Promedio: <b>80</b>.</li>
+<li>Desviación estándar: <b>11.7</b>.</li>
+<li>Coeficiente de variación: 11.7 ÷ 80 = <b>15 %</b>.</li>
+<li>Valor algo cauto (percentil 30 aproximado): <b>74</b>.</li>
+</ul></div>
+<table>
+<tr><th>Parámetro</th><th>Variación usual</th></tr>
+<tr><td>Peso unitario</td><td>3–7 %</td></tr>
+<tr><td>φ′</td><td>5–15 %</td></tr>
+<tr><td>UCS</td><td>15–40 %</td></tr>
+<tr><td>c′, Su</td><td>20–50 %</td></tr>
+<tr><td>Permeabilidad</td><td>Se compara en potencias de 10</td></tr>
+</table>
+<p>Con 3 ensayos casi no se sabe nada de la dispersión. Con menos de 5 por unidad, escríbelo como una <b>limitación</b> y propón más.</p>
+<h3 id="c4-1">4.1 Ajustar una sola envolvente</h3>
+<figure data-fig="pd_ajuste"><figcaption>Figura 4. Nueve puntos de tres ensayos de la misma unidad, con su ajuste y un valor cauto.</figcaption></figure>
+<p>No promedies los φ y los c de cada ensayo por separado: están ligados. Pon <b>todos los puntos juntos</b> y ajusta una recta. Luego baja la recta hasta dejar la mayoría de los puntos encima.</p>
+<ul>
+<li>La recta solo vale en el <b>rango ensayado</b>. Si probaste de 100 a 400 kPa, no la uses para 2 000.</li>
+<li>Una cohesión alta en un suelo granular o en una fractura limpia suele venir de ajustar una recta a una curva. A poca profundidad es peligrosa.</li>
+</ul>
+
+<h2 id="c5">5. Suelos: comprobar con el campo</h2>
+<p>El laboratorio ensaya un puñado de suelo. Compáralo siempre con SPT, CPTu y lo que se vio al excavar.</p>
+<table>
+<tr><th>Material</th><th>φ′ usual</th><th>Alerta si…</th></tr>
+<tr><td>Grava densa</td><td>38–45°</td><td>Sale menos de 34°</td></tr>
+<tr><td>Arena media a densa</td><td>32–40°</td><td>Tiene cohesión alta sin cementación</td></tr>
+<tr><td>Limo</td><td>28–34°</td><td>No se dice si es drenado</td></tr>
+<tr><td>Arcilla de baja plasticidad</td><td>25–32°</td><td>La cohesión pasa de 20–30 kPa</td></tr>
+<tr><td>Arcilla de alta plasticidad</td><td>17–25°, residual 8–15°</td><td>Se usa el pico en una falla antigua</td></tr>
+<tr><td>Desmonte de roca</td><td>36–42°, menor a gran profundidad</td><td>Se usa un solo φ para 300 m de altura</td></tr>
+</table>
+<p>Son rangos para <b>detectar errores</b>, no para diseñar.</p>
+<div class="ej"><b>Comprobación con CPTu.</b> Su = (q<sub>t</sub> − σ<sub>v</sub>) ÷ N<sub>kt</sub>. Con q<sub>t</sub> = 900 kPa, σ<sub>v</sub> = 200 kPa y N<sub>kt</sub> = 14: Su = <b>50 kPa</b>. N<sub>kt</sub> suele estar entre 10 y 18 y se calibra con ensayos del sitio.</div>
+
+<h2 id="c6">6. Macizo rocoso: Hoek–Brown</h2>
+<p>Parte de la roca sana y la rebaja por fracturas y por daño. Necesita cuatro datos:</p>
+<table>
+<tr><th>Dato</th><th>Qué es</th><th>De dónde sale</th></tr>
+<tr><td>UCS (σ<sub>ci</sub>)</td><td>Resistencia de la roca intacta</td><td>Ensayos UCS y PLT calibrado</td></tr>
+<tr><td>mᵢ</td><td>Tipo de roca</td><td>Triaxial en roca. Si no hay, tablas (caliza cerca de 10–12, granito cerca de 32)</td></tr>
+<tr><td>GSI</td><td>Qué tan fracturado y alterado está</td><td>Logueo y mapeo, de 0 a 100</td></tr>
+<tr><td>D</td><td>Daño por voladura y descarga</td><td>De 0 (sin daño) a 1 (tajo con voladura fuerte)</td></tr>
+</table>
+<div class="formula">m<sub>b</sub> = mᵢ × e^((GSI − 100) ÷ (28 − 14D))     ·     s = e^((GSI − 100) ÷ (9 − 3D))</div>
+<div class="formula">σ₁ = σ₃ + σ<sub>ci</sub> × (m<sub>b</sub> × σ₃ ÷ σ<sub>ci</sub> + s)^a</div>
+<p>El exponente a es 0.5 con GSI alto y sube un poco cuando el macizo es malo.</p>
+<div class="ej"><b>Ejemplo.</b> UCS = 80 MPa, mᵢ = 12, GSI = 50, D = 0.7, talud de 150 m, 26 kN/m³.
+<ol>
+<li>m<sub>b</sub> = 12 × e^(−50 ÷ 18.2) = <b>0.77</b>.</li>
+<li>s = e^(−50 ÷ 6.9) = <b>0.0007</b>, a = 0.506.</li>
+<li>Resistencia del macizo sin confinar: 80 × 0.0007^0.506 = <b>2.0 MPa</b>. La probeta daba 80.</li>
+<li>σ₃ máximo para este talud: 3.0 MPa.</li>
+<li>Recta equivalente: <b>φ = 40°</b> y <b>c = 0.90 MPa</b>.</li>
+</ol></div>
+<figure data-fig="pd_hb"><figcaption>Figura 5. Curva de Hoek–Brown y su recta equivalente para este talud.</figcaption></figure>
+<div class="nota">La recta depende de la <b>altura del talud</b>. Los valores de c y φ de un talud de 150 m no sirven para un banco de 15 m: a poco confinamiento la recta da más resistencia que la curva. Si el programa acepta Hoek–Brown directo, úsalo.</div>
+<h3 id="c6-1">6.1 El factor D cambia todo</h3>
+<figure data-fig="pd_d"><figcaption>Figura 6. Efecto de D con la misma roca.</figcaption></figure>
+<ul>
+<li>D se aplica solo a la <b>franja dañada</b>, no a todo el talud. Poner D = 1 en todo el macizo es demasiado pesimista.</li>
+<li>El espesor de esa franja depende de la voladura. Se define con observación y con el equipo de voladura.</li>
+</ul>
+<h3 id="c6-2">6.2 Cuándo no usar Hoek–Brown</h3>
+<ul>
+<li>Cuando manda <b>una o dos familias</b> de fracturas: el bloque se desliza por ellas.</li>
+<li>En roca con foliación marcada: la resistencia cambia con la dirección.</li>
+<li>En roca muy débil o casi suelo (GSI menor a 20 o UCS menor a unos 10 MPa): revisar con criterio de suelo.</li>
+</ul>
+<p>GSI y RMR no son lo mismo. Si solo hay RMR<sub>89</sub> con agua seca y sin ajuste por orientación, se suele estimar GSI = RMR<sub>89</sub> − 5, y se comprueba con el testigo.</p>
+
+<h2 id="c7">7. Fracturas y fallas</h2>
+<figure data-fig="pd_barton"><figcaption>Figura 7. Resistencia de una fractura rugosa y de una lisa (Barton–Bandis).</figcaption></figure>
+<div class="formula">τ = σₙ × tan(φᵣ + JRC × log₁₀(JCS ÷ σₙ))</div>
+<div class="ej"><b>Ejemplo.</b> φᵣ = 28°, JRC = 8, JCS = 50 MPa y σₙ = 0.5 MPa. log₁₀(50 ÷ 0.5) = 2. Ángulo = 28 + 8 × 2 = 44°. τ = 0.5 × tan 44° = <b>0.48 MPa</b>.</div>
+<ul>
+<li>El JRC del testigo es de 10 cm. En una fractura larga el valor efectivo es <b>menor</b>.</li>
+<li>El ángulo total no debería pasar de unos 70°.</li>
+<li>Si la fractura tiene relleno más grueso que su rugosidad, manda el <b>relleno</b>. Una falla con panizo se trata como suelo, con resistencia residual.</li>
+<li>Los puentes de roca suman resistencia, pero solo se cuentan si hay cómo demostrarlo.</li>
+</ul>
+
+<h2 id="c8">8. El agua es un parámetro</h2>
+<ul>
+<li>Usa la presión <b>medida</b> con piezómetros. Si no hay, dilo y prueba varios niveles.</li>
+<li>Compara el caso normal, la temporada de lluvias y el drenaje que falla.</li>
+<li>No supongas que el talud «estará drenado» si no hay drenes ni mediciones que lo demuestren.</li>
+</ul>
+<p>Cómo leer esas mediciones está en el <a href="manuales.html?m=lecturas_pz">manual de interpretación de piezómetros</a>.</p>
+
+<h2 id="c9">9. Factor de seguridad</h2>
+<p>Es cuántas veces alcanza la resistencia para sostener lo que empuja. FS = 1 es el límite.</p>
+<figure data-fig="pd_plano"><figcaption>Figura 8. Fuerzas en un bloque que puede deslizar por una fractura.</figcaption></figure>
+<div class="ej"><b>Ejemplo por metro de ancho.</b> Banco de 30 m a 60°, fractura a 35°, c = 30 kPa, φ = 32°, 26 kN/m³.
+<ol>
+<li>Largo de la fractura: 30 ÷ sen 35° = 52.3 m.</li>
+<li>Peso del bloque: 9 954 kN.</li>
+<li>Empuja: 9 954 × sen 35° = 5 710 kN.</li>
+<li>Frena, seco: 30 × 52.3 + 9 954 × cos 35° × tan 32° = 1 569 + 5 095 = 6 664 kN.</li>
+<li>FS seco = 6 664 ÷ 5 710 = <b>1.17</b>.</li>
+<li>Con 40 kPa de agua en promedio: levanta 40 × 52.3 = 2 092 kN, y se pierden 1 307 kN de fricción. FS = <b>0.94</b>.</li>
+</ol>
+El mismo banco pasa de estable a inestable solo por el agua.</div>
+<h3 id="c9-1">9.1 ¿Cuánto es suficiente?</h3>
+<p>Lo define el proyecto, según la <b>consecuencia</b> de la falla. Estos son valores muy citados para tajos, en condición estática:</p>
+<table>
+<tr><th>Escala</th><th>Consecuencia</th><th>FS mínimo</th><th>Probabilidad de falla máxima</th></tr>
+<tr><td>Banco</td><td>Baja a alta</td><td>1.1</td><td>25–50 %</td></tr>
+<tr><td>Interrampa</td><td>Baja</td><td>1.15–1.2</td><td>25 %</td></tr>
+<tr><td>Interrampa</td><td>Media</td><td>1.2</td><td>20 %</td></tr>
+<tr><td>Interrampa</td><td>Alta</td><td>1.2–1.3</td><td>10 %</td></tr>
+<tr><td>Global</td><td>Baja</td><td>1.2–1.3</td><td>15–20 %</td></tr>
+<tr><td>Global</td><td>Media</td><td>1.3</td><td>5–10 %</td></tr>
+<tr><td>Global</td><td>Alta</td><td>1.3–1.5</td><td>5 % o menos</td></tr>
+</table>
+<p>Fuente: Wesseloo y Read (2009). Presas de relaves, botaderos y obras civiles tienen sus propios criterios, normalmente más altos. Usa siempre el criterio aprobado del proyecto.</p>
+
+<h2 id="c10">10. ¿Qué dato mueve más el resultado?</h2>
+<p>Cambia un parámetro a la vez, dentro de su rango posible, y mira cuánto cambia el FS.</p>
+<figure data-fig="pd_sensi"><figcaption>Figura 9. Sensibilidad del ejemplo. La barra más larga es donde conviene gastar en investigar.</figcaption></figure>
+<div class="ej"><b>Conclusión que sirve.</b> «El FS varía de 0.71 a 1.17 según la presión de agua, y solo de 0.85 a 1.03 con la cohesión. Se recomienda instalar piezómetros en la fractura antes de hacer más ensayos de corte.»</div>
+<p>Este es el paso que distingue a quien <b>reporta ensayos</b> de quien <b>toma decisiones</b> con ellos.</p>
+<h3 id="c10-1">10.1 Probabilidad de falla</h3>
+<p>En lugar de un solo valor, se usa el rango de cada parámetro y se calcula el FS miles de veces. La probabilidad de falla es el porcentaje de veces que sale menor a 1. Solo es buena si los rangos lo son.</p>
+
+<h2 id="c11">11. Escribir y sustentar el valor</h2>
+<table>
+<tr><th>Campo</th><th>Ejemplo</th></tr>
+<tr><td>Unidad</td><td>UG-3, caliza moderadamente fracturada</td></tr>
+<tr><td>Parámetro</td><td>UCS de roca intacta</td></tr>
+<tr><td>Valor de diseño</td><td>74 MPa</td></tr>
+<tr><td>Rango</td><td>62–98 MPa</td></tr>
+<tr><td>Datos</td><td>8 ensayos válidos de 12, 5 sondajes</td></tr>
+<tr><td>Cómo se eligió</td><td>Percentil 30, por la dispersión de 15 %</td></tr>
+<tr><td>Comprobación</td><td>PLT: 72–85 MPa. Logueo: R4</td></tr>
+<tr><td>Limitación</td><td>Sin ensayos por debajo de 180 m</td></tr>
+<tr><td>Responsables</td><td>Preparó, revisó y aprobó, con fecha</td></tr>
+</table>
+<div class="ej">«Se adopta φ′ = 30° y c′ = 7 kPa para el suelo residual. Es la recta que deja debajo solo un punto de los nueve ensayados entre 100 y 400 kPa. El mejor ajuste es 30° y 23 kPa. La cohesión se redujo porque depende de una cementación que se pierde al saturarse.»</div>
+<h3 id="c11-1">11.1 Preguntas que te harán en una revisión</h3>
+<ul>
+<li>¿Cuántos ensayos hay y de qué sondajes?</li>
+<li>¿Por qué quitaste estos?</li>
+<li>¿Es pico o residual? ¿Total o efectivo?</li>
+<li>¿En qué rango de esfuerzos vale?</li>
+<li>¿Qué D usaste y hasta qué profundidad?</li>
+<li>¿De dónde sale el nivel de agua?</li>
+<li>¿Qué pasa si el valor real es 20 % menor?</li>
+<li>¿El modelo reproduce lo que ya pasó en el campo?</li>
+</ul>
+<p>La última es la mejor comprobación: si un talud ya falló, el modelo debe dar <b>FS cerca de 1</b> con esa geometría y esa agua.</p>
+
+<h2 id="c12">12. Errores frecuentes</h2>
+<table>
+<tr><th>Error</th><th>Consecuencia</th></tr>
+<tr><td>Usar el UCS de la probeta como resistencia del talud</td><td>Resistencia 20 a 40 veces mayor</td></tr>
+<tr><td>Descontar dos veces las fracturas: GSI bajo y UCS de probetas con vetillas</td><td>Diseño demasiado pesimista</td></tr>
+<tr><td>Mezclar unidades en un promedio</td><td>No representa a ninguna</td></tr>
+<tr><td>Usar una c y un φ equivalentes para otra altura</td><td>FS falso, sobre todo en bancos</td></tr>
+<tr><td>Contar el agua en el GSI o RMR y otra vez en el modelo</td><td>El agua se cuenta dos veces</td></tr>
+<tr><td>Copiar parámetros de otro proyecto</td><td>No hay sustento si algo falla</td></tr>
+<tr><td>Reportar FS = 1.237</td><td>Falsa precisión: con dos cifras basta</td></tr>
+<tr><td>Elegir el valor para que «salga» el FS</td><td>Deja de ser ingeniería</td></tr>
+</table>
+
+<h2 id="c13">13. Lista de control</h2>
+<ul class="check">
+<li>El mecanismo de falla está dibujado y tiene su resistencia.</li>
+<li>Unidades definidas con testigo, no solo con laboratorio.</li>
+<li>Ensayos inválidos separados, con motivo y foto.</li>
+<li>Promedio, dispersión y número de datos en la tabla.</li>
+<li>Una envolvente por unidad y su rango de esfuerzos.</li>
+<li>Total o efectivo, pico o residual: escrito.</li>
+<li>D, escala y anisotropía considerados.</li>
+<li>Agua medida, o varios escenarios.</li>
+<li>Sensibilidad hecha y la barra más larga explicada.</li>
+<li>Comparado con fallas o comportamiento real.</li>
+<li>Limitaciones escritas y revisión de otra persona.</li>
+</ul>
+
+<h2 id="c14">14. Glosario</h2>
+<dl>
+<dt>Coeficiente de variación</dt><dd>Desviación estándar dividida entre el promedio.</dd>
+<dt>D</dt><dd>Factor de daño por voladura y descarga, de 0 a 1.</dd>
+<dt>Envolvente</dt><dd>Línea que separa los esfuerzos que el material aguanta de los que no.</dd>
+<dt>Esfuerzo efectivo (σ′)</dt><dd>Esfuerzo total menos la presión del agua.</dd>
+<dt>FS</dt><dd>Factor de seguridad: resistencia entre lo que empuja.</dd>
+<dt>GSI</dt><dd>Índice de 0 a 100 de la calidad del macizo, según fracturas y alteración.</dd>
+<dt>JCS</dt><dd>Resistencia de la pared de la fractura.</dd>
+<dt>JRC</dt><dd>Rugosidad de la fractura, de 0 a 20.</dd>
+<dt>Macizo rocoso</dt><dd>Roca con todas sus fracturas.</dd>
+<dt>mᵢ</dt><dd>Constante de Hoek–Brown según el tipo de roca.</dd>
+<dt>Percentil 30</dt><dd>Valor que deja por debajo el 30 % de los datos.</dd>
+<dt>Su</dt><dd>Resistencia no drenada.</dd>
+</dl>
+
+<h2 id="c15">15. Referencias</h2>
+<ul>
+<li>Hoek, E. y Brown, E. T. (2019), The Hoek–Brown failure criterion and GSI – 2018 edition. JRMGE.</li>
+<li>Hoek, Carranza-Torres y Corkum (2002), parámetros equivalentes de Mohr–Coulomb.</li>
+<li>Barton, N. y Bandis, S. (1990), resistencia de fracturas rugosas.</li>
+<li>Read, J. y Stacey, P. (2009), Guidelines for Open Pit Slope Design; criterios de Wesseloo y Read.</li>
+<li>Wyllie, D. y Mah, C., Rock Slope Engineering.</li>
+<li>Duncan, Wright y Brandon, Soil Strength and Slope Stability.</li>
+</ul>
+</article>

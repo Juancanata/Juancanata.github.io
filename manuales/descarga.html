@@ -1,0 +1,214 @@
+<article data-titulo="Manual de ensayos de descarga y bombeo" data-version="1.0 · diciembre 2026">
+
+<h1>Manual de ensayos de descarga y bombeo</h1>
+<p class="sub">Descarga con aire (airlift), bombeo, recuperación y cálculo de la transmisividad · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Para quién es este manual.</b> Para quien supervisa un ensayo de descarga o de bombeo cuando el sondaje encuentra un acuífero, aunque nunca haya visto uno. Explica cómo se hace, qué se anota y cómo se calcula. Las palabras técnicas están en el <a href="#c13">glosario</a>. El soplado para limpiar o desarrollar está en el <a href="manuales.html?m=soplado">manual de soplado</a>.</div>
+<div class="nota"><b>Importante.</b> Manda el programa aprobado, el PETS y el permiso para descargar el agua. Los valores de aquí son una guía de campo. La interpretación final la revisa el área de hidrogeología.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<table>
+<tr><th>Paso</th><th>Qué hacer</th></tr>
+<tr><td>1. Antes</td><td>Medir el nivel hasta que esté estable. Definir dónde va el agua.</td></tr>
+<tr><td>2. Sacar agua</td><td>Con aire o bomba, a caudal <b>parejo</b>. Anotar la hora exacta de inicio.</td></tr>
+<tr><td>3. Medir caudal</td><td>Tanque y cronómetro, o vertedero. Seguido al inicio y luego cada 10–15 min.</td></tr>
+<tr><td>4. Cortar</td><td>De golpe, y anotar la hora con segundos.</td></tr>
+<tr><td>5. Recuperación</td><td>Leer el nivel seguido. Es la parte que más vale.</td></tr>
+<tr><td>6. Calcular</td><td>Descenso residual contra t ÷ t′, en escala logarítmica.</td></tr>
+</table>
+<div class="formula">T = 0.183 × Q ÷ Δs     ·     K = T ÷ espesor ensayado</div>
+<p>T en m²/día si Q está en m³/día y Δs en metros por ciclo logarítmico. 1 L/s = 86.4 m³/día. 1 m/día = 1.16 × 10⁻³ cm/s.</p>
+
+<h2 id="c1">1. Para qué sirve</h2>
+<p>Un Lefranc o un Lugeon mueven poca agua y miden el terreno pegado al pozo. En un ensayo de descarga se saca mucha más agua, así que se conoce un volumen de terreno mayor.</p>
+<figure data-fig="db_prueba"><figcaption>Figura 1. Al sacar agua el nivel baja. Al cortar, se recupera.</figcaption></figure>
+<table>
+<tr><th>Ensayo</th><th>Cuándo conviene</th><th>Qué da</th></tr>
+<tr><td>Lefranc</td><td>Suelo o tramo muy fracturado</td><td>K de un tramo corto</td></tr>
+<tr><td>Lugeon</td><td>Roca, con packer</td><td>K y comportamiento de las fracturas</td></tr>
+<tr><td><b>Descarga con aire</b></td><td>El sondaje produce agua durante la perforación</td><td>Caudal posible y T aproximada</td></tr>
+<tr><td><b>Bombeo por escalones</b></td><td>Pozo terminado, para saber cuánto puede dar</td><td>Rendimiento y pérdidas del pozo</td></tr>
+<tr><td><b>Bombeo a caudal constante</b></td><td>Estudio de drenaje o abastecimiento</td><td>T y, con otro pozo cerca, el almacenamiento</td></tr>
+</table>
+
+<h2 id="c2">2. Antes de empezar</h2>
+<ul class="check">
+<li>Pozo limpio, con el agua saliendo clara. El lodo tapa y da una T menor.</li>
+<li><b>Nivel inicial estable:</b> 3 lecturas iguales, separadas 10–15 min. Si venía subiendo o bajando, anota cuánto por hora.</li>
+<li>Profundidad, diámetros, casing y tramo abierto.</li>
+<li>Nivel de los pozos cercanos.</li>
+<li>Lugar de descarga <b>aprobado</b> y lejos: si el agua vuelve al terreno junto al pozo, el ensayo no sirve.</li>
+<li>Tanque o vertedero medido, cronómetro, sonda probada y transductor si hay.</li>
+<li>Equipo de turno completo: uno mide nivel y otro mide caudal.</li>
+</ul>
+
+<h2 id="c3">3. Descarga con aire (airlift)</h2>
+<p>Se baja una manguera de aire dentro de la tubería. Las burbujas hacen que la mezcla pese menos que el agua de afuera, y sube.</p>
+<figure data-fig="db_airlift"><figcaption>Figura 2. Descarga con aire. Lo que cuenta es la parte de la manguera que queda bajo el agua mientras se sopla.</figcaption></figure>
+<div class="formula">Sumergencia (%) = metros de manguera bajo el agua ÷ largo total de la manguera × 100</div>
+<div class="ej"><b>Ejemplo.</b> Punta a 100 m. Antes de soplar el agua está a 40 m: sumergencia de 60 %. Al soplar baja a 65 m: queda (100 − 65) ÷ 100 = <b>35 %</b>. Si sigue bajando, sale cada vez menos agua y a golpes.</div>
+<ul>
+<li>Como guía, con 40–60 % trabaja bien, y con menos de 20–30 % sale a golpes o deja de salir.</li>
+<li>El aire tiene que vencer la columna de agua al arrancar: 0.1 bar por cada metro vertical sobre la punta. Con 60 m son 6 bar (87 psi), más pérdidas.</li>
+<li>Con barras HQ se reportan caudales de 0.1 a 2 L/s, según la profundidad del agua.</li>
+</ul>
+<h3 id="c3-1">3.1 Paso a paso</h3>
+<ol>
+<li>Baja la manguera a la profundidad prevista, asegurada con cable.</li>
+<li>Mide el nivel y anótalo.</li>
+<li>Abre el aire <b>de a poco</b> hasta que salga agua pareja. Anota la hora.</li>
+<li>No cambies el aire para «sacar más». Si el caudal cambia porque moviste la válvula, el cálculo ya no vale.</li>
+<li>Mide el caudal cada 2 min al inicio y luego cada 10–15 min.</li>
+<li>A los <b>10 minutos</b> decide: si sale 0.13 L/s o menos, corta y registra la subida del nivel como un ensayo Lefranc. No insistas.</li>
+<li>Si sale más, sigue de <b>1 a 3 horas</b>.</li>
+<li>Mide el caudal justo antes de cortar: ese es el que se usa para calcular.</li>
+<li>Corta de golpe y empieza la recuperación.</li>
+</ol>
+<div class="nota"><b>No uses caudalímetro de tubería:</b> el aire mezclado hace que marque mal. El agua tiene que separarse del aire en un tanque abierto.</div>
+
+<h2 id="c4">4. Medir el caudal</h2>
+<figure data-fig="db_caudal"><figcaption>Figura 3. Dos formas simples de medir: tanque con cronómetro y vertedero en V.</figcaption></figure>
+<div class="ej"><b>Tanque.</b> Un cilindro de 200 L se llena en 80 s: 200 ÷ 80 = <b>2.5 L/s</b>. Repite 3 veces y promedia.</div>
+<div class="ej"><b>Vertedero de 90°.</b> Altura del agua 0.10 m: 1 380 × 0.10^2.5 = <b>4.4 L/s</b>. La altura se mide detrás de la V, donde el agua todavía no baja.</div>
+<p>Elige un tanque que tarde <b>más de 20 segundos</b> en llenarse. Si se llena en 5, un segundo de error ya es 20 %.</p>
+
+<h2 id="c5">5. Seguir la recuperación</h2>
+<table>
+<tr><th>Tiempo desde el corte</th><th>Leer cada</th></tr>
+<tr><td>0–5 min</td><td>30 s</td></tr>
+<tr><td>5–15 min</td><td>1 min</td></tr>
+<tr><td>15–60 min</td><td>5 min</td></tr>
+<tr><td>1–3 h</td><td>15 min</td></tr>
+<tr><td>Más de 3 h</td><td>30–60 min</td></tr>
+</table>
+<ul>
+<li>Dura al menos <b>lo mismo que la descarga</b>, o hasta recuperar cerca del 90 %.</li>
+<li>Con transductor, déjalo leyendo cada 5–10 s y comprueba con sonda.</li>
+<li>Los primeros minutos suben rápido por el agua que cae de la tubería. No son del terreno.</li>
+<li>No muevas tubería ni eches agua durante la recuperación.</li>
+</ul>
+
+<h2 id="c6">6. Calcular con la recuperación (Theis)</h2>
+<ol>
+<li><b>t</b> = tiempo desde que <b>empezó</b> la descarga. <b>t′</b> = tiempo desde que se <b>cortó</b>.</li>
+<li><b>Descenso residual</b> = nivel medido − nivel inicial.</li>
+<li>Grafica el descenso residual (normal) contra t ÷ t′ (logarítmico).</li>
+<li>Traza la recta por los puntos <b>tardíos</b>, los de t ÷ t′ pequeño.</li>
+<li>Lee cuánto cambia en un ciclo, por ejemplo de 10 a 100. Eso es Δs.</li>
+<li>Calcula T y luego K.</li>
+</ol>
+<figure data-fig="db_theis"><figcaption>Figura 4. Recta de recuperación. Los círculos vacíos son del agua guardada en el tubo y no se usan.</figcaption></figure>
+<div class="ej"><b>Ejemplo.</b> Q = 0.5 L/s = 43.2 m³/día. Δs = 3.2 m por ciclo.
+<ol>
+<li>T = 0.183 × 43.2 ÷ 3.2 = <b>2.47 m²/día</b>.</li>
+<li>Tramo abierto con agua: 30 m. K = 2.47 ÷ 30 = 0.082 m/día.</li>
+<li>En cm/s: 0.082 × 1.16 × 10⁻³ = <b>9.5 × 10⁻⁵ cm/s</b>.</li>
+</ol></div>
+<h3 id="c6-1">6.1 ¿El ensayo duró lo suficiente?</h3>
+<p>Al inicio sale el agua guardada en el pozo y no la del terreno. Solo valen los datos posteriores a:</p>
+<div class="formula">tiempo mínimo (días) = 25 × r² ÷ T</div>
+<p>r es el radio de la tubería donde se mueve el nivel, en metros.</p>
+<div class="ej"><b>Ejemplo.</b> r = 0.048 m y T = 2.47: 25 × 0.0023 ÷ 2.47 = 0.023 días = <b>34 minutos</b>. Si la descarga duró 20 minutos, el resultado no es confiable. Con T diez veces menor harían falta casi 6 horas.</div>
+<p>En terreno de baja permeabilidad es mejor un Lefranc o la recuperación como ensayo de carga variable.</p>
+
+<h2 id="c7">7. Bombeo con bomba sumergible</h2>
+<h3 id="c7-1">7.1 Por escalones</h3>
+<figure data-fig="db_escalones"><figcaption>Figura 5. Tres escalones de igual duración. A más caudal, el nivel baja cada vez más de lo esperado.</figcaption></figure>
+<div class="formula">descenso = B × Q + C × Q²</div>
+<p>La parte B × Q la causa el terreno. La parte C × Q² es pérdida en el propio pozo: ranuras, filtro o suciedad.</p>
+<div class="ej"><b>Ejemplo.</b> Descensos de 2.5, 6.0 y 10.5 m con 1, 2 y 3 L/s. Descenso ÷ Q: 2.5, 3.0 y 3.5. Sube 0.5 por cada L/s, entonces C = 0.5 y B = 2.0. A 3 L/s, el terreno causa 6.0 m de los 10.5: eficiencia de <b>57 %</b>.</div>
+<h3 id="c7-2">7.2 A caudal constante</h3>
+<ol>
+<li>Elige un caudal que el pozo aguante todo el ensayo, según los escalones.</li>
+<li>Mantén el caudal dentro de <b>±5 %</b>. Revísalo cada hora.</li>
+<li>Lee el nivel con las mismas frecuencias de la recuperación.</li>
+<li>Dura de 24 a 72 horas en un estudio normal. Lo define hidrogeología.</li>
+<li>Al terminar, mide la recuperación.</li>
+</ol>
+<p>El cálculo es el mismo: descenso contra tiempo en escala logarítmica, y T = 0.183 × Q ÷ Δs (Cooper–Jacob).</p>
+<h3 id="c7-3">7.3 Con pozo de observación</h3>
+<figure data-fig="db_cono"><figcaption>Figura 6. El bombeo baja el agua en forma de embudo. El pozo vecino muestra hasta dónde llega.</figcaption></figure>
+<div class="formula">S = 2.25 × T × t₀ ÷ r²</div>
+<p>t₀ es el tiempo (días) donde la recta corta el descenso cero y r la distancia al pozo bombeado. S es el almacenamiento, y con un solo pozo no se puede calcular bien.</p>
+
+<h2 id="c8">8. Leer la forma de la curva</h2>
+<figure data-fig="db_formas"><figcaption>Figura 7. Tres formas que cambian la interpretación.</figcaption></figure>
+<table>
+<tr><th>Se ve</th><th>Puede ser</th><th>Qué hacer</th></tr>
+<tr><td>Se aplana</td><td>Llega agua de un río, una poza o una falla abierta</td><td>Revisar que la descarga no esté volviendo al pozo</td></tr>
+<tr><td>Baja más rápido</td><td>Barrera: roca maciza, falla con arcilla</td><td>El caudal a largo plazo será menor</td></tr>
+<tr><td>Salto brusco</td><td>Cambió el caudal o se destapó una fractura</td><td>Revisar el registro de caudal</td></tr>
+<tr><td>Se recupera por encima del inicial</td><td>El nivel inicial no era estable, o entró agua de afuera</td><td>Corregir la tendencia</td></tr>
+<tr><td>No se recupera del todo</td><td>Acuífero pequeño</td><td>Avisar: importa para el drenaje</td></tr>
+</table>
+
+<h2 id="c9">9. Problemas en campo</h2>
+<table>
+<tr><th>Problema</th><th>Qué hacer</th></tr>
+<tr><td>Sale agua a golpes</td><td>Poca sumergencia. Bajar la manguera o reducir el aire, y reiniciar el ensayo</td></tr>
+<tr><td>Deja de salir</td><td>Cortar y registrar la recuperación</td></tr>
+<tr><td>El caudal baja de a poco</td><td>Es normal con aire. Medirlo más seguido y usar el del final</td></tr>
+<tr><td>Se cortó la energía o el aire</td><td>Anotar la hora. Medir la recuperación como si fuera el final</td></tr>
+<tr><td>El agua sale turbia</td><td>Falta limpiar. Seguir como desarrollo y repetir el ensayo</td></tr>
+<tr><td>No entra la sonda</td><td>Usar un tubo auxiliar de 1" o medir al cortar el aire</td></tr>
+</table>
+
+<h2 id="c10">10. Control de calidad y registro</h2>
+<ul class="check">
+<li>Sondaje, tramo abierto, diámetros, profundidad de la punta o de la bomba.</li>
+<li>Nivel inicial con al menos 3 lecturas y su punto de medida.</li>
+<li>Hora de inicio y de corte, con segundos.</li>
+<li>Caudal: volumen, segundos y hora de cada medición. No solo el promedio.</li>
+<li>Niveles con hora, durante la descarga (si se puede) y en la recuperación.</li>
+<li>pH, conductividad, temperatura, color y sedimentos.</li>
+<li>Dónde se descargó y cuánta agua en total.</li>
+<li>Lluvia, bombeo cercano o paradas.</li>
+</ul>
+<h3 id="c10-1">10.1 Comentarios de ejemplo para el reporte</h3>
+<div class="ej">«Ensayo de descarga con aire de 08:15 a 10:15 h, tramo 70–100 m. Punta a 100 m. Nivel inicial 40.12 m, estable. Caudal final 0.50 L/s (cilindro de 200 L en 400 s).»</div>
+<div class="ej">«Recuperación medida de 10:15 a 12:30 h. A las 12:30 h el nivel estaba en 41.60 m: 94 % recuperado. T estimada 2.5 m²/día; por revisar con hidrogeología.»</div>
+<div class="ej">«A los 10 min el caudal era 0.08 L/s. Se cortó el aire y se registró la subida del nivel como ensayo de carga variable.»</div>
+
+<h2 id="c11">11. Seguridad y ambiente</h2>
+<ul>
+<li><b>Aire a presión:</b> cables de seguridad en cada unión. Despresurizar antes de abrir. Nadie frente a la descarga.</li>
+<li><b>Descarga:</b> sale a golpes y con piedras. Amarrar la manguera al tanque.</li>
+<li><b>Ruido:</b> doble protección junto al compresor.</li>
+<li><b>Electricidad y agua:</b> tablero con protección diferencial, cables fuera de los charcos.</li>
+<li><b>Agua ácida o con metales:</b> guantes y lentes. No se descarga a una quebrada sin permiso ambiental.</li>
+<li><b>Talud:</b> el agua no debe correr hacia la cresta ni al pie.</li>
+</ul>
+
+<h2 id="c12">12. Errores frecuentes</h2>
+<table>
+<tr><th>Error</th><th>Consecuencia</th></tr>
+<tr><td>Empezar con el nivel moviéndose</td><td>La T sale mal desde el inicio</td></tr>
+<tr><td>Usar el caudal promedio y no el del final, con aire</td><td>T mayor que la real</td></tr>
+<tr><td>Cortar la recuperación a los 15 minutos</td><td>Solo se midió el agua del tubo</td></tr>
+<tr><td>Trazar la recta con los primeros puntos</td><td>T equivocada: mide el agua del tubo</td></tr>
+<tr><td>Dividir T entre toda la profundidad del pozo</td><td>K menor. Se divide entre el tramo abierto con agua</td></tr>
+<tr><td>Mezclar L/s con m³/día</td><td>Error de 86 veces</td></tr>
+</table>
+
+<h2 id="c13">13. Glosario</h2>
+<dl>
+<dt>Acuífero</dt><dd>Terreno que guarda agua y la deja pasar con facilidad.</dd>
+<dt>Airlift</dt><dd>Sacar agua inyectando aire.</dd>
+<dt>Almacenamiento (S)</dt><dd>Cuánta agua suelta el terreno cuando baja el nivel.</dd>
+<dt>Caudal específico</dt><dd>Litros por segundo por cada metro que baja el nivel.</dd>
+<dt>Ciclo logarítmico</dt><dd>De 1 a 10, de 10 a 100, de 100 a 1 000.</dd>
+<dt>Descenso</dt><dd>Cuánto bajó el nivel respecto al inicial.</dd>
+<dt>Descenso residual</dt><dd>Lo que todavía falta por recuperar.</dd>
+<dt>Transmisividad (T)</dt><dd>Permeabilidad por espesor: cuánta agua deja pasar toda la capa.</dd>
+<dt>Vertedero</dt><dd>Placa con un corte de forma conocida, para medir caudal.</dd>
+</dl>
+
+<h2 id="c14">14. Referencias</h2>
+<ul>
+<li>Howell, R. (IMWA 2013), ensayos con aire en sondajes: caudales, duración y límites.</li>
+<li>Theis (1935) y Cooper y Jacob (1946), métodos de recuperación y de línea recta.</li>
+<li>ASTM D5269, transmisividad por recuperación (Theis).</li>
+<li>Kruseman, G. P. y de Ridder, N. A., Analysis and Evaluation of Pumping Test Data.</li>
+<li>USGS (Halford y otros, 2006), interpretación de ensayos en un solo pozo.</li>
+</ul>
+</article>
