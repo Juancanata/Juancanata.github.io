@@ -12,7 +12,7 @@
     appId: '1:805477773715:web:c7b639c194b5ff38673866'
   };
   // Lo que es solo de este equipo y no se sube
-  var NO = /^(tema|anim|turno_mano|hoy_marcas|soplado_paso|soplado_nuevo|sarta_paso|casa_paso|crono_.*|sin_dibujo_.*|inicioTab|ultimoCalculo|ultimoReporte|perm_nav|perm_migrado|lug_nav|vw_nav|proyecto_activo|proy_ofrecido_.*|proy_apl_.*|sync_.*|firebase.*|pwa.*)$/;
+  var NO = /^(tema|anim|turno_mano|hoy_marcas|soplado_paso|soplado_nuevo|sarta_paso|casa_paso|crono_.*|sin_dibujo_.*|inicioTab|ultimoCalculo|ultimasApps|ultimoReporte|perm_nav|perm_migrado|lug_nav|vw_nav|proyecto_activo|proy_ofrecido_.*|proy_apl_.*|sync_.*|firebase.*|pwa.*)$/;
   var MAX = 900000; // Firestore acepta hasta ~1 MB por documento
   var ls = window.localStorage;
   function get(k, d) { try { var v = JSON.parse(ls.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
@@ -199,9 +199,9 @@
       put('sync_on', false); usuario = null; f.remove(); aviso('Sesión cerrada en este equipo.');
     };
   }
-  // Opción en el menú ☰
+  // Opción en ☰ → Más
   var MENU = window.pwaMenu || (window.pwaMenu = []);
-  MENU.splice(1, 0, { t: function () { return get('sync_on', false) ? '☁️  Sincronizado · ' + hace(estado.ult) : '☁️  Sincronizar entre equipos'; }, f: function () { get('sync_on', false) ? cuenta() : pantallaEntrar(); } });
+  MENU.splice(1, 0, { ic: 'nube', t: function () { return get('sync_on', false) ? 'Sincronizado' : 'Sincronizar entre equipos'; }, s: function () { return get('sync_on', false) ? hace(estado.ult) : ''; }, f: function () { get('sync_on', false) ? cuenta() : pantallaEntrar(); } });
 
   /* Aviso a los otros equipos: un documento chico con la hora del último cambio */
   function miEquipo() { var e = get('sync_eq', ''); if (!e) { e = Math.random().toString(36).slice(2, 10); put('sync_eq', e); } return e; }

@@ -8,4 +8,4 @@ Instalar: abrir el link en Safari → Compartir → Agregar a pantalla de inicio
 
 ## Publicar cambios
 
-Antes de subir cambios, ejecutar `python3 publicar.py`: cambia la versión y la fecha y hora de publicación en `sw.js`, para que los teléfonos vean la actualización en el menú ☰ → Buscar actualizaciones.
+Antes de subir cambios, ejecutar `python3 publicar.py`: cambia la versión y la fecha y hora de publicación en `sw.js`, para que los teléfonos vean la actualización en ☰ → Más → Buscar actualizaciones.
