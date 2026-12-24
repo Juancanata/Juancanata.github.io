@@ -252,7 +252,7 @@
     var tx = f.querySelector('#nmTxt'), mi = f.querySelector('#nmMina'), R = null, tocado = false, sinExt = function (t) { return t.toLowerCase().slice(-o.ext.length) === o.ext ? t.slice(0, -o.ext.length) : t; };
     tx.value = sinExt(ini); if (mi) mi.value = d.mina || '';
     function ver() { R = aprender(tx.value, o.c, o.ext, o.lbl); f.querySelector('#nmSig').textContent = limpio(tx.value) ? armarNombre(R.pat, ejemplo(o.c, R.pre)) + o.ext : '—';
-      f.querySelector('#nmAv').innerHTML = R.avisos.map(function (a) { return '<div style="margin-top:6px">⚠ ' + esc(a) + '</div>'; }).join(''); }
+      f.querySelector('#nmAv').innerHTML = R.avisos.map(function (a) { return '<div style="margin-top:6px">' + esc(a) + '</div>'; }).join(''); }
     ver(); tx.addEventListener('input', function () { tocado = true; ver(); });
     // si la unidad minera elegida ya tiene su modelo, se propone ese
     if (mi) mi.addEventListener('change', function () { var x = buscar('m:' + plano(mi.value) + '|' + o.clave); if (x && !tocado) { tx.value = armarNombre(x, o.c); ver(); } });

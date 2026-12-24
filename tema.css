@@ -161,3 +161,14 @@ html .tr input.raro,html .inp.raro{border:2px solid var(--danger)!important}.tr 
 .pasoNav{display:flex;gap:8px;margin-bottom:12px}html .pasoNav .btn{flex:1}
 @media print{.pasos,.pasoNav{display:none!important}}
 html.calc [hidden]{display:none!important}
+
+/* comentarios fijos del ensayo: la frase de siempre con sus datos en recuadros */
+.cm{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.cm:first-child{border-top:0}
+.cm>b{flex:none;width:22px;height:22px;margin-top:9px;border-radius:99px;background:var(--soft);font-size:13px;line-height:22px;text-align:center}
+.cm-t{flex:1;min-width:0;font-size:15.5px;line-height:41px}.cm-t .nw{white-space:nowrap}
+html .cm-t input{display:inline-block;box-sizing:content-box;max-width:min(100%,58vw);min-height:34px!important;height:34px;margin:0 1px;padding:0 9px;border:1.5px solid var(--naranja);border-radius:9px;background:var(--inp);color:var(--fg);font:700 16px Roboto,Arial,sans-serif;vertical-align:middle;outline-offset:1px}
+html .cm-t input.au{border-color:var(--line)}html .cm-t input::placeholder{font-weight:400;color:var(--muted)}
+.cm-t textarea{width:100%;min-height:64px;line-height:1.4;display:block}
+.cm-n{display:block;font-size:13px;line-height:1.35;color:var(--muted)}.cm-n.fa{color:var(--danger);font-weight:500}.cm-n:empty{display:none}
+.cm-b{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;background:none;color:var(--pri);cursor:pointer}
+.usar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.usar button{min-height:40px;max-width:100%;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--fg);font:500 14px Roboto,Arial,sans-serif;padding:0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}

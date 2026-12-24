@@ -16,7 +16,7 @@
     { n: 'Máquina', x: 112, y: 100, w: 132, h: 336, px: 80, py: 120, a: ['estado.html', 'sarta.html', 'soplado.html?tab=niv'] },
     { n: 'Cajas', x: 8, y: 446, w: 140, h: 104, px: 34, py: 62, a: ['logueo.html', 'fotos.html'] },
     { n: 'Carpa', x: 6, y: 312, w: 104, h: 122, px: 16, py: 84, a: ['reporte.html', 'relevo.html'] },
-    { n: 'Ensayos', x: 262, y: 306, w: 124, h: 116, px: 12, py: 92, c: 0 },
+    { n: 'Ensayos', x: 262, y: 304, w: 126, h: 120, px: 12, py: 94, c: 0 },
     { n: 'Piezómetro', x: 244, y: 424, w: 142, h: 126, px: 6, py: 84, c: 1 }];
   var CAPAS = [
     { n: 'Ensayos', k: 'k2', c: 'var(--c2)', a: ['lugeon.html', 'perm.html', 'soplado.html'] },
@@ -29,7 +29,6 @@
 
   /* ---------- escena de la plataforma (390 × 566; el pozo está en x=165) ---------- */
   function escena(n) {
-    var et = [14, 25, 37, 25, 14].map(function (h, i) { return '<rect class="eta" x="' + (293 + i * 11) + '" y="' + (375 - h) + '" width="8" height="' + h + '" style="animation-delay:' + i * 1.5 + 's"/>'; }).join('');
     return '<svg viewBox="0 0 390 566" width="390" height="566" aria-hidden="true">' +
       (n ? '<g class="astro"><circle cx="318" cy="146" r="22" fill="#F2EFEC"/><circle cx="308" cy="139" r="20" fill="#0B0A09"/></g>' : '<g class="astro"><circle cx="318" cy="146" r="36" fill="#F6B594"/><circle cx="318" cy="146" r="23" fill="#ED6631"/></g>') +
       '<path d="M-2000 306H-560L-470 232L-400 286L-320 214L-250 280L-180 226L-110 290L-50 250L0 306L54 236L92 270L150 200L206 272L262 226L318 282L390 240L450 300L520 220L590 284L660 236L730 296L800 250L900 306H2400V380H-2000Z" fill="var(--h1)"/>' +
@@ -38,10 +37,14 @@
       '<path d="M-2000 352H0Q195 334 390 352H2400V566H-2000Z" fill="var(--g1)"/><path d="M-2000 470H0Q195 452 390 470H2400V640H-2000Z" fill="var(--g2)"/>' +
       (n ? '<path class="luz" d="M165 112L40 440H292Z" fill="#F6B594" opacity=".13"/>' : '') +
       '<path d="M22 350h78v40H22z" fill="var(--ts)"/><path d="M12 352L61 318L110 352Z" fill="var(--te)"/><path d="M61 318L110 352H61Z" fill="var(--ts)" opacity=".6"/><path d="M46 390v-26h30v26z" fill="#ED6631"/><path d="M61 364v26" stroke="var(--ne)" stroke-width="1.5"/><path d="M12 352v40M110 352v40" stroke="var(--ac)" stroke-width="2.5"/>' +
-      // cuadro del ensayo Lugeon: las cinco etapas de presión y el manómetro
-      '<path d="M296 394C268 400 236 420 184 428" fill="none" stroke="var(--ac)" stroke-width="4" stroke-linecap="round"/><path d="M296 380v15M342 380v15" stroke="var(--ac)" stroke-width="4"/>' +
-      '<path d="M289 318h62a4 4 0 0 1 4 4v55a4 4 0 0 1-4 4h-62a4 4 0 0 1-4-4v-55a4 4 0 0 1 4-4z" fill="var(--te)" stroke="var(--ne)" stroke-width="2.5"/><path d="M286.5 330v-7a3.5 3.5 0 0 1 3.5-3.5h60a3.5 3.5 0 0 1 3.5 3.5v7z" fill="#ED6631"/><path d="M291 375.5h58" stroke="var(--ne)" stroke-width="2"/>' + et +
-      '<path d="M368 395v-30" stroke="var(--ac)" stroke-width="4"/><circle cx="368" cy="351" r="13" fill="var(--te)" stroke="var(--ne)" stroke-width="3"/><path class="aguja" d="M368 353v-9" stroke="#ED6631" stroke-width="3" stroke-linecap="round"/>' +
+      // cuadro de Lugeon: bastidor con válvula, caudalímetro y manómetro, y la guarda amarilla alrededor (las patas quedan libres)
+      '<path d="M280 386C262 392 236 416 184 428" fill="none" stroke="var(--ne)" stroke-width="5" stroke-linecap="round"/><path d="M283 372v24M377 372v24M296 372v18M364 372v18" stroke="var(--ac)" stroke-width="4.5"/>' +
+      '<path d="M279 316h102v58H279z" fill="var(--cu)"/><path d="M279 332h102M279 368h102" stroke="var(--ac)" stroke-width="3.5"/>' +
+      '<path d="M289 372V352H372" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linejoin="round"/><path d="M289 372v8" stroke="var(--ne)" stroke-width="6"/><path d="M294 352v-11" stroke="var(--ac)" stroke-width="3.5"/><path d="M286 340h16" stroke="var(--rod)" stroke-width="4.5" stroke-linecap="round"/><path d="M306 349l11-5" stroke="var(--rod)" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M320 346h22a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-22a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4z" fill="#2F6FB0"/><circle cx="331" cy="345" r="9.5" fill="#D9A441"/><circle cx="331" cy="345" r="7" fill="#fff"/><path class="cauda" d="M331 345v-5.5" stroke="#ED6631" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M364 350v-10" stroke="var(--ac)" stroke-width="3.5"/><circle cx="364" cy="334" r="9.5" fill="#fff" stroke="var(--ne)" stroke-width="2.5"/><path class="aguja" d="M364 336v-7" stroke="#ED6631" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<g stroke="#F2B90C" stroke-width="1.3" opacity=".62"><path d="M279 366L287 374M279 356L297 374M279 346L307 374M279 336L317 374M279 326L327 374M279 316L337 374M289 316L347 374M299 316L357 374M309 316L367 374M319 316L377 374M329 316L381 368M339 316L381 358M349 316L381 348M359 316L381 338M369 316L381 328M379 316L381 318"/><path d="M289 316L279 326M299 316L279 336M309 316L279 346M319 316L279 356M329 316L279 366M339 316L281 374M349 316L291 374M359 316L301 374M369 316L311 374M379 316L321 374M381 324L331 374M381 334L341 374M381 344L351 374M381 354L361 374M381 364L371 374"/></g><path d="M279 316h102v58H279z" fill="none" stroke="#F2B90C" stroke-width="4" stroke-linejoin="round"/><path d="M274 311h112v6H274z" fill="#F2B90C"/>' +
+      '<path d="M306 362h50v13h-50z" fill="#1E6B34" stroke="#fff" stroke-width="1.2"/><text x="331" y="371.6" text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-size="8.6" font-weight="700" fill="#fff">LUGEON</text>' +
       '<g class="mq per' + (n ? ' n' : '') + '">' + window.campoMaquina(true) + '</g>' +
       '<path d="M20 502h116v14H20z" fill="var(--ac)"/><path d="M16 488h124v14H16z" fill="var(--te)" stroke="var(--ac)" stroke-width="1.5"/><path d="M30 452h96l14 36H16z" fill="var(--te)" stroke="var(--ac)" stroke-width="2"/><path d="M34 459h34M74 459h48M31 467h52M89 467h36M28 475h26M60 475h68M25 483h60M91 483h41" stroke="#B9AFA5" stroke-width="5"/><path d="M70 456v6M85 464v6M56 472v6M88 480v6" stroke="#ED6631" stroke-width="3.5"/>' +
       '<path d="M298 500h52l12 16h-76z" fill="var(--ac)"/><path d="M313 456h22v46h-22z" fill="#ED6631"/><path d="M308 448h32v10h-32z" fill="var(--ne)" stroke="var(--ac)" stroke-width="1.5"/><path d="M320 474h8v8h-8z" fill="var(--ne)"/><g class="senal" fill="none" stroke="var(--te)" stroke-width="2.6" stroke-linecap="round" style="transform-origin:324px 444px"><path d="M312 436a17 17 0 0 1 24 0"/><path d="M305 428a27 27 0 0 1 38 0"/></g>' +

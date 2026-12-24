@@ -86,6 +86,7 @@ textarea{resize:vertical}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="tema.css">
+<script src="iconos.js"></script>
 </head>
 <body>
 <button class="btn sm pri hide" id="addSec" aria-label="Agregar campos" title="Agregar campos">+ Agregar campos</button>
@@ -626,7 +627,7 @@ function fillAcc(T,t){$('accCard').classList.toggle('hide',!T.acc);if(!T.acc){SR
     if(SRC.blank){d='';hh='';}
     else if(!r&&pv){const ph=pv.vals[2*i+1];d=/^[\d.]+$/.test(ph)&&g.cat&&/perf/i.test(g.cat)?ph:'-';hh=/^[\d.]+$/.test(ph)&&/perf/i.test(g.cat||'')?'':'-';}
     const tp=g.name.replace(/\s*\(m\)\s*$/i,'').trim(),cas=/casing|revest/i.test(g.cat||'');
-    h+=`<div class="grp" data-gi="${i}"><div class="cmpRow"><div class="cmpTxt"></div><button class="btn sm" data-gedit="${i}" title="Editar">✎</button></div><b style="font-size:13px">${esc(g.cat||'')}</b><div class="g2"><div><label>Tipo de ${cas?'casing':'tubería'}</label><input data-tipo="${i}" list="${cas?'dlCas':'dlPerf'}" value="${esc(tp)}" data-orig="${esc(tp)}" autocomplete="off"></div><div></div></div><div class="g2"><div><label>Desde</label><input data-acc="${2*i}" value="${esc(d)}" inputmode="decimal"></div><div><label>Hasta</label><input data-acc="${2*i+1}" value="${esc(hh)}" inputmode="decimal"></div></div></div>`;});
+    h+=`<div class="grp" data-gi="${i}"><div class="cmpRow"><div class="cmpTxt"></div><button class="btn sm" data-gedit="${i}" title="Editar" aria-label="Editar">${Ic('lapiz',18)}</button></div><b style="font-size:13px">${esc(g.cat||'')}</b><div class="g2"><div><label>Tipo de ${cas?'casing':'tubería'}</label><input data-tipo="${i}" list="${cas?'dlCas':'dlPerf'}" value="${esc(tp)}" data-orig="${esc(tp)}" autocomplete="off"></div><div></div></div><div class="g2"><div><label>Desde</label><input data-acc="${2*i}" value="${esc(d)}" inputmode="decimal"></div><div><label>Hasta</label><input data-acc="${2*i+1}" value="${esc(hh)}" inputmode="decimal"></div></div></div>`;});
   $('accBox').innerHTML=h+'<div class="hint">Escribe "-" si no aplica. El tipo cambia el nombre de la columna en toda la tabla (ej.: si pasaste de PQ a HQ puedes poner "PQ/HQ").</div>';
   $('lito').value=r?r.lito:'';histAcc(am,t);renderFin();ACCED.clear();accTxt();}
 const ACCED=new Set();
@@ -759,12 +760,12 @@ function horasRes(){const box=$('horasRes');if(!box)return;const own=(target()||
   const orden=['Perforación','Maniobras','Stand-by','Mantenimiento','Seguridad','Refrigerio','Otros'].filter(k=>S[k]);
   box.innerHTML='<div class="hRes"><div class="hTit">Horas del turno</div>'+orden.map(k=>'<span class="hChip'+(k==='Stand-by'?' sb':'')+'">'+k+' <b>'+hm(S[k])+' h</b></span>').join('')+
     '<div class="hTot'+(tot===720?' ok':' warn')+'">Total <b>'+hm(tot)+' h</b>'+(tot===720?' ✓':' · el turno es de 12:00 h')+'</div></div>';}
-function renderActs(){setTimeout(()=>{$('actBox').querySelectorAll('textarea').forEach(autoH);actTxt();},0);$('actBox').innerHTML=actRows.map((a,i)=>`<div class="act" data-i="${i}"><input class="hora" inputmode="numeric" placeholder="inicio" data-k="0" value="${esc(a[0])}"><input class="hora" inputmode="numeric" placeholder="fin" data-k="1" value="${esc(a[1])}"><textarea data-k="2" rows="2" placeholder="Actividad">${esc(a[2])}</textarea><div class="cmpTxt"></div><div class="ab"><button class="btn sm" data-edit="${i}" title="Editar">✎</button><button class="btn sm" data-ins="${i}" title="Agregar una actividad debajo">+</button><button class="btn sm" data-del="${i}" title="Borrar">×</button></div></div>`).join('');}
+function renderActs(){setTimeout(()=>{$('actBox').querySelectorAll('textarea').forEach(autoH);actTxt();},0);$('actBox').innerHTML=actRows.map((a,i)=>`<div class="act" data-i="${i}"><input class="hora" inputmode="numeric" placeholder="inicio" data-k="0" value="${esc(a[0])}"><input class="hora" inputmode="numeric" placeholder="fin" data-k="1" value="${esc(a[1])}"><textarea data-k="2" rows="2" placeholder="Actividad">${esc(a[2])}</textarea><div class="cmpTxt"></div><div class="ab"><button class="btn sm" data-edit="${i}" title="Editar" aria-label="Editar">${Ic('lapiz',18)}</button><button class="btn sm" data-ins="${i}" title="Agregar una actividad debajo">+</button><button class="btn sm" data-del="${i}" title="Borrar">×</button></div></div>`).join('');}
 $('actBox').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')autoH(e.target);const r=e.target.closest('.act');if(!r)return;const i=+r.dataset.i,k=+e.target.dataset.k,v=e.target.value;actRows[i][k]=v;
   // la hora de fin de una actividad es la de inicio de la siguiente (y al revés)
   const j=k===1?i+1:k===0?i-1:-1,kj=k===1?0:1;if(j>=0&&j<actRows.length){actRows[j][kj]=v;const o=$('actBox').querySelector('.act[data-i="'+j+'"] [data-k="'+kj+'"]');if(o)o.value=v;}
   if(k!==2)actTxt();saveDraft();});
-// al salir de una actividad completa, queda solo el texto con ✎
+// al salir de una actividad completa, queda solo el texto con el lápiz
 $('actBox').addEventListener('focusout',e=>{const r=e.target.closest('.act');if(!r)return;setTimeout(()=>{if(!r.isConnected||r.contains(document.activeElement))return;
   const a=actRows[+r.dataset.i];if(actLleno(a)){ACTED.delete(a);actTxt();}},350);});
 $('actBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -888,11 +889,11 @@ function resumen(sec){const L=[],hechos=new Set();
     const act=el.closest('.act');if(act){if(hechos.has(act))return;hechos.add(act);const v=[...act.querySelectorAll('input,textarea')].map(x=>x.value.trim());if(v.join(''))L.push(`<b>${esc(v[0])}–${esc(v[1])}</b> ${esc(v[2])}`);return;}
     const row=el.closest('.row');if(row){if(hechos.has(row))return;hechos.add(row);
       const t=row.querySelector('b'),it=[...row.querySelectorAll('input,select,textarea')].filter(x=>x.type!=='file').map(x=>{const v=valor(x);return v?(x.type==='checkbox'?etiqueta(x):etiqueta(x)+': '+v):'';}).filter(Boolean);
-      const img=row.querySelector('img:not(.hide)');if(t||it.length||img)L.push((t?'<b>'+esc(t.textContent)+'</b> ':'')+esc(it.join(' · '))+(img?' 📷':''));return;}
+      const img=row.querySelector('img:not(.hide)');if(t||it.length||img)L.push((t?'<b>'+esc(t.textContent)+'</b> ':'')+esc(it.join(' · '))+(img?' · con foto':''));return;}
     const v=valor(el);if(!v)return;L.push(el.type==='checkbox'?esc(etiqueta(el)):'<b>'+esc(etiqueta(el))+':</b> '+esc(v));});
   return L.length?L.join('\n'):'(vacío)';}
 function cerrar(sec){let r=sec.querySelector(':scope>.resumen');if(!r){r=document.createElement('div');r.className='resumen';sec.insertBefore(r,sec.querySelector(':scope>.okBar'));}
-  r.innerHTML=resumen(sec);sec.classList.add('cerrado');sec.querySelector(':scope>.okBar button').textContent='✎ Editar';}
+  r.innerHTML=resumen(sec);sec.classList.add('cerrado');sec.querySelector(':scope>.okBar button').textContent='Editar';}
 function abrir(sec){sec.classList.remove('cerrado');const r=sec.querySelector(':scope>.resumen');if(r)r.remove();sec.querySelector(':scope>.okBar button').textContent='OK ✓';
   sec.querySelectorAll('textarea').forEach(autoH);}
 function decorar(){document.querySelectorAll('#form section.card:not(#flashCard)').forEach(sec=>{
@@ -944,9 +945,9 @@ async function bajarNube(n,m){const sn=await n.fb.getDocs(n.fb.collection(n.db,'
 async function borrarNube(n,id){await n.fb.setDoc(n.fb.doc(colR(n),id),{id,del:true,at:Date.now()});REM[id]={id,del:true,at:Date.now()};}
 // ¿la nube tiene una versión de otro equipo que esta copia no conoce? (no se pisa sin preguntar)
 function choca(r,m){m=m||REM[r.id];if(!m||m.del||m.at===r.at)return false;if(r.base!=null)return m.at>r.base;return m.at>r.at;}
-function estadoNube(r){if(!REMok)return'';const m=REM[r.id];if(m&&!m.del&&m.at===r.at)return' · ☁️ en la nube';if(ERR[r.id])return' · ⚠️ no se subió: '+ERR[r.id];if(m&&choca(r,m))return' · ⚠️ hay otra versión en otro equipo';return' · ⏳ falta subir';}
+function estadoNube(r){if(!REMok)return'';const m=REM[r.id];if(m&&!m.del&&m.at===r.at)return' · en la nube';if(ERR[r.id])return' · no se subió: '+ERR[r.id];if(m&&choca(r,m))return' · hay otra versión en otro equipo';return' · falta subir';}
 function drawSaved(a){a.sort((x,y)=>y.at-x.at);
-  $('savedList').innerHTML=(a.length?'<label>Reportes guardados</label>'+a.map(r=>'<div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>'+esc(r.name)+'</b><div class="note" style="margin-top:2px">Guardado el '+fHora(r.at)+(r.nube?' · en otro equipo ☁️'+(r.nf?' · '+r.nf+' foto(s)':''):esc(estadoNube(r)))+'</div></div><button class="btn sm pri" data-cont="'+esc(r.id)+'">Continuar</button><button class="btn sm" data-gdel="'+esc(r.id)+'">Borrar</button></div>').join(''):'')+(nubeMsg?'<div class="note">'+esc(nubeMsg)+'</div>':'');
+  $('savedList').innerHTML=(a.length?'<label>Reportes guardados</label>'+a.map(r=>'<div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>'+esc(r.name)+'</b><div class="note" style="margin-top:2px">Guardado el '+fHora(r.at)+(r.nube?' · en otro equipo'+(r.nf?' · '+r.nf+' foto(s)':''):esc(estadoNube(r)))+'</div></div><button class="btn sm pri" data-cont="'+esc(r.id)+'">Continuar</button><button class="btn sm" data-gdel="'+esc(r.id)+'">Borrar</button></div>').join(''):'')+(nubeMsg?'<div class="note">'+esc(nubeMsg)+'</div>':'');
   $('saveCard').classList.toggle('hide',$('secAnt').classList.contains('hide')||(!a.length&&!nubeMsg&&!(SRC&&!SRC.flashOnly)));}
 /* aviso cuando el reporte abierto tiene una versión más nueva en otro equipo y aquí también cambiaste algo */
 function avisoOtra(m){let v=$('otraVer');if(!v){v=document.createElement('div');v.id='otraVer';v.className='warn';v.style.cssText='position:sticky;top:0;z-index:50;margin:0 0 10px';$('form').prepend(v);}
@@ -1008,7 +1009,7 @@ $('bSave').addEventListener('click',async()=>{if(!SRC||SRC.flashOnly)return;if(!
       try{await subirNube(n,rec,p=>A?A.pct(p):toast('Avance guardado · subiendo a la nube… '+p+'%',60000));}catch(e){if(A)await A.cerrar(0);throw e;}finally{subiendo=false;}
       if(campoSync.avisarOtros)await campoSync.avisarOtros();const v=$('otraVer');if(v)v.remove();
       if(A)await A.cerrar();
-      toast('Avance guardado en este equipo y en la nube ☁️ ('+nf+' foto(s))',4000);}
+      toast('Avance guardado en este equipo y en la nube ('+nf+' foto(s))',4000);}
     catch(e){console.error(e);ERR[rec.id]=e.message||String(e);toast('Guardado solo en este equipo (no se subió a la nube): '+(e.message||e),8000);}}
   else if(JSON.parse(localStorage.getItem('sync_on')||'false'))toast('Guardado en este equipo. Sin señal: se sube a la nube cuando vuelva.',5000);
   listSaved();});

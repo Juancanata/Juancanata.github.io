@@ -357,6 +357,7 @@ function draw0(){
     if(alts.length>1)altHtml='<div class="note" style="margin-top:10px">Opciones (toca una para verla en el esquema):</div>'+alts.map((a,i)=>`<button class="alt${i===sel?' on':''}" data-i="${i}">${i+1}. ${accion(a,patEx)} → sobrante ${f2(a.s)} m</button>`).join('');
     R.innerHTML=`<h2>Maniobra</h2><div class="mani"><div class="mfig" id="mfig" aria-hidden="true"></div><div><div class="big">${act}</div><div class="d">Broca: ${f2(profAct)} → ${f2(profObj)} m<br>Sobrante: ${f2(sob)} → ${f2(best.s)} m<br>Pateros dentro: ${f2(patEx)} → ${f2((best.rem?0:patEx)+best.c.L)} m</div></div></div>${notas}${altHtml}${plegar('sarta','Ver el detalle','<table>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>')}
 <div class="btns"><button class="btn" id="bVerM">Ver la maniobra</button><button class="btn" id="bCopy">Copiar resultado</button></div><div class="btns"><button class="btn pri" id="bApply">Maniobra hecha: actualizar la sarta</button></div><div class="note" id="msgBtn"></div>`;
+    if(pk&&SID)try{localStorage.setItem('sarta_ens_'+SID,JSON.stringify({d:tIni,h:fondo,tubos:nAct-n,T:T}));}catch(e){} // tubos con el packer puesto: los usa el comentario del ensayo Lugeon
     last={best,profObj,profAct,fondo,tIni:pk?tIni:null,pkF,patEx,act,text:act+'\n'+rows.map(r=>r[0]+': '+r[1]).join('\n')};
   }
   if(pk){$('zSD').textContent=f2(profObj-pkB)+' – '+f2(profObj)+' m';$('zBr').textContent='Broca '+f2(profObj)+' m';

@@ -130,6 +130,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="tema.css">
+<script src="iconos.js"></script>
 </head>
 <body>
 <header>
@@ -146,7 +147,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 <div class="seg" id="segEst"><button data-e="mojado">Testigo mojado</button><button data-e="seco">Testigo seco</button></div>
 <div id="sinSond" class="note hide">Elige el sondaje en <b>Proyectos</b>, arriba, para que las fotos tengan su nombre.</div>
 <div id="otros" class="calAv hide"><span id="otrosTx"></span><button class="btn" id="otrosB">Pasarlas</button></div>
-<div id="sinEsp" class="calAv hide"><span>⚠ No hay respaldo de estas fotos (puede faltar espacio en el teléfono). Descárgalas antes de cerrar la app.</span></div>
+<div id="sinEsp" class="calAv hide"><span>No hay respaldo de estas fotos (puede faltar espacio en el teléfono). Descárgalas antes de cerrar la app.</span></div>
 <div id="nomFoto"></div>
 <div class="btns"><button class="btn" id="bAyuda">¿Cómo tomar las fotos? Ver ayuda</button></div>
 <div id="st" class="note"></div>
@@ -198,7 +199,7 @@ html[data-tema="oscuro"] .estChip.moj{background:#13283A;border-color:#2E5578;co
 <li>Toma las fotos con <b>Cámara app</b> (marco de la caja, nivel y zoom), o usa <b>Subir fotos</b> si ya las tienes en la galería.</li>
 <li>Toma las cajas en orden y en cada foto escribe solo el <b>Hasta</b>. El N° de caja y el Desde siguen solos desde la foto anterior. Si no empiezas en la caja 01, corrige solo la primera foto.</li>
 <li>Todas las fotos quedan en horizontal. Toca <b>Ver</b> para acercar los números de los tacos y revisar que no esté al revés; si lo está, toca <b>Girar 180°</b> y las siguientes saldrán en ese mismo sentido.</li>
-<li>Si hace falta, toca <b>✎ Editar</b> para recortar, enderezar, corregir la perspectiva, la luz o poner el título.</li>
+<li>Si hace falta, toca <b>Editar</b> para recortar, enderezar, corregir la perspectiva, la luz o poner el título.</li>
 <li>Para guardar una sola foto, toca <b>Guardar JPG</b> en esa foto. Para guardar todas, usa los botones de abajo: <b>JPG</b> (fotos sueltas) o <b>ZIP</b> (un solo archivo, con carpetas Mojado y Seco).</li>
 <li>En el iPhone elige <b>Guardar en Archivos</b>, no "Guardar imagen": la galería les cambia el nombre.</li>
 </ol>
@@ -349,14 +350,14 @@ function nameBase(p){return 'Caja '+pad(p.box)+'_('+m2(p.D)+' m - '+m2(p.H)+' m)
 
 function render(){calc();$('sinSond').classList.toggle('hide',!!$('hole').value.trim());$('bar').classList.toggle('hide',!photos.length);
   $('list').innerHTML=photos.map((p,k)=>`<div class="ph${ok(p)?'':' bad'}" data-k="${k}">
-    <div><div class="foto"><img src="${p.th||''}" alt="foto" data-zoom="${k}"><button class="lupa" data-zoom="${k}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></svg>Ver</button></div><div class="top"><span>${esc(p.time)}</span><span><button class="btn sm" data-edit="${k}">✎ Editar</button> <button class="btn sm" data-up="${k}" title="Subir">↑</button> <button class="btn sm" data-down="${k}" title="Bajar">↓</button> <button class="btn sm" data-del="${k}">Quitar</button></span></div></div>
+    <div><div class="foto"><img src="${p.th||''}" alt="foto" data-zoom="${k}"><button class="lupa" data-zoom="${k}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></svg>Ver</button></div><div class="top"><span>${esc(p.time)}</span><span><button class="btn sm" data-edit="${k}">${Ic('lapiz',18)} Editar</button> <button class="btn sm" data-up="${k}" title="Subir">↑</button> <button class="btn sm" data-down="${k}" title="Bajar">↓</button> <button class="btn sm" data-del="${k}">Quitar</button></span></div></div>
     <div><div class="flds">
       <div><label>N° caja</label><input data-f="box" inputmode="numeric" value="${p.box??''}"></div>
       <div><label>Desde (m)</label><input data-f="D" inputmode="decimal" value="${f2(p.D)}" placeholder="sigue solo"></div>
       <div><label>Hasta (m)</label><input data-f="H" inputmode="decimal" value="${f2(p.H)}" placeholder="escribe"></div></div>
       <div data-inf>${infoHtml(p,k)}</div></div></div>`).join('');barra();avisos();persistir();}
 function infoHtml(p,k){return`<div class="name">${ok(p)?esc(nameOf(p)):'Faltan datos'}</div><div style="margin-top:6px"><button class="estChip${p.est==='mojado'?' moj':''}" data-est="${k}" title="Cambiar seco o mojado">${p.est==='mojado'?'Mojado':'Seco'} ⇄</button> <span class="enApp${bajada(p)?' si':''}">${p.ed?'Editada · ':''}${bajada(p)?'✓ Descargada':'Sin descargar'}</span></div>
-      ${p.cal&&p.cal.prob.length&&!p.calOk?`<div class="calAv"><span>⚠ ${esc(p.cal.prob.join(' y '))}</span><button class="btn" data-calok="${k}">Está bien</button></div>`:''}${p.msg.map(x=>'<div class="msg">⚠ '+esc(x)+'</div>').join('')}
+      ${p.cal&&p.cal.prob.length&&!p.calOk?`<div class="calAv"><span>${Ic('alerta',18)} ${esc(p.cal.prob.join(' y '))}</span><button class="btn" data-calok="${k}">Está bien</button></div>`:''}${p.msg.map(x=>'<div class="msg">'+esc(x)+'</div>').join('')}
       <div class="btns">${ok(p)?`<button class="btn sm" data-dl="${k}">Guardar JPG</button>`:''}</div>`;}
 function barra(){const pn=photos.find(ok);if(window.Proyectos&&Proyectos.lineaNombre)Proyectos.lineaNombre($('nomFoto'),pn?oNom(pn):null,render);if(!pn)$('nomFoto').innerHTML='';$('bZip').classList.toggle('hide',photos.length<2);$('bAll').textContent=photos.length<2?'Guardar JPG':'Todas en JPG';$('bZip').textContent='Todas en ZIP';}
 // al escribir, las fotos siguientes se actualizan al momento (sin redibujar, para no cerrar el teclado)
@@ -586,7 +587,7 @@ async function abrirCamara(){
 function cerrarCamara(){window.removeEventListener('deviceorientation',nivel);if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
   $('camV').srcObject=null;$('cam').classList.add('hide');
   if(camTomadas){const k=photos.length-camTomadas,c=document.querySelector('.ph[data-k="'+k+'"]');
-    $('st').textContent=camTomadas+' foto(s) tomada(s). Escribe el Hasta de cada caja y luego ✎ Editar o Guardar JPG.';
+    $('st').textContent=camTomadas+' foto(s) tomada(s). Escribe el Hasta de cada caja y luego Editar o Guardar JPG.';
     if(c){c.scrollIntoView({block:'center'});const h=c.querySelector('[data-f="H"]');if(h&&!h.value)h.focus();}}}
 async function disparar(){const v=$('camV');if(!v.videoWidth)return;let c=document.createElement('canvas'),dir=0;const z=camHW?1:camZ,vw=v.videoWidth,vh=v.videoHeight,sw=Math.round(vw/z),sh=Math.round(vh/z);
   c.width=sw;c.height=sh;c.getContext('2d').drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,sw,sh);
@@ -596,7 +597,7 @@ async function disparar(){const v=$('camV');if(!v.videoWidth)return;let c=docume
   const f=new File([b],'Camara_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.jpg',{type:'image/jpeg',lastModified:t});
   camTomadas++;await agregar([f],true,dir);camInfo();
   const p=photos[photos.length-1];if(p&&p.cal&&p.cal.prob.length){const cc=$('calCam');
-    cc.innerHTML='⚠ '+esc(p.cal.prob.join(' y '))+'.<div class="bt"><button id="ccRep">Repetir</button><button class="pri" id="ccSeg">Seguir así</button></div>';cc.classList.remove('hide');
+    cc.innerHTML=Ic('alerta',18)+' '+esc(p.cal.prob.join(' y '))+'.<div class="bt"><button id="ccRep">Repetir</button><button class="pri" id="ccSeg">Seguir así</button></div>';cc.classList.remove('hide');
     $('ccRep').onclick=()=>{photos=photos.filter(x=>x!==p);camTomadas--;cc.classList.add('hide');render();camInfo();};
     $('ccSeg').onclick=()=>{p.calOk=true;cc.classList.add('hide');render();};}}
 // zoom: el del lente si el iPhone lo permite; si no, zoom digital (recorta el centro de la imagen)

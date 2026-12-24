@@ -175,6 +175,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <div class="card"><h2>Mezclas</h2><div id="lsZ"></div></div>
 </section>
 </main>
+<script src="iconos.js"></script>
 <script src="ayudas.js"></script>
 <script src="esquemas.js"></script>
 <script>
@@ -209,7 +210,7 @@ function abrirSon(id){SON=id;SD=LS.get('sondaje_'+id,{});V=LS.get('vw_'+id,null)
 function formProy(nu){var k=0,t=setInterval(function(){if(window.Proyectos&&Proyectos.formulario){clearInterval(t);Proyectos.formulario(SON,nu,null,function(){SD=LS.get('sondaje_'+SON,{});verSon();});}else if(++k>60)clearInterval(t);},50);}
 function verSon(){S=null;nav();$('sonT').textContent=[SD.codigo,SD.mina,SD.ubic].filter(Boolean).join(' · ');$('sonS').textContent=[SD.incl?'Inclinación '+SD.incl+'°':'',SD.cota?'cota '+SD.cota:'',SD.contr].filter(Boolean).join(' · ')||'Faltan los datos del sondaje';
   $('lsSen').innerHTML=V.sen.slice().sort(function(a,b){return (n(b.prof)||0)-(n(a.prof)||0);}).map(function(s){var u=ult(s),P=u?presion(s,u.dg,u.t,u.s):null;
-    return '<div class="item" data-s="'+s.id+'"><span class="ico">'+esc(String(s.cod||'?').slice(0,4))+'</span><span class="tx"><b>Sensor '+esc(s.cod||'?')+(n(s.prof)!==null?' · '+f(n(s.prof),2)+' m':'')+'</b><span>'+esc([s.serie?'Serie '+s.serie:'sin serie',n(s.r0)===null?'falta la lectura cero':P===null?'sin lecturas':f(P)+' kPa · nivel '+f(agua(s,P).l,2)+' m'].join(' · '))+'</span></span><button type="button" class="x" data-del="'+s.id+'" aria-label="Eliminar">🗑</button></div>';}).join('')||'<div class="vacio">Aún no hay sensores. Toca «+ Nuevo sensor».</div>';
+    return '<div class="item" data-s="'+s.id+'"><span class="ico">'+esc(String(s.cod||'?').slice(0,4))+'</span><span class="tx"><b>Sensor '+esc(s.cod||'?')+(n(s.prof)!==null?' · '+f(n(s.prof),2)+' m':'')+'</b><span>'+esc([s.serie?'Serie '+s.serie:'sin serie',n(s.r0)===null?'falta la lectura cero':P===null?'sin lecturas':f(P)+' kPa · nivel '+f(agua(s,P).l,2)+' m'].join(' · '))+'</span></span><button type="button" class="x" data-del="'+s.id+'" aria-label="Eliminar">'+Ic('basura',20)+'</button></div>';}).join('')||'<div class="vacio">Aún no hay sensores. Toca «+ Nuevo sensor».</div>';
   var v=V.mez.reduce(function(a,m){return a+(n(m.vol)||0);},0);$('mezS').textContent=V.mez.length?V.mez.length+' mezcla(s) · '+f(v,0)+' L bombeados':'Cantidades, mezclas y litros bombeados';vista('son');if(!SD.ok)formProy(true);}
 function ult(s){return (s.lect||[]).slice().sort(cmp).pop();}
 function cmp(a,b){return (a.fecha+(a.hIni||'')).localeCompare(b.fecha+(b.hIni||''));}

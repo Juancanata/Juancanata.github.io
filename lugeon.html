@@ -155,8 +155,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 </div><p class="small" style="margin:8px 0 0">El diámetro viene del sondaje; cámbialo solo si en este tramo es otro.</p></div>
 <div class="card"><h2>Litología y comentarios</h2><div class="g">
 <label class="f w">Litología<span class="inp"><input data-k="lito" placeholder="ej. Monzogranito, roca fresca…"></span></label>
-<label class="f w">Comentarios (hasta 5 líneas)<textarea data-k="notas" rows="4" placeholder="ej. Presión de inflado del packer 340 psi."></textarea></label>
-</div></div>
+</div><div class="usar" id="usaLito"></div><div id="coms" style="margin-top:8px"></div></div>
 <button type="button" class="btn pri" onclick="irA('lect')">Siguiente: lecturas</button>
 </section>
 
@@ -189,7 +188,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <section class="vista lu" id="v-interp">
 <div class="miga"><a onclick="volverDeInterp()">‹ Volver</a></div>
 <div class="box">
-<label class="btn pri" for="f">📂 Cargar Excel del ensayo</label>
+<label class="btn pri" for="f" id="lblF">Cargar Excel del ensayo</label>
 <input type="file" id="f" accept=".xlsx,.xlsm" multiple style="display:none">
 <p class="small">Puedes cargar varios tramos a la vez (formato PACKER TEST). Se leen las presiones PM1–PM5 y las lecturas del caudalímetro de la hoja FIELD FORM, y todo se recalcula aquí.</p>
 <button type="button" class="btn" id="clr">Limpiar</button>
@@ -212,6 +211,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 </section>
 </main>
 
+<script src="iconos.js"></script>
 <script src="ayudas.js"></script>
 <script src="esquemas.js"></script>
 <script src="resumen.js"></script>
@@ -233,7 +233,7 @@ var LS={get:function(k,def){try{var v=JSON.parse(localStorage.getItem(k));return
 function sonList(){return LS.get('sondajes',[]);}
 function sonGet(id){return LS.get('sondaje_'+id,{});}
 function ensList(id){return LS.get('lug_'+id,[]);}
-var SON=null,SD=null,ENS=null,PANE='datos',ET=0,VOLVER='lista',CRO=null;
+var SON=null,SD=null,ENS=null,PANE='datos',ET=0,VOLVER='lista',CRO=null,COM=null,PPA='';
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
 function hoyISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function n(v){if(v==null||String(v).trim()==='')return null;var x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x;}
@@ -257,7 +257,7 @@ function formProy(nuevo){var go=function(){Proyectos.formulario(SON,nuevo,null,f
 function tubVig(){var r=SD.reperf&&n(SD.DR)!==null;return{tubD:r?(SD.tubR||''):(SD.tubD||''),D:r?SD.DR:(SD.D||'')};}
 function tramo(e){var de=n(e.desde),ha=n(e.hasta);return (de!==null?de.toFixed(2):'?')+' – '+(ha!==null?ha.toFixed(2):'?')+' m';}
 function pintarEns(){var L=ensList(SON).slice().sort(function(a,b){return (b.upd||0)-(a.upd||0);}),h='';
-  L.forEach(function(e){h+='<div class="item" data-ens="'+e.id+'"><span class="ico">PT</span><span class="tx"><b>PT-'+esc(e.num)+' · '+tramo(e)+'</b><span>'+esc([fFecha(e.fecha),e.flujoTx||'',e.UL!=null?('UL '+fUL(e.UL)):'sin resultado'].filter(Boolean).join(' · '))+'</span></span><button type="button" class="x" data-del="'+e.id+'" aria-label="Eliminar">🗑</button></div>';});
+  L.forEach(function(e){h+='<div class="item" data-ens="'+e.id+'"><span class="ico">PT</span><span class="tx"><b>PT-'+esc(e.num)+' · '+tramo(e)+'</b><span>'+esc([fFecha(e.fecha),e.flujoTx||'',e.UL!=null?('UL '+fUL(e.UL)):'sin resultado'].filter(Boolean).join(' · '))+'</span></span><button type="button" class="x" data-del="'+e.id+'" aria-label="Eliminar">'+Ic('basura',20)+'</button></div>';});
   $('listaEns').innerHTML=h||'<div class="vacio">Aún no hay ensayos Lugeon. Toca «+ Nuevo ensayo Lugeon (PT)».</div>';}
 function vacias(){var a=[];for(var i=0;i<5;i++)a.push(Array(11).fill(''));return a;}
 function sigOrden(){var m=0;LS.get('perm_'+SON,[]).concat(LS.get('lug_'+SON,[])).forEach(function(e){m=Math.max(m,parseInt(e.pre,10)||0);});return m?m+1:0;}// N° de archivo: sigue del último usado en el sondaje
@@ -266,14 +266,17 @@ function proxTramo(){try{var R=resumenSondaje(Object.assign({},SD,{id:SON})),x=R
 function nuevoEns(){var L=ensList(SON),mx=0,px=proxTramo();L.forEach(function(e){mx=Math.max(mx,parseInt(e.num,10)||0);});
   var ult=L.slice().sort(function(a,b){return b.upd-a.upd;})[0]||{},h=new Date().getHours();
   ENS={id:uid(),num:String(mx+1),pre:String(Math.max(sigOrden(),L.length+LS.get('perm_'+SON,[]).length+1)),fecha:hoyISO(),turno:(h>=7&&h<19)?'Día':'Noche',desde:px.d,hasta:px.h,deIni:!!px.d,v2:1,hIni:'',hFin:'',rqd:'',gw:'',seco:false,
-    hm:ult.hm||'0.70',a:ult.a||'',hsoil:'',resp:SD.resp||'',tubD:tubVig().tubD,D:tubVig().D,pw:ult.pw||'200',lito:'',notas:'',pm:['','','','',''],l:vacias(),flujo:'',upd:Date.now()};
+    hm:ult.hm||'0.70',a:ult.a||'',hsoil:'',resp:SD.resp||'',tubD:tubVig().tubD,D:tubVig().D,pw:ult.pw||'200',lito:'',notas:'',com:ult.com&&ult.com.tl?{tl:ult.com.tl}:{},mas:[],h:{},pm:['','','','',''],l:vacias(),flujo:'',upd:Date.now()};
   guardarEns();abrirEns(ENS.id,'datos');}
 function abrirEns(id,pane){ENS=ensList(SON).find(function(e){return e.id===id;});if(!ENS){verSon();return;}if(ENS.resp==null)ENS.resp=SD.resp||'';
   if(!ENS.l||ENS.l.length!==5)ENS.l=vacias();if(!ENS.pm)ENS.pm=['','','','',''];ET=0;
-  $('migaSon').textContent=SD.codigo;pintarDatos();pintarLect();vista('ens');irA(pane||'datos');}
+  $('migaSon').textContent=SD.codigo;PPA='';pintarDatos();pintarLect();pmsAuto();vista('ens');irA(pane||'datos');}
 function cabEns(){$('ensT').textContent='PT-'+(ENS.num||'?')+' · ensayo Lugeon';
   $('ensS').textContent=[n(ENS.desde)!==null&&n(ENS.hasta)!==null?tramo(ENS):'',fFecha(ENS.fecha),ENS.turno].filter(Boolean).join(' · ');}
-function pintarDatos(){document.querySelectorAll('#p-datos [data-k]').forEach(function(i){if(i.dataset.tub)opcionesTub(i);var v=ENS[i.dataset.k];if(i.type==='checkbox')i.checked=!!v;else i.value=v==null?'':v;});autos();cabEns();$('notaTramo').hidden=!ENS.deIni;}
+function pintarDatos(){document.querySelectorAll('#p-datos [data-k]').forEach(function(i){if(i.dataset.tub)opcionesTub(i);var v=ENS[i.dataset.k];if(i.type==='checkbox')i.checked=!!v;else i.value=v==null?'':v;});autos();cabEns();$('notaTramo').hidden=!ENS.deIni;usaLito();if(COM)COM.pinta();}
+/* litologías ya escritas en los ensayos de este sondaje: se eligen con un toque */
+function usaLito(){var v={},L=LS.get('lug_'+SON,[]).concat(LS.get('perm_'+SON,[])).filter(function(e){var t=String(e.lito||'').trim();if(e.id===ENS.id||!t||v[t]||t===String(ENS.lito||'').trim())return false;v[t]=1;return true;}).sort(function(a,b){return(b.upd||0)-(a.upd||0);}).slice(0,3);
+  $('usaLito').innerHTML=L.map(function(e){return'<button type="button" data-lito="'+esc(e.lito)+'">Usar: '+esc(e.lito)+'</button>';}).join('');}
 function autos(){var de=n(ENS.desde),ha=n(ENS.hasta);$('aL').value=(de===null||ha===null)?'':Math.round((ha-de)*100)/100;
   var g=document.querySelector('[data-k="gw"]');g.disabled=!!ENS.seco;g.closest('.inp').classList.toggle('auto',!!ENS.seco);if(ENS.seco)g.value=ha===null?'':ha;else g.value=ENS.gw||'';}
 function irA(p){PANE=p;document.querySelectorAll('.pane').forEach(function(x){x.classList.toggle('on',x.id==='p-'+p);});
@@ -298,13 +301,13 @@ function marcarRaras(){var R=raras(ET),m={};R.forEach(function(x){m[x.i]=x.m;});
   document.querySelectorAll('[data-et]').forEach(function(b){b.classList.toggle('raro',raras(+b.dataset.et).length>0);});}
 function calcFilas(){var r=ENS.l[ET];for(var i=0;i<=10;i++){var q='';if(i>0){var a=n(r[i]),b=n(r[i-1]);if(a!==null&&b!==null)q=((a-b)*1000).toFixed(2);}else if(n(r[0])!==null)q='—';var e=$('q'+i);if(e)e.textContent=q;}marcarRaras();}
 async function pmsAuto(){try{
-    if(n(ENS.desde)===null||n(ENS.hasta)===null||n(ENS.a)===null||n(ENS.hm)===null||(!ENS.seco&&n(ENS.gw)===null)){PMAUTO=[null,null,null,null,null];throw new Error('Las presiones salen solas cuando llenas Desde, Hasta, nivel de agua, hm y a en Datos.');}
+    if(n(ENS.desde)===null||n(ENS.hasta)===null||n(ENS.a)===null||n(ENS.hm)===null||(!ENS.seco&&n(ENS.gw)===null)){PMAUTO=[null,null,null,null,null];PPA='';throw new Error('Las presiones salen solas cuando llenas Desde, Hasta, nivel de agua, hm y a en Datos.');}
     var L=await plantilla();llenar(L,true);var B=new PermMotor.Book(L.sheets);
     for(var i=0;i<5;i++){var v=B.cell('FIELD FORM',PMC[i]);PMAUTO[i]=typeof v==='number'?v:null;}
-    var pmax=B.cell('FIELD FORM','T63'),pp=B.cell('FIELD FORM','BK65');
-    PMINFO='Calculadas por el Excel: Pmax = '+(typeof pmax==='number'?pmax:'—')+' psi, RQD '+(n(ENS.rqd)!==null&&n(ENS.rqd)>75?'> 75 % (25-50-75-50-25 %)':'≤ 75 % (20-40-60-40-20 %)')+'. Presión de packer Pp = '+(typeof pp==='number'?pp:'—')+' psi. Escribe una PM solo si en campo usaste otra.'+(n(ENS.rqd)===null?' ⚠ Falta el RQD del tramo: por ahora se usa ≤ 75 %.':'');
+    var pmax=B.cell('FIELD FORM','T63'),pp=B.cell('FIELD FORM','BK65');PPA=typeof pp==='number'?String(pp):'';
+    PMINFO='Calculadas por el Excel: Pmax = '+(typeof pmax==='number'?pmax:'—')+' psi, RQD '+(n(ENS.rqd)!==null&&n(ENS.rqd)>75?'> 75 % (25-50-75-50-25 %)':'≤ 75 % (20-40-60-40-20 %)')+'. Presión de packer Pp = '+(typeof pp==='number'?pp:'—')+' psi. Escribe una PM solo si en campo usaste otra.'+(n(ENS.rqd)===null?' Falta el RQD del tramo: por ahora se usa ≤ 75 %.':'');
   }catch(e){PMINFO=e.message;}
-  document.querySelectorAll('[data-pm]').forEach(function(i){var k=+i.dataset.pm;i.placeholder=PMAUTO[k]!=null?String(PMAUTO[k]):'';});$('ayudaPM').textContent=PMINFO;pintarEtapas();}
+  document.querySelectorAll('[data-pm]').forEach(function(i){var k=+i.dataset.pm;i.placeholder=PMAUTO[k]!=null?String(PMAUTO[k]):'';});$('ayudaPM').textContent=PMINFO;pintarEtapas();if(COM&&!$('coms').contains(document.activeElement))COM.pinta();}
 
 /* ---------- Excel ---------- */
 var PLANT=null;
@@ -320,7 +323,7 @@ function llenar(L,sinPM){var F='FIELD FORM',fx=function(ref,v){PermMotor.fijar(L
   var val=function(k){var v=dato(k);if(NUM.indexOf(k)>=0){var x=n(v);return x===null?(v&&String(v).trim()?String(v).trim():null):x;}return v&&String(v).trim()?String(v).trim():null;};
   ['pozo','num','proy','task','nproy','contr','norte','incl','desde','hasta','rqd','resp','este','ubic','hsoil','ing','D','turno','azi','gw','hm','a','pw','lito'].forEach(function(k){fx(CEL[k],val(k));});
   fx(CEL.cota,val('cota'));fx(CEL.fecha,serieFecha(ENS.fecha));fx(CEL.hIni,serieHora(ENS.hIni));fx(CEL.hFin,serieHora(ENS.hFin));
-  var no=(ENS.notas||'').split(/\n/).map(function(x){return x.trim();}).filter(Boolean);CEL.notas.forEach(function(ref,i){fx(ref,no[i]||null);});
+  var no=COM.filas();CEL.notas.forEach(function(ref,i){fx(ref,no[i]||null);});
   for(var e=0;e<5;e++)for(var i=0;i<=10;i++)fx(COLS[e]+(72+i),n(ENS.l[e][i]));
   if(!sinPM)for(var j=0;j<5;j++){var p=n(ENS.pm[j]);if(p!==null)PermMotor.soltarFormula(L,F,PMC[j],p);}
 }
@@ -367,9 +370,9 @@ async function resultado(){
     $('rUL').innerHTML=P.code&&okU?fUL(UL)+' <small>UL</small>':'—';
     $('rKs').innerHTML=P.code&&okK?'K = '+cient(K)+' cm/s · '+esc(FLUJOS[P.code])+(ENS.flujo?' (elegido)':''):'Completa las lecturas de las 5 etapas';
     ENS.UL=P.code&&okU?UL:null;ENS.K=P.code&&okK?K:null;ENS.flujoTx=P.code?FLUJOS[P.code]:'';ENS.ULt=P.code&&res.tot?res.tot.UL:null;ENS.flujoT=P.code&&res.tot?res.tot.flow:'';ENS.cambia=!!(P.code&&res.tot&&res.tot.recK!==res.man.recK);ENS.Qmax=res.stages&&res.stages.some(function(s){return s.Q!=null;})?Math.max.apply(null,res.stages.map(function(s){return s.Q||0;})):null;guardarEns();
-    $('rDet').innerHTML=res.error?'':cardRes(res)+(P.code&&res.tot?'<button type="button" class="btn" id="bNota">Agregar esta comparación a las observaciones</button>':'');
-    var bn=$('bNota');if(bn)bn.onclick=function(){var tx='UL con presión total: '+res.tot.ULtxt+' ('+res.tot.flow.toLowerCase()+'); con manómetro: '+res.man.ULtxt+' ('+res.man.flow.toLowerCase()+').';
-      var L=(ENS.notas||'').split(/\n/).filter(function(x){return x.trim()&&!/^UL con presión total:/.test(x);});L.push(tx);ENS.notas=L.join('\n');guardarEns();pintarDatos();bn.textContent='✓ Agregado a las observaciones';bn.disabled=true;};
+    $('rDet').innerHTML=res.error?'':cardRes(res)+(P.code&&res.tot?'<button type="button" class="btn" id="bNota">Agregar esta comparación a los comentarios</button>':'');
+    var bn=$('bNota');if(bn)bn.onclick=function(){var tx='UL con presión total: '+res.tot.ULtxt+' ('+res.tot.flow.toLowerCase().replace(/\bul\b/g,'UL')+'); con manómetro: '+res.man.ULtxt+' ('+res.man.flow.toLowerCase().replace(/\bul\b/g,'UL')+').';
+      COM.agrega(tx,/^UL con presión total:/);bn.textContent='✓ Agregado a los comentarios';bn.disabled=true;};
   }catch(e){$('avisos').innerHTML+='<div class="aviso">'+esc(e.message)+'</div>';console.error(e);}
 }
 function cient(k){if(typeof k!=='number'||!isFinite(k)||k<=0)return'—';var e=Math.floor(Math.log10(Math.abs(k))),m=k/Math.pow(10,e);if(m.toFixed(2)==='10.00'){m=1;e++;}
@@ -446,7 +449,7 @@ function selTxt(r){return r.sel.length===1?'L'+r.sel[0]:r.sel.length===5?'L1–L
 function totBlock(r){const t=r.tot,m=r.man;if(!t||!m)return'';const cambia=t.recK!==m.recK,dif=t.UL>0?(m.UL-t.UL)/t.UL*100:0;
   const fila=(n,x)=>`<tr><td class="l"><b>${n}</b></td><td class="l">${esc(x.flow)}</td><td><b>${x.ULtxt}</b></td><td>${fK(x.K)}</td><td>${selTxt(x)}</td></tr>`;
   return `<h3>UL con presión total</h3>
-  ${cambia?`<div class="note">⚠ <b>Cambia el tipo de flujo.</b> Con el manómetro sale «${esc(m.flow)}» y con la presión total «${esc(t.flow)}». Revísalo antes de reportar y dilo en los comentarios.</div>`:`<div class="small">El tipo de flujo es el mismo${Math.abs(dif)>=10&&t.UL>=1?', pero la UL del formato sale '+Math.round(Math.abs(dif))+' % '+(dif>0?'más alta':'más baja'):''}.</div>`}
+  ${cambia?`<div class="note">${Ic('alerta',18)} <b>Cambia el tipo de flujo.</b> Con el manómetro sale «${esc(m.flow)}» y con la presión total «${esc(t.flow)}». Revísalo antes de reportar y dilo en los comentarios.</div>`:`<div class="small">El tipo de flujo es el mismo${Math.abs(dif)>=10&&t.UL>=1?', pero la UL del formato sale '+Math.round(Math.abs(dif))+' % '+(dif>0?'más alta':'más baja'):''}.</div>`}
   <div class="scroll"><table><tr><th class="l">Presión usada</th><th class="l">Flujo sugerido</th><th>UL</th><th>K (cm/s)</th><th>Etapas</th></tr>${fila('Manómetro (formato)',m)}${fila('Total',t)}</table></div>
   <div class="scroll"><table><tr><th class="l">UL por etapa</th>${r.stages.map(s=>`<th>L${s.n}</th>`).join('')}</tr><tr><td class="l">Manómetro</td>${r.stages.map(s=>`<td>${f1(s.UL,2)}</td>`).join('')}</tr><tr><td class="l">Total</td>${t.stages.map(s=>`<td>${f1(s.UL,2)}</td>`).join('')}</tr></table></div>
   <div class="small">Presión total = manómetro + columna de agua (${f1(t.col,1)} m = ${f1(t.colPsi,1)} psi). Es la que actúa en el tramo y la que ya usa la K. El Excel no cambia: sigue el formato. <a href="manuales.html?m=lugeon#c6-4" style="color:var(--pri)">Por qué</a></div>`;}
@@ -503,14 +506,14 @@ function typesBlock(r){if(!r.match||!r.match.length)return'';const pct=x=>Math.r
   const rows=r.match.map(m=>`<tr class="${m.k===r.recK?'sel':''}"><td class="l">${m.name}</td><td>${pct(m.score)}</td><td class="l">${m.use}${m.k==='TUR'?' (L'+m.sel[0]+')':''}</td><td>${f1(m.UL,2)}</td><td>${fK(m.K)}</td><td>${f1(m.Q,2)}</td></tr>`).join('');
   return `<h3>Gráficas tipo (Houlsby) vs. tu ensayo</h3><div class="types">${cards}</div><div class="small">Recuadro naranja = la que más se parece por forma. Línea verde punteada = la que se reporta.</div>
   <h3>Gráfica de tu ensayo</h3>${chart(r)}<h3>Qué reportaría cada interpretación</h3><div class="scroll"><table><tr><th class="l">Tipo</th><th>Parecido</th><th class="l">Valores usados</th><th>UL</th><th>K (cm/s)</th><th>Q (L/min)</th></tr>${rows}</table></div>`;}
-function qcBlock(r){if(!r.qc||!r.qc.length)return'';return `<h3>Control de calidad</h3><table class="qc">${r.qc.map(q=>`<tr><td class="${q[0]}">${q[0]==='ok'?'✔':'✖'}</td><td>${esc(q[1])}</td></tr>`).join('')}</table>`;}
+function qcBlock(r){if(!r.qc||!r.qc.length)return'';return `<h3>Control de calidad</h3><table class="qc">${r.qc.map(q=>`<tr><td class="${q[0]}">${q[0]==='ok'?Ic('ok',16):Ic('no',16)}</td><td>${esc(q[1])}</td></tr>`).join('')}</table>`;}
 function cardRes(r){const ok=r.sel.length>0;
   const selTxt=!ok?'–':r.how==='one'?`Solo L${r.sel[0]}`:(r.sel.length===5?'Media geométrica L1–L5':'Media geométrica '+r.sel.map(k=>'L'+k).join(', '));
-  const rows=r.stages.map(s=>`<tr class="${r.sel.includes(s.n)?'sel':''}"><td>L${s.n}</td><td>${s.PM??'–'}</td><td>${f1(s.H,1)}</td><td>${s.cnt}</td><td>${f1(s.Q,2)}</td><td>${f1(s.UL,2)}</td><td>${fK(s.K)}</td><td>${r.sel.includes(s.n)?'✔':''}</td></tr>`).join('');
+  const rows=r.stages.map(s=>`<tr class="${r.sel.includes(s.n)?'sel':''}"><td>L${s.n}</td><td>${s.PM??'–'}</td><td>${f1(s.H,1)}</td><td>${s.cnt}</td><td>${f1(s.Q,2)}</td><td>${f1(s.UL,2)}</td><td>${fK(s.K)}</td><td>${r.sel.includes(s.n)?Ic('ok',16):''}</td></tr>`).join('');
   const kk=(r.file||'')+(r.info?r.info.prueba:''),mal=(r.qc||[]).filter(q=>q[0]!=='ok').length,cambia=r.tot&&r.man&&r.tot.recK!==r.man.recK,tb=totBlock(r).replace('<h3>UL con presión total</h3>','');
   return `<div class="box"><div class="flow">${esc(r.flow)}</div>
   <div class="resg"><div><b>UL a reportar</b><span>${r.ULtxt??'–'}</span>${r.ULtxt==='< 1'?`<b>calculada ${f1(r.UL,2)}</b>`:''}</div><div><b>K (cm/s)</b><span>${fK(r.K)}</span></div><div><b>K (m/s)</b><span>${r.K==null?'–':fK(r.K/100)}</span></div><div><b>Q (L/min)</b><span>${f1(r.Q,2)}</span></div><div><b>Valores usados</b><span style="font-size:14px">${selTxt}</span></div></div>
-  <div class="rule">${esc(r.rule)}</div>${r.warn.map(w=>`<div class="note">⚠ ${esc(w)}</div>`).join('')}
+  <div class="rule">${esc(r.rule)}</div>${r.warn.map(w=>`<div class="note">${Ic('alerta',18)} ${esc(w)}</div>`).join('')}
   ${plegar('et'+kk,'Cálculo de cada etapa',`<div class="scroll"><table><tr><th>Etapa</th><th>PM (psi)</th><th>H total (m)</th><th>Lect.</th><th>Q (L/min)</th><th>UL</th><th>K (cm/s)</th><th>Usar</th></tr>${rows}</table></div>`)}
   ${tb?plegar('to'+kk,'UL con presión total'+(cambia?' · <b style="color:var(--bad)">cambia el flujo</b>':''),tb,cambia):''}
   ${r.match&&r.match.length?plegar('ti'+kk,'Comparar con las gráficas tipo',typesBlock(r)):''}
@@ -523,7 +526,7 @@ function cardFile(r,idx){if(r.error)return `<div class="box"><h2>${esc(r.file)}<
   return `<div class="box"><h2>${esc(i.sondaje)} ${esc(i.prueba)} · ${f1(i.top,2)} – ${f1(i.bot,2)} m</h2>
   <div class="small">${esc(r.file)}<br>Fecha ${esc(i.fecha)} ${esc(i.turno)} (${esc(i.hIni)}–${esc(i.hFin)}) · L = ${f1(i.L,2)} m · Ø = ${f1(i.diam,1)} cm · α = ${i.alpha}° · NF = ${i.gwl??'–'} m · RQD ${i.rqd??'–'} %</div>
   ${i.lito?`<div class="small">Litología: ${esc(i.lito)}</div>`:''}</div>${cardRes(r).replace('<div class="box">','<div class="box" style="margin-top:-6px">')}
-  ${r.sel.length?`<button type="button" class="btn" onclick="copyOne(${idx})">📋 Copiar resultado</button>`:''}`;}
+  ${r.sel.length?`<button type="button" class="btn" onclick="copyOne(${idx})">${Ic('copiar',18)} Copiar resultado</button>`:''}`;}
 function line(r){const i=r.info;return `${i.sondaje}\t${i.prueba}\t${i.top}\t${i.bot}\t${r.flow}\t${r.ULtxt??''}\t${fK(r.K)}\t${r.K==null?'':fK(r.K/100)}\t${r.Q==null?'':r.Q.toFixed(2)}`;}
 const HEAD='Sondaje\tPrueba\tDe (m)\tA (m)\tFlujo\tUL\tK (cm/s)\tK (m/s)\tQ (L/min)';
 function copyTxt(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Copiado. Pégalo en Excel.'),()=>prompt('Copia este texto:',t));}
@@ -532,7 +535,7 @@ function copyAll(){copyTxt(HEAD+'\n'+results.filter(r=>!r.error&&r.sel.length).m
 function render(){const good=results.filter(r=>!r.error);
   $('sum').innerHTML=good.length>1?`<div class="box"><h2>Resumen</h2><div class="scroll"><table><tr><th>Sondaje</th><th>Prueba</th><th>Tramo (m)</th><th>Flujo</th><th>UL</th><th>K (cm/s)</th><th>Q (L/min)</th></tr>
    ${good.map(r=>`<tr><td>${esc(r.info.sondaje)}</td><td>${esc(r.info.prueba)}</td><td>${f1(r.info.top,2)}–${f1(r.info.bot,2)}</td><td>${esc(r.flow)}</td><td>${r.ULtxt??'–'}</td><td>${fK(r.K)}</td><td>${f1(r.Q,2)}</td></tr>`).join('')}</table></div>
-   <p><button type="button" class="btn" onclick="copyAll()">📋 Copiar tabla</button></p></div>`:'';
+   <p><button type="button" class="btn" onclick="copyAll()">${Ic('copiar',18)} Copiar tabla</button></p></div>`:'';
   $('out').innerHTML=results.map(cardFile).join('');}
 $('f').onchange=async e=>{for(const file of e.target.files){try{const buf=await file.arrayBuffer();results.push(analyze(await readXlsx(buf),file.name));}catch(err){results.push({file:file.name,error:err.message});}}e.target.value='';render();};
 $('clr').onclick=()=>{results=[];render();};
@@ -544,8 +547,9 @@ $('listaEns').addEventListener('click',function(e){var d=e.target.closest('[data
   var it=e.target.closest('[data-ens]');if(it)abrirEns(it.dataset.ens,'datos');});
 function cambioTub(el,obj){if(TUB_D[el.value]!=null){obj.D=TUB_D[el.value].toFixed(2);var inp=el.closest('.g').querySelector('[data-'+(obj===SD?'s':'k')+'="D"]');if(inp)inp.value=obj.D;}}
 function datoEns(e){var k=e.target.dataset.k;if(!k)return;if(e.target.type==='checkbox')ENS[k]=e.target.checked;else if(!(k==='gw'&&ENS.seco))ENS[k]=e.target.value;
-  if(e.target.dataset.tub)cambioTub(e.target,ENS);if(k==='desde'||k==='hasta'){ENS.deIni=false;$('notaTramo').hidden=true;}if(k==='desde'||k==='hasta'||k==='seco')autos();cabEns();guardarEns();}
+  if(e.target.dataset.tub)cambioTub(e.target,ENS);if(k==='desde'||k==='hasta'){ENS.deIni=false;$('notaTramo').hidden=true;}if(k==='desde'||k==='hasta'||k==='seco')autos();cabEns();guardarEns();if(e.type==='change'&&k!=='lito'){pmsAuto();}else if(k==='lito')usaLito();}
 $('p-datos').addEventListener('input',datoEns);$('p-datos').addEventListener('change',datoEns);
+$('usaLito').addEventListener('click',function(e){var b=e.target.closest('[data-lito]');if(!b)return;ENS.lito=b.dataset.lito;guardarEns();pintarDatos();});
 $('pms').addEventListener('input',function(e){var i=e.target.dataset.pm;if(i==null)return;ENS.pm[+i]=e.target.value;guardarEns();pintarEtapas();});
 $('pms').addEventListener('change',function(){pmsAuto();});
 $('etapas').addEventListener('click',function(e){var b=e.target.closest('[data-et]');if(!b)return;ET=+b.dataset.et;pintarEtapas();pintarTabla();});
@@ -555,12 +559,21 @@ $('tabla').addEventListener('input',function(e){var t=e.target;if(t.dataset.r==n
 $('selFlujo').addEventListener('change',function(){ENS.flujo=this.value;guardarEns();resultado();});
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){irA(b.dataset.p);};});
 $('bajar').onclick=bajar;$('camNom').onclick=function(){cambiarNombre(false);};
+/* comentarios: las frases de siempre del formato (PT) */
+function tiempoEf(){var h=ENS.h||{},a=h['0-0'],b=0;for(var k in h)if(/^4-/.test(k)&&h[k]>b)b=h[k];if(!a||!b||b<=a)return'';var m=Math.round((b-a)/60000),H=Math.floor(m/60),M=m%60;return[H?H+(H===1?' hora':' horas'):'',M||!H?M+(M===1?' minuto':' minutos'):''].filter(Boolean).join(' ');}
+function sartaEns(){var s=LS.get('sarta_ens_'+SON,null),de=n(ENS.desde);return s&&de!==null&&Math.abs(s.d-de)<0.006?s:null;}
+COM=Comentarios({el:$('coms'),ens:function(){return ENS;},filas:CEL.notas.length,guardar:guardarEns,frases:function(){return[
+  {id:'caud',p:['Lectura de caudalímetro inicial ',{k:'caud',n:'Lectura inicial',an:6,ej:'3.136',auto:function(){return ENS.l[0][0];},nota:'Sale sola de la primera lectura de E1.'},' m³.']},
+  {id:'pack',p:['Presión de inflado de packer neumático ',{k:'pp',n:'Presión de inflado',an:4,ej:'340',auto:function(){return PPA;},nota:'Es la Pp que calcula el Excel. Cámbiala si inflaste a otra.'},' psi.']},
+  {id:'est',p:['Ensayo se realiza con normalidad.',{si:'tub',p:[' ',{k:'tub',n:'Tubos',op:1,an:3,auto:function(){var s=sartaEns();return s?s.tubos:'';},nota:'Los tubos vienen de la calculadora de sarta.',pide:'Pon cuántos tubos hay. Si queda vacío, sale solo «Ensayo se realiza con normalidad».'},' tubos x ',{k:'tl',n:'Largo del tubo',an:3,auto:function(){var s=sartaEns();return String(+((s&&s.T)||n(SD.T)||3));}},' m c/u.']}]},
+  {id:'tiem',p:['Tiempo efectivo de prueba desde primera lectura ',{k:'tt',t:'x',n:'Tiempo efectivo',an:16,ej:'1 hora 20 minutos',auto:tiempoEf,nota:'Lo mide el cronómetro, de la primera a la última lectura.'},'.']}];}});
 /* cronómetro: cada etapa, del minuto 0 al 10 */
 CRO=Crono({el:$('crono'),sufijo:'m³',clave:function(){return ENS?'lug:'+ENS.id+':'+ET:'';},nombre:function(){return 'E'+(ET+1);},tiempos:function(){return [0,1,2,3,4,5,6,7,8,9,10];},
   valor:function(i){return ENS.l[ET][i];},pista:function(i){var a=i?ENS.l[ET][i-1]:previaDe(ET);return a?'ej. '+a:'';},
   dato:function(i){var a=n(ENS.l[ET][i]),b=i?n(ENS.l[ET][i-1]):null;return 'Minuto '+i+': '+ENS.l[ET][i]+' m³'+(a!==null&&b!==null?' · '+((a-b)*1000).toFixed(1)+' L/min':'');},
   revisar:function(i,v){var r=ENS.l[ET].slice();r[i]=v;var x=Lecturas.caudalimetro(r,{previa:previaDe(ET)}).filter(function(y){return y.i===i;})[0];return x?x.m:'';},
   poner:function(i,v){ENS.l[ET][i]=v;guardarEns();var c=document.querySelector('[data-r="'+i+'"]');if(c)c.value=v;calcFilas();var b=document.querySelector('[data-et="'+ET+'"]');if(b)b.classList.add('lleno');},
+  hora:function(i,t){(ENS.h=ENS.h||{})[ET+'-'+i]=t;guardarEns();},
   completo:function(){return ET<4?'<button type="button" class="btn pri" onclick="$(\'etSig\').click()">Pasar a E'+(ET+2)+(pmVal(ET+1)!=null?' ('+pmVal(ET+1)+' psi)':'')+' ›</button>':'<button type="button" class="btn pri" onclick="irA(\'res\')">Ver resultado ›</button>';}});
 Esquema.montar($('esq'),'lugeon',[['[data-k=desde]','desde'],['[data-k=hasta]','hasta'],['[data-k=gw],[data-k=seco]','gw'],['[data-k=hm]','hm'],['[data-k=a]','a'],['[data-k=hsoil]','hsoil'],['[data-k=rqd]','tramo'],['[data-k=D],[data-k=tubD]','D'],['[data-k=pw]','pw']]);
 /* volver a donde estabas */

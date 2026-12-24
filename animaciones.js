@@ -169,7 +169,7 @@ window.ANIMAR=f=>{if(f.dataset.listo)return;f.dataset.listo='1';if(f.dataset.ani
   '<div class="aniV"></div><div class="aniP" aria-hidden="true">'+A.pasos.map(()=>'<i></i>').join('')+'</div><div class="aniT" aria-live="polite"></div><div class="aniB"><button type="button" data-a="-1" aria-label="Paso anterior">‹</button><button type="button" data-a="0" class="pri"></button><button type="button" data-a="1" aria-label="Paso siguiente">›</button></div>';f.prepend(v);
  const V=v.querySelector('.aniV'),X=v.querySelector('.aniT'),I=[...v.querySelectorAll('.aniP i')],BP=v.querySelector('[data-a="0"]');let kt=-1,ot='';
  const pinta=()=>{V.innerHTML=A.dib(k,p,o);if(kt!==k||ot!==JSON.stringify(o)){kt=k;ot=JSON.stringify(o);const P=A.pasos[k];X.innerHTML='<b>'+(k+1)+' de '+n+' · '+P[0]+'</b><span>'+(typeof P[1]==='function'?P[1](o):P[1])+'</span>';I.forEach((e,i)=>e.className=i<k?'h':i===k?'a':'');}
-  const fin=k===n-1&&p>=1;BP.textContent=cor&&!solo?'❚❚ Pausa':fin?'↻ Otra vez':'▶ Ver';};
+  const fin=k===n-1&&p>=1;const bt=cor&&!solo?Ic('pausa',18)+' Pausa':fin?Ic('otra',18)+' Otra vez':Ic('iniciar',18)+' Ver';if(bt!==BP._t){BP._t=bt;BP.innerHTML=bt;};};
  const para=()=>{cor=false;solo=false;cancelAnimationFrame(raf);pinta();};
  const paso=t=>{if(!cor)return;if(!f.isConnected)return;const dt=Math.min(60,t-(ant||t));ant=t;
   if(p<1){p=quieto()?1:Math.min(1,p+dt/A.pasos[k][2]);esp=0;}else{esp+=dt;if(solo){return para();}if(esp>(quieto()?2600:1300)){if(k<n-1){k++;p=0;esp=0;}else return para();}}
