@@ -366,7 +366,7 @@ async function escribirRoca(tplBuf, data) {
       // sin marca de «a mano» (logueo cargado antes): si la fila es la misma del Excel, manda lo que el Excel tenía
       if (!x._m) { var y = orig[r]; if (y && r > 3 && n(y.D) === n(x.D) && n(y.E) === n(x.E)) x = Object.assign({}, x, { _m: aMano(y, origF[r], FORM.slice(1)) }); }
       ENTRADA.forEach(function (k) { if (x[k] !== undefined && x[k] !== null && x[k] !== '') sp[k] = { v: x[k] }; });
-      var F = formulasRoca(r, x, ctx, true), m = x._m || {}, o = orig[r] || {}, misma = n(o.D) === n(x.D) && n(o.E) === n(x.E); Object.keys(F).forEach(function (k) { if (k in m && !(r === 4 && (k === 'K' || k === 'C'))) { if (m[k] !== null) sp[k] = { v: m[k] }; } else sp[k] = suya(tc, k, F[k], misma); });
+      var F = formulasRoca(r, x, ctx, true), m = x._m || {}, o = orig[r] || {}, misma = n(o.D) === n(x.D) && n(o.E) === n(x.E); Object.keys(F).forEach(function (k) { if (k in m && !(r === 4 && (k === 'K' || k === 'C'))) { if (m[k] !== null) sp[k] = { v: m[k] }; } else sp[k] = suya(tc, k, F[k], k === 'L' ? misma && igual(o.L, x.L) : misma); }); // el diámetro va dentro de su fórmula: si lo cambiaste, manda el tuyo
     } else { // fila sin datos: si ya estaba vacía no se toca; si tenía datos de otro logueo, se borran y quedan sus fórmulas
       if (!hayDatos(tc, COLS)) return null;
       FORM.forEach(function (k) { if (tc[k] && tc[k].f) sp[k] = { f: tc[k].fx }; });
@@ -441,5 +441,37 @@ async function guardar(L, res) {
   return zipWrite(out);
 }
 
-G.LogMotor = { leer: leer, escribirRoca: escribirRoca, escribirSuelo: escribirSuelo, filasRoca: filasRoca, EST: EST, ENTRADA: ENTRADA, n: n };
+/* ---------- Control antes de entregar el archivo ----------
+   Vuelve a leer el Excel recién hecho y lo compara:
+   1. con lo que hay en la app: todo dato tiene que estar, y lo escrito a mano sobre una fórmula, igual;
+   2. con el archivo que se cargó: qué corridas o tramos cambian, qué se agregó y qué ya no está;
+   3. las fórmulas de cada corrida que no se movió tienen que ser las mismas.
+   Devuelve {mal: [errores], cambios: [textos], total} */
+var CORTOS = { D: 'desde', E: 'hasta', N: 'recuperación (cm)', R: 'RQD (cm)', T: 'LRF (cm)', H: 'código de roca', AR: '# estructuras', AH: '# estructuras sin L', L: 'diámetro', CF: 'observaciones' };
+function titulos(c) { var o = {}; [1, 2].forEach(function (f) { var x = c[f] || {}; Object.keys(x).forEach(function (k) { var t = String(x[k]).replace(/\s+/g, ' ').trim(); if (t && !/^(STN|GTEC_)/.test(t)) o[k] = t; }); }); return o; }
+function igual(a, b) { if (vacio(a) && vacio(b)) return true; if (vacio(a) || vacio(b)) return false; if (typeof a === 'string') a = a.trim(); if (typeof b === 'string') b = b.trim(); if (String(a) === String(b)) return true; var x = Number(a), y = Number(b); return a !== '' && b !== '' && isFinite(x) && isFinite(y) && Math.abs(x - y) < 1e-6; }
+function campos(a, b) { var k = {}; [a || {}, b || {}].forEach(function (o) { Object.keys(o).forEach(function (q) { if (q[0] !== '_') k[q] = 1; }); }); return Object.keys(k); }
+async function hojaDe(buf, prueba, tope) { var L = await abrirLibro(buf); for (var i = 0; i < L.hojas.length; i++) { var x = await L.get(L.hojas[i].path); if (!x) continue; if (prueba(celdas(x.slice(0, 60000) + '</sheetData>', L.sst))) { var z = x.indexOf('<row r="' + tope + '"'); if (z > 0) x = x.slice(0, z) + '</sheetData>'; x = expandirCompartidas(x); return { cel: celdas(x, L.sst), fx: conFormula(x), xml: x }; } } return null; }
+function textoFormulas(xml) { var o = {}; xml.replace(CELL_RE, function (all, cl, rw, at, inner) { var m = inner && /<f\b[^>]*>([\s\S]*?)<\/f>/.exec(inner); if (m) (o[rw] = o[rw] || {})[cl] = unesc(m[1]).replace(/\s+/g, ''); return all; }); return o; }
+async function revisar(tipo, original, nuevo, datos, mismo) {
+  var roca = tipo === 'roca', tope = 400 + (roca ? filasRoca(datos) : datos.tramos || []).length, A = await hojaDe(original, roca ? esRoca : esSuelo, tope), B = await hojaDe(nuevo, roca ? esRoca : esSuelo, tope), mal = [], cam = [], T = titulos(A.cel), nom = function (k) { return CORTOS[k] && roca ? CORTOS[k] : (T[k] || 'columna ' + k).toLowerCase(); }, v = function (x) { return vacio(x) ? 'vacío' : String(x).length > 40 ? String(x).slice(0, 37) + '…' : String(x); };
+  var filas = roca ? filasRoca(datos) : (datos.tramos || []).slice(), f0 = roca ? 4 : 2, KD = roca ? 'D' : 'B', KH = roca ? 'E' : 'C', met = function (x) { return n(x[KD]) === null ? '?' : n(x[KD]).toFixed(2) + '–' + (n(x[KH]) === null ? '?' : n(x[KH]).toFixed(2)) + ' m'; };
+  // 1. lo de la app está completo en el archivo nuevo
+  filas.forEach(function (x, i) { var y = B.cel[f0 + i] || {}, fy = B.fx[f0 + i] || {};
+    campos(x).forEach(function (k) { if (roca && k !== 'L' && FORM.indexOf(k) >= 0) return; if (!igual(x[k], y[k])) mal.push(met(x) + ': ' + nom(k) + ' debía ser ' + v(x[k]) + ' y salió ' + v(y[k])); });
+    Object.keys(x._m || {}).forEach(function (k) { if (fy[k] || !igual(x._m[k], y[k])) { if (!(i === 0 && (k === 'K' || k === 'C'))) mal.push(met(x) + ': ' + nom(k) + ', escrito a mano, debía quedar en ' + v(x._m[k])); } }); });
+  // 2 y 3. contra el archivo que se cargó
+  if (mismo) {
+    var ta = textoFormulas(A.xml), tb = textoFormulas(B.xml), grupo = function (C) { var o = {}, l = []; Object.keys(C).map(Number).filter(function (r) { return r >= f0; }).sort(function (p, q) { return p - q; }).forEach(function (r) { var x = C[r]; if (n(x[KD]) === null && n(x[KH]) === null) return; var k = n(x[KD]) + '|' + n(x[KH]); if (!o[k]) { o[k] = []; l.push(k); } o[k].push(r); }); return { o: o, l: l }; }, ga = grupo(A.cel), gb = grupo(B.cel);
+    ga.l.forEach(function (k) { var a = ga.o[k], b = gb.o[k], x = A.cel[a[0]]; if (!b) { cam.push(met(x) + ': ya no está'); return; }
+      if (a.length !== b.length) cam.push(met(x) + ': ' + (b.length > a.length ? 'se agregaron ' + (b.length - a.length) : 'se quitaron ' + (a.length - b.length)) + (roca ? ' estructura(s)' : ' fila(s)'));
+      for (var i = 0; i < Math.min(a.length, b.length); i++) { var p = A.cel[a[i]], q = B.cel[b[i]], fa = A.fx[a[i]] || {}, fb = B.fx[b[i]] || {};
+        campos(p, q).forEach(function (c) { if ((fa[c] || fb[c]) && !(roca && c === 'L')) return; if ((roca && (c === 'C' || c === 'K')) || (!roca && c === 'A')) return; if (!igual(p[c], q[c])) cam.push(met(p) + ': ' + nom(c) + ' ' + v(p[c]) + ' → ' + v(q[c])); });
+        if (a[i] === b[i] && a.length === b.length) campos(ta[a[i]], tb[b[i]]).forEach(function (c) { var o = (ta[a[i]] || {})[c], w = (tb[b[i]] || {})[c]; if (o === w || (c === KD && (o === undefined) !== (w === undefined)) || (roca && c === 'L' && !igual(p.L, q.L)) || (roca && FEST.indexOf(c) >= 0 && !EST.some(function (e) { return !vacio(p[e]); }) && EST.some(function (e) { return !vacio(q[e]); }))) return; mal.push(met(p) + ': cambió la fórmula de ' + nom(c)); }); } });
+    gb.l.forEach(function (k) { if (!ga.o[k]) cam.push(met(B.cel[gb.o[k][0]]) + ': agregada'); });
+  }
+  return { mal: mal, cambios: cam, filas: filas.length };
+}
+
+G.LogMotor = { revisar: revisar, leer: leer, escribirRoca: escribirRoca, escribirSuelo: escribirSuelo, filasRoca: filasRoca, EST: EST, ENTRADA: ENTRADA, n: n };
 })(typeof window !== 'undefined' ? window : globalThis);

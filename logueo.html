@@ -73,7 +73,7 @@ tr.cl{cursor:pointer}tr.cl:active td{background:var(--soft,#f3f3f3)}
 </div>
 <input type="file" id="inLog" accept=".xlsx,.xlsm" class="hide">
 <input type="file" id="inTpl" accept=".xlsx,.xlsm" class="hide">
-<div class="hint" id="tplInfo"></div>
+<div class="hint" id="tplInfo"></div><div class="hint" id="expRev" aria-live="polite"></div>
 <div id="nomLin"></div>
 </section>
 
@@ -386,8 +386,13 @@ async function exportar(){const tipo=TAB,n=tipo==='roca'?D.roca.corridas.length:
   const nm=window.Proyectos&&Proyectos.nombrar?await Proyectos.nombrar(oNom()):oNom().actual;if(!nm)return;pintarNombre();
   const b=$('bExp');b.disabled=true;b.textContent='Generando…';
   try{const blob=tipo==='roca'?await LogMotor.escribirRoca(t.buf,{roca:D.roca,na:D.na,params:D.params,cod:COD,anio:D.roca.anio||new Date().getFullYear()}):await LogMotor.escribirSuelo(t.buf,{suelo:D.suelo,cod:COD});
+    // control: nada se entrega si falta un dato o cambió algo que no se editó
+    const mismo=!!(D.meta.de&&t.name===D.meta.de),rv=await LogMotor.revisar(tipo,t.buf,await blob.arrayBuffer(),tipo==='roca'?D.roca:D.suelo,mismo),lis=L=>L.slice(0,8).map(x=>'• '+x).join('\n')+(L.length>8?'\n… y '+(L.length-8)+' más':'');
+    if(rv.mal.length){alert('No descargué el Excel porque el control encontró '+rv.mal.length+' diferencia(s) que no hiciste tú:\n\n'+lis(rv.mal)+'\n\nTus datos siguen en la app.');throw new Error('__control');}
+    $('expRev').innerHTML=!mismo?'Control: los '+rv.filas+' renglones están completos en el Excel.':rv.cambios.length?'<b>'+rv.cambios.length+' cambio(s)</b> respecto a «'+esc(t.name)+'»:<br>'+rv.cambios.slice(0,30).map(esc).join('<br>')+(rv.cambios.length>30?'<br>… y '+(rv.cambios.length-30)+' más':''):'Sin cambios respecto a «'+esc(t.name)+'».';
+    if(mismo&&rv.cambios.length&&!confirm('Respecto al logueo que cargaste, el Excel sale con '+rv.cambios.length+' cambio(s):\n\n'+lis(rv.cambios)+'\n\n¿Descargar?'))throw new Error('__control');
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
-  catch(e){alert('No se pudo generar el Excel: '+(e.message||e));console.error(e);}
+  catch(e){if(e.message!=='__control'){alert('No se pudo generar el Excel: '+(e.message||e));console.error(e);}}
   b.disabled=false;b.textContent='Descargar Excel';}
 
 /* ---------- Editor ---------- */

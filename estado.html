@@ -174,7 +174,7 @@ function leerHojaNA(rows){let h=-1,m=null;
     if(ni>=0){h=i;m={p:r.findIndex(c=>/profundidad|fondo/.test(c)),n:ni,t:r.findIndex(c=>/^turno/.test(c.trim())),f:r.findIndex(c=>/fecha/.test(c)),hr:r.findIndex(c=>/hora/.test(c)),d:r.findIndex(c=>/^desde/.test(c.trim())),h:r.findIndex(c=>/^hasta/.test(c.trim()))};
       m.pc=m.h>=0?m.h+1:-1;break;}}
   if(!m)return{na:[],ret:[]};
-  const na=[],ret=[];let prev=null;
+  const na=[],ret=[];let prev=null,pm=0;
   const fecha=v=>{if(typeof v==='number'&&v>20000){const d=new Date(Math.round((v-25569)*86400000)),dd=d.getUTCDate(),mm=d.getUTCMonth()+1,yy=d.getUTCFullYear();
       const a=new Date(yy,mm-1,dd),b=dd<=12?new Date(yy,dd-1,mm):null;let r=a;
       if(b&&prev){const da=Math.abs(a-prev),db=Math.abs(b-prev);if(db<da)r=b;}else if(b&&!prev)r=b;return r;}   // Excel a veces lo guarda como mes/día
@@ -183,7 +183,9 @@ function leerHojaNA(rows){let h=-1,m=null;
   for(let i=h+1;i<rows.length;i++){const c=rows[i]||[],v=numv(c[m.n]);
     if(!isNaN(v)){const f=m.f>=0?fecha(c[m.f]):null;if(f)prev=f;const tu=/^n/i.test(String(c[m.t]??'').trim())?'TN':'TD';
       if(prev)na.push({fecha:dmyTxt(prev),turno:tu,hora:m.hr>=0?hora(c[m.hr]):'',v,p:numv(c[m.p])});}
-    if(m.d>=0){const d=numv(c[m.d]),hh=numv(c[m.h]),pc=numv(c[m.pc]);if(!isNaN(d)&&!isNaN(hh)&&hh>d&&!isNaN(pc))ret.push({d,h:hh,pct:pc});}}
+    if(m.d>=0){let d=numv(c[m.d]);const hh=numv(c[m.h]),pc=numv(c[m.pc]);
+      // una fila sin profundidad deja en 0 el «Desde» de la siguiente: el tramo sigue de la mayor profundidad anterior
+      if(d<pm-0.05&&hh>pm)d=pm;if(hh>pm)pm=hh;if(!isNaN(d)&&!isNaN(hh)&&hh>d&&!isNaN(pc))ret.push({d,h:hh,pct:pc});}}
   return{na,ret};}
 /* ---------- fechas de turno ---------- */
 function pDMY(s){const m=String(s||'').match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(!m)return null;const y=+m[3]<100?2000+(+m[3]):+m[3];return new Date(y,+m[2]-1,+m[1]);}
@@ -192,13 +194,10 @@ const fTxt=(d,t)=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1)
 
 /* ---------- datos del reporte diario ---------- */
 function datosRep(){const R=get('estado_rep_'+COD,null);if(!R)return null;
-  R.rows=(R.rows||[]).filter(r=>r.fecha&&r.vals.some(v=>num(v)!==null));
-  const gP=[],gC=[];R.groups.forEach((g,i)=>{if(/casing|revest|entub/i.test(g.cat)||/casing|revest/i.test(g.name))gC.push(i);else if(/perf/i.test(g.cat))gP.push(i);});
-  // profundidad perforada al final de cada turno
-  const serie=[];let prof=0;
-  R.rows.forEach(r=>{gP.forEach(i=>{const h=num(r.vals[2*i+1]);if(h!==null&&h>prof)prof=h;});serie.push({fecha:r.fecha,turno:r.turno,prof});});
+  const A=Ensayos.serieAvance(R);R.rows=A.filas;
+  const gC=[];R.groups.forEach((g,i)=>{if(/casing|revest|entub/i.test(g.cat)||/casing|revest/i.test(g.name))gC.push(i);});
   const cas={};R.rows.forEach(r=>gC.forEach(i=>{const d=num(r.vals[2*i]),h=num(r.vals[2*i+1]);if(h===null)return;const k=R.groups[i].name||'Casing';const c=cas[k]||(cas[k]={d:d!==null?d:0,h:0});if(d!==null&&d<c.d)c.d=d;if(h>c.h)c.h=h;}));
-  return{R,serie,prof,cas};}
+  return{R,serie:A.serie,prof:A.prof,cas};}
 
 /* ---------- programa de avance: m por turno (por tramos) + turnos por ensayo ---------- */
 function turnosMetros(a,b){let t=0;CFG.ritmo.forEach(r=>{const x=num(r[0])||0,y=num(r[1])!==null?num(r[1]):Infinity,v=num(r[2]);if(!v||v<=0)return;const ov=Math.min(b,y)-Math.max(a,x);if(ov>0)t+=ov/v;});return t;}
@@ -218,14 +217,6 @@ function sugEnsayo(lito,LG,prof){const t=String(lito||'');
   if(/fractur|triturad|brecha|falla|cizall|panizo|craquel|meteoriz|zona de corte/i.test(t))return{t:'Lefranc',por:'tramo fracturado (litología del reporte)'};
   return{t:'Lugeon',por:'roca (litología del reporte)'};}
 /* ---------- ensayos ---------- */
-function programa(prog){const T=[];CFG.regla.forEach(r=>{const a=num(r[0])||0,b=num(r[1])!==null?num(r[1]):prog,c=num(r[2]);if(!c||c<=0||!b)return;
-  for(let x=a;x<b-1e-6;x+=c)T.push([+x.toFixed(2),+Math.min(x+c,b,prog||Infinity).toFixed(2)]);});
-  return T.filter(t=>t[1]>t[0]&&(!prog||t[0]<prog-1e-6));}
-function hechos(rep){const L=[];
-  (rep&&rep.R.ens||[]).forEach(e=>L.push({tipo:e.tipo,d:e.d,h:e.h,de:'reporte'}));
-  get('lug_'+SON.id,[]).filter(Ensayos.cuenta).forEach(e=>{const d=num(e.desde),h=num(e.hasta);if(d!==null&&h!==null)L.push({tipo:'Lugeon',d,h,de:'app'});});
-  get('perm_'+SON.id,[]).filter(Ensayos.cuenta).forEach(e=>{const d=num(e.desde),h=num(e.hasta);if(d!==null&&h!==null)L.push({tipo:'Lefranc '+String(e.tipo||'').toUpperCase(),d,h,de:'app'});});
-  return L;}
 function tipoCorto(t){t=String(t||'');return /lug|packer/i.test(t)?'Lugeon':/lef|cht|fht/i.test(t)?'Lefranc':/desc|bombeo|pump/i.test(t)?'Descarga':t;}
 
 function naLog(){const L=get('estado_nalog_'+COD,null);const arr=Array.isArray(L)?L:((L&&L.na)||[]);const cnt={};
@@ -274,29 +265,29 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
   TR.forEach(t=>{const a=t.a,b=t.b,k=a+'-'+b,e=t.e;
     let est;if(e){est='ok';nH++;}else if(CFG.no[k]){est='no';nNo++;}else if(!t.prox&&!t.fut){est='pen';nPen++;}else{est='fut';if(!prox)prox=[a,b];}
     filas.push({a,b,k,e,est});});
-  const S=rep?rep.serie:[],ult=[];for(let i=1;i<S.length;i++)ult.push(Math.max(0,S[i].prof-S[i-1].prof));const pr=ult.slice(-6),prom=pr.length?pr.reduce((x,y)=>x+y,0)/pr.length:0;
+  const S=rep?rep.serie:[],pr=Ensayos.ritmoReal(S),prom=pr.prom;
   const LG=logRuns(),litoX=rep?((rep.R.rows.slice().reverse().find(x=>String(x.lito||'').trim())||{}).lito||''):'',SGx=sugEnsayo(litoX,LG,prof);
   let r='';
   if(!prog)r='<div class="hint">Falta la profundidad programada para armar el programa de ensayos.</div>';
   else{r='<div class="kpis"><div class="kpi"><span>Hechos</span><b>'+nH+' de '+(TR.length-nNo)+'</b><span>'+(nNo?nNo+' no se realizaron':'programados')+'</span></div>'+
       '<div class="kpi"><span>Pendientes atrás</span><b>'+nPen+'</b><span>tramos ya perforados</span></div>'+
-      '<div class="kpi"><span>Próximo</span><b>'+(prox?f2(prox[0])+'–'+f2(prox[1])+' m':'—')+'</b><span>'+(prox?(prox[1]-prof<=0.01?'listo para ensayar':'faltan '+f2(prox[1]-prof)+' m'+(prom>0?' · ~'+Math.ceil((prox[1]-prof)/prom)+' turno(s)':'')):'')+'</span></div></div>'+
+      '<div class="kpi"><span>Próximo</span><b>'+(prox?f2(prox[0])+'–'+f2(prox[1])+' m':'—')+'</b><span>'+(prox?(prox[1]-prof<=0.01?'listo para ensayar':'faltan '+f2(prox[1]-prof)+' m'+(prom>0?' · ~'+Math.ceil((prox[1]-prof)/prom-1e-6)+' turno(s)':'')):'')+'</span></div></div>'+
       (prox&&SGx?'<div class="okbox" style="background:var(--accbg);color:var(--fg)">Próximo ensayo sugerido: <b>'+SGx.t+'</b> · '+esc(SGx.por)+'. Si sale agua a presión, toca ensayo de descarga.</div>':'');
     if(nPen)r+='<div class="alerta">Hay '+nPen+' tramo(s) ya perforado(s) sin ensayo. Si no se pudo ensayar, márcalo como "No se realizó".</div>';}
   $('ensRes').innerHTML=r;
   // 1. avance: profundidad, promedio por turno, turnos y fecha para terminar (si aún no hay reportes, según el programa)
   {const tE=num(CFG.tEns)||0,S0=rep?rep.serie:[],pc=prog?Math.min(100,prof/prog*100):null,falta=prog?Math.max(0,prog-prof):null;
     const restP=prog?(falta<=0.01?0:turnosMetros(prof,prog)+filas.filter(f=>f.est==='fut').length*tE):null;
-    const real=prom>0&&falta!==null,nT=falta!==null&&falta<=0.01?0:real?Math.ceil(falta/prom):(restP!==null?Math.ceil(restP):null);
+    const real=prom>0&&falta!==null,nT=falta!==null&&falta<=0.01?0:real?Math.ceil(falta/prom-1e-6):(restP!==null?Math.ceil(restP-1e-6):null);
     const last=S0[S0.length-1],hoy=new Date(),base=last&&pDMY(last.fecha)?{d:pDMY(last.fecha),t:last.turno}:{d:new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()),t:hoy.getHours()>=7&&hoy.getHours()<19?'TN':'TD'};
     const fin=nT?sumarTurnos(base.d,base.t,nT):null;
     let h='<div class="big">'+f2(prof)+' m'+(prog?' <span style="font-size:15px;font-weight:400;color:var(--muted)">de '+f2(prog)+' m programados</span>':'')+'</div>'+
       (pc!==null?'<div class="barra"><div style="width:'+pc.toFixed(1)+'%"></div></div><div class="hint">'+pc.toFixed(1)+' % de avance · faltan '+f2(falta)+' m</div>':'<div class="hint">Falta la profundidad programada (llénala en los datos del sondaje).</div>')+
-      '<div class="kpis"><div class="kpi"><span>Promedio por turno</span><b>'+(pr.length?f2(prom)+' m':'—')+'</b><span>'+(pr.length?'últimos '+pr.length+' turnos':'sin reportes aún')+'</span></div>'+
+      '<div class="kpis"><div class="kpi"><span>Promedio por turno</span><b>'+(pr.n?f2(prom)+' m':'—')+'</b><span>'+(pr.n?(pr.n===1?'1 turno':'últimos '+pr.n+' turnos')+(pr.par?', '+pr.par+' sin avance':''):'sin reportes aún')+'</span></div>'+
       '<div class="kpi"><span>Turnos para terminar</span><b>'+(nT!==null?(nT===0?'Terminado':'~'+nT):'—')+'</b><span>'+(nT?'≈ '+f1(nT/2)+' días · '+(real?'ritmo real':'según programa'):'')+'</span></div>'+
       '<div class="kpi"><span>Término estimado</span><b>'+(fin&&nT>0?fTxt(fin.d,fin.t).split(' · ')[0]:'—')+'</b><span>'+(fin&&nT>0?fTxt(fin.d,fin.t).split(' · ')[1]:'')+'</span></div></div>';
     if(!rep)h+='<div class="hint">Todavía no hay reportes de '+esc(COD||'este sondaje')+': se estima con el avance programado. Al cargar un reporte diario se usa el avance real.</div>';
-    else if(pr.length&&prom===0&&falta>0)h+='<div class="alerta">Sin avance en los últimos turnos.</div>';
+    else if(pr.n&&prom===0&&falta>0)h+='<div class="alerta">Sin avance en los últimos turnos.</div>';
     if(rep&&prog&&S0.length){const debia=turnosMetros(0,prof)+filas.filter(f=>f.b<=prof+1e-6&&f.est!=='no').length*tE,dif=S0.length-debia;
       h+=Math.abs(dif)<0.5?'<div class="okbox">✓ Vas al día con el avance programado.</div>':dif>0?'<div class="alerta">Vas <b>'+f1(dif)+' turno(s) atrasado</b> respecto al avance programado.</div>':'<div class="okbox">Vas <b>'+f1(-dif)+' turno(s) adelantado</b> respecto al avance programado.</div>';}
     $('avance').innerHTML=h;}
@@ -311,7 +302,7 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
   const sig=filas.filter(f=>f.est==='fut').slice(0,3);
   const SG=SGx;
   const sugTd=SG?'<td><b>'+SG.t+'</b><div class="hint">sugerido</div></td>':'<td></td>';
-  $('ensProx').innerHTML=sig.length?cab+sig.map(f=>fila(f).replace('</td><td></td><td class="n">','</td>'+sugTd+'<td class="n">').replace('<td>'+ET.fut+'</td>','<td>'+ET.fut+'<div class="hint">'+(f.b-prof<=0.01?'listo':'faltan '+f2(f.b-prof)+' m')+(prom>0&&f.b-prof>0.01?' · ~'+Math.ceil((f.b-prof)/prom)+' turno(s)':'')+'</div></td>')).join(''):'<tr><td class="hint">'+(prog?'No quedan ensayos por ejecutar.':'—')+'</td></tr>';
+  $('ensProx').innerHTML=sig.length?cab+sig.map(f=>fila(f).replace('</td><td></td><td class="n">','</td>'+sugTd+'<td class="n">').replace('<td>'+ET.fut+'</td>','<td>'+ET.fut+'<div class="hint">'+(f.b-prof<=0.01?'listo':'faltan '+f2(f.b-prof)+' m')+(prom>0&&f.b-prof>0.01?' · ~'+Math.ceil((f.b-prof)/prom-1e-6)+' turno(s)':'')+'</div></td>')).join(''):'<tr><td class="hint">'+(prog?'No quedan ensayos por ejecutar.':'—')+'</td></tr>';
   $('ensTab').innerHTML=filas.length?cab+filas.map(fila).join(''):'';
   $('ensSum').textContent='Ver todos los tramos ('+filas.length+': '+nH+' hechos, '+nPen+' pendientes, '+nNo+' no realizados)';
   // regla (sin pantalla: 5 · 10 · 20 m)
@@ -349,7 +340,7 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
   if(!CA||!CA.mats||!CA.mats.length)m='<div class="hint">Cuando cargues el diseño del piezómetro <b>'+esc(COD)+'</b> en la app Piezómetro Casagrande, aquí verás el total del diseño, lo echado, lo que falta y si tu stock alcanza.</div>';
   else{const sacoL=k=>['filtro','relleno'].includes(k)?CA.sacoG:['bent','chips'].includes(k)?CA.sacoB:null;const al=[];
     m='<div class="scroll"><table><tr><th>Material</th><th class="n">Diseño</th><th class="n">Echado</th><th class="n">Falta</th><th class="n">Stock en campo (sacos)</th></tr>'+CA.mats.map(x=>{const sl=sacoL(x.k),fs=sl?x.fal/sl:null,st=num(CFG.stock[x.k]);
-      if(sl&&st!==null&&fs>st+1e-6)al.push('<b>'+esc(x.n)+'</b>: faltan '+f1(fs)+' sacos y tienes '+f0(st)+'. Pide al menos <b>'+Math.ceil(fs-st)+' saco(s)</b>.');
+      if(sl&&st!==null&&fs>st+1e-6)al.push('<b>'+esc(x.n)+'</b>: faltan '+f1(fs)+' sacos y tienes '+f0(st)+'. Pide al menos <b>'+Math.ceil(fs-st-1e-6)+' saco(s)</b>.');
       return '<tr><td>'+esc(x.n)+'</td><td class="n">'+f0(x.tot)+' L</td><td class="n">'+(x.ech?f0(x.ech)+' L':'—')+'</td><td class="n"><b>'+f0(x.fal)+' L</b>'+(sl?'<div class="hint">'+f1(fs)+' sacos</div>':'')+'</td><td class="n">'+(sl?'<input class="stk" data-stk="'+x.k+'" inputmode="decimal" value="'+esc(CFG.stock[x.k]==null?'':CFG.stock[x.k])+'" placeholder="—">':'—')+'</td></tr>';}).join('')+'</table></div>';
     const fal=CA.mats.filter(x=>sacoL(x.k)&&num(CFG.stock[x.k])===null);
     m+=al.length?'<div class="alerta">Hay que hacer pedido:<br>'+al.join('<br>')+'</div>':(fal.length?'<div class="hint">Anota los sacos que tienes en campo para que la app te avise si alcanzan.</div>':'<div class="okbox">✓ El stock alcanza para terminar la instalación.</div>');

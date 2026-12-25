@@ -44,6 +44,8 @@
     ((R && R.ens) || []).forEach(function (e) { L.push({ tipo: e.tipo, d: +e.d, h: +e.h, de: 'reporte' }); });
     get('lug_' + id, []).filter(cuenta).forEach(function (e) { var d = num(e.desde), h = num(e.hasta); if (d !== null && h !== null && h > d) L.push({ tipo: 'Lugeon', d: d, h: h, de: 'app', fecha: e.fecha, turno: e.turno }); });
     get('perm_' + id, []).filter(cuenta).forEach(function (e) { var d = num(e.desde), h = num(e.hasta); if (d !== null && h !== null && h > d) L.push({ tipo: 'Lefranc ' + String(e.tipo || '').toUpperCase(), d: d, h: h, de: 'app', fecha: e.fecha, turno: e.turno }); });
+    // el mismo ensayo puede estar en la app y también en el reporte: cuenta una sola vez (queda el de la app)
+    L = L.filter(function (x) { return x.de !== 'reporte' || !L.some(function (y) { return y.de === 'app' && corto(y.tipo) === corto(x.tipo) && Math.abs(y.d - x.d) < 0.06 && Math.abs(y.h - x.h) < 0.06; }); });
     return L.sort(function (x, y) { return x.h - y.h || x.d - y.d; });
   }
   function corto(t) { t = String(t || ''); return /lug|packer|^pt/i.test(t) ? 'Lugeon' : /lef|cht|fht/i.test(t) ? 'Lefranc' : /desc|bombeo|pump/i.test(t) ? 'Descarga' : (t || 'Ensayo'); }
@@ -60,6 +62,7 @@
   function tramos(id, cod, prog) {
     var H = hechos(id, cod), T = [], y = 0, R = regla(id), no = (get('estado_cfg_' + id, {}) || {}).no || {};
     H.slice().sort(function (p, q) { return p.d - q.d || p.h - q.h; }).forEach(function (e) {
+      var w = T[T.length - 1]; if (w && w.e && Math.abs(w.a - e.d) < 0.06 && Math.abs(w.b - e.h) < 0.06) { w.e = e; return; } // tramo repetido: es un solo tramo
       if (e.d - y > 0.5) T.push({ a: r2(y), b: e.d, e: null, no: no[r2(y) + '-' + e.d] || '' }); T.push({ a: e.d, b: e.h, e: e }); y = Math.max(y, e.h); });
     if (prog) { var p = proximo(id, cod, prog), x = y; if (!p.fin && p.h > p.d) { T.push({ a: p.d, b: p.h, e: null, prox: true }); x = Math.max(p.h, y); }
       for (var n = 0; x < prog - 0.01 && n < 400; n++) { var b = r2(Math.min(x + pasoEn(R, x).c, prog)); T.push({ a: r2(x), b: b, e: null, fut: true }); x = b; } }
@@ -67,13 +70,21 @@
   }
 
   /* ---------- avance: serie de profundidad por guardia (reportes) ---------- */
-  function avance(cod) {
-    var R = get('estado_rep_' + cod, null), S = [], prof = 0; if (!R) return { R: null, serie: S, prof: 0 };
-    var g = []; (R.groups || []).forEach(function (x, i) { if (/casing|revest|entub/i.test(x.cat) || /casing|revest/i.test(x.name)) return; if (/perf/i.test(x.cat)) g.push(i); });
-    (R.rows || []).filter(function (r) { return r.fecha && r.vals.some(function (v) { return num(v) !== null; }); }).forEach(function (r) {
-      g.forEach(function (i) { var h = num(r.vals[2 * i + 1]); if (h !== null && h > prof) prof = h; }); S.push({ fecha: r.fecha, turno: r.turno, prof: prof }); });
-    return { R: R, serie: S, prof: prof };
+  /* Un turno parado (la fila va con guiones) también cuenta: baja el promedio y suma al atraso. Las filas vacías que el Word trae para
+     los turnos que vienen no cuentan. av = metros perforados en ese turno */
+  function serieAvance(R) {
+    var S = [], g = [], prof = null, F, ini, fin; (R.groups || []).forEach(function (x, i) { if (/casing|revest|entub/i.test(x.cat) || /casing|revest/i.test(x.name)) return; if (/perf/i.test(x.cat)) g.push(i); });
+    var lleno = function (r) { return (r.vals || []).some(function (v) { return num(v) !== null; }); }, o = function (r) { return ordTurno(r.fecha, r.turno); };
+    F = (R.rows || []).filter(function (r) { return pDMY(r.fecha); }); ini = Math.min.apply(null, F.filter(lleno).map(o)); fin = Math.max.apply(null, F.filter(lleno).map(o)); if (!isFinite(ini)) return { serie: S, prof: 0, filas: [] };
+    if (pDMY(R.fecha)) { var u = o(R); if (u > fin) { fin = u; if (!F.some(function (r) { return o(r) === u; })) F.push({ fecha: R.fecha, turno: R.turno, vals: [], lito: '' }); } }
+    F = F.filter(function (r) { var k = o(r); return k >= ini && k <= fin; }).sort(function (p, q) { return o(p) - o(q); });
+    F.forEach(function (r) { var a = null, b = prof; g.forEach(function (i) { var d = num(r.vals[2 * i]), h = num(r.vals[2 * i + 1]); if (h === null) return; if (d !== null && (a === null || d < a)) a = d; if (b === null || h > b) b = h; });
+      var de = prof === null ? (a === null ? 0 : a) : prof; S.push({ fecha: r.fecha, turno: r.turno, prof: b === null ? 0 : b, av: b === null ? 0 : Math.max(0, b - de) }); prof = b; });
+    return { serie: S, prof: prof || 0, filas: F };
   }
+  // promedio de los últimos 6 turnos
+  function ritmoReal(S) { var u = S.slice(-6); return { n: u.length, par: u.filter(function (x) { return x.av < 0.005; }).length, prom: u.length ? u.reduce(function (x, y) { return x + y.av; }, 0) / u.length : 0 }; }
+  function avance(cod) { var R = get('estado_rep_' + cod, null); if (!R) return { R: null, serie: [], prof: 0 }; var A = serieAvance(R); return { R: R, serie: A.serie, prof: A.prof }; }
 
   /* ---------- niveles de agua: hoja NA del logueo + Nai y Naf de los reportes ---------- */
   function ordTurno(f, t) { var d = pDMY(f); return (d ? d.getTime() : 0) + (t === 'TN' ? 43200000 : 0); }
@@ -109,11 +120,10 @@
       ((L && L.runs) || []).forEach(function (r) { var x = num(r.a), b = num(r.b); if (x !== null && b !== null && b > x && b > prof) prof = b; });
       niveles(cod).forEach(function (x) { if (x.p !== null && x.p > prof) prof = x.p; });
     }
-    var prog = num(A.R && A.R.prog) || num(p.prof) || null, S = A.serie, dif = []; for (var i = 1; i < S.length; i++) dif.push(Math.max(0, S[i].prof - S[i - 1].prof));
-    var ul = dif.slice(-6), prom = ul.length ? ul.reduce(function (x, y) { return x + y; }, 0) / ul.length : 0, ritmo = prom;
+    var prog = num(A.R && A.R.prog) || num(p.prof) || null, S = A.serie, prom = ritmoReal(S).prom, ritmo = prom;
     if (!(ritmo > 0)) (cfg.ritmo || [[0, '', 10]]).forEach(function (r) { var q = num(r[1]); if (prof >= (num(r[0]) || 0) && (q === null || prof < q)) ritmo = num(r[2]) || 0; });
     return { id: p.id, cod: cod, prof: prof, prog: prog, pct: prog ? Math.min(100, prof / prog * 100) : null, ult: S[S.length - 1] || null, serie: S, ritmo: ritmo, real: prom > 0, hEns: num(cfg.hEns) || 3,
       prox: proximo(p.id, cod, prog), tramos: tramos(p.id, cod, prog), na: nivelesGuardia(cod) };
   };
-  window.Ensayos = { cuenta: cuenta, esEjemplo: esEjemplo, logueoNivel: logueoNivel, hechos: hechos, proximo: proximo, guardarProximo: guardarProximo, tramos: tramos, corto: corto, regla: regla, REGLA0: REGLA0, nivelesGuardia: nivelesGuardia };
+  window.Ensayos = { serieAvance: serieAvance, ritmoReal: ritmoReal, cuenta: cuenta, esEjemplo: esEjemplo, logueoNivel: logueoNivel, hechos: hechos, proximo: proximo, guardarProximo: guardarProximo, tramos: tramos, corto: corto, regla: regla, REGLA0: REGLA0, nivelesGuardia: nivelesGuardia };
 })();
