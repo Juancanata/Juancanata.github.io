@@ -47,6 +47,10 @@
     return null;
   }
   // caudal de cada fila cuando falta alguna en medio: se reparte entre los minutos que pasaron. → [{i, de, a, g}] filas que usan promedio
+  // minuto sin lectura entre dos lecturas: al formato va el valor intermedio (no acepta celdas vacías en medio y sus fórmulas no se tocan)
+  function llena(L) { var R = L.map(n), f = []; huecos(L).forEach(function (x) { if (x.i === x.a) return; R[x.i] = Math.round((n(L[x.de]) + (n(L[x.a]) - n(L[x.de])) * (x.i - x.de) / x.g) * 1e6) / 1e6; f.push(x.i); }); return { v: R, f: f }; }
+  // esos valores siempre quedan dichos en los comentarios, aunque se haya borrado la frase
+  function conNota(no, filas, t) { if (!t || no.some(function (x) { return /valor intermedio/.test(x || ''); })) return no; no = no.slice(); if (no.length < filas) no.push(t); else no[filas - 1] = (no[filas - 1] ? no[filas - 1] + ' ' : '') + t; return no; }
   function huecos(L) { var a = -1, o = []; L.forEach(function (x, i) { if (n(x) === null) return; if (a >= 0 && i - a > 1) for (var k = a + 1; k <= i; k++) o.push({ i: k, de: a, a: i, g: i - a }); a = i; }); return o; }
 
   /* ---------- gráficos ---------- */
@@ -212,5 +216,5 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && mio() && !mio().p) { despertar(true); tic(); } });
     return { pinta: function () { ficha(); ver(); }, parar: function () { if (!D && tmr && !mio()) { clearInterval(tmr); tmr = null; } }, abrir: abrir, cerrar: cerrar, abierta: function () { return !!D; } };
   };
-  window.Crono.caudales = caudales; window.Crono.estable = estable; window.Crono.mira = mira; window.Crono.huecos = huecos; window.Crono.grafico = grafico; window.Crono.curva = curva; window.Crono.barras = barras; window.Crono.mediana = mediana;
+  window.Crono.caudales = caudales; window.Crono.estable = estable; window.Crono.mira = mira; window.Crono.huecos = huecos; window.Crono.llena = llena; window.Crono.conNota = conNota; window.Crono.grafico = grafico; window.Crono.curva = curva; window.Crono.barras = barras; window.Crono.mediana = mediana;
 })();

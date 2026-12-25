@@ -40,6 +40,9 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 .small{font-size:12.5px;color:var(--muted)}
 .btn{width:100%;cursor:pointer}
 .kbox{background:#000;color:#fff;border-radius:18px;padding:18px;border-bottom:4px solid #ED6631}
+.rc-g{display:block;width:100%;height:auto}.rc-g text{font:500 12.5px Roboto,Arial,sans-serif;fill:var(--muted)}.rc-u{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 2px}.rc-u.der{text-align:right;margin:0 0 6px}
+.rc-e{margin:0;font-size:15px;line-height:1.4;padding:10px 12px;border-radius:12px}.rc-e b{display:block}.rc-e.si{background:var(--okbg);color:var(--ok)}.rc-e.no{background:var(--warnbg);color:var(--warn)}
+.rc-k{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 0}.rc-k b{display:block;font-size:18px;margin:2px 0}.rc-k small{display:block;font-size:13px;line-height:1.35;color:var(--muted)}.rc-l{display:inline-block;width:18px;margin-right:6px;vertical-align:middle;border-top:4px solid #ED6631}.rc-l.f{border-top:2px dashed var(--muted)}.rc-s{margin-top:12px}#recta .btn,#qdif .btn{width:100%;margin-top:10px}
 .kbox .l{text-transform:uppercase;font-size:12px;font-weight:700;letter-spacing:.08em;color:#ED6631}
 .kbox .v{font-size:36px;font-weight:700;margin-top:4px}
 .kbox .v small{font-size:16px;color:#C9C4BD;font-weight:500}
@@ -134,6 +137,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 <div id="avisos"></div>
 <div class="kbox"><div class="l">Permeabilidad K</div><div class="v" id="rK">—</div><div class="s" id="rKs"></div></div>
 <div class="g" id="rMini"></div>
+<div class="card" id="recta" hidden></div><div class="card" id="qdif" hidden></div>
 <div class="card"><h2>Condición</h2><div id="rCond" style="font-size:14px"></div></div>
 <div class="card"><h2>Comentarios del Excel</h2><div id="coms"></div></div>
 <button type="button" class="btn pri" id="bajar">Descargar Excel completo</button>
@@ -274,16 +278,14 @@ function llenar(L){
   if(TIPO==='fht'&&val('gw')==null&&n(ENS.hasta)!==null)fx(m.gw,Math.round(n(ENS.hasta)*10000)/100);
   fx(m.fecha,serieFecha(ENS.fecha));fx(m.hIni,serieHora(ENS.hIni));fx(m.hFin,serieHora(ENS.hFin));
   var li=partirLito(ENS.lito);fx(m.lito1,li[0]||null);fx(m.lito2,li[1]||null);
-  var no=COM.filas();if(TIPO==='fht'&&no.length<4)no=[null].concat(no); // en FHT el formato empieza en el segundo renglón
+  var no=Crono.conNota(COM.filas(),m.notas.length,TIPO==='cht'?sinLect():'');if(TIPO==='fht'&&no.length<4)no=[null].concat(no); // en FHT el formato empieza en el segundo renglón
   m.notas.forEach(function(ref,i){fx(ref,no[i]||null);});
   var F2=[];for(var i=0;i<16;i++){var lec=n(ENS.l[i]),t=n(ENS.t[i]);F2.push([lec===null?null:t,lec]);}
   if(TIPO==='fht'){F2=F2.filter(function(x){return x[1]!==null;});while(F2.length<16)F2.push([null,null]);}// las filas sin lectura se saltan: cada una lleva su tiempo
-  else{var N=-1;F2.forEach(function(x,k){if(x[1]!==null)N=k;});F2.forEach(function(x,k){if(k<N&&x[1]===null)x[0]=n(ENS.t[k]);});}
+  else{var N=-1;F2.forEach(function(x,k){if(x[1]!==null)N=k;});F2.forEach(function(x,k){if(k<N&&x[1]===null)x[0]=n(ENS.t[k]);});
+    // minuto sin lectura: va el valor intermedio y se dice en los comentarios. Las fórmulas del formato no se cambian
+    Crono.llena(F2.map(function(x){return x[1];})).v.forEach(function(v,k){F2[k][1]=v;});}
   F2.forEach(function(x,k){fx('X'+(m.fila0+k),x[0]);fx('AF'+(m.fila0+k),x[1]);});
-  if(TIPO==='cht'){// minuto sin lectura: la celda queda vacía y su caudal es el promedio entre la lectura anterior y la siguiente
-    var hu={},L16=F2.map(function(x){return x[1];});Crono.huecos(L16).forEach(function(x){hu[x.i]=x;});
-    if(Object.keys(hu).length)for(i=1;i<16;i++){var x=hu[i],g=function(c,f,nul,ig){return x?'('+c+(f+x.a)+'-'+c+(f+x.de)+')*1000/'+x.g:'IF('+c+(f+i)+ig+',"",('+c+(f+i)+'-'+c+(f+i-1)+')*1000)';};
-      PermMotor.fijarFormula(L,F,'AP'+(59+i),g('AF',59,0,'=0'));PermMotor.fijarFormula(L,'CALC FORM','H'+(37+i),g('F',37,0,'=""'));}}
   // tubería en la hoja de cálculo (donde la plantilla dice «HQ»)
   var tub=ENS.tubD&&ENS.tubD!=='Otro'?ENS.tubD:tubDe(ENS.D);PermMotor.fijar(L,'CALC FORM','H30',tub?'   '+tub:null);
 }
@@ -321,6 +323,7 @@ async function resultado(){
       $('rCond').innerHTML=seco?'Ensayo <b>seco</b>: el agua está bajo el centro del tramo o no hay agua.<br><span class="small">H = L/2 + DC + a − Zn</span>':'Ensayo <b>saturado</b>: el agua está sobre el centro del tramo.<br><span class="small">H = GW + a − Zn</span>';
     }
     if(PermMotor.isErr(K)){var cz=cargaCero(),zm=TIPO==='fht'?Math.max.apply(null,serie().map(function(x){return x.v===null?0:x.v;})):0;$('avisos').innerHTML+='<div class="aviso">'+(cz!==null&&zm>=cz-.005?'K no se puede calcular: el nivel llegó a '+zm.toFixed(2)+' m y en '+cz.toFixed(2)+' m la carga del formato ya es cero. Quita las lecturas desde ahí o revisa «a», GW y el tramo.':'K no se puede calcular con estos datos. Revisa las lecturas.')+'</div>';}
+    recta(g,K);qDif(g);
     ENS.K=PermMotor.isErr(K)?null:K;guardarEns();
   }catch(e){$('avisos').innerHTML+='<div class="aviso">'+e.message+'</div>';}
 }
@@ -332,6 +335,47 @@ async function bajar(si){if(si!==true&&conNom()&&!Proyectos.tieneNombre(oNom())&
   }catch(e){alert('No se pudo crear el Excel: '+e.message);}
   b.disabled=false;b.textContent='Descargar Excel completo';
 }
+
+/* ---------- FHT: gráfico para ver si la bajada es una recta, y K del tramo recto (solo en la app; el Excel no cambia) ---------- */
+var RC=null;
+function ajusta(P,a,b){var m=b-a+1,x=0,y=0,i;for(i=a;i<=b;i++){x+=P[i].t;y+=Math.log(P[i].H);}x/=m;y/=m;var u=0,v=0;for(i=a;i<=b;i++){u+=(P[i].t-x)*(Math.log(P[i].H)-y);v+=(P[i].t-x)*(P[i].t-x);}var p=u/v,e=0;for(i=a;i<=b;i++)e=Math.max(e,Math.abs(Math.log(P[i].H)-y-p*(P[i].t-x)));return{a:a,b:b,p:p,y0:y-p*x,e:e,n:m};}
+// el tramo recto más largo: 4 lecturas o más que no se separan más de 3 % de la recta
+function tramoRecto(P){var mi=Math.min(4,P.length),o=null;for(var a=0;a+mi<=P.length;a++)for(var b=a+mi-1;b<P.length;b++){var f=ajusta(P,a,b);if(f.p>=0||f.e>.03)continue;if(!o||f.n>o.n||(f.n===o.n&&P[f.a].H/P[f.b].H>P[o.a].H/P[o.b].H))o=f;}return o;}
+function tK(x){return String(+x.toFixed(1));}
+function frRecta(){return'K del tramo recto (min '+tK(RC.P[RC.f.a].t)+' a '+tK(RC.P[RC.f.b].t)+'): '+cient(RC.K)+' cm/s; K del formato: '+cient(RC.Kf)+' cm/s.';}
+var RE_RECTA=/^K del tramo recto \(min [^)]*\): .* cm\/s; K del formato: .* cm\/s\.$/,RE_Q=/^Q de los \d+ minutos: .* L\/min; Q del formato, primeros 10: .* L\/min\.$/;
+function anotado(re){return (ENS.mas||[]).some(function(x){return re.test(x);});}
+function alDia(re,t){if(anotado(re)&&(ENS.mas||[]).indexOf(t)<0)COM.agrega([t],re);}// si cambian las lecturas, el comentario también
+function dibRecta(P,f){var W=340,H=196,x0=44,x1=W-10,y0=10,y1=H-28,T=P[P.length-1].t||1,mx=Math.max.apply(null,P.map(function(p){return p.H;}))*1.1,mn=Math.min.apply(null,P.map(function(p){return p.H;}))/1.15,lx=function(t){return x0+(x1-x0)*t/T;},ly=function(h){return y1-(y1-y0)*(Math.log(h)-Math.log(mn))/(Math.log(mx)-Math.log(mn));},g='',k,q=[];
+  for(k=-3;k<4;k++)[1,2,5].forEach(function(m){var v=m*Math.pow(10,k);if(v>mn&&v<mx)q.push(v);});if(q.length<2)q=[mn*1.02,Math.sqrt(mn*mx),mx/1.02];
+  q.forEach(function(v){g+='<line x1="'+x0+'" x2="'+x1+'" y1="'+ly(v).toFixed(1)+'" y2="'+ly(v).toFixed(1)+'" stroke="var(--line)"/><text x="'+(x0-6)+'" y="'+(ly(v)+4).toFixed(1)+'" text-anchor="end">'+(+v.toPrecision(2))+'</text>';});
+  var ps=T<=10?2:T<=20?5:T<=40?10:T<=70?15:T<=130?30:T<=260?60:120;for(k=0;k<=T+.01;k+=ps)g+='<text x="'+lx(k).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+k+'</text>';
+  var A=P[0],B=P[P.length-1],lin=function(a,b,c,w,d){return'<line x1="'+lx(a.t).toFixed(1)+'" y1="'+ly(a.H).toFixed(1)+'" x2="'+lx(b.t).toFixed(1)+'" y2="'+ly(b.H).toFixed(1)+'" stroke="'+c+'" stroke-width="'+w+'"'+(d?' stroke-dasharray="6 5"':'')+' stroke-linecap="round"/>';},en=function(t){return{t:t,H:Math.exp(f.y0+f.p*t)};};
+  g+=lin(A,B,'var(--muted)',1.8,1);if(f)g+=lin(en(P[f.a].t),en(P[f.b].t),'#ED6631',4);
+  P.forEach(function(p,i){var on=f&&i>=f.a&&i<=f.b;g+='<circle cx="'+lx(p.t).toFixed(1)+'" cy="'+ly(p.H).toFixed(1)+'" r="'+(on?5:4)+'" fill="'+(on?'#ED6631':'var(--card)')+'" stroke="'+(on?'#ED6631':'var(--fg)')+'" stroke-width="1.6"/>';});
+  return'<svg viewBox="0 0 '+W+' '+H+'" class="rc-g" role="img" aria-label="Carga de agua contra el tiempo, en escala logarítmica">'+g+'</svg>';}
+function recta(g,Kf){var E=$('recta');RC=null;E.hidden=true;if(TIPO!=='fht')return;var P=[],i,t,h;for(i=37;i<53;i++){t=g('D'+i);h=g('H'+i);if(typeof t==='number'&&typeof h==='number'&&h>0)P.push({t:t,H:h/100});}
+  var c=Math.pow(g('F24'),2)*Math.log(2*g('K53')*g('N30')/g('F30'))/(8*g('N30'));if(P.length<4||!isFinite(c)||typeof Kf!=='number'||!(Kf>0))return;
+  var au=tramoRecto(P),r=ENS.rec,f=au,mano=false;if(r){var a=P.findIndex(function(p){return p.t===r.a;}),b=P.findIndex(function(p){return p.t===r.b;});if(a>=0&&b>a){f=ajusta(P,a,b);mano=true;}}
+  if(!f||f.p>=0){if(!f){f=ajusta(P,0,P.length-1);f.no=1;}if(f.p>=0)return;}
+  RC={P:P,f:f,K:c*-f.p/60,Kf:Kf};var x=RC.K/Kf,dif=Math.max(x,1/x),si=dif<=1.2,op=function(sel,de,ha){return P.map(function(p,i){return i<de||i>ha?'':'<option value="'+p.t+'"'+(i===sel?' selected':'')+'>'+tK(p.t)+' min</option>';}).join('');};
+  E.hidden=false;E.innerHTML='<h2>¿La bajada es una recta?</h2><p class="rc-e '+(si?'si':'no')+'"><b>'+(f.no?'No hay un tramo recto claro':si?'Sí. La K del formato sirve':'No, hace curva')+'</b> '+(f.no?'Los puntos cambian mucho entre sí. Revisa las lecturas, el nivel de agua y si hubo fugas.':si?'Las dos K salen casi iguales.':'La K del formato usa solo la primera y la última lectura. Con el tramo recto sale '+(dif>=2?dif.toFixed(1)+' veces ':Math.round((x>1?x-1:1-x)*100)+' % ')+(x>1?'mayor.':'menor.'))+'</p>'+
+    '<small class="rc-u">Carga H (m), escala logarítmica</small>'+dibRecta(P,f)+'<small class="rc-u der">minutos</small>'+
+    '<div class="rc-k"><div><small><i class="rc-l f"></i>K del formato</small><b>'+cient(Kf)+'</b><small>Primera y última lectura. Es la que va en el Excel.</small></div><div><small><i class="rc-l r"></i>K del tramo '+(mano?'que elegiste':'recto')+'</small><b>'+cient(RC.K)+'</b><small>Del minuto '+tK(P[f.a].t)+' al '+tK(P[f.b].t)+', con '+f.n+' lecturas.</small></div></div>'+
+    '<div class="g rc-s"><label class="f">Tramo desde<span class="inp"><select data-rc="a">'+op(f.a,0,f.b-1)+'</select></span></label><label class="f">hasta<span class="inp"><select data-rc="b">'+op(f.b,f.a+1,P.length-1)+'</select></span></label></div>'+
+    (mano?'<button type="button" class="btn" data-rc="auto">Volver al tramo automático</button>':'')+(si&&!mano?'':'<button type="button" class="btn" data-rc="nota">'+(anotado(RE_RECTA)?'Quitar las dos K de los comentarios':'Poner las dos K en los comentarios')+'</button>')+
+    (si?'':'<p class="small" style="margin:8px 0 0">Al inicio el agua también llena poros y fracturas, y la K sale más alta. Si la curva se aplana al final, revisa el nivel de agua (GW). El Excel no cambia: la K que calcula sigue siendo la del formato.</p>');
+  alDia(RE_RECTA,frRecta());}
+$('recta').addEventListener('change',function(e){var k=e.target.dataset.rc;if(!k||!RC)return;var P=RC.P,r={a:P[RC.f.a].t,b:P[RC.f.b].t};r[k]=+e.target.value;ENS.rec=r;guardarEns();resultado();});
+$('recta').addEventListener('click',function(e){var b=e.target.closest('button[data-rc]');if(!b)return;if(b.dataset.rc==='auto'){delete ENS.rec;guardarEns();}else COM.agrega(anotado(RE_RECTA)?[]:[frRecta()],RE_RECTA);resultado();});
+/* CHT: el formato promedia Q con los primeros 10 minutos y la K con todos. Se avisa si la diferencia pasa de 5 % */
+var QD=null;
+function frQ(){return'Q de los '+QD.k+' minutos: '+QD.t.toFixed(1)+' L/min; Q del formato, primeros 10: '+QD.f.toFixed(1)+' L/min.';}
+function qDif(g){var E=$('qdif');QD=null;E.hidden=true;if(TIPO!=='cht')return;var v=[];for(var i=38;i<53;i++){var x=g('H'+i);if(typeof x==='number')v.push(x);}var f=g('H53');if(v.length<=10||typeof f!=='number'||!(f>0))return;
+  var t=v.reduce(function(a,b){return a+b;},0)/v.length,d=(t-f)/f;QD={f:f,t:t,k:v.length};if(Math.abs(d)<=.05){if(anotado(RE_Q))COM.agrega([],RE_Q);return;}
+  E.hidden=false;E.innerHTML='<h2>El caudal Q cambia con los '+v.length+' minutos</h2><div class="rc-k"><div><small>Q del formato</small><b>'+f.toFixed(1)+' L/min</b><small>Solo los primeros 10 minutos. Es el que va en el Excel.</small></div><div><small>Q de los '+v.length+' minutos</small><b>'+t.toFixed(1)+' L/min</b><small>'+Math.round(Math.abs(d)*100)+' % '+(d<0?'menos':'más')+'.</small></div></div><p class="small" style="margin:8px 0 0">La K no cambia: esa sí usa todos los minutos.</p><button type="button" class="btn" data-qd>'+(anotado(RE_Q)?'Quitar los dos Q de los comentarios':'Poner los dos Q en los comentarios')+'</button>';
+  alDia(RE_Q,frQ());}
+$('qdif').addEventListener('click',function(e){if(!e.target.closest('[data-qd]'))return;COM.agrega(anotado(RE_Q)?[]:[frQ()],RE_Q);resultado();});
 
 /* ---------- eventos ---------- */
 $('listaEns').addEventListener('click',function(e){var d=e.target.closest('[data-del]');
@@ -350,8 +394,9 @@ $('bajar').onclick=bajar;$('camNom').onclick=function(){cambiarNombre(false);};
 function roca(){var t=String(ENS.lito||'').trim().replace(/\.$/,'');return t?t.charAt(0).toLowerCase()+t.slice(1):'';}
 function nomTub(k,def){var t=k==='D'?(ENS.tubD&&ENS.tubD!=='Otro'?ENS.tubD:tubDe(ENS.D)):(ENS.tubd&&ENS.tubd!=='Otro'?ENS.tubd:'');return t||def;}
 // minutos omitidos: se dicen en los comentarios del Excel
-function notaLect(){var N=-1;ENS.l.forEach(function(x,i){if(n(x)!==null)N=i;});var f=ENS.l.map(function(x,i){return i&&i<N&&n(x)===null?ENS.t[i]:null;}).filter(function(x){return x!==null;});
-  var P=(ENS.pa||[]).filter(function(p){return p.s>=30;}),t=[f.length?'Sin lectura en el minuto '+f.join(', ').replace(/, (?=[^,]*$)/,' y ')+(TIPO==='cht'?': su caudal es el promedio entre lecturas.':'.'):'',P.length?'Pausa de '+P.map(function(p){return(p.s<90?'1':Math.round(p.s/60))+' min en el minuto '+p.m;}).join(', ')+'.':''].filter(Boolean).join(' ');
+function sinLect(){var N=-1;ENS.l.forEach(function(x,i){if(n(x)!==null)N=i;});var f=ENS.l.map(function(x,i){return i&&i<N&&n(x)===null?ENS.t[i]:null;}).filter(function(x){return x!==null;});
+  return f.length?'Sin lectura en el minuto '+f.join(', ').replace(/, (?=[^,]*$)/,' y ')+(TIPO==='cht'?': se anotó el valor intermedio entre las lecturas vecinas.':'.'):'';}
+function notaLect(){var P=(ENS.pa||[]).filter(function(p){return p.s>=30;}),t=[sinLect(),P.length?'Pausa de '+P.map(function(p){return(p.s<90?'1':Math.round(p.s/60))+' min en el minuto '+p.m;}).join(', ')+'.':''].filter(Boolean).join(' ');
   return t?[{id:'lec',p:[t]}]:[];}
 COM=Comentarios({el:$('coms'),ens:function(){return ENS;},filas:4,guardar:guardarEns,frases:function(){
   var pk={k:'pk',t:'x',n:'Con qué se obtura',an:17,auto:function(){return'packer neumático';}},pp={si:'pp',p:[', presión de inflado ',{k:'pp',n:'Presión de inflado',op:1,an:4,ej:'psi'},' psi']};

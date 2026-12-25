@@ -332,10 +332,9 @@ function llenar(L,sinPM){var F='FIELD FORM',fx=function(ref,v){PermMotor.fijar(L
   var val=function(k){var v=dato(k);if(NUM.indexOf(k)>=0){var x=n(v);return x===null?(v&&String(v).trim()?String(v).trim():null):x;}return v&&String(v).trim()?String(v).trim():null;};
   ['pozo','num','proy','task','nproy','contr','norte','incl','desde','hasta','rqd','resp','este','ubic','hsoil','ing','D','turno','azi','gw','hm','a','pw','lito'].forEach(function(k){fx(CEL[k],val(k));});
   fx(CEL.cota,val('cota'));fx(CEL.fecha,serieFecha(ENS.fecha));fx(CEL.hIni,serieHora(ENS.hIni));fx(CEL.hFin,serieHora(ENS.hFin));
-  var no=COM.filas();CEL.notas.forEach(function(ref,i){fx(ref,no[i]||null);});
-  for(var e=0;e<5;e++){var w=ventana(e),r=ENS.l[e].slice(w,w+11),hu={};for(var i=0;i<=10;i++)fx(COLS[e]+(72+i),n(r[i]));
-    // minuto sin lectura: la celda queda vacía y su caudal es el promedio entre la lectura anterior y la siguiente
-    Crono.huecos(r).forEach(function(x){hu[x.i]=x;});if(Object.keys(hu).length)for(i=1;i<=10;i++){var c=COLS[e],f=72+i,x=hu[i];PermMotor.fijarFormula(L,F,QCOL[e]+f,x?'('+c+(72+x.a)+'-'+c+(72+x.de)+')*1000/'+x.g:'IF('+c+f+'="","",('+c+f+'-'+c+(f-1)+')*1000)');}}
+  var no=Crono.conNota(COM.filas(),CEL.notas.length,sinLect());CEL.notas.forEach(function(ref,i){fx(ref,no[i]||null);});
+  // minuto sin lectura: va el valor intermedio y se dice en los comentarios. Las fórmulas del formato no se cambian
+  for(var e=0;e<5;e++){var w=ventana(e),r=Crono.llena(ENS.l[e].slice(w,w+11)).v;for(var i=0;i<=10;i++)fx(COLS[e]+(72+i),r[i]==null?null:r[i]);}
   if(!sinPM)for(var j=0;j<5;j++){var p=n(ENS.pm[j]);if(p!==null)PermMotor.soltarFormula(L,F,PMC[j],p);}
 }
 // tipo de flujo elegido → K y Lugeon reportados en la hoja CALC FORM (P60, U56, U57)
@@ -576,9 +575,9 @@ function tiempoEf(){var h=ENS.h||{},a=h['0-0'],b=0;for(var k in h)if(/^4-/.test(
 // pausas de más de 30 segundos
 function pausasT(){var P=(ENS.pa||[]).filter(function(p){return p.s>=30;});return P.length?'Pausa de '+P.map(function(p){return(p.s<90?'1':Math.round(p.s/60))+' min en E'+(p.e+1)+' (min '+p.m+')';}).join(', ')+'.':'';}
 // minutos omitidos o de más: se dicen en los comentarios del Excel
-function notaLect(){var o=[],m=[];ENS.l.forEach(function(l,e){var w=ventana(e),r=l.slice(w,w+11),h=Crono.huecos(r),N=-1,f=h.filter(function(x){return x.i!==x.a;}).map(function(x){return x.i;});l.forEach(function(x,i){if(n(x)!==null)N=i;});
-    if(f.length)o.push('E'+(e+1)+' min '+f.join(' y '));if(w)m.push('E'+(e+1)+' ('+N+' min)');});
-  return[o.length?'Sin lectura en '+o.join(', ')+': su caudal es el promedio entre lecturas.':'',m.length?'Se tomaron minutos de más en '+m.join(', ')+': el formato muestra los últimos 10.':'',pausasT()].filter(Boolean).join(' ');}
+function sinLect(){var o=[];ENS.l.forEach(function(l,e){var w=ventana(e),f=Crono.llena(l.slice(w,w+11)).f;if(f.length)o.push('E'+(e+1)+' min '+f.join(' y '));});return o.length?'Sin lectura en '+o.join(', ')+': se anotó el valor intermedio entre las lecturas vecinas.':'';}
+function notaLect(){var m=[];ENS.l.forEach(function(l,e){var N=-1;l.forEach(function(x,i){if(n(x)!==null)N=i;});if(ventana(e))m.push('E'+(e+1)+' ('+N+' min)');});
+  return[sinLect(),m.length?'Se tomaron minutos de más en '+m.join(', ')+': el formato muestra los últimos 10.':'',pausasT()].filter(Boolean).join(' ');}
 function sartaEns(){var s=LS.get('sarta_ens_'+SON,null),de=n(ENS.desde);return s&&de!==null&&Math.abs(s.d-de)<0.006?s:null;}
 COM=Comentarios({el:$('coms'),ens:function(){return ENS;},filas:CEL.notas.length,guardar:guardarEns,frases:function(){return[
   {id:'caud',p:['Lectura de caudalímetro inicial ',{k:'caud',n:'Lectura inicial',an:6,ej:'3.136',auto:function(){return ENS.l[0][0];},nota:'Sale sola de la primera lectura de E1.'},' m³.']},

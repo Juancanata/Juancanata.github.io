@@ -113,6 +113,8 @@ function celdas(xml, sst) { // filas → { r: { COL: valor } }
   xml.replace(CELL_RE, function (all, cl, rw, at, inner) { var v = valorCelda(at, inner, sst); if (v !== null && v !== '') { (out[rw] = out[rw] || {})[cl] = v; } return all; });
   return out;
 }
+// celdas de una hoja que tienen fórmula: { r: { COL: 1 } }
+function conFormula(xml) { var out = {}; xml.replace(CELL_RE, function (all, cl, rw, at, inner) { if (inner && inner.indexOf('<f') >= 0) (out[rw] = out[rw] || {})[cl] = 1; return all; }); return out; }
 function limpio(v) { if (typeof v === 'string') { v = v.trim(); if (v === '') return null; } return v; }
 function n(v) { if (v === null || v === undefined || v === '') return null; var x = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : null; }
 function r6(x) { return Math.round(x * 1e6) / 1e6; }
@@ -122,12 +124,15 @@ function lim(v) { return typeof v === 'number' && isFinite(v) ? Number(v.toPreci
 var COLS = []; for (var ci = 1; ci <= 84; ci++) COLS.push(colStr(ci)); // A..CF
 var FORM = ['C', 'G', 'J', 'K', 'L', 'M', 'O', 'Q', 'S', 'U', 'AI', 'AT', 'BI', 'BO', 'BP', 'BZ'];
 var EST = ['BG', 'BH', 'BJ', 'BK', 'BL', 'BM', 'BN', 'BQ', 'BR', 'BS', 'BT', 'BU', 'BV', 'BW', 'BX', 'BY', 'CA', 'CB', 'CC', 'CD', 'CE'];
+var FEST = ['BI', 'BO', 'BP', 'BZ']; // de las que llevan fórmula, las que son de cada estructura
 var ENTRADA = COLS.filter(function (c) { return FORM.indexOf(c) < 0; });
 
 function esRoca(c) { var h = c[1] || {}; return h.D === 'GEOLFROM' && h.E === 'GEOLTO'; }
 function esSuelo(c) { var h = c[1] || {}; var vs = Object.keys(h).map(function (k) { return String(h[k]).toLowerCase(); }); return vs.indexOf('desde') >= 0 && vs.indexOf('hasta') >= 0 && vs.some(function (x) { return /sucs/.test(x); }); }
 
-function leerRoca(c) {
+// a mano: en el Excel original esa celda no tenía fórmula (valor escrito, o null si estaba vacía). Se devuelve igual
+function aMano(x, fx, cols) { var m = {}; cols.forEach(function (k) { if (!(fx || {})[k]) { var v = lim(x[k]); m[k] = v === undefined || v === '' ? null : v; } }); return m; }
+function leerRoca(c, fx) {
   var rows = Object.keys(c).map(Number).filter(function (r) { return r >= 4; }).sort(function (a, b) { return a - b; });
   var cod = limpio((c[4] || {}).C), anio = n((c[4] || {}).K), corr = [], prev = null;
   rows.forEach(function (r) {
@@ -139,11 +144,13 @@ function leerRoca(c) {
     if (anio === null && n(x.K) !== null) anio = n(x.K);
     var key = d + '|' + h;
     if (prev && prev.key === key) { // fila extra de estructura
-      var e = {}; Object.keys(raw).forEach(function (k) { if (k !== 'D' && k !== 'E') e[k] = raw[k]; }); e._fila = r;
+      var e = {}; Object.keys(raw).forEach(function (k) { if (k !== 'D' && k !== 'E') e[k] = raw[k]; }); e._fila = r; if (fx) e._m = aMano(x, fx[r], FORM.slice(1));
       prev.c.est.push(e); return;
     }
     var v = {}, e0 = {}; Object.keys(raw).forEach(function (k) { if (EST.indexOf(k) >= 0) e0[k] = raw[k]; else v[k] = raw[k]; });
     v.D = d; v.E = h; if (limpio(x.L)) v.L = limpio(x.L);
+    if (fx) { v._m = aMano(x, fx[r], FORM.slice(1).filter(function (k) { return FEST.indexOf(k) < 0; })); if (r === 4) delete v._m.K; }
+    if (fx) { var me = aMano(x, fx[r], FEST); if (Object.keys(e0).length) e0._m = me; else Object.assign(v._m, me); }
     var cc = { v: v, est: Object.keys(e0).length ? [e0] : [], _fila: r };
     corr.push(cc); prev = { key: key, c: cc };
   });
@@ -159,7 +166,9 @@ function leerNA(c) {
   Object.keys(c).map(Number).filter(function (r) { return r >= 4; }).sort(function (a, b) { return a - b; }).forEach(function (r) {
     var x = c[r], p = n(x.A), v = n(x.B), ret = n(x.I);
     if (p === null && v === null && ret === null && !limpio(x.C)) return;
-    out.push({ p: p, v: v, t: limpio(x.C) || '', f: fechaTxt(x.D), h: horaTxt(x.E), ret: ret });
+    var o = { p: p, v: v, t: limpio(x.C) || '', f: fechaTxt(x.D), h: horaTxt(x.E), ret: ret }, t = {};
+    [['A', p], ['B', v], ['I', ret]].forEach(function (k) { if (k[1] === null && limpio(x[k[0]]) !== null && x[k[0]] !== undefined) t[k[0]] = x[k[0]]; });
+    if (typeof x.D === 'string') t.D = x.D; if (typeof x.E === 'string') t.E = x.E; if (typeof x.E === 'number') t.En = x.E; if (Object.keys(t).length) o._t = t; out.push(o);
   });
   return out;
 }
@@ -197,7 +206,7 @@ async function leer(buf) {
     if (/par[aá]metros/.test(nm)) { res.params = leerParams(celdas(xml, L.sst)); continue; }
     if (res.roca || res.suelo) continue;
     var cs = celdas(xml, L.sst);
-    if (esRoca(cs)) { res.roca = leerRoca(cs); res.hojaRoca = h.name; }
+    if (esRoca(cs)) { res.roca = leerRoca(cs, conFormula(xml)); res.hojaRoca = h.name; }
     else if (esSuelo(cs)) { res.suelo = leerSuelo(cs); res.hojaSuelo = h.name; }
   }
   if (!res.roca && !res.suelo) throw new Error('No encuentro la hoja de logueo (roca: "Codigo de sondaje"; suelo: "Core log-SUCS").');
@@ -234,7 +243,7 @@ function reescribir(xml, first, last, cols, build) {
   body.replace(ROW_RE, function (all, at, inner) {
     var r = +(/\br="(\d+)"/.exec(at) || [0, 0])[1]; if (!r) return all;
     var cells = {};
-    (inner || '').replace(CELL_RE, function (x, cl, rw, cat, ci) { var s = /\bs="(\d+)"/.exec(cat); cells[cl] = { xml: x, s: s ? s[1] : null, f: !!(ci && ci.indexOf('<f') >= 0) }; if (r >= first && s) { var k = cl + '|' + s[1]; styleCnt[k] = (styleCnt[k] || 0) + 1; } return x; });
+    (inner || '').replace(CELL_RE, function (x, cl, rw, cat, ci) { var s = /\bs="(\d+)"/.exec(cat); var mf = ci && /<f\b[^>]*>([\s\S]*?)<\/f>/.exec(ci); cells[cl] = { xml: x, s: s ? s[1] : null, f: !!(ci && ci.indexOf('<f') >= 0), fx: mf ? unesc(mf[1]) : null, cv: mf ? (/<v>([^<]*)<\/v>/.exec(ci) || [])[1] : undefined, v: !!(ci && /<(v|is)\b/.test(ci)) }; if (r >= first && s) { var k = cl + '|' + s[1]; styleCnt[k] = (styleCnt[k] || 0) + 1; } return x; });
     rows[r] = { at: at, cells: cells }; order.push(r);
     if (r >= first && !attrsDef) attrsDef = at.replace(/\s*\br="\d+"/, '');
     return all;
@@ -247,13 +256,15 @@ function reescribir(xml, first, last, cols, build) {
   Object.keys(allR).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
     var t = rows[r];
     if (r < first || r > last) { if (t) out.push('<row' + t.at + (Object.keys(t.cells).length ? '>' + Object.keys(t.cells).sort(function (a, b) { return colNum(a) - colNum(b); }).map(function (k) { return t.cells[k].xml; }).join('') + '</row>' : '/>')); return; }
-    var tc = t ? t.cells : {}, sp = build(r, tc) || {}, keys = {};
+    var tc = t ? t.cells : {}, sp = build(r, tc), keys = {};
+    if (sp === null) { if (t) out.push('<row' + t.at + (Object.keys(tc).length ? '>' + Object.keys(tc).sort(function (a, b) { return colNum(a) - colNum(b); }).map(function (k) { return tc[k].xml; }).join('') + '</row>' : '/>')); return; } // fila que no se toca
+    sp = sp || {};
     colsN.forEach(function (k) { keys[k] = 1; }); Object.keys(tc).forEach(function (k) { keys[k] = 1; });
     var cx = Object.keys(keys).sort(function (a, b) { return colNum(a) - colNum(b); }).map(function (k) {
       if (cols.indexOf(k) < 0) return tc[k].xml;
       var s = tc[k] && tc[k].s != null ? tc[k].s : colStyle[k];
       var spec = sp[k];
-      if (!spec && s == null) return '';
+      if (!spec && (s == null || (t && !tc[k]))) return ''; // celda que no existía y sigue vacía: no se crea
       return xmlCelda(k + r, s, spec);
     }).join('');
     var at = t ? t.at : ' r="' + r + '"' + (attrsDef ? ' ' + attrsDef.trim() : '');
@@ -273,8 +284,8 @@ function vacio(v) { return v === null || v === undefined || v === ''; }
 
 // fórmulas de la hoja de roca para la fila r (con su valor calculado)
 function formulasRoca(r, x, ctx, conValor) {
-  var D = n(x.D), E = n(x.E), F = {}, V = conValor;
-  var M = D === null ? '' : r6(100 * (E - D));
+  var D = n(x.D), E = n(x.E), F = {}, V = conValor, m = x._m || {}, mano = function (k, y) { return k in m ? (m[k] === null ? '' : m[k]) : y; };
+  var M = mano('M', D === null ? '' : r6(100 * (E - D)));
   F.G = { f: 'E' + r + '-D' + r, v: V ? (E === null || D === null ? 0 : r6(E - D)) : undefined };
   F.C = r === 4 ? { v: ctx.cod || '' } : { f: 'IF(D' + r + '="","",$C$4)', v: V ? (D === null ? '' : (ctx.cod || '')) : undefined };
   var lito = ctx.litoNum && x.H != null ? ctx.litoNum[String(x.H).trim()] : undefined;
@@ -290,6 +301,7 @@ function formulasRoca(r, x, ctx, conValor) {
   F.S = { f: 'IF(R' + r + '="-","-",IF(ISNUMBER(R' + r + '),R' + r + '/M' + r + '*100,""))', v: V ? (R === '-' ? '-' : (isNum(R) ? (isNum(M) && M ? r6(R / M * 100) : { err: '#DIV/0!' }) : '')) : undefined };
   var T = x.T, AR = x.AR, U;
   if (vacio(T) || T === '-') U = ''; else if (n(T) === 0 && vacio(AR)) U = '#tramos'; else if (vacio(AR)) U = '#tramos'; else U = r6(n(T) / 5 + n(AR));
+  U = mano('U', U);
   F.U = { f: 'IF(OR(T' + r + '="",T' + r + '="-"),"",IF(AND(T' + r + '=0,AR' + r + '=""),"#tramos",IF(AR' + r + '="","#tramos",(T' + r + '/5)+AR' + r + ')))', v: V ? U : undefined };
   var AH = vacio(x.AH) ? 0 : n(x.AH);
   F.AI = { f: 'IF(U' + r + '="","",AH' + r + '+U' + r + ')', v: V ? (U === '' ? '' : (isNum(U) && AH !== null ? r6(AH + U) : { err: '#VALUE!' })) : undefined };
@@ -300,6 +312,7 @@ function formulasRoca(r, x, ctx, conValor) {
   F.BI = { f: 'IF(BH' + r + '="-","-",IF(BH' + r + '="","",IF(BH' + r + '=0,"6",IF(BH' + r + '=6,"9",IF(BH' + r + '=9,"12",IF(BH' + r + '=12,"16",IF(BH' + r + '=16,"20",IF(BH' + r + '=20,"22",IF(BH' + r + '=22,25,"")))))))))', v: V ? BI : undefined };
   var BN = x.BN, BO;
   if (M === '') BO = 'ERROR'; else if (BN === '-') BO = '-'; else if (isNum(BN)) BO = r6(D + BN / 100); else BO = '';
+  BO = mano('BO', BO);
   F.BO = { f: 'IF(M' + r + '="","ERROR",IF(BN' + r + '="-","-",IF(ISNUMBER(BN' + r + '),D' + r + '+BN' + r + '/100,"")))', v: V ? BO : undefined };
   var BP; if (BO === '') BP = ''; else if (isNum(BO) && isNum(ctx.boPrev)) BP = r6((BO - ctx.boPrev) * 100); else BP = { err: '#VALUE!' };
   F.BP = { f: 'IF(BO' + r + '="","",(BO' + r + '-BO' + (r - 1) + ')*100)', v: V ? BP : undefined };
@@ -309,12 +322,21 @@ function formulasRoca(r, x, ctx, conValor) {
   return F;
 }
 
+// la fórmula que ya tenía esa celda en el Excel, si tenía; si no, la de siempre
+// misma = false: la fila cambió de sitio, así que una fórmula especial de esa celda ya no le corresponde
+function suya(tc, k, sp, misma) {
+  if (!tc[k] || !tc[k].fx || !sp || sp.f == null) return sp; var j = function (t) { return t.replace(/\s+/g, ''); }; if (j(tc[k].fx) === j(sp.f)) return { f: tc[k].fx, v: sp.v };
+  if (misma === false) return sp; var c = tc[k].cv; return { f: tc[k].fx, v: c !== undefined && c !== '' && isFinite(+c) ? +c : sp.v };
+}
+function hayDatos(tc, cols) { return cols.some(function (k) { return tc[k] && tc[k].v && !tc[k].f; }); }
+
 // filas de la hoja a partir de las corridas
 function filasRoca(roca) {
   var out = [];
   (roca.corridas || []).forEach(function (c) {
     var v = c.v || {}, est = c.est || [];
-    var f1 = Object.assign({}, v, est[0] || {}); delete f1._fila; out.push(f1);
+    var f1 = Object.assign({}, v, est[0] || {}); delete f1._fila;
+    if (v._m || (est[0] || {})._m) { f1._m = Object.assign({}, v._m); var m0 = (est[0] || {})._m; if (est[0]) FEST.forEach(function (k) { delete f1._m[k]; if (m0 && k in m0) f1._m[k] = m0[k]; }); } out.push(f1);
     for (var i = 1; i < est.length; i++) { var e = Object.assign({ D: v.D, E: v.E, L: v.L }, est[i]); delete e._fila; out.push(e); }
   });
   return out;
@@ -336,16 +358,18 @@ async function escribirRoca(tplBuf, data) {
   var ctx = { cod: data.cod || roca.cod || '', anio: data.anio || roca.anio || new Date().getFullYear(), diam: '', litoNum: litoNum, litoFin: litoFin, hojaLito: hojaLito.replace(/'/g, "''"), boPrev: 'BO' };
   var xml = await L.get(hRoca.path), tplLast = ultimaFila(xml), last = Math.max(tplLast, filas.length + 3);
   ctx.boPrev = null;
-  var tplRef = null;
+  var orig = celdas(xml, L.sst), origF = conFormula(xml);
   var R1 = reescribir(xml, 4, last, COLS, function (r, tc) {
     var idx = r - 4, x = filas[idx], sp = {};
     if (x) {
       if (x.L) ctx.diam = x.L;
+      // sin marca de «a mano» (logueo cargado antes): si la fila es la misma del Excel, manda lo que el Excel tenía
+      if (!x._m) { var y = orig[r]; if (y && r > 3 && n(y.D) === n(x.D) && n(y.E) === n(x.E)) x = Object.assign({}, x, { _m: aMano(y, origF[r], FORM.slice(1)) }); }
       ENTRADA.forEach(function (k) { if (x[k] !== undefined && x[k] !== null && x[k] !== '') sp[k] = { v: x[k] }; });
-      var F = formulasRoca(r, x, ctx, true); Object.keys(F).forEach(function (k) { sp[k] = F[k]; });
-    } else { // fila vacía: mismas fórmulas que tenía la plantilla
-      var F2 = formulasRoca(r, {}, ctx, false);
-      FORM.forEach(function (k) { if (tc[k] && tc[k].f) sp[k] = F2[k]; });
+      var F = formulasRoca(r, x, ctx, true), m = x._m || {}, o = orig[r] || {}, misma = n(o.D) === n(x.D) && n(o.E) === n(x.E); Object.keys(F).forEach(function (k) { if (k in m && !(r === 4 && (k === 'K' || k === 'C'))) { if (m[k] !== null) sp[k] = { v: m[k] }; } else sp[k] = suya(tc, k, F[k], misma); });
+    } else { // fila sin datos: si ya estaba vacía no se toca; si tenía datos de otro logueo, se borran y quedan sus fórmulas
+      if (!hayDatos(tc, COLS)) return null;
+      FORM.forEach(function (k) { if (tc[k] && tc[k].f) sp[k] = { f: tc[k].fx }; });
     }
     return sp;
   });
@@ -355,11 +379,11 @@ async function escribirRoca(tplBuf, data) {
     var px = await L.get(hPar.path), cs = data.params, pl = Math.max(ultimaFila(px), cs.length + 2);
     res[hPar.path] = reescribir(px, 3, pl, ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], function (r, tc) {
       var c = cs[r - 3], sp = {}, A = "'" + hRoca.name.replace(/'/g, "''") + "'!C" + (r + 1);
-      if (!c) { if (tc.D && tc.D.f) { sp.D = { f: '(C' + r + '-B' + r + ')*100' }; sp.B = { f: 'C' + (r - 1) }; sp.A = { f: A }; } return sp; }
+      if (!c) { if (!hayDatos(tc, ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'])) return null; ['A', 'B', 'D'].forEach(function (k) { if (tc[k] && tc[k].f) sp[k] = { f: tc[k].fx }; }); return sp; }
       var d = n(c.d), h = n(c.h), prevH = r > 3 && cs[r - 4] ? n(cs[r - 4].h) : null;
-      sp.A = { f: A, v: ctx.cod };
-      sp.B = r > 3 && prevH !== null && d !== null && Math.abs(prevH - d) < 1e-6 ? { f: 'C' + (r - 1), v: d } : { v: d };
-      sp.C = { v: h }; sp.D = { f: '(C' + r + '-B' + r + ')*100', v: d !== null && h !== null ? r6((h - d) * 100) : 0 };
+      sp.A = tc.A && tc.A.v && !tc.A.f ? { v: ctx.cod } : suya(tc, 'A', { f: A, v: ctx.cod });
+      sp.B = r > 3 && prevH !== null && d !== null && Math.abs(prevH - d) < 1e-6 && !(tc.B && tc.B.v && !tc.B.f) ? { f: 'C' + (r - 1), v: d } : { v: d };
+      sp.C = { v: h }; sp.D = suya(tc, 'D', { f: '(C' + r + '-B' + r + ')*100', v: d !== null && h !== null ? r6((h - d) * 100) : 0 });
       if (c.rpm != null) sp.E = { v: c.rpm }; if (c.t != null) sp.F = { v: c.t }; if (c.emp != null) sp.G = { v: c.emp }; if (c.tor != null) sp.H = { v: c.tor };
       return sp;
     }).xml;
@@ -369,12 +393,13 @@ async function escribirRoca(tplBuf, data) {
     var nx = await L.get(hNA.path), na = data.na, nl = Math.max(ultimaFila(nx), na.length + 3), hPrev = 0;
     res[hNA.path] = reescribir(nx, 4, nl, ['A', 'B', 'C', 'D', 'E', 'G', 'H', 'I'], function (r, tc) {
       var x = na[r - 4], sp = {};
-      if (!x) { if (tc.H && tc.H.f) { sp.G = { f: 'IF(H' + (r - 1) + '="","",H' + (r - 1) + ')' }; sp.H = { f: 'A' + r }; } return sp; }
-      if (x.p != null) sp.A = { v: x.p }; if (x.v != null) sp.B = { v: x.v }; if (x.t) sp.C = { v: x.t }; if (x.f) { var fs = serial(x.f); sp.D = { v: fs !== null ? fs : x.f }; }
-      if (x.h) { var m = /^(\d{1,2}):(\d{2})/.exec(x.h); sp.E = m ? { v: (+m[1] * 60 + +m[2]) / 1440 } : { v: x.h }; }
+      if (!x) { if (!hayDatos(tc, ['A', 'B', 'C', 'D', 'E', 'G', 'H', 'I'])) return null; ['G', 'H'].forEach(function (k) { if (tc[k] && tc[k].f) sp[k] = { f: tc[k].fx }; }); return sp; }
+      var T = x._t || {};
+      if (x.p != null) sp.A = { v: x.p }; if (x.v != null) sp.B = { v: x.v }; if (x.t) sp.C = { v: x.t }; if (x.f) { var fs = serial(x.f); sp.D = { v: T.D !== undefined && fechaTxt(T.D) === x.f ? T.D : fs !== null ? fs : x.f }; }
+      if (x.h) { var m = /^(\d{1,2}):(\d{2})/.exec(x.h); sp.E = T.E !== undefined && horaTxt(T.E) === x.h ? { v: T.E } : T.En !== undefined && horaTxt(T.En) === x.h ? { v: T.En } : m ? { v: (+m[1] * 60 + +m[2]) / 1440 } : { v: x.h }; }
       var H = x.p != null ? x.p : 0;
-      sp.G = { f: 'IF(H' + (r - 1) + '="","",H' + (r - 1) + ')', v: hPrev }; sp.H = { f: 'A' + r, v: H }; hPrev = H;
-      if (x.ret != null) sp.I = { v: x.ret };
+      sp.G = suya(tc, 'G', { f: 'IF(H' + (r - 1) + '="","",H' + (r - 1) + ')', v: hPrev }); sp.H = suya(tc, 'H', { f: 'A' + r, v: H }); hPrev = H;
+      if (x.ret != null) sp.I = { v: x.ret }; ['A', 'B', 'I'].forEach(function (k) { if (!sp[k] && T[k] !== undefined) sp[k] = { v: T[k] }; });
       return sp;
     }).xml;
   }
@@ -388,12 +413,12 @@ async function escribirSuelo(tplBuf, data) {
   var tr = (data.suelo && data.suelo.tramos) || [], xml = await L.get(hS.path), last = Math.max(ultimaFila(xml), tr.length + 1), cod = data.cod || (data.suelo && data.suelo.cod) || '';
   var out = reescribir(xml, 2, last, SUELO, function (r, tc) {
     var t = tr[r - 2], sp = {};
-    if (!t) { ['A', 'B', 'D', 'G'].forEach(function (k) { if (tc[k] && tc[k].f) sp[k] = { f: { A: 'A' + (r - 1), B: '+C' + (r - 1), D: 'C' + r + '-B' + r, G: 'F' + r + '/D' + r + '*100' }[k] }; }); return sp; }
+    if (!t) { if (!hayDatos(tc, SUELO)) return null; ['A', 'B', 'D', 'G'].forEach(function (k) { if (tc[k] && tc[k].f) sp[k] = { f: tc[k].fx }; }); return sp; }
     var d = n(t.B), h = n(t.C), prev = tr[r - 3], F = n(t.F), D = d !== null && h !== null ? r6(h - d) : null;
-    sp.A = r === 2 ? { v: cod } : { f: 'A' + (r - 1), v: cod };
-    sp.B = r > 2 && prev && n(prev.C) !== null && Math.abs(n(prev.C) - d) < 1e-6 ? { f: '+C' + (r - 1), v: d } : { v: d };
-    sp.C = { v: h }; sp.D = { f: 'C' + r + '-B' + r, v: D };
-    sp.G = { f: 'F' + r + '/D' + r + '*100', v: F !== null && D ? r6(F / D * 100) : (F === null ? 0 : { err: '#DIV/0!' }) };
+    sp.A = r === 2 ? { v: cod } : suya(tc, 'A', { f: 'A' + (r - 1), v: cod });
+    sp.B = r > 2 && prev && n(prev.C) !== null && Math.abs(n(prev.C) - d) < 1e-6 && !(tc.B && tc.B.v && !tc.B.f) ? { f: '+C' + (r - 1), v: d } : { v: d };
+    sp.C = { v: h }; sp.D = suya(tc, 'D', { f: 'C' + r + '-B' + r, v: D });
+    sp.G = suya(tc, 'G', { f: 'F' + r + '/D' + r + '*100', v: F !== null && D ? r6(F / D * 100) : (F === null ? 0 : { err: '#DIV/0!' }) });
     SUELO.forEach(function (k) { if ('ABCDG'.indexOf(k) >= 0 && k.length === 1) return; if (t[k] !== undefined && t[k] !== null && t[k] !== '') sp[k] = { v: t[k] }; });
     return sp;
   }).xml;
