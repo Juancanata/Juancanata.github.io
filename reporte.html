@@ -54,6 +54,7 @@ textarea{resize:vertical}
 .bar .btn{min-width:240px}
 #addSec{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:8;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .pwaBar #addSec{top:calc(env(safe-area-inset-top,0px) + 82px);right:112px}body:has(#addSec:not(.hide)) #pwaHome+*{margin-top:68px!important}
+body:has(.porSec.abierta) #addSec{display:none!important}
 #addSec.corto{min-width:44px;font-size:20px;line-height:1;padding:6px 12px}
 #bSave{position:fixed;top:calc(env(safe-area-inset-top,0px) + 48px);right:12px;z-index:8;box-shadow:0 2px 6px rgba(0,0,0,.2);min-width:0}
 .pwaBar #bSave{top:calc(env(safe-area-inset-top,0px) + 82px);min-width:92px;min-height:44px}
@@ -87,6 +88,7 @@ textarea{resize:vertical}
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="tema.css">
 <script src="iconos.js"></script>
+<script src="secciones.js"></script>
 </head>
 <body>
 <button class="btn sm pri hide" id="addSec" aria-label="Agregar campos" title="Agregar campos">+ Agregar campos</button>
@@ -462,7 +464,7 @@ function secAdd(k){if(!SRC.removed.has(k)&&!PLANT){alert('No se pudo cargar el r
   if(SRC.removed.has(k))SRC.removed.delete(k);else SRC.added.add(k);buildDoc();
   if(k==='acc')fillAcc(findTables(),target());else{const s=parseSecs().find(x=>x.k===k);if(s)GEN[k]=genInit(s,target());}
   renderGen();saveDraft();$('addOv').classList.add('hide');
-  const el=k==='acc'?$('accCard'):$('genBox').querySelector(`[data-sec="${CSS.escape(k)}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  const el=k==='acc'?$('accCard'):$('genBox').querySelector(`[data-sec="${CSS.escape(k)}"]`);if(el){if(SECS&&$('form').classList.contains('porSec'))SECS.abre(secKey(el));else el.scrollIntoView({behavior:'smooth',block:'start'});}}
 function absent(){const pres=parseSecs().map(s=>s.k);
   return OPT.filter(k=>!pres.includes(k)).map(k=>({k,n:NAME[k]})).concat([...SRC.removed].filter(k=>!OPT.includes(k)&&!pres.includes(k)).map(k=>({k,n:secName(k,SRC.titles[k])})));}
 $('addSec').addEventListener('click',()=>{const L=absent();
@@ -863,7 +865,7 @@ function restoreDraft(){if(SRC.flashOnly)return;const st=lsGet(),d=st.drafts&&st
   if(d.caps){while(photos.length<d.caps.length)photos.push({file:null,url:'',keep:false,had:false,cap:''});photos.forEach((p,i)=>{if(d.caps[i])p.cap=d.caps[i];});}
   if(d.none)photos.forEach((p,i)=>{p.none=!!d.none[i];});renderPhotos();
   $('loadMsg').innerHTML+='<div class="note">Se recuperó lo que habías escrito antes para este reporte (las fotos hay que elegirlas de nuevo).</div>';}
-document.addEventListener('input',e=>{if(e.target.closest('#form')){if(['nRep','fecha','turno','hole'].includes(e.target.id))return;refresh();saveDraft();}});
+document.addEventListener('input',e=>{if(e.target.closest('#form')){if(e.target.id==='nRep'){refresh();return;}if(['fecha','turno','hole'].includes(e.target.id))return;refresh();saveDraft();}});
 ['nRep','fecha','turno','hole'].forEach(id=>$(id).addEventListener('change',()=>{
   if(SRC&&SRC.blank){if(id==='turno'&&actRows.length===1&&!actRows[0][1]&&!actRows[0][2].trim()){actRows[0][0]=$('turno').value==='TD'?'07:00':'19:00';renderActs();}jalarEns();renderGen();saveDraft();return;}
   fillFromDoc();}));
@@ -883,6 +885,24 @@ function idb(mode,fn){IDBP=IDBP||new Promise((ok,ko)=>{const r=indexedDB.open('r
 const fHora=t=>{const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());};
 /* cada cuadro tiene OK: se cierra y muestra un resumen; con Editar se vuelve a abrir */
 const CERR=new Set();
+/* lista de secciones con su estado (secciones.js) */
+let SECS=null;const pl=(n,a,b)=>n+' '+(n===1?a:b);
+function estadoRep(sec){const V=id=>$(id).value.trim(),k=secKey(sec),fal=L=>L.filter(([id])=>!V(id)).map(x=>x[1]);
+  if(sec.querySelector('#nRep')){const f=fal([['nRep','N° de reporte'],['fecha','fecha'],['hole','sondaje'],['prog','profundidad programada']]);return f.length?{k:'falta',t:'Falta '+f.join(', ')}:{k:'ok',t:'N° '+V('nRep')+' · '+dmy(new Date(V('fecha')+'T12:00'),'/')+' · turno '+(V('turno')==='TN'?'noche':'día')+' · '+V('hole')};}
+  if(sec.querySelector('#hProy')){const n=V('turno')==='TN',f=fal([['clima','clima'],[n?'elabN':'elabD','elaborado por (turno '+(n?'noche':'día')+')'],['seg','seguridad de tu turno']]);return f.length?{k:'falta',t:'Falta '+f.join(', ')}:{k:'ok',t:V('clima')+' · '+V('seg').slice(0,60)};}
+  if(k==='accCard'){const A=[...sec.querySelectorAll('[data-acc]')].map(e=>e.value.trim()),G=SRC&&SRC.acc?SRC.acc.groups:[],fh=[];G.forEach((g,i)=>{if(A[2*i+1]==='')fh.push($$tipo(i)||g.name);});
+    if(fh.length)return{k:'falta',t:'Falta hasta dónde llegó: '+fh.map(x=>x.replace(/\s*\(m\)\s*$/i,'')).join(', ')};if(!V('lito'))return{k:'falta',t:'Falta la litología o actividad'};return{k:'ok',t:($('avTxt').textContent||'Lleno').trim()};}
+  if(sec.dataset.sec!==undefined){const G=GEN[sec.dataset.sec];if(!G||!G.tables.length)return{k:'nada',t:'Se queda igual que en el reporte anterior'};
+    if(G.tables.every(t=>t.M.fixed)){return{k:'ok',t:'Cuadro sin fecha: revisa si cambió algo'};}
+    const R2=[].concat(...G.tables.map(t=>t.rows)),va=R2.filter(x=>!Object.values(x.v||{}).some(v=>String(v||'').trim()));if(!R2.length)return{k:'nada',t:'Sin datos en tu turno'};return va.length?{k:'falta',t:pl(va.length,'fila vacía','filas vacías')}:{k:'ok',t:pl(R2.length,'fila en tu turno','filas en tu turno')};}
+  if(sec.querySelector('#naiV')){const f=[];[['nai','Nai'],['naf','Naf']].forEach(([q,t])=>{if(!$(q+'No').checked&&!V(q+'V'))f.push(t);});if(!$('retNo').checked&&!V('ret'))f.push('retorno');
+    const A=actRows.map(a=>(a[2]||'').trim()).filter(Boolean),b=((SRC&&SRC.actBase)||[]).map(a=>a[2].trim()).filter(Boolean),C=V('com').split('\n').map(x=>x.trim()).filter(Boolean),cb=((SRC&&SRC.comBase)||[]).map(x=>x.trim()).filter(Boolean);
+    if(!A.length)f.push('actividades');else if(b.length&&A.join('|')===b.join('|'))return{k:'falta',t:'Las actividades siguen iguales a las del reporte anterior'+(f.length?' · falta '+f.join(', '):'')};const sh=actRows.filter(a=>(a[2]||'').trim()&&(!String(a[0]).trim()||!String(a[1]).trim())).length;if(sh)f.push('la hora en '+pl(sh,'actividad','actividades'));if(!C.length)f.push('comentarios');
+    return f.length?{k:'falta',t:'Falta '+f.join(', ')}:{k:'ok',t:pl(A.length,'actividad','actividades')+' · '+pl(C.length,'comentario','comentarios')+(cb.length&&C.join('|')===cb.join('|')?' (iguales a los del reporte anterior)':'')};}
+  if(sec.querySelector('#phBox')){const n=photos.filter(p=>!p.none&&(p.file||p.keep)).length,m=photos.filter(p=>!p.none&&!p.file&&!p.keep).length;return n&&!m?{k:'ok',t:pl(n,'foto','fotos')}:!m&&photos.length?{k:'nada',t:'Sin fotos en tu turno'}:{k:'falta',t:n?pl(n,'foto','fotos')+' · '+pl(m,'cuadro vacío','cuadros vacíos'):'Falta elegir las fotos o marcar «Sin foto»'};}
+  if(k==='flashCard')return{k:'nada',t:'Se arma solo con lo que llenaste. Míralo antes de copiarlo'};
+  return{k:'nada',t:''};}
+function secsRep(){return[...document.querySelectorAll('#form section.card:not(#secIdx)')].filter(x=>!x.classList.contains('hide')).map(el=>{const h=el.querySelector('h2'),t=h?h.firstChild.textContent.replace(/\s*–\s*$/,'').replace(/^\d+\.\s*/,'').trim():'';return{k:secKey(el),n:({'Nuevo reporte':'Número, fecha y sondaje'})[t]||t,el,e:estadoRep(el)};});}
 function secKey(sec){if(sec.dataset.sec)return'g:'+sec.dataset.sec;if(sec.id)return sec.id;const h=sec.querySelector('h2');return h?h.firstChild.textContent.trim():'';}
 function etiqueta(el){if(el.closest('label.chk'))return el.closest('label.chk').textContent.trim();
   let n=el.previousElementSibling;while(n&&!/^(LABEL|H3)$/.test(n.tagName))n=n.previousElementSibling;if(n)return n.textContent.trim();
@@ -916,12 +936,13 @@ function addLargo3(){clearTimeout(addT);addCorto(false);addT=setTimeout(()=>{add
 let arriba=true;window.addEventListener('scroll',()=>{const a=window.scrollY<40;if(a&&!arriba)addLargo3();else if(!a&&!addT)addCorto(true);arriba=a;},{passive:true});
 document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('#form')){clearTimeout(addT);addT=null;addCorto(true);}});
 const _addT=addLargo3;
-function ocultarInicio(){setTimeout(()=>{if(window.Proyectos&&Proyectos.aplicar)Proyectos.aplicar();},80);addLargo3();CERR.clear();document.querySelectorAll('#form section.cerrado').forEach(abrir);$('secAnt').classList.add('hide');$('saveCard').classList.add('hide');$('formMsg').innerHTML=$('loadMsg').innerHTML;
+function ocultarInicio(){if(SECS)SECS.cierra();setTimeout(()=>{if(window.Proyectos&&Proyectos.aplicar)Proyectos.aplicar();},80);addLargo3();CERR.clear();document.querySelectorAll('#form section.cerrado').forEach(abrir);$('secAnt').classList.add('hide');$('saveCard').classList.add('hide');$('formMsg').innerHTML=$('loadMsg').innerHTML;
   if(!(history.state&&history.state.rep))history.pushState({rep:1},'');window.scrollTo(0,0);}
 function mostrarInicio(){$('secAnt').classList.remove('hide');$('formMsg').innerHTML='';listSaved();window.scrollTo(0,0);}
-window.addEventListener('popstate',()=>{if($('secAnt').classList.contains('hide'))mostrarInicio();});
+window.addEventListener('popstate',()=>{if(SECS&&SECS.atras())return;if($('secAnt').classList.contains('hide'))mostrarInicio();});
 new MutationObserver(()=>{if($('secAnt').classList.contains('hide'))$('formMsg').innerHTML=$('loadMsg').innerHTML;}).observe($('loadMsg'),{childList:true,subtree:true,characterData:true});
 $('bVolver').addEventListener('click',()=>{if(history.state&&history.state.rep)history.back();else mostrarInicio();});
+SECS=Secciones({form:$('form'),despues:$('formMsg'),activo:()=>!!SRC&&!SRC.flashOnly,lista:secsRep,alAbrir:()=>document.querySelectorAll('#form textarea').forEach(autoH)});
 function updSave(){const on=!!(SRC&&!SRC.flashOnly);$('saveBox').classList.toggle('hide',!on);$('bSave').classList.toggle('hide',!on);listSaved();}
 /* nube (Firebase): los avances guardados (con el Word y las fotos) se ven en todos los equipos con la misma cuenta */
 let REM={},REMok=false,nubeMsg='',ERR={};window.campoSyncNoRecargar=true;

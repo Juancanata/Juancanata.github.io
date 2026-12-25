@@ -36,7 +36,7 @@
     html: function (L, tit) { return L.length ? '<div class="falta"><b>' + (tit || (L.length === 1 ? 'Falta 1 dato' : 'Faltan ' + L.length + ' datos')) + '</b><span class="falta-s">Tócalo para llenarlo</span><div class="falta-l">' + L.map(boton).join('') + '</div></div>' : ''; },
     boton: boton,
     ir: function (q, p) {
-      if (window.irFalta) window.irFalta(p); var e = document.querySelector(q); if (!e) return;
+      if (window.irFalta) window.irFalta(p); var e = document.querySelector(q); if (!e) return; var y = e.closest('.ya'); if (y) YaLleno.abre(y);
       for (var d = e.closest('details:not([open])'); d; d = d.parentElement.closest('details:not([open])')) d.open = true;
       e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'center', behavior: quieto() ? 'auto' : 'smooth' });
       var c = e.closest('.inp') || e; c.classList.remove('marcada'); void c.offsetWidth; c.classList.add('marcada'); setTimeout(function () { c.classList.remove('marcada'); }, 2400);
@@ -108,6 +108,27 @@
       return R.sort(function (a, b) { return a.i - b.i; });
     }
   };
+
+  /* ---------- 5a. datos que ya vienen llenos ----------
+     <div class="card ya"><div class="ya-h"><h2>Título</h2><button class="ya-b">Editar</button></div><div class="ya-r"></div> …casillas… </div>
+     Se ven como texto; «Editar» (o tocar un dato) muestra las casillas. data-req en el <label> = si está vacío dice «Falta» y el cuadro se abre solo */
+  window.YaLleno = {
+    pinta: function (raiz, auto) {
+      raiz.querySelectorAll('.ya:not([data-fijo])').forEach(function (y) {
+        var h = '', fa = false; y.querySelectorAll('label.f').forEach(function (l, i) {
+          if (l.style.display === 'none') return; var c = l.querySelector('input,select'); if (!c) return; var t = (l.childNodes[0].textContent || '').trim(), v = c.type === 'checkbox' ? (c.checked ? 'Sí' : 'No') : c.tagName === 'SELECT' ? (c.selectedIndex >= 0 ? c.options[c.selectedIndex].text : '') : String(c.value || '').trim();
+          if (c.type === 'date' && v) v = v.split('-').reverse().join('/'); var u = c.nextElementSibling && c.nextElementSibling.tagName === 'SPAN' ? c.nextElementSibling.textContent.replace(/·?\s*auto/, '').trim() : '', pre = c.previousElementSibling && c.previousElementSibling.tagName === 'SPAN' ? c.previousElementSibling.textContent.trim() : '', no = !v || v === '—', rq = l.dataset.req != null && no; if (rq) fa = true;
+          h += '<button type="button" class="ya-d" data-yi="' + i + '"><small>' + esc(t) + '</small><b' + (rq ? ' class="fa"' : '') + '>' + (no ? (rq ? 'Falta' : '—') : esc(pre + v + (u ? (u === '%' ? ' %' : /^\./.test(u) ? '' : ' ' + u) : ''))) + '</b></button>'; });
+        y.querySelector('.ya-r').innerHTML = h; if (auto) this.modo(y, fa); }, this);
+    },
+    modo: function (y, on) { y.classList.toggle('ed', !!on); var b = y.querySelector('.ya-b'); if (b) b.textContent = on ? 'Listo' : 'Editar'; },
+    abre: function (y) { if (!y.dataset.fijo) this.modo(y, true); }
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.ya-b,.ya-d'); if (!b) return; var y = b.closest('.ya'); if (!y || y.dataset.fijo != null) return;
+    if (b.classList.contains('ya-b')) { var on = !y.classList.contains('ed'); YaLleno.modo(y, on); if (!on) YaLleno.pinta(y.parentElement); return; }
+    YaLleno.modo(y, true); var c = y.querySelectorAll('label.f')[+b.dataset.yi].querySelector('input,select'); if (c && !c.readOnly) c.focus();
+  });
 
   /* ---------- 5b. comentarios fijos del ensayo ----------
      Las frases son siempre las mismas del Excel; solo se cambian los datos en los recuadros.

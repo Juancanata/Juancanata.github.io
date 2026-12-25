@@ -438,14 +438,17 @@ $('bDemo').addEventListener('click',()=>{if(lect.some(r=>r.v!=='')&&!confirm('Se
   plan().filter(t=>t>300).forEach(t=>lect.push({t:String(t),v:''}));renderLect();save();calc();});
 
 /* ---- ajuste exponencial ---- */
-function ajustar(pts){if(pts.length<3)return null;const h0=pts[0].h,hl=pts[pts.length-1].h;if(hl>=h0-0.05)return null;
-  const span=h0-hl,lo=hl-4*span,hi=hl-0.002;let best=null;
-  for(let s=0;s<=400;s++){const hinf=lo+(hi-lo)*s/400;if(pts.some(p=>p.h-hinf<=0))continue;
-    let n=pts.length,sx=0,sy=0,sxx=0,sxy=0;pts.forEach(p=>{const y=Math.log(p.h-hinf);sx+=p.t;sy+=y;sxx+=p.t*p.t;sxy+=p.t*y;});
-    const b=(n*sxy-sx*sy)/(n*sxx-sx*sx);if(!(b<0))continue;const a=(sy-b*sx)/n;
-    let sse=0;pts.forEach(p=>{const e=hinf+Math.exp(a+b*p.t)-p.h;sse+=e*e;});
-    if(!best||sse<best.sse)best={hinf,A:Math.exp(a),tau:-1/b,sse,edge:s===0};}
-  if(best)best.pred=t=>best.hinf+best.A*Math.exp(-t/best.tau);return best;}
+/* nivel real estimado: h(t) = hinf + A·e^(−t/tau). Para cada tau, hinf y A salen por mínimos cuadrados; el mejor tau se busca primero a grandes pasos y luego fino */
+function ajustar(pts){if(pts.length<3)return null;const N=pts.length,h0=pts[0].h,hl=pts[N-1].h;if(hl>=h0-0.05)return null;
+  const span=h0-hl,tm=Math.max(1,pts[N-1].t);
+  const ev=lt=>{const tau=Math.exp(lt);let sx=0,sy=0,sxx=0,sxy=0;pts.forEach(p=>{const x=Math.exp(-p.t/tau);sx+=x;sy+=p.h;sxx+=x*x;sxy+=x*p.h;});const d=N*sxx-sx*sx;if(!(d>1e-12))return null;
+    const A=(N*sxy-sx*sy)/d,hinf=(sy-A*sx)/N;if(!(A>0))return null;let sse=0;pts.forEach(p=>{const e=hinf+A*Math.exp(-p.t/tau)-p.h;sse+=e*e;});return{hinf,A,tau,sse};};
+  const lo=Math.log(tm/200),hi=Math.log(tm*40),n=160;let best=null,ib=0;
+  for(let i=0;i<=n;i++){const r=ev(lo+(hi-lo)*i/n);if(r&&(!best||r.sse<best.sse)){best=r;ib=i;}}
+  if(!best)return null;let x1=lo+(hi-lo)*Math.max(0,ib-1)/n,x2=lo+(hi-lo)*Math.min(n,ib+1)/n;
+  for(let k=0;k<50;k++){const m1=x1+(x2-x1)/3,m2=x2-(x2-x1)/3,r1=ev(m1),r2=ev(m2);if(!r1||!r2)break;if(r1.sse<r2.sse)x2=m2;else x1=m1;if(r1.sse<best.sse)best=r1;if(r2.sse<best.sse)best=r2;}
+  best.edge=best.hinf<hl-4*span||best.tau>3*tm;best.hinf=Math.min(hl,Math.max(best.hinf,hl-4*span));
+  best.pred=t=>best.hinf+best.A*Math.exp(-t/best.tau);return best;}
 
 /* ---- volumen ---- */
 const AR=d=>Math.PI/4*Math.pow(d/1000,2);

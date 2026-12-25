@@ -23,8 +23,7 @@ textarea{resize:vertical}
 .hide{display:none!important}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:52px}.seg button.on{background:var(--pri);color:#fff}
 .row{border:1px solid var(--line);border-radius:8px;padding:6px 10px 10px;margin-top:8px;position:relative}
-.row .x{position:absolute;right:8px;top:6px}
-.row h3{font-size:13px;margin:4px 40px 0 0;color:var(--muted)}
+.rh{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;padding:4px 0;cursor:pointer}.rx{flex:1;min-width:0}.rx b{display:block;font-size:15.5px}.rx small{display:block;font-size:13px;color:var(--muted);line-height:1.35}.re{flex:none;font-size:12.5px;font-weight:700;border-radius:10px;padding:4px 8px;background:var(--okbg,#E6F4EA);color:var(--ok,#1E6B34)}.re.p{background:var(--warnbg,#FFF1D6);color:var(--warn,#7A4300)}.rf{flex:none;font-size:13.5px;font-weight:700;color:var(--pri)}.row.cer{padding-bottom:6px}.row.cer .rc{display:none}
 .item{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.item:first-of-type{border-top:0}
 .item .tx{flex:1;min-width:0}.item .tx span{display:block;font-size:12.5px;color:var(--muted)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:10px;justify-content:center;z-index:5}
@@ -53,7 +52,7 @@ textarea{resize:vertical}
 <div id="form" class="hide">
 <div class="btns" style="margin:0 0 10px"><button class="btn sm" id="bVolver">‹ Relevos</button></div>
 
-<section class="card">
+<section class="card" data-s="datos">
 <h2>Datos del relevo</h2>
 <div class="g3">
 <div><label>Fecha</label><input id="fecha" type="date"></div>
@@ -69,13 +68,13 @@ textarea{resize:vertical}
 </div>
 </section>
 
-<section class="card"><h2>1. Eventos de seguridad</h2><div class="hint">LP = Lesión personal · DP = Daño a la propiedad · CA = Casi accidente. Si no hubo, deja "-".</div><div id="s_eventos"></div></section>
-<section class="card"><h2>2. Trabajos asociados a riesgos críticos</h2><div id="s_criticos"></div></section>
-<section class="card"><h2>3. Gestión de actos / condiciones en la operación</h2><div id="s_actos"></div></section>
-<section class="card"><h2>4. Enfoque operativo</h2>
+<section class="card" data-s="eventos"><h2>1. Eventos de seguridad</h2><div class="hint">LP = Lesión personal · DP = Daño a la propiedad · CA = Casi accidente. Si no hubo, deja "-".</div><div id="s_eventos"></div></section>
+<section class="card" data-s="criticos"><h2>2. Trabajos asociados a riesgos críticos</h2><div id="s_criticos"></div></section>
+<section class="card" data-s="actos"><h2>3. Gestión de actos / condiciones en la operación</h2><div id="s_actos"></div></section>
+<section class="card" data-s="equipos"><h2>4. Enfoque operativo</h2>
 <label>Voladura</label><textarea id="vol" rows="2"></textarea>
 <h2 style="margin-top:14px">Equipos</h2><div class="hint">Estado: O = Operativo · I = Inoperativo · SB = Stand by · Material: M = Mineral · D = Desmonte</div><div id="s_equipos"></div></section>
-<section class="card"><h2>5. Entrega y aceptación (firmas)</h2>
+<section class="card" data-s="firmas"><h2>5. Entrega y aceptación (firmas)</h2>
 <div class="g2">
 <div><label>Firma del saliente</label><select id="fS"></select></div>
 <div><label>Firma del entrante</label><select id="fE"></select></div>
@@ -99,6 +98,8 @@ textarea{resize:vertical}
 <div class="btns"><button class="btn" id="fCancel">Cancelar</button><button class="btn pri" id="fOk">Guardar firma</button></div>
 </div></div>
 
+<script src="iconos.js"></script>
+<script src="secciones.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -159,27 +160,47 @@ function abrirRelevo(r){if(!r)return;R=JSON.parse(JSON.stringify(r));if(!R.fS&&/
   ['fecha','hora','trab','area','sal','ent','vol'].forEach(k=>$(k).value=R[k]||'');
   segSel('turno',R.turno);segSel('guardia',R.guardia);
   Object.keys(SEC).forEach(pintarSec);pintarFirmas();pintarNombre();
-  if(!(history.state&&history.state.rel))history.pushState({rel:1},'');window.scrollTo(0,0);}
+  if(SECS)SECS.cierra();if(!(history.state&&history.state.rel))history.pushState({rel:1},'');window.scrollTo(0,0);}
 $('bVolver').addEventListener('click',()=>{if(history.state&&history.state.rel)history.back();else verLista();});
-window.addEventListener('popstate',()=>{if(R)verLista();});
+window.addEventListener('popstate',()=>{if(SECS&&SECS.atras())return;if(R)verLista();});
 ['fecha','hora','trab','area','sal','ent','vol'].forEach(k=>$(k).addEventListener('input',()=>{if(!R)return;R[k]=$(k).value;guardar();}));
 ['sal','ent'].forEach(k=>$(k).addEventListener('change',()=>{if(!R)return;const f=firmaDe(R[k]);if(f){R[k==='sal'?'fS':'fE']=f;pintarFirmas();guardar();}}));
 function segSel(id,v){$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
 ['turno','guardia'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!R)return;R[id]=R[id]===b.dataset.v&&id==='guardia'?'':b.dataset.v;
   if(id==='turno')$('hora').value=R.hora=R.turno==='D'?'6:00 pm':'6:00 am';segSel(id,R[id]);guardar();}));
 
-// cuadros con filas
+// cuadros con filas: cada fila se ve en un renglón y se abre al tocarla
+const ABI=new Set();
+const vacio=v=>{v=String(v??'').trim();return!v||v==='-';};
+const RESF={eventos:f=>vacio(f.eq)&&vacio(f.de)&&vacio(f.ac)&&vacio(f.cl)?['Sin novedad','']:[[f.cl!=='-'?f.cl:'',f.eq].filter(x=>!vacio(x)).join(' · ')||'Evento',f.de],
+  criticos:f=>[f.ri||'Sin riesgo',f.co],actos:f=>[f.ri||'Sin riesgo',[f.ac,f.co].filter(x=>!vacio(x)).join(' · ')],equipos:f=>[f.eq||'Sin equipo',[f.pl,f.co].filter(x=>!vacio(x)).join(' · ')]};
+const REQF={eventos:[],criticos:['de','ri','co','ar','re','es'],actos:['tr','ri','ac','co','re','es'],equipos:['eq','es','pl']};
+const faltaF=(k,f)=>REQF[k].filter(c=>vacio(f[c]));
+const estF=(k,f)=>k==='eventos'?'':k==='equipos'?({O:'Operativo',I:'Inoperativo',SB:'Stand by'})[f.es]||'':({C:'Corregido',P:'Pendiente'})[f.es]||'';
 function pintarSec(k){const S=SEC[k],F=R[k]||(R[k]=[]);
-  $('s_'+k).innerHTML=F.map((f,i)=>`<div class="row" data-k="${k}" data-i="${i}"><h3>${S.tit} ${i+1}</h3><button class="btn sm x" data-del="${i}" title="Quitar">×</button>`+
+  $('s_'+k).innerHTML=F.map((f,i)=>{const fa=faltaF(k,f),ab=ABI.has(f)||fa.length>0,[t,d]=RESF[k](f),e=estF(k,f);return`<div class="row${ab?'':' cer'}" data-k="${k}" data-i="${i}">`+
+    `<button type="button" class="rh" data-abre="${i}" aria-expanded="${ab}"><span class="rx"><b>${esc(t)}</b><small>${esc(d||'')}</small></span>${e?`<span class="re${/Pend|Inop/.test(e)?' p':''}">${esc(e)}</span>`:''}<span class="rf">${ab?'Cerrar':'Editar'}</span></button><div class="rc">`+
     S.cols.map(([c,lab,tp,op])=>{const v=f[c]??'';
       if(tp==='sel')return`<label>${lab}</label><select data-c="${c}">${op.map(([o,t])=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
       if(tp==='seg')return`<label>${lab}</label><div class="seg" data-c="${c}">${op.map(([o,t])=>`<button class="btn sm${o===v?' on':''}" data-v="${esc(o)}">${esc(t)}</button>`).join('')}</div>`;
       if(tp==='ta')return`<label>${lab}</label><textarea data-c="${c}" rows="2">${esc(v)}</textarea>`;
-      return`<label>${lab}</label><input data-c="${c}" value="${esc(v)}">`;}).join('')+'</div>').join('')+
+      return`<label>${lab}</label><input data-c="${c}" value="${esc(v)}">`;}).join('')+`<div class="btns"><button type="button" class="btn sm" data-del="${i}">Quitar ${S.tit.toLowerCase()} ${i+1}</button></div></div></div>`;}).join('')+
     (F.length<S.max?`<div class="btns"><button class="btn sm" data-add="${k}">+ Agregar ${S.tit.toLowerCase()}</button></div>`:`<div class="hint">El formato tiene ${S.max} filas para este cuadro.</div>`);}
+/* estado de cada sección */
+const plu=(n,a,b)=>n+' '+(n===1?a:b);
+function estadoRel(k){if(!R)return{k:'nada',t:''};
+  if(k==='datos'){const f=[['fecha','fecha'],['hora','hora'],['trab','N° de trabajadores'],['turno','turno'],['guardia','guardia'],['area','área'],['sal','supervisor saliente'],['ent','supervisor entrante']].filter(([c])=>vacio(R[c])).map(x=>x[1]);
+    return f.length?{k:'falta',t:'Falta '+f.join(', ')}:{k:'ok',t:dmy(R.fecha,'/')+' · '+(R.turno==='N'?'Noche':'Día')+' · Guardia '+R.guardia+' · '+R.sal+' → '+R.ent};}
+  if(k==='firmas'){const f=[['fS','la del saliente'],['fE','la del entrante']].filter(([c])=>!R[c]).map(x=>x[1]);return f.length?{k:'falta',t:'Falta '+f.join(' y ')}:{k:'ok',t:'Las dos firmas están puestas'};}
+  const F=R[k]||[];if(k==='eventos'){const n=F.filter(f=>RESF.eventos(f)[0]!=='Sin novedad').length;return n?{k:'ok',t:plu(n,'evento','eventos')}:{k:'nada',t:'Sin novedad'};}
+  const mal=F.filter(f=>faltaF(k,f).length).length,pen=F.filter(f=>f.es==='P'||f.es==='I').length,nom=k==='equipos'?['equipo','equipos']:['trabajo','trabajos'];
+  if(!F.length)return{k:'falta',t:'No hay '+nom[1]};if(mal)return{k:'falta',t:'Falta completar '+plu(mal,nom[0],nom[1])};
+  return{k:'ok',t:plu(F.length,nom[0],nom[1])+(pen?' · '+plu(pen,k==='equipos'?'inoperativo':'pendiente',k==='equipos'?'inoperativos':'pendientes'):'')+(k==='equipos'?' · voladura: '+(vacio(R.vol)?'—':String(R.vol).slice(0,30)):' · '+F.map(f=>f.ri).join(', '))};}
+let SECS=null;
 document.addEventListener('input',e=>{const r=e.target.closest('.row');if(!r||!R||!e.target.dataset.c)return;R[r.dataset.k][+r.dataset.i][e.target.dataset.c]=e.target.value;guardar();});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!R)return;const r=b.closest('.row');
-  if(b.dataset.add){const k=b.dataset.add;R[k].push(SEC[k].nuevo(R));pintarSec(k);guardar();return;}
+  if(r&&b.dataset.abre!==undefined){const f=R[r.dataset.k][+r.dataset.i];if(r.classList.contains('cer'))ABI.add(f);else ABI.delete(f);const on=r.classList.contains('cer');r.classList.toggle('cer',!on);if(!on)pintarSec(r.dataset.k);else{b.querySelector('.rf').textContent='Cerrar';b.setAttribute('aria-expanded','true');}return;}
+  if(b.dataset.add){const k=b.dataset.add;const nf=SEC[k].nuevo(R);R[k].push(nf);ABI.add(nf);pintarSec(k);guardar();return;}
   if(r&&b.dataset.del!==undefined){R[r.dataset.k].splice(+b.dataset.del,1);pintarSec(r.dataset.k);guardar();return;}
   const sg=b.closest('.seg[data-c]');if(r&&sg){const f=R[r.dataset.k][+r.dataset.i],c=sg.dataset.c;f[c]=f[c]===b.dataset.v?'':b.dataset.v;
     sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===f[c]));guardar();}});
@@ -313,6 +334,7 @@ $('bGen').addEventListener('click',async()=>{if(!R)return;const falta=[];if(!R.f
 window.campoSyncNoRecargar=true;
 window.addEventListener('campo-sync',()=>{if(R){pintarFirmas();}else pintarLista();});
 pintarLista();
+SECS=Secciones({form:$('form'),despues:$('bVolver').parentElement,activo:()=>!!R,lista:()=>[['datos','Datos del relevo'],['eventos','Eventos de seguridad'],['criticos','Riesgos críticos'],['actos','Actos y condiciones'],['equipos','Enfoque operativo y equipos'],['firmas','Firmas']].map(([k,n])=>({k,n,el:document.querySelector('[data-s="'+k+'"]'),e:estadoRel(k)}))});
 </script>
 <script src="pwa.js"></script>
 </body>

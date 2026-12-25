@@ -313,7 +313,8 @@
     var mapa = MAPAS[pag], p = activo(); if (!mapa || !p || !p.ok) return 0;
     // si en la app está abierto otro sondaje, no se toca
     var cod = pag === 'casagrande.html' ? document.getElementById('codigo') : pag === 'reporte.html' ? document.getElementById('hole') : null;
-    if (cod && cod.offsetParent !== null && cod.value.trim() && cod.value.trim().toUpperCase() !== String(p.codigo || '').toUpperCase()) return 0;
+    var fo = document.getElementById('form'), ve = cod && (cod.offsetParent !== null || (pag === 'reporte.html' && fo && !fo.classList.contains('hide'))); // la casilla puede estar en una sección cerrada
+    if (cod && ve && cod.value.trim() && cod.value.trim().toUpperCase() !== String(p.codigo || '').toUpperCase()) return 0;
     if (pag === 'casagrande.html') { var pn = document.getElementById('pNew'); if (pn && !pn.value && pn.offsetParent !== null) pn.value = p.codigo; if (!cod || cod.offsetParent === null) return 0; }
     var clave = 'proy_apl_' + pag, ult = get(clave, {}), hechos = 0;
     if (ult._id !== p.id) ult = { _id: p.id };
@@ -332,8 +333,8 @@
   function nota(p) {
     var v = document.getElementById('prOferta'); if (v) v.remove();
     v = document.createElement('div'); v.id = 'prOferta';
-    v.setAttribute('style', 'margin:10px auto 0;max-width:860px;width:calc(100% - 24px);box-sizing:border-box;background:var(--card,#fff);border:1px solid var(--line,#E2DDDB);border-left:6px solid #ED6631;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px;font:13.5px Roboto,Arial,sans-serif;color:var(--fg,#000)');
-    v.innerHTML = '<span style="flex:1">Con los datos del proyecto <b>' + esc(p.codigo) + '</b>. Puedes cambiarlos aquí solo para este cálculo o reporte.</span><button type="button" id="prEd" style="min-height:44px;min-width:36px;border:0;background:none;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer">Editar proyecto</button><button type="button" id="prNo" style="min-height:44px;min-width:36px;border:0;background:none;font-size:18px;color:var(--muted,#55504B);cursor:pointer">×</button>';
+    v.setAttribute('style', 'margin:10px auto 0;max-width:860px;width:calc(100% - 24px);box-sizing:border-box;background:var(--card,#fff);border:1px solid var(--line,#E2DDDB);border-left:6px solid #ED6631;border-radius:12px;padding:0 6px 0 12px;display:flex;align-items:center;gap:6px;font:14px Roboto,Arial,sans-serif;color:var(--fg,#000)');
+    v.innerHTML = '<span style="flex:1;min-width:0">Con los datos de <b>' + esc(p.codigo) + '</b></span><button type="button" id="prEd" style="min-height:44px;min-width:36px;border:0;background:none;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer">Editar proyecto</button><button type="button" id="prNo" style="min-height:44px;min-width:36px;border:0;background:none;font-size:18px;color:var(--muted,#55504B);cursor:pointer">×</button>';
     var bar = document.getElementById('pwaHome'); if (bar && bar.nextSibling) bar.parentNode.insertBefore(v, bar.nextSibling); else document.body.insertBefore(v, document.body.firstChild);
     v.querySelector('#prEd').onclick = function () { formulario(p.id, false, null, function () { aplicar(true); }); };
     v.querySelector('#prNo').onclick = function () { v.remove(); };

@@ -96,8 +96,10 @@
     montar: function (c, tipo, mapa) {
       var d = D[tipo]; if (!c || !d) return; c.classList.add('esq');
       c.innerHTML = '<svg viewBox="0 0 340 ' + (d.alto + 4) + '" role="img" aria-label="Esquema de las medidas">' + d.svg() + '</svg><div class="esq-p"><p class="esq-t" aria-live="polite">' + d.ini + '</p><button type="button"></button></div>';
-      var bt = c.querySelector('.esq-p button'), KD = 'sin_dibujo_' + tipo; function mostrar() { var no = localStorage.getItem(KD) === '1'; c.classList.toggle('no', no); bt.textContent = no ? 'Ver dibujo' : 'Ocultar'; bt.setAttribute('aria-expanded', !no); } mostrar();
-      bt.addEventListener('click', function () { localStorage.setItem(KD, localStorage.getItem(KD) === '1' ? '0' : '1'); mostrar(); });
+      // chico (al lado del texto) por defecto; «Ampliar» lo muestra con todos sus nombres. El certificado va siempre grande
+      var bt = c.querySelector('.esq-p button'), KD = 'sin_dibujo_' + tipo, fijo = tipo === 'certificado';
+      function mostrar() { var e = localStorage.getItem(KD), no = e === '1', gr = fijo || e === 'g'; c.classList.toggle('no', no); c.classList.toggle('chi', !no && !gr); bt.textContent = no ? 'Ver dibujo' : fijo ? 'Ocultar' : gr ? 'Reducir' : 'Ampliar'; bt.setAttribute('aria-expanded', !no && gr); } mostrar();
+      bt.addEventListener('click', function () { var e = localStorage.getItem(KD); localStorage.setItem(KD, e === '1' ? '0' : fijo ? '1' : e === 'g' ? '0' : 'g'); mostrar(); });
       var tx = c.querySelector('.esq-t'), ult = null;
       function ver(k) { if (k === ult) return; ult = k; c.classList.toggle('sel', !!k); c.querySelectorAll('[data-d]').forEach(function (g) { g.classList.toggle('on', g.dataset.d === k); }); var on = c.querySelector('.on'); if (on && on.parentNode) on.parentNode.appendChild(on); tx.textContent = k && d.txt[k] ? d.txt[k] : d.ini; tx.classList.toggle('on', !!k); }
       document.addEventListener('focusin', function (e) { var t = e.target; if (!t.matches || !t.matches('input,select,textarea')) return; for (var i = 0; i < mapa.length; i++) if (t.matches(mapa[i][0])) { var k = typeof mapa[i][1] === 'function' ? mapa[i][1](t) : mapa[i][1]; if (k) { ver(k); return; } } });
