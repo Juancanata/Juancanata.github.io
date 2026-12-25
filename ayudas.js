@@ -1,5 +1,5 @@
 /* Ayudas comunes de los cálculos (Lugeon, Lefranc, Sarta, Nivel de agua, Casagrande y Cuerda vibrante):
-   nombre de la casilla tocable, «Falta» que lleva a la casilla, pasos, detalle plegado, lecturas raras y cronómetro. */
+   nombre de la casilla tocable, «Falta» que lleva a la casilla, pasos, detalle plegado, lecturas raras y comentarios. El cronómetro está en tomar.js. */
 (function () {
   'use strict';
   document.documentElement.classList.add('calc');
@@ -75,13 +75,13 @@
 
   /* ---------- 5. lecturas raras (error de tecleo) ----------
      Caudalímetro en m³: solo puede subir. Devuelve [{i, m}] con la fila y el motivo.
-     o.previa = última lectura de la etapa anterior; o.min(i) = minuto de la fila i */
+     o.previa = última lectura de la etapa anterior; o.min(i) = minuto de la fila i; o.om(i) = minuto omitido a propósito */
   window.Lecturas = {
     caudalimetro: function (r, o) {
       o = o || {}; var V = r.map(n), R = [], malo = {}, min = o.min || function (i) { return i; }, ult = -1, i, k;
       for (i = 0; i < V.length; i++) if (V[i] !== null) ult = i;
       var pon = function (i, m) { if (!malo[i]) { malo[i] = 1; R.push({ i: i, m: m }); } };
-      for (i = 0; i < ult; i++) if (V[i] === null) pon(i, 'Falta la lectura del minuto ' + min(i) + '. El Excel la toma como cero y el caudal sale mal.');
+      for (i = 0; i < ult; i++) if (V[i] === null && !(o.om && o.om(i))) pon(i, 'Falta la lectura del minuto ' + min(i) + '. Si no la tomaste, el caudal sale del promedio entre la anterior y la siguiente.');
       var Q = []; for (i = 1; i <= ult; i++) if (V[i] !== null && V[i - 1] !== null && V[i] >= V[i - 1]) Q.push((V[i] - V[i - 1]) * 1000);
       Q.sort(function (a, b) { return a - b; }); var med = Q.length ? Q[Math.floor((Q.length - 1) / 2)] : 0;
       var salto = function (q) { return q > 500 || (Q.length >= 4 && q > 4 * med && q - med > 20); };
@@ -149,68 +149,5 @@
       if (q === 'vuelve') delete c['_' + id]; if (q === 'fijos') delete c.libre;
       o.guardar(); pinta(); if (q === 'edita') { var a = el.querySelector('[data-cl="' + id + '"]'); a.focus(); } });
     return { pinta: pinta, notas: notas, filas: filas, lineas: lineas, agrega: function (t, quita) { var e = o.ens(); C(); e.mas = e.mas.filter(function (x) { return !(quita && quita.test(x)); }).concat(t); o.guardar(); pinta(); } };
-  };
-
-  /* ---------- 6. cronómetro de lecturas ----------
-     o = {el, clave(), nombre(), tiempos() en minutos, valor(i), poner(i, texto), sufijo, pista(i), dato(i) texto de la última, revisar(i, texto) → aviso o '', completo() → html}
-     La hora de inicio se guarda en el teléfono: si se bloquea o recargas, el tiempo sigue bien. */
-  var KC = 'crono_ensayo', ctx = null, wake = null;
-  function est() { try { return JSON.parse(localStorage.getItem(KC)); } catch (e) { return null; } }
-  function sonar(fuerte) {
-    try { if (navigator.vibrate) navigator.vibrate(fuerte ? [250, 120, 250] : 80); } catch (e) {}
-    if (localStorage.getItem('crono_sin_sonido') === '1' || !ctx) return;
-    try { if (ctx.state === 'suspended') ctx.resume(); (fuerte ? [0, 0.28] : [0]).forEach(function (d) { var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + d; o.frequency.value = fuerte ? 1180 : 760; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(fuerte ? 0.5 : 0.2, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.25); }); } catch (e) {}
-  }
-  function despertar(on) { try { if (!on) { if (wake) wake.release(); wake = null; return; } if (navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(function (w) { wake = w; w.addEventListener('release', function () { wake = null; }); }, function () {}); } catch (e) {} }
-  function reloj(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); }
-  window.Crono = function (o) {
-    var el = o.el, avis = {}, forzar = null, tmr = null, sig = '';
-    function mio() { var e = est(); return e && e.k === o.clave() ? e : null; }
-    function prox() { var T = o.tiempos(); for (var i = 0; i < T.length; i++) if (n(o.valor(i)) === null) return i; return -1; }
-    var mt = function (i) { return String(+(+o.tiempos()[i]).toFixed(2)); };
-    function campo(i) { return '<div class="cr-f"><label for="crI">' + (i === 0 ? 'Lectura inicial (minuto 0)' : 'Lectura del minuto ' + mt(i)) + '</label><span class="inp"><input id="crI" inputmode="decimal" autocomplete="off" data-pr-sug="0" placeholder="' + esc(o.pista ? o.pista(i) : '') + '"><span>' + o.sufijo + '</span></span></div>'; }
-    var son = function () { return '<button type="button" class="cr-s" data-cr="son" aria-pressed="' + (localStorage.getItem('crono_sin_sonido') !== '1') + '">Sonido: ' + (localStorage.getItem('crono_sin_sonido') === '1' ? 'no' : 'sí') + '</button>'; };
-    function pinta(foco) {
-      var e = mio(), i = prox(), u = i - 1, ot = est(), T = o.tiempos(), h = '', K = [e ? e.t0 : 0, i, o.clave()].join('|'), I = document.getElementById('crI'), esc0 = I && sig === K ? I.value : '';
-      if (sig !== K) forzar = null; sig = K; el.style.display = ''; el.classList.toggle('andando', !!(e && i >= 0));
-      if (i < 0) { if (e) { localStorage.removeItem(KC); despertar(false); } el.innerHTML = '<div class="cr-ok">✓ ' + esc(o.nombre()) + ' completa</div>' + (o.completo ? o.completo() : ''); parar(); return; }
-      if (e) {
-        h = '<div class="cr-t"><b class="cr-r" id="crR">0:00</b><div class="cr-d"><span id="crQ"></span><small id="crU">' + (u >= 0 ? o.dato(u) : '') + '</small></div></div><div class="cr-b"><i id="crB"></i></div>' + campo(i) + '<div class="cr-m" id="crM" role="status"></div><button type="button" class="btn pri" data-cr="anota">Anotar minuto ' + mt(i) + '</button><div class="cr-p"><button type="button" class="cr-s" data-cr="para">Detener</button>' + son() + '</div>';
-      } else {
-        h = '<div class="cr-h">Cronómetro de lecturas</div>' + (ot && ot.k !== o.clave() ? '<div class="cr-m">El cronómetro sigue en ' + esc(ot.n) + '.</div>' : '');
-        if (i === 0) h += campo(0) + '<div class="cr-m" id="crM" role="status"></div><button type="button" class="btn pri" data-cr="ini">' + Ic('iniciar', 20) + ' Iniciar</button>';
-        else h += '<div class="cr-x">' + (u === 0 ? 'Ya está la lectura inicial. Toca Iniciar cuando empiece el tiempo.' : 'Va en el minuto ' + mt(u) + '. Al seguir, el reloj parte desde ese minuto.') + '</div><button type="button" class="btn pri" data-cr="ini">' + Ic('iniciar', 20) + ' ' + (u === 0 ? 'Iniciar' : 'Seguir desde el minuto ' + mt(u)) + '</button>';
-        h += '<div class="cr-p"><span class="cr-n">Avisa en cada lectura. Deja la pantalla encendida y el teléfono sin silencio.</span>' + son() + '</div>';
-      }
-      el.innerHTML = h; I = document.getElementById('crI'); if (I && esc0) I.value = esc0; if (I && foco) I.focus({ preventScroll: true });
-      if (e) { andar(); tic(); despertar(true); } else parar();
-    }
-    function tic() {
-      var e = mio(), i = prox(); if (!e || i < 0) return; var R = document.getElementById('crR'); if (!R) return;
-      var T = o.tiempos(), s = (Date.now() - e.t0) / 1000, d = T[i] * 60, p = (i ? T[i - 1] : 0) * 60, f = d - s, Q = document.getElementById('crQ');
-      R.textContent = reloj(s); Q.textContent = f > 0 ? 'Minuto ' + mt(i) + ' en ' + reloj(Math.ceil(f)) : f > -60 ? '¡Anota el minuto ' + mt(i) + ' ahora!' : 'Falta anotar el minuto ' + mt(i);
-      el.classList.toggle('ya', f <= 0); document.getElementById('crB').style.width = Math.max(0, Math.min(100, d > p ? (s - p) / (d - p) * 100 : 100)) + '%';
-      if (f <= 10 && f > 0 && avis[i] !== 1 && d - p > 20) { avis[i] = 1; sonar(false); } if (f <= 0 && avis[i] !== 2) { avis[i] = 2; if (f > -5) sonar(true); }
-    }
-    function andar() { if (!tmr) tmr = setInterval(tic, 250); } function parar() { if (tmr) clearInterval(tmr); tmr = null; }
-    function escribir(i) { // devuelve true si se guardó
-      var I = document.getElementById('crI'), v = I ? I.value.trim() : '', M = document.getElementById('crM'); if (n(v) === null) { M.textContent = 'Escribe la lectura.'; I.classList.remove('sacude'); void I.offsetWidth; I.classList.add('sacude'); I.focus(); return false; }
-      var a = o.revisar(i, v); if (a && forzar !== i + '|' + v) { forzar = i + '|' + v; M.innerHTML = '<b>' + esc(a) + '</b> Si está bien, toca otra vez.'; I.focus(); return false; }
-      forzar = null; o.poner(i, v); if (o.hora) o.hora(i, Date.now()); return true;
-    }
-    el.addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-cr]'); if (!b) return; var q = b.dataset.cr, i = prox();
-      if (q === 'son') { localStorage.setItem('crono_sin_sonido', localStorage.getItem('crono_sin_sonido') === '1' ? '0' : '1'); pinta(false); return; }
-      if (q === 'para') { localStorage.removeItem(KC); despertar(false); pinta(false); return; }
-      if (q === 'anota') { if (escribir(i)) pinta(true); return; }
-      if (q === 'ini') {
-        try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) {}
-        if (i === 0) { if (!escribir(0)) return; } var u = Math.max(0, prox() < 0 ? 0 : prox() - 1); avis = {};
-        localStorage.setItem(KC, JSON.stringify({ k: o.clave(), n: o.nombre(), t0: Date.now() - o.tiempos()[u] * 60000 })); pinta(true); el.scrollIntoView({ block: 'start', behavior: quieto() ? 'auto' : 'smooth' });
-      }
-    });
-    el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id === 'crI') { ev.preventDefault(); var b = el.querySelector('[data-cr="anota"],[data-cr="ini"]'); if (b) b.click(); } });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && mio()) { despertar(true); tic(); } });
-    return { pinta: pinta, parar: parar };
   };
 })();

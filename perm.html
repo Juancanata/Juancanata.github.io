@@ -146,6 +146,7 @@ textarea{border:1px solid var(--line)!important;border-radius:8px;padding:8px!im
 
 <script src="iconos.js"></script>
 <script src="ayudas.js"></script>
+<script src="tomar.js"></script>
 <script src="esquemas.js"></script>
 <script src="resumen.js"></script>
 <script src="perm-motor.js"></script>
@@ -216,7 +217,7 @@ function aCm(v){var x=n(v);return x===null?'':String(Math.round(x*1e6)/1e4);}
 function nuevoEns(t){var L=ensList(SON),mx=0,px=proxTramo();L.forEach(function(e){if(e.tipo===t)mx=Math.max(mx,parseInt(e.num,10)||0);});
   var ult=L.filter(function(e){return e.tipo===t;}).sort(function(a,b){return b.upd-a.upd;})[0]||{},h=new Date().getHours();
   ENS={id:uid(),tipo:t,num:String(mx+1),pre:L.some(function(e){return e.pre;})?String(sigOrden()):'',fecha:hoyISO(),turno:(h>=7&&h<19)?'Día':'Noche',desde:px.d,hasta:px.h,deIni:!!px.d,v2:1,hIni:'',hFin:'',a:ult.a||'',gw:'',z:ult.z||'',lito:'',notas:'',com:(function(c){var o={};['pk','broca'].forEach(function(k){if(c[k])o[k]=c[k];});return o;})(ult.com||{}),mas:[],resp:SD.resp||'',
-    tubD:tubVig().tubD,D:tubVig().D,tubd:SD.tubd||'',d:SD.d||'',t:t==='cht'?TFHT.map(function(x,i){return String(i);}):TFHT.map(String),l:t==='fht'?['0'].concat(Array(15).fill('')):Array(16).fill(''),upd:Date.now()};
+    tubD:tubVig().tubD,D:tubVig().D,tubd:SD.tubd||'',d:SD.d||'',om:{},vb:{},t:t==='cht'?TFHT.map(function(x,i){return String(i);}):TFHT.map(String),l:t==='fht'?['0'].concat(Array(15).fill('')):Array(16).fill(''),upd:Date.now()};
   guardarEns();abrirEns(ENS.id,'datos');}
 function abrirEns(id,pane){ENS=ensList(SON).find(function(e){return e.id===id;});if(!ENS){verSon();return;}TIPO=ENS.tipo;if(ENS.resp==null)ENS.resp=SD.resp||'';
   $('migaSon').textContent=SD.codigo;pintarDatos();pintarTabla();vista('ens');irA(pane||'datos');}
@@ -232,17 +233,20 @@ function usaLito(){var v={},L=LS.get('perm_'+SON,[]).concat(LS.get('lug_'+SON,[]
 function autos(){var de=n(ENS.desde),ha=n(ENS.hasta);$('aDC').value=de===null?'':Math.round(de*1e4)/1e4;$('aL').value=(de===null||ha===null)?'':Math.round((ha-de)*1e4)/1e4;}
 function pintarTabla(){
   var s=ENS,h='<div class="tr h"><span>#</span><span>t (min)</span><span>'+(TIPO==='cht'?'Caudalímetro (m³)':'Zn · agua en tubo (m)')+'</span><span style="text-align:right">'+(TIPO==='cht'?'Q (L/min)':'ΔZ (m)')+'</span></div>';
-  for(var i=0;i<16;i++)h+='<div class="tr"><span class="n">'+i+'</span><input data-t="'+i+'" inputmode="decimal" aria-label="Tiempo de la fila '+i+', en minutos" value="'+esc(s.t[i]||'')+'"><input data-l="'+i+'" inputmode="decimal" aria-label="'+(TIPO==='cht'?'Caudalímetro':'Zn, agua en el tubo')+', fila '+i+'" value="'+esc(TIPO==='cht'?(s.l[i]||''):aM(s.l[i]))+'" placeholder="'+(i===0?(TIPO==='cht'?'lectura inicial':'0'):'')+'"><span class="q" id="q'+i+'"></span><p class="rm" id="m'+i+'"></p></div>';
+  for(var i=0;i<16;i++)h+='<div class="tr"><span class="n">'+i+'</span><input data-t="'+i+'" inputmode="decimal" aria-label="Tiempo de la fila '+i+', en minutos" value="'+esc(s.t[i]||'')+'"><input data-l="'+i+'" inputmode="decimal" aria-label="'+(TIPO==='cht'?'Caudalímetro':'Zn, agua en el tubo')+', fila '+i+'" value="'+esc(TIPO==='cht'?(s.l[i]||''):aM(s.l[i]))+'" placeholder="'+(i===0?(TIPO==='cht'?'lectura inicial':'0'):omi(i)?'omitida':'')+'"><span class="q" id="q'+i+'"></span><p class="rm" id="m'+i+'"></p></div>';
   $('tabla').innerHTML=h;
   $('ayudaLect').textContent=TIPO==='cht'?'Lectura del caudalímetro cada minuto, de 0 a 15. Q = diferencia × 1000. Si termina antes, deja vacías solo las últimas filas.':'Profundidad del agua dentro del tubo (Zn), en metros desde el tope. Tiempos de la plantilla: 0, 1, 3, 5, 7, 9, 12, 15, 20, 25, 30, 40, 50, 60, 90, 120 (puedes cambiarlos).';
   calcFilas();if(CRO&&PANE==='lect')CRO.pinta();}
 /* lecturas que parecen error de tecleo */
-function rarasDe(l){return TIPO==='cht'?Lecturas.caudalimetro(l,{min:function(i){return ENS.t[i]||i;}}):Lecturas.nivel(l.map(aM),{tope:topeZ()});}
+/* filas omitidas a propósito (ENS.om) y lecturas raras que ya aceptaste (ENS.vb) */
+function omi(i){return !!(ENS.om||{})[i];}
+function quitaMarca(i){if(ENS.om)delete ENS.om[i];if(ENS.vb)delete ENS.vb[i];}
+function rarasDe(l){return TIPO==='cht'?Lecturas.caudalimetro(l,{min:function(i){return ENS.t[i]||i;},om:omi}).filter(function(x){return !((ENS.vb||{})[x.i]===l[x.i]&&/mucho más/.test(x.m));}):Lecturas.nivel(l.map(aM),{tope:topeZ()});}
 function topeZ(){var h=n(ENS.hasta);return h===null?null:h+(n(ENS.a)||0)/100+0.01;}
 function marcarRaras(){var m={};rarasDe(ENS.l).forEach(function(x){m[x.i]=x.m;});for(var i=0;i<16;i++){var e=$('m'+i),c=document.querySelector('[data-l="'+i+'"]');if(!e)continue;e.textContent=m[i]||'';c.classList.toggle('raro',!!m[i]);c.setAttribute('aria-invalid',!!m[i]);$('q'+i).classList.toggle('raro',!!m[i]);}}
 /* si escribió en cm por costumbre: 60 en vez de 0.60 */
 function avisoUni(){var h=n(ENS.hasta),L=[];[['a','a',3],['gw',TIPO==='cht'?'GWI':'GW',h===null?300:h+3],['z','Z',h===null?300:h+3]].forEach(function(k){if(k[0]==='z'&&TIPO!=='cht')return;var x=n(ENS[k[0]]);if(x===null)return;x/=100;if(x>k[2])L.push('<div class="aviso" style="margin-top:8px">«'+k[1]+'» quedó en '+x+' m. ¿Lo escribiste en cm? <button type="button" class="fch" data-uni="'+k[0]+'">Cambiar a '+(x/100)+' m</button></div>');});$('avUni').innerHTML=L.join('');}
-function calcFilas(){var s=ENS;for(var i=0;i<16;i++){var q='';if(i>0){var a=n(s.l[i]),b=n(s.l[i-1]);if(a!==null&&a!==0&&b!==null)q=TIPO==='cht'?((a-b)*1000).toFixed(1):String(Math.round((a-b)*100)/1e4);}else if(n(s.l[0])!==null)q='—';var e=$('q'+i);if(e)e.textContent=q;}marcarRaras();}
+function calcFilas(){var s=ENS,u=-1;for(var i=0;i<16;i++){var q='',a=n(s.l[i]);if(a!==null&&!(i&&a===0)){q=u<0?(i?'':'—'):TIPO==='cht'?((a-n(s.l[u]))*1000/(i-u)).toFixed(1):String(Math.round((a-n(s.l[u]))*100)/1e4);u=i;}var e=$('q'+i);if(e)e.textContent=q;}marcarRaras();}
 function irA(p){PANE=p;document.querySelectorAll('.pane').forEach(function(x){x.classList.toggle('on',x.id==='p-'+p);});
   document.querySelectorAll('#tabs button').forEach(function(b){var on=b.dataset.p===p;b.style.background=on?'var(--btn)':'';b.style.color=on?'var(--btnTx)':'';b.style.fontWeight=on?'700':'';b.style.borderColor=on?'var(--btn)':'';});
   window.scrollTo(0,0);if(ENS)LS.set('perm_nav',{son:SON,ens:ENS.id,pane:p});if(CRO){if(p==='lect')CRO.pinta();else CRO.parar();}if(p==='res')resultado();}
@@ -269,7 +273,14 @@ function llenar(L){
   var li=partirLito(ENS.lito);fx(m.lito1,li[0]||null);fx(m.lito2,li[1]||null);
   var no=COM.filas();if(TIPO==='fht'&&no.length<4)no=[null].concat(no); // en FHT el formato empieza en el segundo renglón
   m.notas.forEach(function(ref,i){fx(ref,no[i]||null);});
-  for(var i=0;i<16;i++){var lec=n(ENS.l[i]),t=n(ENS.t[i]);if(lec===null)t=null;fx('X'+(m.fila0+i),t);fx('AF'+(m.fila0+i),lec);}
+  var F2=[];for(var i=0;i<16;i++){var lec=n(ENS.l[i]),t=n(ENS.t[i]);F2.push([lec===null?null:t,lec]);}
+  if(TIPO==='fht'){F2=F2.filter(function(x){return x[1]!==null;});while(F2.length<16)F2.push([null,null]);}// las filas sin lectura se saltan: cada una lleva su tiempo
+  else{var N=-1;F2.forEach(function(x,k){if(x[1]!==null)N=k;});F2.forEach(function(x,k){if(k<N&&x[1]===null)x[0]=n(ENS.t[k]);});}
+  F2.forEach(function(x,k){fx('X'+(m.fila0+k),x[0]);fx('AF'+(m.fila0+k),x[1]);});
+  if(TIPO==='cht'){// minuto sin lectura: la celda queda vacía y su caudal es el promedio entre la lectura anterior y la siguiente
+    var hu={},L16=F2.map(function(x){return x[1];});Crono.huecos(L16).forEach(function(x){hu[x.i]=x;});
+    if(Object.keys(hu).length)for(i=1;i<16;i++){var x=hu[i],g=function(c,f,nul,ig){return x?'('+c+(f+x.a)+'-'+c+(f+x.de)+')*1000/'+x.g:'IF('+c+(f+i)+ig+',"",('+c+(f+i)+'-'+c+(f+i-1)+')*1000)';};
+      PermMotor.fijarFormula(L,F,'AP'+(59+i),g('AF',59,0,'=0'));PermMotor.fijarFormula(L,'CALC FORM','H'+(37+i),g('F',37,0,'=""'));}}
   // tubería en la hoja de cálculo (donde la plantilla dice «HQ»)
   var tub=ENS.tubD&&ENS.tubD!=='Otro'?ENS.tubD:tubDe(ENS.D);PermMotor.fijar(L,'CALC FORM','H30',tub?'   '+tub:null);
 }
@@ -306,7 +317,7 @@ async function resultado(){
       $('rMini').innerHTML='<div class="card mini"><h2>Carga inicial H1</h2><b>'+(typeof H1==='number'?Math.round(H1*10)/1000:'—')+'</b> <span>m</span></div><div class="card mini"><h2>Carga final H2</h2><b>'+(typeof H2==='number'?Math.round(H2*10)/1000:'—')+'</b> <span>m</span></div>';
       $('rCond').innerHTML=seco?'Ensayo <b>seco</b>: el agua está bajo el centro del tramo o no hay agua.<br><span class="small">H = L/2 + DC + a − Zn</span>':'Ensayo <b>saturado</b>: el agua está sobre el centro del tramo.<br><span class="small">H = GW + a − Zn</span>';
     }
-    if(PermMotor.isErr(K))$('avisos').innerHTML+='<div class="aviso">K no se puede calcular con estos datos. Revisa las lecturas.</div>';
+    if(PermMotor.isErr(K)){var cz=cargaCero(),zm=TIPO==='fht'?Math.max.apply(null,serie().map(function(x){return x.v===null?0:x.v;})):0;$('avisos').innerHTML+='<div class="aviso">'+(cz!==null&&zm>=cz-.005?'K no se puede calcular: el nivel llegó a '+zm.toFixed(2)+' m y en '+cz.toFixed(2)+' m la carga del formato ya es cero. Quita las lecturas desde ahí o revisa «a», GW y el tramo.':'K no se puede calcular con estos datos. Revisa las lecturas.')+'</div>';}
     ENS.K=PermMotor.isErr(K)?null:K;guardarEns();
   }catch(e){$('avisos').innerHTML+='<div class="aviso">'+e.message+'</div>';}
 }
@@ -328,30 +339,42 @@ function cambioTub(el,obj,campoDia){var T=el.dataset.tub==='D'?TUB_D:TUB_d;if(T[
 function datoEns(e){var k=e.target.dataset.k;if(!k)return;ENS[k]=e.target.dataset.cm?aCm(e.target.value):e.target.value;if(k==='desde'||k==='hasta'){ENS.deIni=false;$('notaTramo').hidden=true;}if(e.type==='change')avisoUni();if(e.target.dataset.tub)cambioTub(e.target,ENS,e.target.dataset.tub);if(k==='desde'||k==='hasta')autos();cabEns();guardarEns();if(k==='lito')usaLito();if(COM)COM.pinta();}
 $('usaLito').addEventListener('click',function(e){var b=e.target.closest('[data-lito]');if(!b)return;ENS.lito=b.dataset.lito;guardarEns();pintarDatos();});
 $('p-datos').addEventListener('input',datoEns);$('p-datos').addEventListener('change',datoEns);
-$('tabla').addEventListener('input',function(e){var t=e.target;if(t.dataset.t!=null)ENS.t[+t.dataset.t]=t.value;if(t.dataset.l!=null)ENS.l[+t.dataset.l]=TIPO==='cht'?t.value:aCm(t.value);calcFilas();guardarEns();CRO.pinta();});
+$('tabla').addEventListener('input',function(e){var t=e.target;if(t.dataset.t!=null)ENS.t[+t.dataset.t]=t.value;if(t.dataset.l!=null){ENS.l[+t.dataset.l]=TIPO==='cht'?t.value:aCm(t.value);quitaMarca(+t.dataset.l);}calcFilas();guardarEns();CRO.pinta();});
 $('avUni').addEventListener('click',function(e){var k=e.target.dataset.uni;if(!k)return;ENS[k]=String(Math.round(n(ENS[k])*1e4)/1e6);guardarEns();pintarDatos();});
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){irA(b.dataset.p);};});
 $('bajar').onclick=bajar;$('camNom').onclick=function(){cambiarNombre(false);};
 /* comentarios: las frases de siempre del formato (CHT y FHT) */
 function roca(){var t=String(ENS.lito||'').trim().replace(/\.$/,'');return t?t.charAt(0).toLowerCase()+t.slice(1):'';}
 function nomTub(k,def){var t=k==='D'?(ENS.tubD&&ENS.tubD!=='Otro'?ENS.tubD:tubDe(ENS.D)):(ENS.tubd&&ENS.tubd!=='Otro'?ENS.tubd:'');return t||def;}
+// minutos omitidos: se dicen en los comentarios del Excel
+function notaLect(){var N=-1;ENS.l.forEach(function(x,i){if(n(x)!==null)N=i;});var f=ENS.l.map(function(x,i){return i&&i<N&&n(x)===null?ENS.t[i]:null;}).filter(function(x){return x!==null;});
+  return f.length?[{id:'lec',p:['Sin lectura en el minuto '+f.join(', ').replace(/, (?=[^,]*$)/,' y ')+(TIPO==='cht'?': su caudal es el promedio entre lecturas.':'.')]}]:[];}
 COM=Comentarios({el:$('coms'),ens:function(){return ENS;},filas:4,guardar:guardarEns,frases:function(){
   var pk={k:'pk',t:'x',n:'Con qué se obtura',an:17,auto:function(){return'packer neumático';}},pp={si:'pp',p:[', presión de inflado ',{k:'pp',n:'Presión de inflado',op:1,an:4,ej:'psi'},' psi']};
   if(TIPO==='cht')return[
     {id:'roca',p:['Se realiza ensayo en ',{k:'roca',t:'x',n:'Litología del tramo',an:26,ej:'roca intrusiva poco fracturada',auto:roca,nota:'Sale de la litología de arriba.'},'.']},
     {id:'pack',p:['Se realiza ensayo Lefranc con ',pk,pp,'.']},
-    {id:'caud',p:['Lectura de caudalímetro inicial ',{k:'caud',n:'Lectura inicial',an:6,ej:'2.325',auto:function(){return ENS.l[0];},nota:'Sale sola de la primera lectura.'},' m³.']}];
+    {id:'caud',p:['Lectura de caudalímetro inicial ',{k:'caud',n:'Lectura inicial',an:6,ej:'2.325',auto:function(){return ENS.l[0];},nota:'Sale sola de la primera lectura.'},' m³.']}].concat(notaLect());
   return[
     {id:'perf',p:['Perforación con ',{k:'broca',t:'x',n:'Broca',an:14,auto:function(){return'broca serrucho';}},', se retira tubería ',{k:'tub',t:'x',n:'Tubería que se retira',an:4,auto:function(){return nomTub('D','HQ');}},' para ensayo y se mide niveles de agua en tubería ',{k:'cas',t:'x',n:'Tubería donde se mide',an:5,auto:function(){return nomTub('d','HWT');}},'.']},
-    {id:'pack',p:['Se realiza ensayo con ',pk,pp,'.']}];}});
-/* cronómetro con los tiempos de la tabla (CHT: cada minuto; FHT: los de la plantilla) */
-CRO=Crono({el:$('crono'),get sufijo(){return TIPO==='cht'?'m³':'m';},clave:function(){return ENS?'perm:'+ENS.id:'';},nombre:function(){return TIPO.toUpperCase()+'-'+(ENS.num||'?');},
-  tiempos:function(){var T=[];for(var i=0;i<16;i++){var x=n(ENS.t[i]);if(x===null)break;T.push(x);}return T;},valor:function(i){return ENS.l[i];},
-  pista:function(i){return i&&n(ENS.l[i-1])!==null?'ej. '+(TIPO==='cht'?ENS.l[i-1]:aM(ENS.l[i-1])):'';},
-  dato:function(i){var a=n(ENS.l[i]),b=i?n(ENS.l[i-1]):null;return 'Minuto '+ENS.t[i]+': '+(TIPO==='cht'?ENS.l[i]+' m³'+(b!==null?' · '+((a-b)*1000).toFixed(1)+' L/min':''):aM(ENS.l[i])+' m');},
-  revisar:function(i,v){var r=ENS.l.slice();r[i]=TIPO==='cht'?v:aCm(v);var x=rarasDe(r).filter(function(y){return y.i===i;})[0];return x?x.m:'';},
-  poner:function(i,v){ENS.l[i]=TIPO==='cht'?v:aCm(v);guardarEns();var c=document.querySelector('[data-l="'+i+'"]');if(c)c.value=v;calcFilas();},
-  completo:function(){return '<button type="button" class="btn pri" onclick="irA(\'res\')">Ver resultado ›</button>';}});
+    {id:'pack',p:['Se realiza ensayo con ',pk,pp,'.']}].concat(notaLect());}});
+/* FHT: nivel (m desde el tope del tubo) en que la carga H del formato llega a cero */
+function cargaCero(){if(TIPO!=='fht')return null;var a=n(ENS.desde),b=n(ENS.hasta),g=n(ENS.gw);if(a===null||b===null)return null;var c=(a+b)/2;return(g!==null&&g/100<=c?g/100:c)+(n(ENS.a)||0)/100;}
+/* toma de lecturas a pantalla completa, con los tiempos de la tabla (CHT: cada minuto; FHT: los de la plantilla) */
+function serie(){var T=[];for(var i=0;i<16;i++){var x=n(ENS.t[i]);if(x===null)break;T.push({t:x,v:TIPO==='cht'?n(ENS.l[i]):n(aM(ENS.l[i]))});}return T;}
+async function kParcial(){try{var L=await plantilla(TIPO);llenar(L);var K=new PermMotor.Book(L.sheets).cell('CALC FORM','N53');return typeof K==='number'&&isFinite(K)&&K>0?K:null;}catch(e){return null;}}
+function verRes(){CRO.cerrar();irA('res');}
+async function comoVa(E){var V=serie(),L=V.filter(function(x){return x.v!==null;}),K=L.length>1&&!faltan().some(function(f){return f.p==='datos';})?await kParcial():null,u=L[L.length-1],h='',x;
+  x=(TIPO==='cht'?(E&&!E.pocos?(E.ok?'El caudal ya es estable: '+E.pr.toFixed(1)+' L/min. ':'El caudal todavía cambia. '):''):u&&L.length>1?'Bajó '+(u.v-L[0].v).toFixed(2)+' m en '+u.t+' minutos. ':'')+(K!==null?'K hasta ahora: '+cient(K)+' cm/s.':L.length<2?'Faltan lecturas para calcular la K.':'Para ver la K completa los datos del ensayo.');
+  if(TIPO==='cht'){var C=Crono.caudales(V);if(C.length)h='<div class="tl-gc"><h4>Caudal, L/min</h4>'+Crono.grafico(C,V.length-1,E)+'</div>';}else if(L.length>1)h='<div class="tl-gc"><h4>Nivel del agua contra el tiempo</h4>'+Crono.curva(V,340,150)+'</div>';
+  return{x:x,h:h,b:L.length>2?[{n:'Terminar aquí y ver el resultado',f:verRes}]:[]};}
+CRO=Crono({el:$('crono'),modo:function(){return TIPO==='cht'?'caudal':'nivel';},clave:function(){return ENS?'perm:'+ENS.id:'';},nombre:function(){return TIPO.toUpperCase()+'-'+(ENS.num||'?');},
+  cab:function(){var a=n(ENS.desde),b=n(ENS.hasta);return{t:TIPO.toUpperCase()+'-'+(ENS.num||'?')+(a!==null&&b!==null?' · '+a.toFixed(2)+' – '+b.toFixed(2)+' m':''),s:'Lefranc de carga '+(TIPO==='cht'?'constante':'variable')+' · '+(SD.codigo||'')};},
+  tiempos:function(){return serie().map(function(x){return x.t;});},valor:function(i){return TIPO==='cht'?ENS.l[i]:aM(ENS.l[i]);},omitida:omi,tope:topeZ,lim:cargaCero,psi:function(){},de:function(){var a=n(ENS.desde);return a===null?'':a+' m';},
+  pista:function(){return'Si lo leíste bien, mira si el agua sigue al tope del tubo o si hay fuga por el packer.';},
+  poner:function(i,v,ac){ENS.l[i]=TIPO==='cht'?v:aCm(v);quitaMarca(i);if(ac)(ENS.vb=ENS.vb||{})[i]=ENS.l[i];guardarEns();var c=document.querySelector('[data-l="'+i+'"]');if(c)c.value=v;calcFilas();},
+  omitir:function(i){(ENS.om=ENS.om||{})[i]=1;ENS.l[i]='';guardarEns();pintarTabla();},va:comoVa,
+  fin:function(){return{sig:{n:'Ver resultado',f:verRes},mas:null};}});
 Esquema.montar($('esq'),'lefranc',[['[data-k=desde]','desde'],['[data-k=hasta]','hasta'],['[data-k=a]','a'],['[data-k=gw]','gw'],['[data-k=z]','z'],['[data-k=D],[data-k=tubD]','D'],['[data-k=d],[data-k=tubd]','d']]);
 window.irFalta=function(p){if(PANE!==p)irA(p);};
 /* volver a donde estabas */
