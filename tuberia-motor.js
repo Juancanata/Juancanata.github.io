@@ -36,7 +36,7 @@
   }
   // cono invertido: de a a b metros sobre el ranurado más alto
   function cono(z, c) {
-    var q = z.cono || {}; if (q.no) return null; var g = c.g.filter(function (x) { return x.t === 'R' && x.top !== null; })[0]; if (!g) return null; var a = n(q.a), b = n(q.b); if (a === null) a = 3; if (b === null) b = 4; if (b < a) { var t = a; a = b; b = t; }
+    var q = z.cono || {}; if (q.no) return null; var g = c.g.filter(function (x) { return x.t === 'R' && x.top !== null; })[0]; if (!g) return null; var a = n(q.a), b = n(q.b); if (a === null || b === null) return null; if (b < a) { var t = a; a = b; b = t; }
     var top = g.top - b, bot = g.top - a, F = c.F.filter(function (o) { return o.top < bot - 1e-6 && o.bot > top + 1e-6; }); return { a: a, b: b, top: top, bot: bot, tubos: F.map(function (o) { return o.n; }), sobre: g.top };
   }
   // largo de tubería ya armada con k tubos (hasta la punta)

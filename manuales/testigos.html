@@ -1,9 +1,9 @@
-<article data-titulo="Manual de muestreo geotécnico de testigos (core)" data-version="1.0 · diciembre 2026">
+<article data-titulo="Manual de muestreo geotécnico de testigos (core)" data-version="1.1 · diciembre 2026">
 
 <h1>Manual de muestreo geotécnico de testigos (core)</h1>
-<p class="sub">Qué muestrear en la caja, qué set de ensayos pedir, cuánto testigo hace falta y cómo protegerlo · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+<p class="sub">Qué muestrear en la caja, qué set de ensayos pedir, cuánto testigo hace falta, con qué esfuerzos ensayar y cómo protegerlo · Versión 1.1 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
 
-<div class="nota"><b>Para quién es este manual.</b> Para quien tiene una caja de testigos delante y debe decidir <b>qué sacar, para qué ensayo y cuánto</b>, aunque nunca lo haya hecho. Cómo revisar los resultados está en el <a href="manuales.html?m=laboratorio">manual de laboratorio</a>. Las muestras de SPT, Shelby y calicata están en el <a href="manuales.html?m=muestreo">manual de muestreo en suelo</a>. Las palabras técnicas están en el <a href="#c15">glosario</a>.</div>
+<div class="nota"><b>Para quién es este manual.</b> Para quien tiene una caja de testigos delante y debe decidir <b>qué sacar, para qué ensayo y cuánto</b>, aunque nunca lo haya hecho. Cómo revisar los resultados está en el <a href="manuales.html?m=laboratorio">manual de laboratorio</a>. Las muestras de SPT, Shelby y calicata están en el <a href="manuales.html?m=muestreo">manual de muestreo en suelo</a>. Las palabras técnicas están en el <a href="#c16">glosario</a>.</div>
 <div class="nota"><b>Importante.</b> Mandan el plan de muestreo aprobado y la especificación del proyecto. Las cantidades y distancias de aquí son una guía: confírmalas con el responsable y con el laboratorio <b>antes</b> de empezar a perforar.</div>
 
 <h2 id="c0">Cartilla rápida</h2>
@@ -67,7 +67,7 @@
 <tr><td>Corte directo</td><td>Por familia de fracturas, no por metro</td></tr>
 <tr><td>Falla, panizo, roca débil</td><td><b>Siempre que aparezca</b></td></tr>
 </table>
-<p>El plan del proyecto fija el valor final.</p>
+<p>El plan del proyecto fija el valor final. Dos valores publicados para comparar: SA Water pide PLT cada 1 a 2 m y UCS cada 3 m.</p>
 <h3 id="c2-2">2.2 ¿Cuántos ensayos bastan?</h3>
 <p>Depende de qué tan pareja es la roca. Si los resultados se parecen, bastan pocos. Si cambian mucho, hacen falta más.</p>
 <figure data-fig="mt_cuantos"><figcaption>Figura 2. Ensayos necesarios para conocer el promedio con un error de ±15 %, con 95 % de confianza.</figcaption></figure>
@@ -81,6 +81,50 @@
 <li>Si te mueves más de 2 m, escribe por qué.</li>
 <li>Donde no hay trozo para UCS, haz PLT en fragmentos. Si tampoco se puede, anota «sin muestra, RQD 0 %». <b>Eso también es un dato</b>.</li>
 <li>Toma también roca débil, alterada y con vetillas.</li>
+</ul>
+<h3 id="c2-4">2.4 Cuántos según la etapa y la norma</h3>
+<p>Hay dos referencias útiles. Las dos cuentan <b>por unidad geotécnica</b>, no por sondaje.</p>
+<p><b>Por etapa del proyecto</b> (SRK, 2023). Son cantidades acumuladas y los UCS van con módulo:</p>
+<table>
+<tr><th>Etapa</th><th>UCS</th><th>Triaxial</th><th>Tracción</th></tr>
+<tr><td>Conceptual</td><td>5</td><td>12 probetas</td><td>5</td></tr>
+<tr><td>Prefactibilidad</td><td>10</td><td>24 probetas</td><td>10</td></tr>
+<tr><td>Factibilidad</td><td>20</td><td>42 probetas</td><td>10</td></tr>
+</table>
+<p><b>Por dispersión de los resultados</b> (Eurocódigo 7, parte 2). Es el mínimo de probetas de UCS, brasileño o triaxial en roca:</p>
+<table>
+<tr><th>Dispersión</th><th>Zona nueva</th><th>Zona ya conocida</th></tr>
+<tr><td>Más de 50 %</td><td>6</td><td>4</td></tr>
+<tr><td>De 20 a 50 %</td><td>3</td><td>2</td></tr>
+<tr><td>Menos de 20 %</td><td>2</td><td>1</td></tr>
+</table>
+<p>Son mínimos. Si la figura de 2.2 pide más, vale la mayor. La app <a href="muestreo.html">Plan de muestreo</a> suma lo que llevas de cada litología en todos los sondajes y lo compara con la tabla de SRK.</p>
+<h3 id="c2-5">2.5 Qué ensayo va a qué profundidad</h3>
+<p>Se decide con dos preguntas: <b>hasta dónde llega la carga</b> y <b>por dónde puede fallar</b>.</p>
+<table>
+<tr><th>Dónde</th><th>Qué pedir</th><th>Cada cuánto</th></tr>
+<tr><td>Suelo</td><td>SPT. En capa blanda, tubo Shelby</td><td>Cada 1.5 m y en cada cambio</td></tr>
+<tr><td>Contacto suelo–roca</td><td>Clasificación, límites y corte directo</td><td>Siempre. Muchas fallas pasan por ahí</td></tr>
+<tr><td>Toda la roca</td><td>PLT diametral y axial</td><td>Cada 1 a 3 m</td></tr>
+<tr><td>De 15 a 60 m, según la plantilla del proyecto</td><td>Un set UCS + TX + TI + corte en fractura</td><td>Dos sets por sondaje, separados unos 10 m</td></tr>
+<tr><td>Falla, panizo o capa arcillosa</td><td>Set D completo</td><td>Siempre, a cualquier profundidad</td></tr>
+<tr><td>Debajo del fondo de la excavación o del apoyo de la obra</td><td>UCS o PLT, y corte en lo débil</td><td>En los primeros metros, que cargan más</td></tr>
+</table>
+<p>Hasta dónde perforar, según la guía de FHWA para terraplenes y cortes:</p>
+<table>
+<tr><th>Obra</th><th>Hasta dónde investigar</th></tr>
+<tr><td>Botadero, presa, pad, terraplén</td><td>Hasta un estrato firme, o 2 veces la altura del relleno</td></tr>
+<tr><td>Tajo, corte o canal</td><td>5 m o más por debajo del fondo de la excavación</td></tr>
+</table>
+<div class="ej"><b>Ejemplo.</b> Pad de 60 m de alto. Dos veces la altura son 120 m, pero a 18 m aparece roca firme. Se entra unos metros en la roca para confirmar que no es un bloque y se para, si el plan lo permite.</div>
+<h3 id="c2-6">2.6 Buenas prácticas</h3>
+<ul>
+<li>Usa <b>triple tubo</b>: el testigo sale menos golpeado.</li>
+<li>Ninguna muestra sale antes de la foto de la caja completa.</li>
+<li>Una muestra no cruza dos unidades.</li>
+<li>Reparte los ensayos en varios sondajes. Diez UCS de un solo sondaje dicen poco del resto.</li>
+<li>Pide foto de la probeta antes y después del ensayo. Así se sabe si rompió la roca o una vetilla.</li>
+<li>Actualiza el plan con los primeros resultados. Si salen muy distintos entre sí, pide más de esa unidad.</li>
 </ul>
 
 <h2 id="c3">3. Leer la caja antes de tocarla</h2>
@@ -113,6 +157,15 @@
 <li>Largo máximo por muestra y a quién se avisa.</li>
 <li>El laboratorio devuelve los pedazos, para que se puedan analizar las leyes.</li>
 </ul>
+<h3 id="c3-4">3.4 Así se elige el tramo para cada ensayo</h3>
+<p>El recuadro rojo es el tramo que se elige. Las cajas son dibujos de ejemplo.</p>
+<figure data-fig="mt_ej_UCS"><figcaption>Figura 5. UCS: un cilindro sano, lejos de roturas y vetillas.</figcaption></figure>
+<figure data-fig="mt_ej_TX"><figcaption>Figura 6. Triaxial: un tramo largo y parejo, para 3 probetas de la misma roca.</figcaption></figure>
+<figure data-fig="mt_ej_TI"><figcaption>Figura 7. Tracción indirecta: un trozo sano y corto. Sirve aunque la caja esté fracturada.</figcaption></figure>
+<figure data-fig="mt_ej_CDdisc"><figcaption>Figura 8. Corte directo: una fractura natural, con más de 6 cm de roca a cada lado.</figcaption></figure>
+<figure data-fig="mt_ej_PLTA"><figcaption>Figura 9. Carga puntual axial: un trozo sano que se corta en piezas cortas.</figcaption></figure>
+<figure data-fig="mt_ej_PLTD"><figcaption>Figura 10. Carga puntual diametral: una corrida larga, para unos 10 trozos.</figcaption></figure>
+<div class="nota"><b>Ojo con el PLT diametral.</b> Cada trozo debe ser más largo que su diámetro. En HQ, 10 trozos piden <b>64 cm</b> como mínimo. Con 50 cm salen 7.</div>
 
 <h2 id="c4">4. Set A: roca intacta</h2>
 <p>Mide la roca <b>sin fracturas</b>. Con eso se alimenta el criterio de Hoek–Brown.</p>
@@ -138,7 +191,7 @@
 <li>Si los cristales o clastos pasan el tamaño de la tabla, la probeta no representa a la roca. Pide mayor diámetro o anótalo.</li>
 </ul>
 <h3 id="c4-2">4.2 Plan de corte</h3>
-<figure data-fig="mt_corte"><figcaption>Figura 5. Un set A completo en HQ gasta 2.65 m de la misma roca.</figcaption></figure>
+<figure data-fig="mt_corte"><figcaption>Figura 11. Un set A completo en HQ gasta 2.65 m de la misma roca.</figcaption></figure>
 <p>Casi nunca se consigue todo junto. Reparte así:</p>
 <ol>
 <li>El triaxial se saca de <b>un mismo tramo</b>, de 1 a 2 m como máximo. Si las probetas son de rocas distintas, la envolvente no sale.</li>
@@ -147,7 +200,7 @@
 </ol>
 <div class="ej"><b>Si hay poco testigo sano.</b> Con 1.2 m: 3 triaxiales (60 cm), 1 UCS (20 cm) y 5 trozos para PLT (40 cm). Con 40 cm: 1 UCS y PLT con lo que sobre. Con 15 cm: solo PLT.</div>
 <h3 id="c4-3">4.3 Vetillas y foliación</h3>
-<figure data-fig="mt_alfa"><figcaption>Figura 6. Una roca foliada es más débil cuando la foliación queda a unos 30° del eje. Curva ilustrativa.</figcaption></figure>
+<figure data-fig="mt_alfa"><figcaption>Figura 12. Una roca foliada es más débil cuando la foliación queda a unos 30° del eje. Curva ilustrativa.</figcaption></figure>
 <ul>
 <li>Mide el ángulo de la foliación o de la vetilla con el eje y ponlo en el rótulo.</li>
 <li>Trata de tener muestras con ángulos distintos: cerca de 0°, 30°, 60° y 90°.</li>
@@ -157,7 +210,7 @@
 <h3 id="c4-4">4.4 Qué confinamiento pedir</h3>
 <p>Se elige según la profundidad de la falla que se estudia, no al azar. En un talud, las presiones son bajas.</p>
 <div class="ej"><b>Ejemplo.</b> Talud de 150 m: el confinamiento máximo calculado es cerca de 3 MPa (ver el <a href="manuales.html?m=parametros#c6">manual de parámetros</a>). Se puede pedir 1, 2, 3, 5 y 8 MPa. Si solo se ensaya a 10, 20 y 40 MPa, los datos quedan fuera de lo que pasa en el talud.</div>
-<p>Lo confirma el responsable del diseño, junto con la humedad del ensayo: natural, seca o saturada.</p>
+<p>Lo confirma el responsable del diseño, junto con la humedad del ensayo: natural, seca o saturada. Cómo se calcula para un botadero, una presa o un tajo está en el <a href="#c14">capítulo 14</a>.</p>
 
 <h2 id="c5">5. Set B: PLT, el índice de campo</h2>
 <p>Es rápido, barato y se hace en la plataforma. Llena los vacíos entre un UCS y otro.</p>
@@ -178,7 +231,7 @@
 
 <h2 id="c6">6. Set C: fracturas</h2>
 <p>En un banco, la roca no se rompe: <b>se desliza por sus fracturas</b>. Por eso este set suele valer más que otro UCS.</p>
-<figure data-fig="mt_fractura"><figcaption>Figura 7. La fractura va al medio, con roca a los dos lados y amarrada con cinta para que no se mueva.</figcaption></figure>
+<figure data-fig="mt_fractura"><figcaption>Figura 13. La fractura va al medio, con roca a los dos lados y amarrada con cinta para que no se mueva.</figcaption></figure>
 <h3 id="c6-1">6.1 Elegir la fractura</h3>
 <ul>
 <li>De la <b>familia que puede hacer fallar</b> el talud, según el logueo orientado.</li>
@@ -199,13 +252,13 @@
 <li>Anota α, β si hay orientación, tipo de relleno, espesor, JRC y resistencia de la pared.</li>
 </ol>
 <h3 id="c6-4">6.4 Qué esfuerzo normal pedir</h3>
-<div class="ej"><b>Ejemplo.</b> Plano a 35°, con 20 m de roca encima (26 kN/m³). Esfuerzo normal = 0.026 × 20 × cos² 35° = <b>0.35 MPa</b>. Se piden 3 valores alrededor: 0.15, 0.35 y 0.70 MPa. En HQ, 0.35 MPa son solo 1.1 kN: pregunta si la máquina controla bien cargas tan bajas.</div>
+<div class="ej"><b>Ejemplo.</b> Plano a 35°, con 20 m de roca encima (26 kN/m³). Esfuerzo normal = 0.026 × 20 × cos² 35° = <b>0.35 MPa</b>. Se piden 3 valores alrededor: 0.15, 0.35 y 0.70 MPa. En HQ, 0.35 MPa son solo 1.1 kN: pregunta si la máquina controla bien cargas tan bajas. Más casos en el <a href="#c14">capítulo 14</a>.</div>
 <h3 id="c6-5">6.5 Fricción básica</h3>
 <p>Es la fricción de la roca con una cara <b>cortada y lisa</b>, sin rugosidad. Se mide inclinando dos piezas hasta que una resbala (ensayo de inclinación, método ISRM 2018) o con corte directo. Sirven trozos sanos de unos 10 cm que sobren del set A.</p>
 
 <h2 id="c7">7. Set D: falla y panizo</h2>
 <p>Es lo más importante y lo que <b>más se pierde</b>: sale poco, se lava con el agua y nadie lo quiere muestrear porque «no es roca».</p>
-<figure data-fig="mt_falla"><figcaption>Figura 8. Una falla tiene tres zonas. Cada una se muestrea por separado.</figcaption></figure>
+<figure data-fig="mt_falla"><figcaption>Figura 14. Una falla tiene tres zonas. Cada una se muestrea por separado.</figcaption></figure>
 <h3 id="c7-1">7.1 Orden de los ensayos según lo que haya</h3>
 <table>
 <tr><th>Material</th><th>Ensayos, en este orden</th></tr>
@@ -268,14 +321,36 @@
 <li>Más UCS en una roca sana que ya tiene 15 ensayos: <b>al final</b>.</li>
 </ol>
 <p>Un mismo trozo puede servir varias veces si se ensaya en orden: primero lo que no lo rompe (peso, densidad, foto, velocidad de onda), después lo que lo rompe (UCS), y al final lo que usa pedazos (petrografía, DRX, humedad).</p>
+<h3 id="c11-1">11.1 ¿Lo que sobra sirve para otro ensayo?</h3>
+<table>
+<tr><th>Después de…</th><th>Todavía sirve para</th><th>Ya no sirve para</th></tr>
+<tr><td>Peso, densidad, velocidad de onda</td><td>Cualquier otro ensayo</td><td>—</td></tr>
+<tr><td>Cortar los extremos de un UCS o triaxial</td><td>Brasileño, PLT axial, fricción básica</td><td>UCS: quedó corto</td></tr>
+<tr><td>UCS o triaxial roto</td><td>Petrografía, DRX, PLT en fragmentos sanos</td><td>Otro ensayo de resistencia de probeta</td></tr>
+<tr><td>PLT diametral</td><td>PLT axial con las mitades, si miden 0.3 a 1 diámetro</td><td>UCS</td></tr>
+<tr><td>Corte directo en fractura</td><td>Repetir para ver la resistencia residual</td><td>La resistencia máxima: la cara ya se gastó</td></tr>
+<tr><td>Triaxial o corte en suelo</td><td>Humedad, límites, granulometría, gravedad específica</td><td>Otro ensayo inalterado</td></tr>
+</table>
+<h3 id="c11-2">11.2 ¿El diámetro del testigo alcanza?</h3>
+<p>El diámetro debe ser unas <b>10 veces</b> el grano más grande. Si no, se mide el grano y no la roca.</p>
+<table>
+<tr><th>Testigo</th><th>Grano máximo</th><th>Sirve bien para</th></tr>
+<tr><td>NQ (47.6 mm)</td><td>4.8 mm</td><td>UCS, triaxial y PLT en roca fina. Justo para corte directo</td></tr>
+<tr><td>HQ (63.5 mm)</td><td>6 mm</td><td>Casi todo en roca</td></tr>
+<tr><td>PQ (85 mm)</td><td>8.5 mm</td><td>Roca de grano grueso, brecha, roca débil</td></tr>
+<tr><td>Tubo Shelby de 3" (unos 71 mm)</td><td>7 mm</td><td>Arcilla, limo y arena fina</td></tr>
+</table>
+<h3 id="c11-3">11.3 ¿Cuántas muestras más necesito?</h3>
+<div class="ej"><b>Roca, HQ.</b> UCS 20 cm + triaxial 45 cm + brasileño 10 cm + corte 25 cm = <b>1 m</b> por set. Los extremos del UCS y del triaxial pueden dar el brasileño: ahorras 10 cm.</div>
+<div class="ej"><b>Suelo, un Shelby de 60 cm.</b> Un triaxial son 3 probetas de 2.2 diámetros: 3 × 15.6 = 47 cm. Quedan 13 cm: alcanzan para una consolidación (2 a 3 cm de alto), peso unitario y clasificación con los recortes. Para permeabilidad o corte directo hace falta <b>otro tubo</b>.</div>
 
 <h2 id="c12">12. Proteger, rotular y enviar</h2>
 <h3 id="c12-1">12.1 Cuánto cuidado necesita</h3>
-<figure data-fig="mt_cuidado"><figcaption>Figura 9. Cuatro niveles de protección, según ASTM D5079.</figcaption></figure>
+<figure data-fig="mt_cuidado"><figcaption>Figura 15. Cuatro niveles de protección, según ASTM D5079.</figcaption></figure>
 <h3 id="c12-2">12.2 Cuánto tiempo tienes</h3>
-<figure data-fig="mt_tiempo"><figcaption>Figura 10. Tiempos guía para material que pierde humedad.</figcaption></figure>
+<figure data-fig="mt_tiempo"><figcaption>Figura 16. Tiempos guía para material que pierde humedad.</figcaption></figure>
 <h3 id="c12-3">12.3 Envolver</h3>
-<figure data-fig="lb_embalar"><figcaption>Figura 11. Capas del paquete, de adentro hacia afuera.</figcaption></figure>
+<figure data-fig="lb_embalar"><figcaption>Figura 17. Capas del paquete, de adentro hacia afuera.</figcaption></figure>
 <ol>
 <li>Limpia el lodo con un trapo húmedo. No laves la roca arcillosa.</li>
 <li>Film bien pegado, sin bolsas de aire. Dos vueltas.</li>
@@ -289,7 +364,7 @@
 <li>Bajo techo, a la sombra. Ni calor de camioneta cerrada ni helada: los dos fisuran la roca.</li>
 </ul>
 <h3 id="c12-4">12.4 Rotular</h3>
-<figure data-fig="mt_rotulo"><figcaption>Figura 12. Etiqueta de la muestra y taco que queda en su lugar.</figcaption></figure>
+<figure data-fig="mt_rotulo"><figcaption>Figura 18. Etiqueta de la muestra y taco que queda en su lugar.</figcaption></figure>
 <p>Código único: <b>sondaje + número correlativo</b>. No lo reinicies por guardia y no lo repitas en otro sondaje. Escribe también sobre la cinta con plumón: las etiquetas se despegan.</p>
 <h3 id="c12-5">12.5 Pedir los ensayos</h3>
 <p>El laboratorio hace lo que dice la orden. Lo que no se escribe, lo decide él.</p>
@@ -312,7 +387,7 @@
 
 <h2 id="c13">13. Ejemplo completo</h2>
 <p>Sondaje SH-01, HQ, 120 m, para un talud. Tres unidades y una falla.</p>
-<figure data-fig="mt_sondaje"><figcaption>Figura 13. Muestras tomadas a lo largo del sondaje.</figcaption></figure>
+<figure data-fig="mt_sondaje"><figcaption>Figura 19. Muestras tomadas a lo largo del sondaje.</figcaption></figure>
 <table>
 <tr><th>Código</th><th>Desde – hasta (m)</th><th>Material</th><th>Ensayo</th></tr>
 <tr><td>M-01</td><td>6.20 – 6.80</td><td>Roca descompuesta R1</td><td>Set F</td></tr>
@@ -333,7 +408,56 @@
 <div class="ej">«M-04: triaxial, 5 probetas de caliza R4 sin vetillas, de 38.10 a 39.15 m. Confinamientos pedidos: 1, 2, 3, 5 y 8 MPa.»</div>
 <div class="ej">«Se movió la muestra UCS programada de 30.00 a 33.20 m por fracturas a lo largo del eje en ese tramo.»</div>
 
-<h2 id="c14">14. Errores, control y seguridad</h2>
+<h2 id="c14">14. Esfuerzos según la obra</h2>
+<p>Un suelo no tiene una sola resistencia: <b>depende de cuánto lo aprietan</b>. Por eso el laboratorio tiene que ensayar con los kPa que la muestra va a sentir cuando la obra esté terminada.</p>
+<h3 id="c14-1">14.1 La cuenta</h3>
+<p class="formula">Hoy = γ del terreno × profundidad − presión de agua<br>Con la obra = Hoy + γ del relleno × altura</p>
+<figure data-fig="mt_obra_bot"><figcaption>Figura 20. Botadero de 100 m. Muestra a 10 m de profundidad, con el agua a 5 m.</figcaption></figure>
+<div class="ej"><b>Ejemplo.</b> Terreno de 20 kN/m³, agua a 5 m, muestra a 10 m.<br>Hoy: 20 × 10 − 9.81 × 5 = <b>151 kPa</b>.<br>Botadero de 100 m a 20 kN/m³: 20 × 100 = 2 000 kPa.<br>Con el botadero: 151 + 2 000 = <b>2 151 kPa</b>, unas 14 veces más.</div>
+<p>En un tajo es al revés: se <b>quita</b> peso.</p>
+<figure data-fig="mt_obra_taj"><figcaption>Figura 21. Tajo. Muestra a 150 m, con agua a 20 m. Al terminar quedan 40 m de roca encima.</figcaption></figure>
+<p>La app <a href="muestreo.html">Plan de muestreo</a> hace la cuenta con la profundidad de cada muestra y propone los kPa del ensayo.</p>
+<div class="nota"><b>Cuándo no vale.</b> La cuenta supone una obra mucho más ancha que la profundidad de la muestra. Cerca del borde la carga es menor. Bajo una zapata baja rápido con la profundidad. Si el relleno se llena de agua, la presión de agua sube.</div>
+<h3 id="c14-2">14.2 Qué carga pone cada obra</h3>
+<table>
+<tr><th>Obra</th><th>Ejemplo</th><th>Qué importa y qué pedir</th></tr>
+<tr><td><b>Botadero</b></td><td>19 kN/m³ × 100 m = 1 900 kPa</td><td>La capa más débil de la fundación. Corte directo o triaxial del suelo, y residual si hay arcilla</td></tr>
+<tr><td><b>Presa</b></td><td>21 × 50 m = 1 050 kPa</td><td>Fundación, filtración y asentamiento. Triaxial CU, permeabilidad y consolidación</td></tr>
+<tr><td><b>Relaves</b></td><td>18 × 60 m = 1 080 kPa</td><td>Si pierde resistencia de golpe con el agua. Triaxial CU con presión de poros y CPTu</td></tr>
+<tr><td><b>Pad de lixiviación</b></td><td>17 × 100 m = 1 700 kPa</td><td>El contacto geomembrana–suelo. Corte de interfaz y permeabilidad del suelo de apoyo</td></tr>
+<tr><td><b>Cimentación</b></td><td>100 a 400 kPa en la base</td><td>Asentamiento y capacidad de carga. Consolidación y triaxial; en roca, UCS y PLT</td></tr>
+<tr><td><b>Tajo o talud</b></td><td>Se quita carga</td><td>Fracturas y fallas. Corte directo en fracturas, UCS y triaxial con σ₃ bajo</td></tr>
+</table>
+<p>Los pesos unitarios son valores usuales. Usa los del proyecto.</p>
+<h3 id="c14-3">14.3 Cómo elegir los valores del ensayo</h3>
+<table>
+<tr><th>Ensayo</th><th>Qué pedir</th></tr>
+<tr><td>Corte directo o de interfaz</td><td>El menor, igual o por debajo del más bajo que va a sentir. El mayor, <b>10 % por encima del más alto</b>. Los demás, repartidos</td></tr>
+<tr><td>Triaxial en suelo</td><td>Tres valores distintos: la mitad del esfuerzo efectivo, el mismo y uno mayor</td></tr>
+<tr><td>Consolidación</td><td>Pasar el esfuerzo final. Para ver bien la curva, llegar a unas 4 veces la presión de preconsolidación</td></tr>
+<tr><td>Triaxial en roca, talud</td><td>Bajos, cerca de lo real. En taludes σ₃ rara vez pasa de 2 MPa</td></tr>
+<tr><td>Triaxial en roca, curva de Hoek–Brown</td><td>5 o más valores, de cero a la mitad de la UCS</td></tr>
+</table>
+<div class="ej"><b>Ejemplo.</b> La muestra del botadero va de 151 a 2 151 kPa. El mayor debe pasar de 2 151 × 1.1 = 2 366 kPa. Se piden 4 probetas: <b>150, 900, 1 650 y 2 400 kPa</b>. La consolidación se lleva hasta 3 200 kPa, que es la carga estándar que sigue.</div>
+<ul>
+<li>Si el rango es muy amplio, pide 4 o 5 probetas en vez de 3. La línea de resistencia no es recta: se va echando.</li>
+<li>Pregunta al laboratorio hasta cuánto llega su equipo. No todas las cajas de corte pasan de 1 000 kPa.</li>
+<li>En roca, los ensayos con σ₃ bajo salen dispersos. Pide más de uno por valor.</li>
+</ul>
+<h3 id="c14-4">14.4 ¿Rápido o lento?</h3>
+<table>
+<tr><th>Terreno y carga</th><th>Qué pasa con el agua</th><th>Ensayo</th></tr>
+<tr><td>Arena o grava, casi siempre</td><td>Sale</td><td>CD, o corte directo lento</td></tr>
+<tr><td>Arcilla, relleno que sube rápido</td><td>No alcanza a salir</td><td>CU con presión de poros, o UU</td></tr>
+<tr><td>Arcilla, largo plazo</td><td>Ya salió</td><td>CD, o CU con esfuerzos efectivos</td></tr>
+<tr><td>Arcilla con un deslizamiento viejo</td><td>La superficie ya se movió</td><td>Corte residual</td></tr>
+</table>
+<h3 id="c14-5">14.5 Qué pasa si se ensaya con poca carga</h3>
+<div class="nota"><b>Caso real: Mount Polley, Canadá (2014).</b> Una presa de unos 40 m puso hasta 800 kPa sobre una capa de arcilla de la fundación, y falló por ella. Con poca carga la arcilla se veía firme. Con toda la carga se portaba como arcilla blanda.</div>
+<div class="ej"><b>Un pad en el Perú.</b> El contacto se ensayó hasta 1 200 kPa, pero la pila iba a poner hasta 1 800 kPa. Entre 1 200 y 1 800 nadie midió: hay que suponerlo. En otros pads se ensaya desde 100 y hasta 2 000 kPa.</div>
+<p>Si el laboratorio no llega a la carga, <b>escríbelo en el plan y avisa al diseñador</b>. No alargues la línea por tu cuenta.</p>
+
+<h2 id="c15">15. Errores, control y seguridad</h2>
 <table>
 <tr><th>Error</th><th>Qué causa</th></tr>
 <tr><td>Muestrear antes de loguear</td><td>El RQD y las fracturas de ese tramo se pierden</td></tr>
@@ -344,9 +468,10 @@
 <tr><td>Abrir la fractura para verla</td><td>Las caras ya no encajan igual</td></tr>
 <tr><td>Mandar 13 cm justos para UCS en HQ</td><td>Al cortar los extremos queda corta</td></tr>
 <tr><td>No dejar taco en el hueco</td><td>Parece testigo perdido</td></tr>
+<tr><td>Ensayar con menos kPa de los que pondrá la obra</td><td>La resistencia se supone, no se mide</td></tr>
 <tr><td>Muestras un mes en almacén</td><td>La roca débil se seca y cambia</td></tr>
 </table>
-<h3 id="c14-1">14.1 Lista de control</h3>
+<h3 id="c15-1">15.1 Lista de control</h3>
 <ul class="check">
 <li>Plan de muestreo a la mano, con lo que falta por unidad.</li>
 <li>Foto y logueo antes de sacar.</li>
@@ -355,10 +480,11 @@
 <li>Ángulo de foliación, vetilla o fractura en el rótulo.</li>
 <li>Flecha hacia el fondo.</li>
 <li>Taco en el hueco y código en el logueo.</li>
+<li>Esfuerzos calculados con la altura final de la obra y la profundidad de la muestra.</li>
 <li>Orden de laboratorio con condiciones, no solo el nombre del ensayo.</li>
 <li>Lo que no se pudo muestrear, escrito con su motivo.</li>
 </ul>
-<h3 id="c14-2">14.2 Seguridad</h3>
+<h3 id="c15-2">15.2 Seguridad</h3>
 <ul>
 <li><b>Romper o cortar testigo:</b> lentes, guantes y manos lejos del golpe. Con sierra, corte con agua y respirador: el polvo de cuarzo daña los pulmones.</li>
 <li><b>Parafina:</b> se derrite a baño maría, nunca con llama directa. Quema y se inflama. Extintor cerca.</li>
@@ -367,26 +493,32 @@
 <li><b>Cuchilla:</b> corta hacia afuera y ciérrala al terminar.</li>
 </ul>
 
-<h2 id="c15">15. Glosario</h2>
+<h2 id="c16">16. Glosario</h2>
 <dl>
 <dt>ABA y NAG</dt><dd>Ensayos que indican si una roca puede generar agua ácida.</dd>
 <dt>Alfa (α)</dt><dd>Ángulo entre una estructura y el eje del testigo.</dd>
 <dt>Brasileño</dt><dd>Ensayo que rompe un disco por el costado para medir la tracción.</dd>
+<dt>Consolidación</dt><dd>Ensayo que aprieta el suelo por pasos y mide cuánto se asienta.</dd>
 <dt>Corrida</dt><dd>Tramo perforado entre dos sacadas del tubo interior.</dd>
 <dt>Dispersión</dt><dd>Cuánto cambian los resultados entre sí. Se mide con el coeficiente de variación.</dd>
 <dt>DRX</dt><dd>Difracción de rayos X: identifica los minerales.</dd>
+<dt>Esfuerzo efectivo</dt><dd>El peso que carga el suelo, descontando la presión del agua.</dd>
 <dt>Esmectita</dt><dd>Arcilla que hincha con el agua.</dd>
+<dt>Interfaz</dt><dd>Contacto entre dos materiales, como geomembrana y suelo.</dd>
 <dt>JCS y JRC</dt><dd>Resistencia de la pared y rugosidad de una fractura.</dd>
 <dt>Media caña</dt><dd>Testigo cortado a lo largo por la mitad.</dd>
 <dt>mᵢ</dt><dd>Constante de Hoek–Brown según el tipo de roca.</dd>
 <dt>Panizo</dt><dd>Arcilla y roca molida dentro de una falla.</dd>
+<dt>Preconsolidación</dt><dd>La mayor carga que el suelo ya sintió en su historia.</dd>
 <dt>Probeta</dt><dd>Muestra ya cortada para ensayar.</dd>
 <dt>Set</dt><dd>Grupo de ensayos que se piden juntos para un material.</dd>
+<dt>σ₃</dt><dd>Presión que aprieta la probeta por los costados en un triaxial.</dd>
 <dt>Taco</dt><dd>Separador de la caja, con la profundidad o con el código de una muestra.</dd>
+<dt>Tracción indirecta (TI)</dt><dd>Otro nombre del ensayo brasileño.</dd>
 <dt>Unidad geotécnica</dt><dd>Zona de roca que se comporta parecido.</dd>
 </dl>
 
-<h2 id="c16">16. Referencias</h2>
+<h2 id="c17">17. Referencias</h2>
 <ul>
 <li>ASTM D5079, conservación y transporte de testigos de roca. ASTM D2113, perforación y muestreo de roca.</li>
 <li>ASTM D7012 y D4543 (UCS, triaxial y preparación), D3967 (brasileño), D5731 (PLT), D5607 (corte directo), D4644 (durabilidad) y D7625 (abrasividad).</li>
@@ -396,6 +528,13 @@
 <li>Condon y otros (ACG, 2023), selección de muestras y resistencia de roca intacta para taludes.</li>
 <li>CoalLog, manual de entrenamiento (AusIMM), y USBR (2009), cuidado de testigos: tiempos, envoltura y transporte.</li>
 <li>Read, J. y Stacey, P. (2009), Guidelines for Open Pit Slope Design.</li>
+<li>Hormazábal, E. (SRK, 2023), cantidad de ensayos de roca intacta por etapa del proyecto.</li>
+<li>EN 1997-2 (Eurocódigo 7, parte 2), cantidad mínima de probetas según la dispersión.</li>
+<li>FHWA: GEC 5, evaluación de propiedades de suelo y roca (confinamientos y consolidación), y manual técnico de Federal Lands (profundidad y espaciado).</li>
+<li><a href="https://dam.assets.ohio.gov/image/upload/epa.ohio.gov/Portals/34/document/guidance/gd_660_chapter_4.pdf" target="_blank" rel="noopener">Ohio EPA, guía 660, capítulo 4</a>: esfuerzos normales para corte y consolidación.</li>
+<li><a href="https://papers.acg.uwa.edu.au/d/1604_15_Venter/15_Venter.pdf" target="_blank" rel="noopener">Venter y otros (ACG, 2016)</a>, triaxial en roca intacta para taludes.</li>
+<li>Informe del Inspector Jefe de Minas de Columbia Británica sobre la falla de Mount Polley.</li>
+<li>SA Water TS 0603, PennDOT Pub 222 y Trilab DOC031: espaciado, foto de la caja y tamaño de muestra.</li>
 </ul>
 <p>Las normas cambian de edición. Confirma el año que pide el proyecto.</p>
 </article>

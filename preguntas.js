@@ -37,7 +37,8 @@ piezometros:[
  ['Echaste 10 L y el techo subió 2.00 m. Esperabas 8.95 L/m. ¿Qué pasa?',['Puede haber un puente: parar y medir','Está bien: rindió más de lo esperado','Hay una cavidad: echar más material'],'10 ÷ 2 = 5 L/m. Sube demasiado para lo que se echó: puede haber un hueco debajo.','c6-2'],
  ['¿Cuánto esperas, como mínimo, antes de echar grout sobre el sello?',['30 a 60 minutos','5 minutos','Nada: se echa todo seguido'],'Los pellets tienen que hincharse. Muchas especificaciones piden de 1 a 4 horas.','c6-4'],
  ['¿Cuánto material puede quedar dentro del casing antes de levantarlo?',['No más de 1.5 m','Hasta 5 m, si es grava','Lo que entre en la tubería'],'Con más, el casing se traba o arrastra el PVC.','c6-3'],
- ['Terminado el piezómetro, echas agua y el nivel no baja nada. ¿Qué puede ser?',['El ranurado está tapado','Funciona bien: está lleno','El terreno es muy permeable'],'Si nada baja, el tubo no está conectado con el terreno.','c10']],
+ ['Terminado el piezómetro, echas agua y el nivel no baja nada. ¿Qué puede ser?',['El ranurado está tapado','Funciona bien: está lleno','El terreno es muy permeable'],'Si nada baja, el tubo no está conectado con el terreno.','c10'],
+ ['¿Dónde va el cono invertido?',['En tubo ciego, encima del ranurado','En el tubo ranurado','En la punta, al fondo del pozo'],'Sostiene el sello para que no baje hasta las ranuras.','c5-1']],
 cuerda:[
  ['¿Dónde se toma la lectura cero?',['Colgado justo encima del agua del pozo','En la oficina, antes de salir a campo','Ya instalado, a su cota final'],'Debe tener solo la presión del aire y la temperatura del pozo. Después ya no se puede repetir.','c5'],
  ['El multímetro marca infinito entre rojo y negro. ¿Qué significa?',['Cable cortado o mal conectado','El sensor está en buen estado','Hay agua dentro del cable'],'Lo normal es cerca de 180 Ω más el cable.','c3-3'],
@@ -97,7 +98,9 @@ testigos:[
  ['¿Cuánto testigo HQ mandas para un UCS?',['20 cm','13 cm','10 cm'],'La probeta necesita de 13 a 16 cm y al cortar los extremos se pierde.','c4-1'],
  ['Hay poco panizo: unos 200 g. ¿Qué pides primero?',['Humedad y arcillas por DRX','Corte directo residual','Triaxial CU con 3 probetas'],'Con tan poco no alcanza para corte. Los límites y las arcillas ya ayudan.','c7-1'],
  ['Quieres ver el relleno de una fractura que irá a corte directo. ¿Qué haces?',['Describirla por el borde, sin abrirla','Abrirla con cuidado y volver a pegarla','Lavarla para ver mejor el color'],'Si se abre, las caras ya no encajan igual.','c6-3'],
- ['Sacaste una muestra. ¿Qué queda en el hueco de la caja?',['Un taco con el código','Nada, se junta el testigo','Otro trozo de la misma roca'],'Sin taco parece testigo perdido.','c0']],
+ ['Sacaste una muestra. ¿Qué queda en el hueco de la caja?',['Un taco con el código','Nada, se junta el testigo','Otro trozo de la misma roca'],'Sin taco parece testigo perdido.','c0'],
+ ['Una muestra siente hoy 150 kPa. Encima irá un botadero de 50 m a 20 kN/m³. ¿Cuánto sentirá?',['1 150 kPa','1 000 kPa','150 kPa'],'20 × 50 = 1 000 kPa del botadero, más los 150 de hoy.','c14-1'],
+ ['El esfuerzo más alto será 1 000 kPa. ¿Cuál es la carga mayor del corte directo?',['1 100 kPa o más','1 000 kPa justos','400 kPa, y se alarga la línea'],'Una probeta va 10 % por encima del máximo esperado.','c14-3']],
 laboratorio:[
  ['En un UCS la foto muestra que rompió por una vetilla. ¿Qué haces?',['Separarlo del promedio de roca intacta','Borrarlo de la base de datos','Promediarlo con todos los demás'],'El valor sirve como resistencia de la vetilla.','c11'],
  ['¿Qué relación L/D debe tener la probeta de UCS?',['Entre 2 y 2.5','1','Entre 3 y 4'],'Fuera de ese rango se observa el ensayo.','c5-2'],

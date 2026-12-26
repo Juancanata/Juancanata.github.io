@@ -33,3 +33,11 @@ svg text{font-family:Roboto,Arial,sans-serif;fill:var(--fg)}svg .m{fill:var(--mu
 @media (min-width:700px){.lado{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}}
 a.q{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--pri);font-size:15px;font-weight:700}
 @media (max-width:380px){.tub{font-size:14px}.tub td,.tub th{padding-left:5px;padding-right:5px}}
+
+/* esfuerzos, cantidades y ejemplos dibujados */
+.es-b{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.pide{margin:8px 0 0;border-left:4px solid #ED6631;background:var(--accbg);border-radius:0 10px 10px 0;padding:9px 12px;font-size:14.5px}
+.can{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.can p{margin:0 0 4px;font-size:14px;color:var(--muted)}.can div{display:flex;align-items:center;gap:6px;min-height:48px}.can span{flex:1;min-width:0;font-size:15px}.can b{min-width:28px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}.can button{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font-size:22px;line-height:1;cursor:pointer}.can button:disabled{opacity:.35}
+details.ej{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:0 12px}details.ej summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--pri);font-weight:700;font-size:15px;cursor:pointer}details.ej[open]{padding-bottom:10px}
+.ej-t{display:block;font-size:15px;margin:2px 0 8px}.ej-l{margin:10px 0 0;padding-left:20px;font-size:14.5px;line-height:1.45}.ej-l li+li{margin-top:4px}
+.uni{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.uni th{font-size:13px;font-weight:500;color:var(--muted);text-align:right;padding:6px 4px}.uni td{border-top:1px solid var(--line);padding:9px 4px;text-align:right;white-space:nowrap}.uni td small{font-size:13px;color:var(--muted)}.uni th:first-child,.uni td:first-child{text-align:left;white-space:normal}.uni .ya{color:var(--ok);font-weight:700}
+.seg3.chi button{font-size:14px;padding:4px 2px}@media (max-width:400px){.seg3.chi button{font-size:13px}}
