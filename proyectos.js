@@ -270,7 +270,7 @@
     return { pat: s.replace(/[-]/g, function (ch) { return T[ch.charCodeAt(0) - 0xE000]; }), pre: pre, avisos: av, hay: hay };
   }
   function ejemplo(c, pre) { // datos de un archivo siguiente, solo para mostrar cómo quedaría
-    var x = Object.assign({}, c), de = n(c.desde), ha = n(c.hasta); if (c.sig) { x.cod = c.sig; return x; } if (c.num != null) x.num = ent(c.num) + 1; if (pre) x.pre = +pre + 1; else if (c.pre !== undefined) x.pre = null;
+    var x = Object.assign({}, c), de = n(c.desde), ha = n(c.hasta); if (c.sig) { x.cod = c.sig; if (c.num != null) x.num = ent(c.num) + 1; return x; } if (c.num != null) x.num = ent(c.num) + 1; if (pre) x.pre = +pre + 1; else if (c.pre !== undefined) x.pre = null;
     if (de !== null && ha !== null) { x.desde = ha; x.hasta = Math.round((2 * ha - de) * 100) / 100; }
     else if (c.fecha) { var f = c.fecha.split('-'), d = new Date(+f[0], +f[1] - 1, +f[2] + 1), z = function (v) { return String(v).padStart(2, '0'); }; x.fecha = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
     return x;
@@ -323,11 +323,12 @@
     { k: 'LOGUEO_SUELO', n: 'Registro en suelo', ext: '.xlsx', tit: 'registros en suelo', pat: '{cod}_Registro_en_Suelo', c: 'cod', nec: [] },
     { k: 'NIVEL', n: 'Lecturas del soplado', ext: '.csv', tit: 'lecturas de recuperación del soplado', pat: '{cod}_recuperacion_soplado', c: 'cod fecha', nec: [] },
     { k: 'TANDAS', n: 'Tandas de Casagrande', ext: '.csv', tit: 'tandas de Casagrande', pat: '{cod}_tandas', c: 'cod fecha', nec: [] },
-    { k: 'CAL_REG', cal: 1, n: 'Hoja de registro', ext: '.xlsx', tit: 'registros de calicata', pat: '{cod} Hoja logueo RevC {mina}', c: 'cod fecha', nec: [['cod']] },
-    { k: 'CAL_CONO', cal: 1, n: 'Cono de arena', ext: '.xlsx', tit: 'ensayos de cono de arena', pat: '{cod} Cono de arena {mina}', c: 'cod fecha desde', nec: [['cod']] },
-    { k: 'CAL_AGUA', cal: 1, n: 'Reemplazo por agua', ext: '.xlsx', tit: 'ensayos de reemplazo por agua', pat: '{cod} Reemplazo por agua {mina}', c: 'cod fecha desde', nec: [['cod']] },
-    { k: 'CAL_INF', cal: 1, n: 'Infiltración', ext: '.xlsx', tit: 'ensayos de infiltración', pat: '{cod} Ensayo de Infiltración Rev.C {mina}', c: 'cod fecha desde', nec: [['cod']] },
-    { k: 'CAL_VEL', cal: 1, n: 'Veleta', ext: '.xlsx', tit: 'ensayos de veleta', pat: '{cod} Ensayo de veleta RevC {mina}', c: 'cod fecha desde', nec: [['cod']] }];
+    { k: 'CAL_REG', cal: 1, n: 'Hoja de registro', ext: '.xlsx', tit: 'registros de calicata', pat: '{num:2}. {cod} Hoja logueo RevC {mina}', c: 'cod num fecha', nec: [['cod']] },
+    { k: 'CAL_CONO', cal: 1, n: 'Cono de arena', ext: '.xlsx', tit: 'ensayos de cono de arena', pat: '{num:2}. {cod} Cono de arena {mina}', c: 'cod num fecha desde', nec: [['cod']] },
+    { k: 'CAL_AGUA', cal: 1, n: 'Reemplazo por agua', ext: '.xlsx', tit: 'ensayos de reemplazo por agua', pat: '{num:2}. {cod} Reemplazo por agua {mina}', c: 'cod num fecha desde', nec: [['cod']] },
+    { k: 'CAL_INF', cal: 1, n: 'Infiltración', ext: '.xlsx', tit: 'ensayos de infiltración', pat: '{num:2}. {cod} Ensayo de Infiltración Rev.C {mina}', c: 'cod num fecha desde', nec: [['cod']] },
+    { k: 'CAL_VEL', cal: 1, n: 'Veleta', ext: '.xlsx', tit: 'ensayos de veleta', pat: '{num:2}. {cod} Ensayo de veleta RevC {mina}', c: 'cod num fecha desde', nec: [['cod']] },
+    { k: 'CAL_MUE', cal: 1, n: 'Lista de muestras', ext: '.xlsx', tit: 'listas de muestras', pat: '{cod} Lista de muestras {mina}', c: 'cod fecha', nec: [['cod']] }];
   function siguiente(cod) { return String(cod || '').replace(/(\d+)(?!.*\d)/, function (t) { return String(+t + 1).padStart(t.length, '0'); }); }
   // opciones de nombre de un formato de la lista, para el proyecto id. x = datos del archivo
   function formato(clave, x, id) {

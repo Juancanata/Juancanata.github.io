@@ -193,5 +193,12 @@
     var nh = String(C.cod || 'Registro').replace(/[\\\/?*\[\]:']/g, '-').slice(0, 31), nx = nh.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), wb = await lee(L, 'xl/workbook.xml'); L.extra['xl/workbook.xml'] = wb.replace('name="Registro"', 'name="' + nx + '"').replace(/'Registro'!/g, "'" + nx + "'!");
     var r = await M().guardar(L); r.hoja = h; return r;
   }
-  G.CalMotor = { n: n, rhoAgua: rhoAgua, cono: cono, agua: agua, infil: infil, vel: vel, volMin: volMin, anillo: anillo, ANILLO: ANILLO, dmy: dmy, serie: serie, exCono: exCono, exAgua: exAgua, exInfil: exInfil, exVel: exVel, exRegistro: exRegistro, sugiere: sugiere };
+  /* latitud y longitud (WGS84) a UTM, serie de Krüger: error menor de 1 mm */
+  function utm(lat, lon) {
+    var a = 6378137, f = 1 / 298.257223563, q = f / (2 - f), q2 = q * q, q3 = q2 * q, q4 = q3 * q, A = a / (1 + q) * (1 + q2 / 4 + q4 / 64), al = [q / 2 - 2 / 3 * q2 + 5 / 16 * q3 + 41 / 180 * q4, 13 / 48 * q2 - 3 / 5 * q3 + 557 / 1440 * q4, 61 / 240 * q3 - 103 / 140 * q4, 49561 / 161280 * q4];
+    var z = Math.min(60, Math.floor((lon + 180) / 6) + 1), r = Math.PI / 180, l = (lon - (z * 6 - 183)) * r, e = Math.sqrt(f * (2 - f)), sf = Math.sin(lat * r), t = Math.sinh(Math.atanh(sf) - e * Math.atanh(e * sf)), x = Math.atan2(t, Math.cos(l)), y = Math.atanh(Math.sin(l) / Math.sqrt(1 + t * t)), N = x, E = y;
+    al.forEach(function (k, i) { var j = 2 * (i + 1); N += k * Math.sin(j * x) * Math.cosh(j * y); E += k * Math.cos(j * x) * Math.sinh(j * y); });
+    return { z: z, h: lat < 0 ? 'S' : 'N', n: .9996 * A * N + (lat < 0 ? 1e7 : 0), e: 5e5 + .9996 * A * E };
+  }
+  G.CalMotor = { n: n, utm: utm, rhoAgua: rhoAgua, cono: cono, agua: agua, infil: infil, vel: vel, volMin: volMin, anillo: anillo, ANILLO: ANILLO, dmy: dmy, serie: serie, exCono: exCono, exAgua: exAgua, exInfil: exInfil, exVel: exVel, exRegistro: exRegistro, sugiere: sugiere };
 })(typeof window !== 'undefined' ? window : globalThis);
