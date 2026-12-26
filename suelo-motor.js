@@ -1,5 +1,5 @@
 /* SPT, LPT y tubo Shelby en sondajes: cálculos y llenado del Excel de cada formato.
-   e.t = 'SPT' | 'LPT' | 'SH'. Los golpes van por pulgada (18). Las fórmulas del formato no se tocan. */
+   e.t = 'SPT' | 'LPT' | 'SH'. Los golpes van por pulgada (18). Del formato solo cambian las fórmulas que Juan autorizó (ver excel). */
 (function (G) {
   'use strict';
   var PM = function () { return G.PermMotor; };
@@ -27,14 +27,13 @@
   /* ---------- barras ---------- */
   function barras(e) { var a = n(e.b3) || 0, b = n(e.b15) || 0, c = n(e.b1) || 0, d = n(e.b05) || 0; return { L: r2(a * 3.05 + b * 1.5 + c + d * .5), hay: a + b + c + d > 0, kg: r2((n(e.p3) || 0) * a + (n(e.p15) || 0) * b + (n(e.p1) || 0) * c + (n(e.p05) || 0) * d + (n(e.pc) || 0)) }; }
 
-  /* ---------- (N1)60: como lo calcula el formato y como lo pide Youd (2001) ---------- */
+  /* ---------- (N1)60 según Youd (2001): CB con el diámetro del pozo y CN hasta 1.7 ---------- */
   function cr(L) { return L <= 3 ? .75 : L <= 4 ? .8 : L <= 6 ? .85 : L <= 10 ? .95 : 1; }
-  function cbF(d) { return d >= 30 && d <= 115 ? 1 : d === 150 ? 1.05 : d === 200 ? 1.15 : null; }
   function cb(d) { return d === null || d <= 115 ? 1 : d <= 150 ? 1 + .05 * (d - 115) / 35 : d <= 200 ? 1.05 + .1 * (d - 150) / 50 : 1.15; }
   function corr(e) {
     var R = golpes(e), a = n(e.desde), b = n(e.hasta), g = n(e.gam), er = n(e.er), gw = e.seco ? null : n(e.gw); if (a === null || b === null || g === null || er === null) return null;
-    var z = (a + b) / 2, sv = g * z, u = gw === null || z <= gw ? 0 : 9.81 * (z - gw), sp = sv - u; if (sp <= 0) return null; var N = R.N === null ? null : R.N2 + R.N3, ce = er / 60, CR = cr(b), CN = Math.sqrt(100 / sp), k = ce * CR, f = cbF(n(e.db) === null ? 0 : n(e.db)), c = cb(n(e.cd));
-    var o = { z: z, sv: sv, u: u, sp: sp, CE: ce, CR: CR, CB: c, CBf: f, CS: 1, CN: Math.min(1.7, CN), CNf: CN }; if (N !== null && R.N !== 'R') { o.N60 = N * k * c; o.N1 = o.N60 * o.CN; o.N1f = f === null ? null : N * k * f * CN; } return o;
+    var z = (a + b) / 2, sv = g * z, u = gw === null || z <= gw ? 0 : 9.81 * (z - gw), sp = sv - u; if (sp <= 0) return null; var N = R.N === null ? null : R.N2 + R.N3, ce = er / 60, CR = cr(b), CN = Math.sqrt(100 / sp), k = ce * CR, c = cb(n(e.cd));
+    var o = { z: z, sv: sv, u: u, sp: sp, CE: ce, CR: CR, CB: c, CS: 1, CN: Math.min(1.7, CN) }; if (N !== null && R.N !== 'R') { o.N60 = N * k * c; o.N1 = o.N60 * o.CN; } return o;
   }
   // peso unitario por SUCS y compacidad (Casagrande, 1948; la tabla 6 del formato): [N desde el que cambia a densa, a media], γ seco kN/m³ densa, media, suelta, y relación de vacíos. El corte entre media y densa va a la mitad de los N de la tabla
   var GAMA = { GW: [72, 28, 22.1, 20.8, 19.7, .22, .28, .36], GP: [60, 20, 20.4, 19.2, 18.3, .33, .39, .47], SW: [50, 15, 18.9, 17.9, 17, .43, .49, .57], SP: [40, 10, 17.6, 16.7, 15.9, .52, .6, .65], SM: [35, 8, 16.5, 15.5, 14.9, .62, .74, .8], ML: [28, 4, 14.9, 14.1, 13.5, .8, .9, 1] };
@@ -52,13 +51,14 @@
   }
 
   /* ---------- revisar ---------- */
+  function tiempo(e, p) { var d = new Date(), h = d.getFullYear() + '-' + dd(d.getMonth() + 1) + '-' + dd(d.getDate()), a = hora(e.hIni), b = hora(e.hFin); if (/^\d{4}-/.test(e.fecha || '') && e.fecha.slice(0, 10) > h) p('av', 'La fecha ' + dmy(e.fecha) + ' todavía no llega.', 'datos'); if (a !== null && b !== null) { var t = Math.round(((b - a + 1) % 1) * 24 * 10) / 10; if (t > 5) p('av', 'De ' + e.hIni + ' a ' + e.hFin + ' son ' + Math.round(t) + ' horas. Revisa las horas.', 'datos'); } }
   function revisa(e, otras) {
     var A = [], a = n(e.desde), b = n(e.hasta), p = function (k, t, d) { A.push([k, t, d]); }, nm = e.t === 'SH' ? 'Shelby' : e.t; if (a === null || b === null) p('mal', 'Falta el tramo.', 'datos'); else if (b <= a) p('mal', '«Hasta» debe ser mayor que «Desde».', 'datos');
     if (a !== null && b !== null) (otras || []).forEach(function (q) { var x = n(q.desde), y = n(q.hasta); if (q.id !== e.id && x !== null && y !== null && Math.min(b, y) - Math.max(a, x) > .01) p('mal', 'Se cruza con ' + (q.t === 'SH' ? 'Shelby' : q.t) + '-' + dd(q.num) + ', de ' + f2(x) + ' a ' + f2(y) + ' m.', 'datos'); });
     if (!e.seco && (e.gw == null || String(e.gw).trim() === '')) p('av', 'Falta el nivel de agua. Si no hay, marca «Sin agua».', 'datos');
     if (e.t === 'SH') {
       var S = shelby(e); if (n(e.rec) === null) p('av', 'Falta la recuperación.', 'empuje'); else if (S.pc !== null && S.pc > 100.5) p('av', 'Recuperó ' + Math.round(S.pc) + ' %: el suelo se expandió o entró derrumbe. Anótalo.', 'empuje'); else if (S.pc !== null && S.pc < 70) p('av', 'Recuperó ' + Math.round(S.pc) + ' %. Con menos de 70 % conviene repetir un poco más abajo.', 'empuje');
-      if (S.rel > 15) p('av', 'Se empujó más de 15 veces el diámetro: la muestra se puede comprimir.', 'empuje'); var es = n(e.esp); if (es !== null && es < 5) p('av', 'Esperó ' + es + ' min. En suelo blando se esperan de 5 a 30 min antes de sacar el tubo.', 'empuje');
+      if (S.rel > 15) p('av', 'Se empujó más de 15 veces el diámetro: la muestra se puede comprimir.', 'empuje'); var es = n(e.esp); if (n(e.dt) !== null && (n(e.dt) < 4.5 || n(e.dt) > 13)) p('av', 'El tubo mide ' + e.dt + ' cm de diámetro. El de 3" mide 7.62 cm.', 'datos'); if (n(e.psi) > 3000) p('av', 'La presión de empuje es ' + e.psi + ' psi. Revisa la unidad.', 'empuje'); tiempo(e, p); if (es !== null && es < 5) p('av', 'Esperó ' + es + ' min. En suelo blando se esperan de 5 a 30 min antes de sacar el tubo.', 'empuje');
       if (S.den && (S.den < 1.4 || S.den > 2.4)) p('av', 'Con ' + e.kg + ' kg la densidad sale ' + f2(S.den) + ' g/cm³. Un suelo suele estar entre 1.5 y 2.2. Revisa el peso, el diámetro o la recuperación.', 'empuje'); if (/^G/i.test(e.sucs || '')) p('av', 'El Shelby no va en grava: el tubo se dobla o la muestra sale alterada.', 'muestra'); return A;
     }
     var R = golpes(e), B = barras(e); if (!R.u) p('mal', 'Faltan los golpes.', 'golpes'); else if (R.falta.length) p('mal', 'Falta la pulgada ' + (R.falta.length > 3 ? R.falta[0] + ' y ' + (R.falta.length - 1) + ' más' : R.falta.join(', ')) + '. Si hubo rechazo, márcalo.', 'golpes');
@@ -67,7 +67,13 @@
     if (B.hay && b !== null && B.L + .8 < b) p('av', 'Las barras suman ' + f2(B.L) + ' m y el ensayo termina a ' + f2(b) + ' m. Cuenta de nuevo.', 'datos'); // la cuchara con su cabezal mide unos 0.80 m
     var re = n(e.rec); if (re === null) p('av', 'Falta la recuperación.', 'muestra'); else if (re > Math.round((b - a) * 100) + 3) p('av', 'Recuperó más de lo que entró. Puede ser derrumbe.', 'muestra'); else if (re === 0) p('av', 'Sin recuperación: el N vale igual. Anótalo e intenta sacar muestra otra vez.', 'muestra');
     var ca = n(e.car); if (ca !== null && Math.abs(ca - 30) > 1) p('av', 'La caída es de ' + ca + '". La norma pide 30" (76 cm), con 1" de tolerancia.', 'datos'); if (e.t === 'SPT' && n(e.em) !== null && Math.abs(n(e.em) - 63.5) > 1) p('av', 'El martillo del SPT pesa 63.5 kg.', 'datos');
-    if (e.t === 'SPT' && /^G/i.test(e.sucs || '')) p('av', 'En grava el N del SPT sale alto. Conviene el LPT.', 'muestra'); if (!e.sucs) p('av', 'Falta el SUCS.', 'muestra'); return A;
+    if (e.t === 'SPT' && /^G/i.test(e.sucs || '')) p('av', 'En grava el N del SPT sale alto. Conviene el LPT.', 'muestra'); if (!e.sucs) p('av', 'Falta el SUCS.', 'muestra');
+    // valores raros
+    var db = n(e.db), cd = n(e.cd), sp = e.t === 'SPT', em = n(e.em); if (db !== null && cd !== null && cd <= db) p('av', 'El pozo mide ' + e.cd + ' mm y las barras ' + e.db + ' mm: no entrarían.', 'datos'); else if (sp && cd !== null && (cd < 56 || cd > 162)) p('av', 'El pozo mide ' + e.cd + ' mm. La norma del SPT pide de 56 a 162 mm.', 'datos'); if (sp && cd === null) p('av', 'Falta el diámetro del pozo: sin él, el Excel no corrige el N.', 'datos');
+    if (!sp && em !== null && (em < 100 || em > 170)) p('av', 'El martillo pesa ' + e.em + ' kg. En tu formato del LPT es de 136 kg.', 'datos');
+    if (sp) { var er = n(e.er), ga = n(e.gam); if (er !== null && e.ana === 'No' && er !== 60) p('av', 'Dice que no se midió la energía, pero usa ' + e.er + ' %. Sin medir, va 60 %.', 'result'); else if (er !== null && (er < 40 || er > 100)) p('av', 'La energía es de ' + e.er + ' %. Lo usual es de 45 a 95 %.', 'result'); if (ga !== null && (ga < 13 || ga > 25)) p('av', 'El peso específico es ' + e.gam + ' kN/m³. Un suelo suele estar entre 14 y 23.', 'result'); }
+    var r = R.g; for (var i = 0; i < R.u; i++) { if (r[i] === null || r[i] < 12 || (R.cerrado && i >= R.rp - 2)) continue; var ve = r.slice(Math.max(0, i - 2), i).concat(r.slice(i + 1, i + 3)).filter(function (x) { return x !== null; }).sort(function (x, y) { return x - y; }), me = ve[ve.length >> 1]; if (ve.length > 1 && r[i] > 4 * Math.max(1, me)) { p('av', 'La pulgada ' + (i + 1) + ' tiene ' + r[i] + ' golpes y las vecinas cerca de ' + me + '. ¿Es un error al escribir?', 'golpes'); break; } }
+    tiempo(e, p); return A;
   }
 
   /* ---------- Excel ---------- */
@@ -115,8 +121,9 @@
       L = await P.abrir(await renombra(buf, new RegExp(e.t + '-01 modelo', 'g'), no)); h = no; await letra(L); var R = golpes(e), sp = e.t === 'SPT', f = sp ? 36 : 35, V = {}, i;
       V = { Y2: tx(C.proy), BO2: tx(C.cod), BR3: n(e.num), C4: a, I4: b, AB4: na, AW4: serie(e.fecha), BG4: hora(e.hIni), B5: 'Supervisor QC' + (tx(C.contr) ? ' (' + tx(C.contr) + ')' : ''), E5: tx(e.qc), AW5: tx(e.qa), D6: n(e.em), AA6: n(e.db), AQ6: tx(e.cs), BI6: n(e.cd), BQ6: n(e.car), D7: n(e.b3), L7: n(e.b15), U7: n(e.b1), AD7: n(e.b05), AQ7: n(e.pc), BC7: n(e.p3), BI7: n(e.p15), BM7: n(e.p1), BS7: n(e.p05), D30: n(e.rec), F30: tx(e.desc), AR34: tx(e.sucs), BJ32: tx(e.dm), BJ33: tx(e.ana), BO32: tx(e.tm), BM33: tx(e.nota), BJ34: tx([R.cerrado ? comentario(e) + ': ' + anota(e) + '.' : '', e.obs].filter(Boolean).join(' ')) };
       for (i = 0; i < 18; i++) V['C' + (11 + i)] = R.g[i]; V['D' + f] = tx(C.contr); V['AI' + f] = tx(e.sup); V['BH' + f] = tx(e.per); V['BN' + f] = tx(e.maq); if (sp) { V.CA4 = n(e.gam); V.CF4 = n(e.er); } pon(L, h, V);
-      // rechazo en el SPT (autorizado por Juan el 26/12/2026): «R (golpes)»; sin rechazo las fórmulas del formato quedan igual
-      if (sp && R.N === 'R') { P.fijarFormula(L, h, 'D34', '"R ("&IF(C32+C33>0,C32+C33,C31)&")"'); P.fijarFormula(L, h, 'D35', 'IF(ISNUMBER(D34),IF(CM4>50,"R",CM4),"R")'); }
+      /* cambios al formato autorizados por Juan el 26/12/2026: con rechazo, «R (golpes)» en SPT y LPT; en el SPT, CB con el diámetro del pozo (antes, el de las barras) y CN hasta 1.7 */
+      if (R.N === 'R') { P.fijarFormula(L, h, 'D34', '"R ("&IF(C32+C33>0,C32+C33,C31)&")"'); if (sp) P.fijarFormula(L, h, 'D35', 'IF(ISNUMBER(D34),IF(CM4>50,"R",CM4),"R")'); }
+      if (sp) { P.fijarFormula(L, h, 'CI4', 'IF(BI6<30,"Valor no válido",IF(BI6<=115,1,IF(BI6<=150,1+0.05*(BI6-115)/35,IF(BI6<=200,1.05+0.1*(BI6-150)/50,1.15))))'); P.fijarFormula(L, h, 'CL4', 'MIN(1.7,SQRT($CK$1/CD4))'); }
       await marca(L, h, 4, e.cm); await marca(L, h, 5, e.cba);
       var s = L.orden.filter(function (q) { return /summary/i.test(q); })[0]; if (s) {
         P.fijar(L, s, 'A3', sp ? 'Standard Penetration Test ' + dd(e.num) : 'LPT Test ' + dd(e.num)); P.fijar(L, s, 'T3', comentario(e)); if (sp) { P.fijar(L, s, 'S3', n(e.b05)); if (R.N === 'R') P.fijarFormula(L, s, 'L3', "'" + h + "'!D34"); }

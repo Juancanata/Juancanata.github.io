@@ -123,7 +123,7 @@ body:not(.tab-niv).vacio .siDatos{display:none!important}
 <h1 id="hTit">Soplado del pozo</h1>
 <p id="hSub">Se saca el agua del sondaje (vaciado) y se mide cómo se recupera, para conocer el nivel real. Funciona sin internet.</p>
 </header>
-<nav class="tabs not-niv"><button data-tab="cal" class="on">Soplado</button><button data-tab="log">Logueo</button><button data-tab="proc">Ayuda</button></nav>
+<nav class="tabs not-niv"><button data-tab="cal" class="on">Soplado</button><button data-tab="log">Logueo</button></nav>
 <main>
 <div class="seg not-proc" id="segSo" role="group" aria-label="Soplado o recuperación"><button type="button" class="btn" data-so="cal">Cálculo del soplado</button><button type="button" class="btn" data-so="mon">Recuperación</button></div>
 <section class="s-niv only-niv">
@@ -378,7 +378,7 @@ body:not(.tab-niv).vacio .siDatos{display:none!important}
 </div>
 </section>
 </main>
-<div class="bar"><span id="barTxt">—</span><button id="barBtn">Ver</button></div>
+<div class="bar" style="display:none!important"><span id="barTxt">—</span><button id="barBtn">Ver</button></div>
 
 <script src="iconos.js"></script>
 <script src="ayudas.js"></script>
@@ -995,7 +995,7 @@ function load(){try{const cod=String(SDAT.codigo||'').trim().toUpperCase(),viejo
   const ok=!!d;if(d){const E=!d.v&&esEj(d);poner(d,E?IDS.filter(id=>!DEL_POZO.includes(id)):IDS);
     if(Array.isArray(d.prog)&&d.prog.length)prog=d.prog;if(Array.isArray(d.lect))lect=d.lect;if(Array.isArray(d.pipes)&&!E)pipes=d.pipes;
     if(Array.isArray(d.runs))runs=d.runs;if(d.logMeta)logMeta=d.logMeta;if(!d.v&&Ensayos.esEjemplo(runs)){runs=[];logMeta={};}
-    if('useFD' in d)$('useFD').checked=!!d.useFD;if(d.v){CONF=d.conf||null;ej=d.ej||ej;}else if(d.codigo==='DDH-001')$('codigo').value='';if(d.tab)setTab(d.tab==='niv'?'cal':d.tab,true);}
+    if('useFD' in d)$('useFD').checked=!!d.useFD;if(d.v){CONF=d.conf||null;ej=d.ej||ej;}else if(d.codigo==='DDH-001')$('codigo').value='';if(d.tab)setTab(d.tab==='niv'||d.tab==='proc'?'cal':d.tab,true);}
   if(SID){$('codigo').value=SDAT.codigo||'';
     if(!d||esEj(d)&&!d.v){const nn=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isNaN(x)?null:x;},D=nn(SDAT.reperf&&nn(SDAT.DR)!==null?SDAT.DR:SDAT.D),i=nn(SDAT.incl);
       if(D!==null){const m=Math.round(D*100)/10,o=[...$('dSel').options].find(q=>Math.abs(parseFloat(q.value)-m)<0.6);$('dHole').value=m;$('dSel').value=o?o.value:'x';}if(i!==null)$('inc').value=-Math.abs(i);}
@@ -1062,6 +1062,14 @@ window.irFalta=p=>{if(+p&&+document.body.dataset.paso!==+p)irPaso(p);};
 Esquema.montar($('esq'),'soplado',[['#fondo','fondo'],['#dHole,#dSel','dHole'],['#sob','sob'],['#na0','na0'],['#toma,#lMang','toma'],['.pipe [data-f]',t=>({casing:'casT',hose:'toma'}[kindOf(pipes[+t.closest('.pipe').dataset.i].s)]||'bit')]]);
 // dos pantallas: ?tab=niv es el nivel de agua durante la perforación; el resto es el soplado (vaciado) y su recuperación
 {const q=new URLSearchParams(location.search).get('tab');if(q==='niv'){document.title=$('hTit').textContent='Nivel de agua';$('hSub').textContent='Se mide con la sonda durante la perforación, en cada guardia. No es el nivel real del terreno.';setTab('niv',true);}else if(q==='cal'||q==='mon')setTab(q);}
+</script>
+<script src="revisar.js"></script>
+<script>
+// resultado a la vista y aviso de valores raros (revisar.js)
+window.AyudaGuia={t:'Guía de soplado',s:'Pasos, métodos y seguridad',f:()=>{setTab('proc');window.scrollTo(0,0);}};
+Revisar.pagina({en:()=>{const c=document.body.classList;return(c.contains('tab-cal')||c.contains('tab-mon'))&&(document.body.dataset.paso==='4'?'solo':true);},ver:()=>irPaso(4),sale:'#bCopy,#bCsv,#bCopyCal,[data-print]',
+  res:()=>({k:document.body.classList.contains('tab-cal')?'Soplado':'Recuperación',v:$('barTxt').textContent}),
+  raros:()=>{if(CONF)return[];const d={},cal=document.body.classList.contains('tab-cal');['fondo','dHole','sob','T','bar'].concat(cal?['na0','pmax']:['tol']).forEach(k=>{d[k]=$(k).value;});return Revisar.C.soplado(d,{prof:SID?(JSON.parse(localStorage.getItem('sondaje_'+SID)||'{}')||{}).prof:null,aire:MET[$('met').value].tipo==='aire',lect:cal?[]:lect});}});
 </script>
 <script src="ayuda-calc.js"></script>
 <script src="pwa.js"></script>

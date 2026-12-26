@@ -104,7 +104,7 @@ body.home nav.tabs,body.home main,body.home #pBar{display:none}#home{display:non
 <details class="card" id="pOtr"><summary>Piezómetros de otros sondajes</summary><div id="pListO"></div></details>
 <a class="btn" href="manuales.html?m=piezometros" style="width:100%">Manual de piezómetros</a></section>
 <div id="pBar"><button class="btn sm" id="pBack">← Piezómetros</button><b id="pName"></b></div>
-<nav class="tabs"><button data-tab="dat">Datos</button><button data-tab="cal" class="on">Cálculo</button><button data-tab="av">Avance</button><button data-tab="ctl">Control</button><button data-tab="zoom">Zoom</button><button data-tab="proc">Ayuda</button></nav>
+<nav class="tabs"><button data-tab="dat">Datos</button><button data-tab="cal" class="on">Cálculo</button><button data-tab="av">Avance</button><button data-tab="ctl">Control</button><button data-tab="zoom">Zoom</button></nav>
 <main>
 <section class="pane" id="p-dat"><div class="card" style="max-width:760px">
 <div id="lockBox"></div>
@@ -1265,7 +1265,7 @@ const IDS=['tClimaM','tClimaH','zJV','zJVo','zMed1','zMed2','zJar','lBar','codig
 function save(){try{const d={tTras:$('tTras').checked,tClima:$('tClima').checked,zJarAuto,zSyncT,inst,zUndo,pqMig,tremFuera,perf,piez,zon,rows,na,gv,reps,dis,disHid,locked,avTxt:$('avTxt').value,zTrem:$('zTrem').checked,tab:(document.querySelector('.pane.on')||{id:'p-cal'}).id.slice(2)};IDS.forEach(id=>d[id]=$(id).value);if(!curId)return;localStorage.setItem(pKey(curId),JSON.stringify(d));try{localStorage.setItem(iKey(curId),disImg);}catch(e){}
  const L=pList(),T=techoAct(),fo=val('fondo'),it={id:curId,code:$('codigo').value||'Sin código',upd:Date.now(),techo:T,av:T!==null&&fo?(fo-T)/fo*100:null,dis:!!dis,reps:reps.length};const k=L.findIndex(x=>x.id===curId);if(k>=0)L[k]=it;else L.push(it);localStorage.setItem(LK,JSON.stringify(L));}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(pKey(curId))||'null');if(!d)return;if(Array.isArray(d.reps))reps=d.reps;tremFuera=!!d.tremFuera;pqMig=!!d.pqMig;zUndo=d.zUndo||null;zSyncT=d.zSyncT??null;if('tTras' in d)$('tTras').checked=!!d.tTras;if('tClima' in d)$('tClima').checked=!!d.tClima;$('tClimaB').style.display=$('tClima').checked?'':'none';zJarAuto=d.zJarAuto!==false;if(Array.isArray(d.inst))inst=d.inst;IDS.forEach(id=>{if(id in d)$(id).value=d[id];});['perf','piez','zon','rows'].forEach(k=>{if(Array.isArray(d[k]))({perf:()=>perf=d.perf,piez:()=>piez=d.piez,zon:()=>zon=d.zon,rows:()=>rows=d.rows})[k]();});if(Array.isArray(d.na))na=d.na;if(Array.isArray(d.gv))gv=d.gv;if(d.dis)dis=d.dis;disHid=!!d.disHid;locked=!!d.locked;if(d.avTxt)$('avTxt').value=d.avTxt;
- if('zTrem' in d)$('zTrem').checked=!!d.zTrem;$('zRange').value=Math.min(40,num($('zLit').value)||1);disImg=localStorage.getItem(iKey(curId))||'';if(d.tab)setTab(d.tab,true);}catch(e){}}
+ if('zTrem' in d)$('zTrem').checked=!!d.zTrem;$('zRange').value=Math.min(40,num($('zLit').value)||1);disImg=localStorage.getItem(iKey(curId))||'';if(d.tab)setTab(d.tab==='proc'?'cal':d.tab,true);}catch(e){}}
 document.querySelectorAll('#p-dat .fm input,#p-dat .fm select,#p-cal .s-form .fm input,#p-cal .s-form .fm select').forEach(i=>{if(['met','tTipo'].includes(i.id))return;['input','change'].forEach(ev=>i.addEventListener(ev,()=>{save();calc();}));});
 ['broca','vwN','grRec','grAgua','grBen','grSaco','grRes','rpK'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{save();calc();})));
 (async()=>{await migrar();if(!curId||!pList().some(x=>x.id===curId)){curId=null;document.body.classList.add('home');renderHome();return;}
@@ -1275,6 +1275,15 @@ load();rows.forEach(r=>{if(num(r.j)!==null&&num(r.l)===null&&!r.jv){let J=val('j
  PAS.ir(localStorage.getItem('casa_paso')||1,true);
  window.irFalta=p=>{if(p==='cal'){setTab('cal');return;}setTab('dat');if(PAS.actual()!==+p)PAS.ir(p);};
  ESQ=Esquema.montar($('esq'),'casagrande',[['#fondo','fondo'],['#stick','stick'],['#dHole,#dSel','dHole'],['#perfL [data-f]','cas'],['#piezL [data-f="ran"]','ran'],['#piezL [data-f]','pvc'],['#tB,#tOD,#tID,#tTipo','tremT']]);})();
+</script>
+<script src="revisar.js"></script>
+<script>
+// resultado a la vista y aviso de valores raros (revisar.js)
+window.AyudaGuia={t:'Guía de instalación',s:'Pasos, tremie, bentonita, grava, casing y tiempos',f:()=>{setTab('proc');window.scrollTo(0,0);}};
+Revisar.pagina({en:()=>{const p=document.querySelector('.pane.on');return!!curId&&!document.body.classList.contains('home')&&!!p&&p.id!=='p-proc'&&(p.id==='p-cal'?'solo':true);},ver:()=>{setTab('cal');window.scrollTo(0,0);},sale:'#cCsv,#wspCopy',
+  res:()=>{const F=faltaDat();if(F.length)return{k:'Material por echar',v:Revisar.cuenta(F.length)};const T=techoAct(),c=String((pList().find(x=>x.id===curId)||{}).code||'').trim().toUpperCase(),E=JSON.parse(localStorage.getItem('estado_casa_'+c)||'null');if(!E)return{k:'Material por echar',v:'—'};const s=E.mats.reduce((a,m)=>a+m.fal,0);return{k:'Material por echar'+(T!==null?' · techo '+f2(T)+' m':''),v:s>0.5?f0(s)+' L'+(Math.abs((val('jarra')||1)-1)>0.01?' · '+f0(s/val('jarra'))+' jarras':''):'Completo'};},
+  raros:()=>{const d={};['fondo','stick','dHole','met','tID','tOD','jarra','sacoG','sacoB','pellet'].forEach(k=>{d[k]=$(k).value;});const c=$('codigo').value.trim().toUpperCase(),so=(JSON.parse(localStorage.getItem('sondajes')||'[]')||[]).find(s=>String(s.codigo||'').trim().toUpperCase()===c),pr=so?(JSON.parse(localStorage.getItem('sondaje_'+so.id)||'{}')||{}).prof:null;
+    return Revisar.C.casagrande(d,{prof:pr,piez,avisos:faltaDat().length?[]:[...document.querySelectorAll('#checks .warnbox')].map(w=>{const t=w.textContent.replace(/\s+/g,' ').trim(),m=t.match(/^.*?[a-z)\d]\.(?=\s[A-Z¿]|$)/);return m?m[0]:t;})});}});
 </script>
 <script src="ayuda-calc.js"></script>
 <script src="pwa.js"></script>

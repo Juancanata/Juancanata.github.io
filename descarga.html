@@ -14,6 +14,7 @@
 <input type="file" id="fTpl" accept=".xlsx" hidden>
 <script src="perm-motor.js"></script>
 <script src="descarga-motor.js"></script>
+<script src="revisar.js"></script>
 <script src="resumen.js"></script>
 <script>
 'use strict';
@@ -105,12 +106,12 @@
     $('rG').innerHTML = '<div class="kp">' + k('K media', c.K ? M.e(c.K) : '–', c.K ? 'cm/s · ' + M.clase(c.K) : 'cm/s') + k('Caudal medio', c.Q === null ? '–' : f2(c.Q), 'm³/día') + k('K de recuperación', c.Kr ? M.e(c.Kr) : '–', r2(c.fr)) + k('K de descarga', c.Kd ? M.e(c.Kd) : '–', r2(c.fd)) + '</div>';
     $('g1').innerHTML = grafico(c.R, c.fr, { a: c.rg.r0, b: c.rg.r1, x: 't / t′ (escala logarítmica)', y: 'Lo que falta para la presión de cierre (m)', t: 'Recuperación' }); $('g2').innerHTML = grafico(c.D, c.fd, { a: c.rg.d0, b: c.rg.d1, x: 'Minutos desde que se abrió (escala logarítmica)', y: 'Presión ÷ caudal (día/m²)', t: 'Descarga' });
     if (!$('s1').children.length) { $('s1').innerHTML = '<label class="f">Recta desde' + sel('fr0', c.rg.r0, 0, 0, 'Recuperación: primera lectura de la recta') + '</label><label class="f">hasta' + sel('fr1', c.rg.r1, 0, 0, 'Recuperación: última lectura de la recta') + '</label>'; $('s2').innerHTML = '<label class="f">Recta desde' + sel('fd0', c.rg.d0, 1, 0, 'Descarga: primera lectura de la recta') + '</label><label class="f">hasta' + sel('fd1', c.rg.d1, 1, 0, 'Descarga: última lectura de la recta') + '</label>'; }
-    var W = M.revisa(e); $('rA').innerHTML = (W.length ? W.map(function (r) { return '<button type="button" class="' + r[0] + '"' + (r[2] === 'result' ? '' : ' data-p="' + r[2] + '"') + ' style="display:block;width:100%;text-align:left;border:0;cursor:pointer;font:14px/1.4 Roboto,Arial,sans-serif;min-height:44px">' + esc(r[1]) + '</button>'; }).join('') : '<div class="ok" style="margin-top:0">Todo completo.</div>') + (c.KF ? '<div class="av">En el Excel la K media saldrá ' + M.e(c.KF) + ' cm/s. Tu formato resta entre 1 y 20 minutos, y el ciclo es de 1 a 10. La correcta es ' + M.e(c.K) + '.</div>' : ''); nombre(e);
+    var W = M.revisa(e); $('rA').innerHTML = (W.length ? W.map(function (r) { return '<button type="button" class="' + r[0] + '"' + (r[2] === 'result' ? '' : ' data-p="' + r[2] + '"') + ' style="display:block;width:100%;text-align:left;border:0;cursor:pointer;font:14px/1.4 Roboto,Arial,sans-serif;min-height:44px">' + esc(r[1]) + '</button>'; }).join('') : '<div class="ok" style="margin-top:0">Todo completo.</div>'); nombre(e);
   };
   function fmt(e) { return Proyectos.formato('DT', { cod: P.codigo, tipo: 'DT', num: n(e.num) || 1, pre: X.e.indexOf(e) + 1, desde: n(e.desde), hasta: n(e.hasta), fecha: e.fecha }, ID); }
   function nombre(e) { var x = $('nom'); if (!x) return; if (!window.Proyectos || !Proyectos.formato) { setTimeout(function () { nombre(e); }, 120); return; } Proyectos.lineaNombre(x, fmt(e), function () {}); }
   async function excel(e, B) {
-    var W = M.revisa(e).filter(function (r) { return r[0] === 'mal'; }); if (W.length && !confirm(W[0][1] + ' ¿Descargar igual?')) return; var t = B.textContent; B.disabled = true; B.textContent = 'Preparando…';
+    var t = B.textContent; B.disabled = true; B.textContent = 'Preparando…';
     try { var buf = TPL ? TPL.buf.slice(0) : await fetch('plantillas/dt.xlsx').then(function (r) { if (!r.ok) throw new Error('no se encontró la plantilla'); return r.arrayBuffer(); }), r = await M.excel(buf, { cod: P.codigo, nproy: P.proy, cli: P.cli || P.mina, ubic: P.ubic, norte: P.norte, este: P.este }, e), a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = Proyectos.nombreDe(fmt(e)); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 30000);
     } catch (x) { alert('No se pudo crear el Excel: ' + x.message); } B.disabled = false; B.textContent = t;
   }
@@ -140,6 +141,12 @@
   carga(); var q = new URLSearchParams(location.search).get('e'); if (X && q && X.e.some(function (e) { return e.id === q; })) V = { v: 'en', id: q, t: 'datos' };
   if (!X) { $('m').innerHTML = '<div class="card" id="sin"></div>'; var k = 0; (function pon() { if (window.Proyectos && Proyectos.vacio) Proyectos.vacio('sin', 'Para registrar ensayos de descarga.'); else if (++k < 60) setTimeout(pon, 100); })(); }
   else { pinta(); bd('readonly', function (s) { return s.get('tpl_DT'); }).then(function (x) { if (x && x.buf) { TPL = x; if (V.v === 'lis') VI.lis.pinta(); } }).catch(function () {}); }
+  function raros(e, todo) { return M.revisa(e).filter(function (r) { return todo ? r[0] === 'mal' || !/^Falta/.test(r[1]) : !/^Falta/.test(r[1]); }).map(function (r) { return [r[1], null, r[2]]; }).concat(Revisar.hondo(e.hasta, P.prof, '[data-k=hasta]', 'datos')); }
+  Revisar.pagina({
+    en: function () { return V.v === 'en' && !!E() && (V.t === 'result' ? 'solo' : true); }, ver: function () { ir('en', { id: V.id, t: 'result', y: V.y }); }, sale: '[data-xl]', raros: function () { return raros(E()); }, antes: function () { return raros(E(), true); },
+    ir: function (r) { ir('en', { id: V.id, t: r[2], y: V.y }); if (r[1]) Revisar.marca(r[1]); },
+    res: function () { var e = E(), c = M.calc(e); return c.K ? { k: 'K media · ' + M.clase(c.K).toLowerCase(), v: M.e(c.K) + ' cm/s' } : c.Kd ? { k: 'K de descarga', v: M.e(c.Kd) + ' cm/s' } : { k: nom(e), v: c.nv + ' de 13 lecturas de caudal' }; }
+  });
   window.DescargaApp = { ir: ir, datos: function () { return X; }, guarda: guarda };
 })();
 </script>

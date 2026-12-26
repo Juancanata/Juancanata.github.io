@@ -14,6 +14,7 @@
 <script src="perm-motor.js"></script>
 <script src="tuberia-motor.js"></script>
 <script src="figuras-muestras.js"></script>
+<script src="revisar.js"></script>
 <script>
 'use strict';
 (function () {
@@ -141,6 +142,12 @@
     carga(); if (!X) { $('m').innerHTML = '<div class="card" id="sin"></div>'; var k = 0; (function pon() { if (window.Proyectos && Proyectos.vacio) Proyectos.vacio('sin', 'Para armar la tubería de sus piezómetros.'); else if (++k < 60) setTimeout(pon, 100); })(); return; }
     var N = get('tub_nav', {}); if (N.son === ID && N.pz && (Z = X.pz.filter(function (z) { return z.id === N.pz; })[0]) && VI[N.v]) V = { v: N.v }; else Z = null; pinta();
   }
+  function raros(z, nm) { return Revisar.C.tuberia(z, T.calc(z), { prof: P.prof }).map(function (r) { return [(nm ? z.n + ': ' : '') + r[0], r[1], r[2], z.id]; }); }
+  Revisar.pagina({
+    en: function () { return !!Z && V.v !== 'son'; }, ver: function () { ir('dis'); Revisar.marca('#res'); }, sale: '[data-xl],[data-cp]', raros: function () { return Z ? raros(Z) : []; }, antes: function () { return Z ? raros(Z) : X.pz.reduce(function (a, z) { return (z.tubos || []).length ? a.concat(raros(z, X.pz.length > 1)) : a; }, []); },
+    res: function () { var c = calc(); return c.F.length ? { k: Z.n + ' · ' + c.F.length + ' tubos', v: (c.sobra >= 0 ? 'Sobran ' : 'Faltan ') + f2(Math.abs(c.sobra)) + ' m' } : { k: Z.n, v: 'Falta el diseño' }; },
+    ir: function (r) { Z = X.pz.filter(function (z) { return z.id === r[3]; })[0]; ir(r[2]); Revisar.marca(r[1]); }
+  });
   window.TuberiaApp = { ir: ir, datos: function () { return X; }, abre: function (id) { Z = X.pz.filter(function (z) { return z.id === id; })[0]; ir('dis'); } }; inicio();
 })();
 </script>

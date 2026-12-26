@@ -15,6 +15,7 @@
 <script src="perm-motor.js"></script>
 <script src="calicata-motor.js"></script>
 <script src="suelo-motor.js"></script>
+<script src="revisar.js"></script>
 <script src="sucs.js"></script>
 <script src="resumen.js"></script>
 <script>
@@ -85,7 +86,7 @@
     return h + '<details class="card"' + (V.per || !per ? ' open' : '') + ' id="dPe"><summary>Personas y máquina' + (per ? ': <span style="font-weight:400;margin-left:4px">' + esc(per) + '</span>' : '') + '</summary><div class="g">' + inp(e, 'qc', sh ? 'Supervisor QC' : 'Supervisor QC (contratista)', { tx: 1, w: 1 }) + inp(e, 'qa', 'Supervisor QA (Stantec)', { tx: 1, w: 1 }) + inp(e, 'sup', sh ? 'Ingeniero residente' : 'Supervisor de la contrata', { tx: 1, w: 1 }) + inp(e, 'per', 'Perforista', { tx: 1, w: 1 }) + inp(e, 'maq', 'Máquina', { tx: 1, w: 1 }) + '</div></details>';
   };
   TA.datos.pinta = function (e) {
-    var a = n(e.desde), b = n(e.hasta); $('rT').innerHTML = (a !== null || b !== null ? av(rev(e).filter(function (r) { return r[2] === 'datos' && !/barras|martillo del SPT|caída|nivel de agua/i.test(r[1]); })) : '') + (/nivel de agua/i.test(rev(e).map(function (r) { return r[1]; }).join()) && a !== null ? '<div class="av">Falta el nivel de agua. Si no hay, marca «Sin agua».</div>' : '');
+    var a = n(e.desde), b = n(e.hasta); $('rT').innerHTML = (a !== null || b !== null ? av(rev(e).filter(function (r) { return r[2] === 'datos' && !/barras|martillo|caída|nivel de agua|pozo mide|del pozo/i.test(r[1]); })) : '') + (/nivel de agua/i.test(rev(e).map(function (r) { return r[1]; }).join()) && a !== null ? '<div class="av">Falta el nivel de agua. Si no hay, marca «Sin agua».</div>' : '');
     if (e.t === 'SH') return; var B = M.barras(e), s = b === null ? null : B.L + .8 - b, aj = b === null ? null : Math.ceil((b - .8) / 3.05); $('rB').innerHTML = B.hay ? '<p class="nt" style="margin-top:10px">Suman <b style="color:var(--fg)">' + f2(B.L) + ' m</b> y pesan ' + f2(B.kg) + ' kg con la cuchara.</p>' + (s !== null && s < 0 ? '<div class="av">El ensayo termina a ' + f2(b) + ' m. Faltan barras: cuenta de nuevo.</div>' : '') : b !== null && b > 3 ? '<button type="button" class="lk" data-aj="' + aj + '">Poner ' + aj + ' de 3.05 m</button>' : '<p class="nt" style="margin-top:10px">Con los pesos de «Equipo» se calcula el peso total.</p>';
   };
 
@@ -157,7 +158,7 @@
   function gamAuto(e) { if (e.gamM) return; var G2 = M.gama(e); if (!G2) return; var z = (n(e.desde) + n(e.hasta)) / 2, w = n(e.gw); e.gam = String(!e.seco && w !== null && z > w ? G2.sat : G2.seco); }
   function factores(e) {
     var q = M.corr(e), R = M.golpes(e), G2 = M.gama(e), h = G2 ? '<p class="nt" style="margin-top:8px">' + (e.gamM ? 'Referencia' : 'Puesto') + ' por ser ' + esc(String(e.sucs).split('-')[0]) + ' ' + G2.com + ': ' + G2.seco + ' seco, ' + G2.sat + ' saturado (tabla de tu formato).</p>' : '<p class="nt" style="margin-top:8px">Elige el SUCS y cuenta los golpes para sugerir el peso específico.</p>'; h += '<p class="nt">Si no se midió la energía, usa 60: no corrige.</p>';
-    if (R.N === 'R') h += '<div class="av">Con rechazo no se corrige el N.</div>'; else if (q && q.N1 != null) { h += '<details class="ej"' + (V.fa ? ' open' : '') + ' id="dFa"><summary>Ver los factores</summary><table class="uni"><tr><th>Factor</th><th>Valor</th></tr>' + [['Energía, CE = ' + e.er + ' ÷ 60', f2(q.CE)], ['Largo de barras, CR', f2(q.CR)], ['Diámetro del pozo, CB', f2(q.CB)], ['Esfuerzo efectivo a ' + f2(q.z) + ' m', Math.round(q.sp) + ' kPa'], ['Sobrecarga, CN = √(100 ÷ σ′)', f2(q.CN)], ['N₆₀', f2(q.N60)], ['(N₁)₆₀', f2(q.N1)]].map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table></details>'; if (q.N1f == null || Math.abs(q.N1f - q.N1) >= .5) h += '<div class="av">En el Excel saldrá ' + (q.N1f == null ? 'sin valor' : Math.round(q.N1f)) + ': tu formato ' + (q.CNf > 1.7 ? 'no limita CN a 1.7' : 'toma CB con el diámetro de las barras') + '. El valor de aquí es ' + Math.round(q.N1) + '.</div>'; } else if (n(e.gam) !== null && R.N !== null) h += '<div class="av">Falta el tramo o el nivel de agua.</div>'; $('rC').innerHTML = h;
+    if (R.N === 'R') h += '<div class="av">Con rechazo no se corrige el N.</div>'; else if (q && q.N1 != null) { h += '<details class="ej"' + (V.fa ? ' open' : '') + ' id="dFa"><summary>Ver los factores</summary><table class="uni"><tr><th>Factor</th><th>Valor</th></tr>' + [['Energía, CE = ' + e.er + ' ÷ 60', f2(q.CE)], ['Largo de barras, CR', f2(q.CR)], ['Diámetro del pozo, CB', f2(q.CB)], ['Esfuerzo efectivo a ' + f2(q.z) + ' m', Math.round(q.sp) + ' kPa'], ['Sobrecarga, CN = √(100 ÷ σ′)', f2(q.CN)], ['N₆₀', f2(q.N60)], ['(N₁)₆₀', f2(q.N1)]].map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table></details>'; } else if (n(e.gam) !== null && R.N !== null) h += '<div class="av">Falta el tramo o el nivel de agua.</div>'; $('rC').innerHTML = h;
   }
 
   /* ---------- Excel ---------- */
@@ -165,7 +166,7 @@
   function nombre(e) { var x = $('nom'); if (!x) return; if (!window.Proyectos || !Proyectos.formato) { setTimeout(function () { nombre(e); }, 120); return; } Proyectos.lineaNombre(x, fmt(e), function () {}); }
   function base(t) { return TPL[t] ? Promise.resolve(TPL[t].buf.slice(0)) : fetch('plantillas/' + { SPT: 'spt', LPT: 'lpt', SH: 'shelby' }[t] + '.xlsx').then(function (r) { if (!r.ok) throw new Error('no se encontró la plantilla'); return r.arrayBuffer(); }); }
   async function excel(e, B) {
-    var W = rev(e).filter(function (r) { return r[0] === 'mal'; }); if (W.length && !confirm(W[0][1] + ' ¿Descargar igual?')) return; var t = B.textContent; B.disabled = true; B.textContent = 'Preparando…';
+    var t = B.textContent; B.disabled = true; B.textContent = 'Preparando…';
     try { var F = [], i, o, fal = 0; for (i = 0; i < (e.fot || []).length; i++) { o = await leeF(e.fot[i]); if (o) F.push({ b: new Uint8Array(o.a), ext: 'jpeg', w: o.w, h: o.h }); else fal++; } if (fal && !confirm((fal === 1 ? 'Una foto está' : fal + ' fotos están') + ' en otro equipo y no saldrá. ¿Descargar igual?')) { B.disabled = false; B.textContent = t; return; }
       var r = await M.excel(await base(e.t), { cod: P.codigo, proy: P.nproy || '', contr: P.contr || '' }, e, F), a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = Proyectos.nombreDe(fmt(e)); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 30000);
     } catch (x) { alert('No se pudo crear el Excel: ' + x.message); } B.disabled = false; B.textContent = t;
@@ -204,6 +205,12 @@
   carga(); var q = new URLSearchParams(location.search).get('e'); if (X && q && X.e.some(function (e) { return e.id === q; })) V = { v: 'en', id: q, t: 'datos' };
   if (!X) { $('m').innerHTML = '<div class="card" id="sin"></div>'; var k = 0; (function pon() { if (window.Proyectos && Proyectos.vacio) Proyectos.vacio('sin', 'Para registrar SPT, LPT y Shelby.'); else if (++k < 60) setTimeout(pon, 100); })(); }
   else { pinta(); ['SPT', 'LPT', 'SH'].forEach(function (t) { bd('readonly', function (s) { return s.get('tpl_' + t); }).then(function (x) { if (x && x.buf) { TPL[t] = x; if (V.v === 'lis') VI.lis.pinta(); } }).catch(function () {}); }); }
+  function raros(e, todo) { return rev(e).filter(function (r) { return todo ? r[0] === 'mal' || !/^Falta/.test(r[1]) : !/^Falta/.test(r[1]); }).map(function (r) { return [r[1], null, r[2]]; }).concat(Revisar.hondo(e.hasta, P.prof, '[data-k=hasta]', 'datos')); }
+  Revisar.pagina({
+    en: function () { return V.v === 'en' && !!E() && (V.t === 'result' ? 'solo' : true); }, ver: function () { ir('en', { id: V.id, t: 'result', y: V.y }); }, sale: '[data-xl]', raros: function () { return raros(E()); }, antes: function () { return raros(E(), true); },
+    ir: function (r) { ir('en', { id: V.id, t: r[2], y: V.y, eq: 1 }); if (r[1]) Revisar.marca(r[1]); },
+    res: function () { var e = E(), a = n(e.desde), k = nom(e) + (a === null ? '' : ' · ' + f2(a) + ' m'); if (e.t === 'SH') { var Z = M.shelby(e); return { k: k, v: Z.pc == null ? 'Falta la recuperación' : Math.round(Z.pc) + ' % recuperado' + (Z.den ? ' · ' + f2(Z.den) + ' g/cm³' : '') }; } var R = M.golpes(e), q = M.corr(e); return { k: k + (R.N === null ? '' : ' · ' + M.estado(R.N, e.sucs)), v: R.N === null ? (R.u ? 'Van ' + R.tot + ' golpes en ' + R.u + '"' : 'Sin golpes') : R.N === 'R' ? R.tx + ' · rechazo' : 'N ' + R.tx + (q && q.N1 != null ? ' · (N₁)₆₀ ' + Math.round(q.N1) : '') }; }
+  });
   window.SueloApp = { ir: ir, datos: function () { return X; }, guarda: guarda };
 })();
 </script>

@@ -615,6 +615,19 @@ Esquema.montar($('esq'),'lugeon',[['[data-k=desde]','desde'],['[data-k=hasta]','
   if(act&&nv.son===act&&sonList().some(function(x){return x.id===act;})){SON=nv.son;SD=sonGet(SON);
   if(nv.ens&&ensList(SON).some(function(e){return e.id===nv.ens;})){abrirEns(nv.ens,nv.pane||'datos');return;}verSon();return;}verLista();})();
 </script>
+<script src="revisar.js"></script>
+<script>
+// resultado a la vista y aviso de valores raros (revisar.js)
+(function(){var RG=null,RI=null;
+function firma(){return JSON.stringify([ENS.desde,ENS.hasta,ENS.gw,ENS.seco,ENS.rqd,ENS.hm,ENS.a,ENS.hsoil,ENS.D,ENS.pm,ENS.l,ENS.flujo]);}
+function raros(){var L=[];for(var i=0;i<5;i++)raras(i).forEach(function(x){L.push({e:i,i:x.i,m:x.m});});return Revisar.C.lugeon(ENS,{pm:PMAUTO,prof:SD.prof,K:ENS.K,UL:faltan().length?null:ENS.UL,raras:L});}
+Revisar.pagina({en:function(){return !!ENS&&$('v-ens').classList.contains('on')&&(PANE==='res'?'solo':true);},ver:function(){irA('res');},sale:'#bajar',raros:raros,antes:function(){return Revisar.faltan(faltan()).concat(raros());},
+  res:function(){var f=faltan();
+    if(!f.length){var g=firma();if(RI!==ENS.id){RI=ENS.id;RG=ENS.K!=null?g:null;}if(g!==RG){RG=g;resultado().then(Revisar.pinta);return{k:'Lugeon',v:'Calculando…'};}
+      return ENS.K!=null?{k:'Lugeon'+(ENS.flujoTx?' · '+ENS.flujoTx:''),v:fUL(ENS.UL)+' UL · '+cient(ENS.K)+' cm/s'}:{k:'Lugeon',v:'No se puede calcular'};}
+    var U=[];for(var i=0;i<5;i++){var x=ulParcial(i);if(x&&x.UL!==null)U.push('E'+(i+1)+' '+x.UL.toFixed(2));}
+    return U.length?{k:'UL por etapa, con el manómetro',v:U.slice(-3).join(' · ')}:{k:'Lugeon',v:Revisar.cuenta(f.length)};}});})();
+</script>
 <script src="ayuda-calc.js"></script>
 <script src="pwa.js"></script>
 </body>

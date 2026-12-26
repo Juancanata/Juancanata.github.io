@@ -203,7 +203,7 @@ body[data-paso="4"] .bar{display:none}body.vacio .s-draw,body.vacio .s-zoom{disp
 </section>
 <div class="pasoNav" id="pasoNav"><button type="button" class="btn" id="pasoAnt">‹ Anterior</button><button type="button" class="btn pri" id="pasoSig">Siguiente ›</button></div>
 </main>
-<div class="bar" id="barra"><span id="barTxt">—</span><button id="barBtn">Ver</button></div>
+<div class="bar" id="barra" style="display:none!important"><span id="barTxt">—</span><button id="barBtn">Ver</button></div>
 
 <script src="ayudas.js"></script>
 <script src="esquemas.js"></script>
@@ -471,6 +471,12 @@ window.irFalta=p=>{if(+p&&PAS.actual()!==+p)PAS.ir(p);};
 ESQ=Esquema.montar($('esq'),'sarta',[['#bar','bar'],['#T','T'],['#bro','bar'],['#profAct','profAct'],['#sob,#sobDes,#sobMin,#sobMax','sob'],['#fondo','fondo'],['#hang','hang'],['#cas','cas'],['#nw','nw'],['#profObj','obj'],['#tIni','ens']]);
 load();cargarEquipo();const vieneDe=new URLSearchParams(location.search).has('d');deEnsayo();save();draw();delReporte();
 PAS.ir(vieneDe?2:lj('sarta_paso',1),true);
+</script>
+<script src="revisar.js"></script>
+<script>
+// resultado a la vista y aviso de valores raros (revisar.js)
+Revisar.pagina({en:()=>PAS.actual()===4?'solo':true,ver:()=>{PAS.ir(4);},sale:'#bCopy',res:()=>({k:'Maniobra',v:$('barTxt').textContent}),
+  raros:()=>{if(CONF)return[];const d={};IDS.forEach(k=>{const i=$(k);d[k]=i.type==='checkbox'?i.checked:i.disabled||i.closest('[data-off]')?'':i.value;});return Revisar.C.sarta(d,{prof:SID?lj('sondaje_'+SID,{}).prof:null});}});
 </script>
 <script src="ayuda-calc.js"></script>
 <script src="pwa.js"></script>

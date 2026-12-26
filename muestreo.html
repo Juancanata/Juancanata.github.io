@@ -15,6 +15,7 @@
 <script src="perm-motor.js"></script>
 <script src="muestreo-motor.js"></script>
 <script src="figuras-muestras.js"></script>
+<script src="revisar.js"></script>
 <script>
 'use strict';
 (function () {
@@ -172,8 +173,7 @@
   function fmt() { var t = V.todos; return Proyectos.formato('MUESTREO', { cod: t ? ('Sondajes ' + (P.mina || '')).trim() : P.codigo, fecha: hoy() }, ID); }
   function nombre() { var e = $('nom'); if (!e) return; if (!window.Proyectos || !Proyectos.formato) { setTimeout(nombre, 120); return; } Proyectos.lineaNombre(e, fmt(), function () {}); }
   async function excel(B) {
-    var L = V.todos ? todos() : [{ id: ID, P: P, X: X }], mal = 0; L.forEach(function (q) { q.X.tierra.forEach(function (m) { if (M.revisaSuelo(m, q.X.tierra).some(function (r) { return r[0] === 'mal'; })) mal++; }); }); if (!V.todos) X.roca.forEach(function (m) { if (M.revisaRoca(m, op(m)).some(function (r) { return r[0] === 'mal'; })) mal++; });
-    if (mal && !confirm(mal + (mal === 1 ? ' muestra no cumple' : ' muestras no cumplen') + ' el criterio. ¿Descargar igual?')) return; var t = B.textContent; B.disabled = true; B.textContent = 'Preparando…';
+    var L = V.todos ? todos() : [{ id: ID, P: P, X: X }], t = B.textContent; B.disabled = true; B.textContent = 'Preparando…';
     try {
       var buf = TPL ? TPL.buf : await fetch('plantillas/plan_muestreo.xlsx').then(function (r) { if (!r.ok) throw new Error('no se encontró la plantilla'); return r.arrayBuffer(); }), c = cabec(); c.fecha = hoy();
       var D = L.map(function (q) { var g = get('logueo_' + q.id, null), s = n(q.X.suelo); if (s === null) s = M.profSuelo(g); return { cod: q.P.codigo, zona: q.X.zona == null ? q.P.ubic || '' : q.X.zona, suelo: s, roca: orden(q.X.roca), tierra: orden(q.X.tierra) }; }), b = await M.excel(buf, c, D), a = document.createElement('a');
@@ -218,6 +218,16 @@
   carga();
   if (!X) { $('m').innerHTML = '<div class="card" id="sin"></div>'; var k = 0; (function pon() { if (window.Proyectos && Proyectos.vacio) Proyectos.vacio('sin', 'Para hacer su plan de muestreo.'); else if (++k < 60) setTimeout(pon, 100); })(); }
   else { pinta(); bd('readonly', function (s) { return s.get('tpl'); }).then(function (t) { if (t && t.buf) { TPL = t; if (V.v === 'plan') pinta(); } }).catch(function () {}); }
+  // valores raros de una muestra; con «todo» también los datos que faltan
+  function rarosM(m, ro, L, todo, cod) { var a = n(m.a) === null && n(m.b) === null && !todo ? [] : ro ? M.revisaRoca(m, op(m)) : M.revisaSuelo(m, L); return a.filter(function (r) { return todo ? r[0] === 'mal' || !/^Falta/.test(r[1]) : !/^Falta/.test(r[1]); }).map(function (r) { return [(cod ? cod + ' · ' : '') + (ro ? m.cod || m.t : M.etiqueta(m)) + ': ' + r[1], null, ro ? 'er' : 'es', cod ? null : m.id]; }).concat(cod ? [] : Revisar.hondo(m.b, P.prof, '[data-k=b]', ro ? 'er' : 'es', (ro ? m.cod || m.t : M.etiqueta(m)) + ':').map(function (r) { return r.concat(m.id); })); }
+  function rarosP(todo) { return orden(X.roca).reduce(function (a, m) { return a.concat(rarosM(m, 1, null, todo)); }, []).concat(orden(X.tierra).reduce(function (a, m) { return a.concat(rarosM(m, 0, X.tierra, todo)); }, [])); }
+  Revisar.pagina({
+    en: function () { return V.v === 'plan' ? 'solo' : V.v === 'er' || V.v === 'es'; }, ver: function () { if (V.v === 'plan') Revisar.marca('#nom'); else Revisar.marca('#rev'); }, sale: '[data-xl]',
+    raros: function () { return V.v === 'er' ? rarosM(R(), 1) : V.v === 'es' ? rarosM(S(), 0, X.tierra) : rarosP(); },
+    antes: function () { return V.todos ? todos().reduce(function (a, q) { return q.id === ID ? a.concat(rarosP(true)) : q.X.tierra.reduce(function (b, m) { return b.concat(rarosM(m, 0, q.X.tierra, true, q.P.codigo)); }, a); }, []) : rarosP(true); },
+    res: function () { if (V.v === 'plan') return { k: 'Plan de ' + P.codigo, v: X.roca.length + ' de roca · ' + X.tierra.length + ' de suelo' }; var ro = V.v === 'er', m = ro ? R() : S(), a = n(m.a), b = n(m.b), r = ro ? M.revisaRoca(m, op(m)) : M.revisaSuelo(m, X.tierra); return { k: ro ? m.cod || m.t : M.etiqueta(m), v: a === null || b === null ? 'Falta el tramo' : f2(b - a) + ' m · ' + peor(r)[1].toLowerCase() }; },
+    ir: function (r) { if (!r[3]) return; ir(r[2], { id: r[3] }); if (r[1]) Revisar.marca(r[1]); }
+  });
   window.MuestreoApp = { ir: ir, datos: function () { return X; } };
 })();
 </script>
