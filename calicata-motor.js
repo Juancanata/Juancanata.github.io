@@ -111,7 +111,7 @@
   function poner(L, h, O) { Object.keys(O).forEach(function (r) { M().fijar(L, h, r, O[r]); }); }
   function coord(p, v, d, u) { var x = miles(v, d); return p + (x ? ' ' + x + (u || '') : ''); }
   async function exCono(buf, C, e, fotos) {
-    var L = await M().abrir(buf), h = 'Cono de arena', c = cono(e);
+    var L = await M().abrir(buf), h = '1', c = cono(e);
     poner(L, h, { E2: txt(C.nproy), D8: txt(C.nproy), D9: txt(C.cli), D10: txt(C.ubic), J8: txt(C.cod), J9: serie(e.fecha), D11: coord('N:', C.norte, 2), F11: coord('E:', C.este, 2), D12: coord('C:', C.cota, 2), D13: txt(e.quien || C.ing), J11: txt(e.tipo), J12: txt(e.suelo),
       F16: n(e.estr), F17: n(e.mat), F18: n(e.tara) || 0, F20: n(e.ini), F21: n(e.cono), F22: n(e.fin), F24: n(e.rho) });
     (e.obs || []).slice(0, 5).forEach(function (t, i) { M().fijar(L, h, 'D' + (49 + i), txt(t)); });
@@ -119,17 +119,16 @@
     var r = await M().guardar(L); r.calc = c; r.hoja = h; return r;
   }
   async function exAgua(buf, C, e, fotos) {
-    var L = await M().abrir(buf), h = 'Reemplazo por agua', c = agua(e), g = function (k) { var x = n(e[k]); return x === null ? null : Math.round(x * 1e6) / 1000; };
+    var L = await M().abrir(buf), h = 'IMPRIMIR', c = agua(e), g = function (k) { var x = n(e[k]); return x === null ? null : Math.round(x * 1e6) / 1000; };
     poner(L, h, { C8: txt(C.nproy), C9: txt(C.cli), C10: txt(C.ubic), I8: txt(C.cod), I9: serie(e.fecha), I10: serie(e.fecha), D11: n(C.norte), F11: n(C.este), C12: coord('C:', C.cota, 2), C13: txt(e.quien || C.ing), I13: txt(C.ing), I11: txt(e.tipo), I12: txt(e.suelo),
       E16: txt(C.cod), E17: txt(e.met || 'A'), K18: n(e.mat), L18: n(e.am), M18: n(e.af), E24: n(e.temp), E25: c.rho, E28: n(e.hum) === null ? 'Pendiente' : n(e.hum), E29: c.seca === null ? 'Pendiente' : Math.round(c.seca * 1000) / 1000, E30: txt(e.marco),
       K43: g('r4'), K44: g('r3'), K45: g('r34'), G62: n(e.humf) === null ? null : n(e.humf) / 100, D63: n(e.gb) || 2.7 });
-    if (n(e.humf) === null) ['F27', 'G63', 'D65'].forEach(function (r) { M().soltarFormula(L, h, r, null); }); // sin la humedad de los finos no hay densidad de esa fracción
     (e.obs || []).slice(0, 5).forEach(function (t, i) { M().fijar(L, h, 'C' + (49 + i), txt(t)); });
     await imagenes(L, h, reparte(fotos, { c0: 1, f0: 32, c1: 9, f1: 46 }));
     var r = await M().guardar(L); r.calc = c; r.hoja = h; return r;
   }
   async function exInfil(buf, C, e) {
-    var L = await M().abrir(buf), h = 'Infiltración', c = infil(e), m = Math.min(12, c.H.length), i, D = n(e.D);
+    var L = await M().abrir(buf), h = 'Perm-Variable', c = infil(e), m = Math.min(12, c.H.length), i, D = n(e.D);
     poner(L, h, { D2: 'Cliente: ' + (C.cli || ''), B5: 'Número proyecto: ' + (C.proy || ''), D5: 'Proyecto: ' + (C.nproy || ''), K5: txt(C.cod), D6: txt(C.cli), J6: serie(e.fecha), D7: txt(C.ubic), J7: e.suelo ? e.suelo + ' (*)' : null, D8: coord('Norte:  ', C.norte), F8: coord('Este:  ', C.este), J8: n(C.cota), D9: txt(e.quien || C.ing),
       E22: D, E23: D, E24: c.H[0], E25: c.H[m - 1], E26: m ? c.T[m - 1] - c.T[0] : null, J22: D === null ? null : D / 2, J23: c.H[0], J24: c.H[m - 1], J25: 0, J26: m ? c.T[m - 1] - c.T[0] : null });
     for (i = 0; i < 12; i++) {
@@ -140,7 +139,7 @@
     var r = await M().guardar(L); r.calc = c; r.hoja = h; return r;
   }
   async function exVel(buf, C, e) {
-    var L = await M().abrir(buf), h = 'Veleta', c = vel(e), fr = n(e.fric) || 0;
+    var L = await M().abrir(buf), h = 'IMPRIMIR', c = vel(e), fr = n(e.fric) || 0;
     poner(L, h, { F2: 'Cliente: ' + (C.cli || ''), B5: 'Número proyecto: ' + (C.proy || ''), F5: 'Proyecto: ' + (C.nproy || ''), P5: txt(C.cod), E6: txt(C.cli), P6: dmy(e.fecha), E7: txt(C.ubic), P7: dmy(e.fecha), F8: n(C.norte) === null ? null : miles(C.norte, 2) + ' m', J8: n(C.este) === null ? null : miles(C.este, 2) + ' m',
       P8: txt(e.tipo), E9: n(C.cota) === null ? null : n(C.cota).toFixed(2) + ' msnm', I9: n(e.zo), M9: n(e.zf), P9: e.suelo ? e.suelo + ' (*)' : null, E10: txt(e.quien || C.ing), P13: txt(e.forma), P14: n(e.D), P15: n(e.H), P16: n(e.d), P17: n(e.it) || 0, P18: n(e.ib) || 0, P19: n(e.zo), P20: n(e.zf),
       P24: n(e.seg), P25: n(e.tmax) === null ? null : n(e.tmax) - fr, P26: n(e.trem) === null ? null : n(e.trem) - fr });
@@ -149,44 +148,49 @@
   }
   /* Hoja de registro: el formato trae 2 estratos fijos; aquí se reparten sus filas (23 a 45) según los que haya y crecen si el texto es largo */
   async function exRegistro(buf, C, R) {
-    var L = await M().abrir(buf), h = 'Registro', S = L.sheets[h], E = R.estratos.slice(0, 11), N = E.length, na = n(R.na), f2 = function (x) { return n(x) === null ? '' : n(x).toFixed(2); };
+    var crece = false, L = await M().abrir(buf), h = 'Registro', S = L.sheets[h], E = R.estratos.slice(0, 11), N = E.length, na = n(R.na), f2 = function (x) { return n(x) === null ? '' : n(x).toFixed(2); };
     poner(L, h, { M2: 'Client: ' + (C.cli || ''), BA2: 'Test Pit N° \n\n                 ' + (C.cod || ''), B7: 'Project Number: ' + (C.proy || ''), M7: 'Project:  ' + (C.nproy || ''), B9: 'Company: Stantec Perú S.A.', H11: /manual/i.test(C.metodo || '') ? 'x' : null, M11: /manual/i.test(C.metodo || '') ? null : 'x',
       B15: 'Responsable Operator: ' + [C.oper, C.contr].filter(Boolean).join(' · '), B16: 'Helpers: ' + (C.ayud || ''), Q9: coord('North (WGS84):', C.norte, 2, ' m'), Q10: coord('East (WGS84):', C.este, 2, ' m'), Q15: 'Elevation: ' + (n(C.cota) === null ? '' : n(C.cota).toFixed(2) + ' msnm'), Q16: 'General Location: ' + (C.ubic || ''),
       Z9: 'Total Depth: ' + (f2(R.prof) ? f2(R.prof) + ' m' : ''), Z10: 'Width: ' + (n(C.ancho) === null ? '' : n(C.ancho) + ' m'), Z15: 'Length: ' + (n(C.largo) === null ? '' : n(C.largo) + ' m'), AE9: 'Depth Water Table: ' + (na === null ? 'no detectado' : f2(na) + ' m'), AE10: 'Depth of rock: ' + (n(R.roca) === null ? 'no detectada' : f2(R.roca) + ' m'),
       AE15: 'Start Date: ' + dmy(C.ini), AE16: 'Finish Date: ' + dmy(C.fin || C.ini), AP10: 'Field Engineer: \n\n' + (C.ing || ''), AP16: 'SHEET N° 1', AV16: 'of: 1' });
     if (N) {
       var COL = []; (function () { for (var i = 2; i <= 61; i++) { var s = '', q = i; while (q) { var r = (q - 1) % 26; s = String.fromCharCode(65 + r) + s; q = (q - 1 - r) / 26; } COL.push(s); } })();
-      var est = {}, copia = function (m) { est[m] = {}; COL.forEach(function (c) { var x = S.cells[c + m]; est[m][c] = x ? x.attrs : null; }); }; [23, 26, 27, 28, 45].forEach(copia);
+      var est = {}, copia = function (m) { est[m] = {}; COL.forEach(function (c) { var x = S.cells[c + m]; est[m][c] = x ? x.attrs : null; }); }; [23, 24, 26, 27, 28, 45].forEach(copia);
       var ren = E.map(function (e) { return String(e.desc || '').split('\n').reduce(function (a, l) { return a + Math.max(1, Math.ceil(l.length / 118)); }, 0) + 1; }), tot = ren.reduce(function (a, b) { return a + b; }, 0), FIL = 23, min = Math.max(2, Math.min(3, Math.floor(FIL / N)));
       var fil = ren.map(function (r) { return Math.max(min, Math.floor(FIL * r / tot)); }), sum = function () { return fil.reduce(function (a, b) { return a + b; }, 0); };
       while (sum() > FIL) { var g = fil.indexOf(Math.max.apply(null, fil)); fil[g]--; } while (sum() < FIL) { var mx = 0; ren.forEach(function (r, i) { if (r / fil[i] > ren[mx] / fil[mx]) mx = i; }); fil[mx]++; }
+      // si caben, los 2 estratos quedan como en el formato original: filas 23-26 y 27-45
+      if (N === 2 && ren[0] * 14.6 + 6 <= 4 * 13.5 + 6 && ren[1] * 14.6 + 6 <= 19 * 13.5 + 20) fil = [4, 19];
       var f = 23, uni = [], alto = {}, sim = [];
       E.forEach(function (e, i) {
-        var a = f, b = f + fil[i] - 1, ult = i === N - 1, ht = Math.max(13.5, Math.ceil((ren[i] * 14.6 + 6) / fil[i] * 2) / 2); f = b + 1;
+        var a = f, b = f + fil[i] - 1, ult = i === N - 1, ht = N === 2 && fil[0] === 4 && fil[1] === 19 ? 13.5 : Math.max(13.5, Math.ceil((ren[i] * 14.6 + 6) / fil[i] * 2) / 2); if (ht > 13.5) crece = true; f = b + 1;
         for (var r = a; r <= b; r++) {
           alto[r] = ht;
           COL.forEach(function (c) {
-            var m = r === a ? 27 : r === b ? (ult || !/^[H-J]$/.test(c) ? 45 : 26) : 28; if (c === 'K') m = r === 23 ? 23 : 28;
+            var m = r === a ? (i ? 27 : 23) : r === b ? (ult ? 45 : i && !/^[H-J]$/.test(c) ? 45 : 26) : i ? 28 : 24; if (c === 'K') m = r === 23 ? 23 : 28; if (!i && ult && /^[H-J]$/.test(c) && r === b) m = 45;
             var at = est[m][c], x = S.cells[c + r]; if (at == null && !x) return; if (!x) x = S.cells[c + r] = { attrs: '', nueva: true }; x.attrs = at || ''; x.v = null; x.cambio = true;
           });
         }
         poner(L, h, { ['B' + a]: e.sucs ? e.sucs + '\n(*)' : null, ['F' + a]: i + 1, ['H' + a]: n(e.de), ['L' + a]: txt(e.desc) }); if (ult) M().fijar(L, h, 'H' + b, n(e.a));
-        var mu = e.mu || {}; if (mu.n) poner(L, h, { ['BA' + a]: mu.n, ['BC' + a]: f2(mu.de) + ' a ' + f2(mu.a), ['BF' + a]: dmy(mu.fecha) + (mu.hora ? '\n' + mu.hora : '') });
-        uni.push('B' + a + ':C' + b, 'F' + a + ':G' + a, 'H' + a + ':J' + a, 'L' + a + ':AZ' + b, 'BA' + a + ':BB' + b, 'BC' + a + ':BE' + b, 'BF' + a + ':BI' + b); if (ult) uni.push('H' + b + ':J' + b);
+        var mu = e.mu || {}, am = i ? a : 22; if (mu.n) poner(L, h, { ['BA' + am]: mu.n, ['BC' + am]: f2(mu.de) + ' a ' + f2(mu.a), ['BF' + am]: dmy(mu.fecha) + (mu.hora ? '\n' + mu.hora : '') });
+        uni.push('B' + a + ':C' + b, 'F' + a + ':G' + a, 'H' + a + ':J' + a, 'L' + a + ':AZ' + b, 'BA' + am + ':BB' + b, 'BC' + am + ':BE' + b, 'BF' + am + ':BI' + b); if (ult) uni.push('H' + b + ':J' + b);
         sim.push({ e: e, caja: { c0: 4, f0: a, c1: 5, f1: b } });
       });
       // la fila 22 cierra la cabecera; las uniones viejas de 22 a 45 se cambian por las nuevas
-      S.xml = S.xml.replace(/<mergeCells[^>]*>([\s\S]*?)<\/mergeCells>/, function (m, x) { var L2 = (x.match(/ref="[^"]+"/g) || []).map(function (q) { return q.slice(5, -1); }).filter(function (q) { var p = q.match(/\d+/g).map(Number); return !(p[0] >= 22 && p[1] <= 45); }).concat(['BA22:BB22', 'BC22:BE22', 'BF22:BI22'], uni); return '<mergeCells count="' + L2.length + '">' + L2.map(function (q) { return '<mergeCell ref="' + q + '"/>'; }).join('') + '</mergeCells>'; });
+      S.xml = S.xml.replace(/<mergeCells[^>]*>([\s\S]*?)<\/mergeCells>/, function (m, x) { var L2 = (x.match(/ref="[^"]+"/g) || []).map(function (q) { return q.slice(5, -1); }).filter(function (q) { var p = q.match(/\d+/g).map(Number); return !(p[0] >= 22 && p[1] <= 45); }).concat(uni); return '<mergeCells count="' + L2.length + '">' + L2.map(function (q) { return '<mergeCell ref="' + q + '"/>'; }).join('') + '</mergeCells>'; });
       S.xml = S.xml.replace(/<row r="(\d+)"([^>]*?)(\/?)>/g, function (m, r, at, z) { return alto[r] ? '<row r="' + r + '"' + at.replace(/ ht="[^"]*"| customHeight="[^"]*"/g, '') + ' ht="' + alto[r] + '" customHeight="1"' + z + '>' : m; });
       var me = medidas(S.xml), simb = [];
       if (R.simbolo) for (var s = 0; s < sim.length; s++) { var W = me.w(4) + me.w(5), H = 0; for (var q = sim[s].caja.f0; q <= sim[s].caja.f1; q++) H += me.h(q); var im = await R.simbolo(sim[s].e.sucs, W / 9525, H / 9525); if (im) simb.push({ b: im, ext: 'png', llena: true, caja: sim[s].caja }); }
       await imagenes(L, h, simb);
     }
-    // que salga siempre en una sola página
-    if (!/fitToPage/.test(S.xml)) S.xml = /<sheetPr[^>]*\/>/.test(S.xml) ? S.xml.replace(/<sheetPr([^>]*)\/>/, '<sheetPr$1><pageSetUpPr fitToPage="1"/></sheetPr>') : /<sheetPr/.test(S.xml) ? S.xml.replace(/<\/sheetPr>/, '<pageSetUpPr fitToPage="1"/></sheetPr>') : S.xml.replace(/(<worksheet[^>]*>)/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
-    S.xml = S.xml.replace(/<pageSetup([^>]*?)\/>/, function (m, a) { return '<pageSetup' + a.replace(/ (scale|fitToWidth|fitToHeight)="[^"]*"/g, '') + ' fitToWidth="1" fitToHeight="1"/>'; });
+    if (crece) { // creció el cuadro de estratos: que siga saliendo en una página
+      if (!/fitToPage/.test(S.xml)) S.xml = /<sheetPr[^>]*\/>/.test(S.xml) ? S.xml.replace(/<sheetPr([^>]*)\/>/, '<sheetPr$1><pageSetUpPr fitToPage="1"/></sheetPr>') : /<sheetPr/.test(S.xml) ? S.xml.replace(/<\/sheetPr>/, '<pageSetUpPr fitToPage="1"/></sheetPr>') : S.xml.replace(/(<worksheet[^>]*>)/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
+      S.xml = S.xml.replace(/<pageSetup([^>]*?)\/>/, function (m, a) { return '<pageSetup' + a.replace(/ (scale|fitToWidth|fitToHeight)="[^"]*"/g, '') + ' fitToWidth="1" fitToHeight="1"/>'; });
+    }
     await imagenes(L, h, reparte(R.fotos, { c0: 2, f0: 47, c1: 61, f1: 67 }));
     if (R.ubica) await imagenes(L, h, [{ b: R.ubica.b, ext: R.ubica.ext || 'jpeg', w: R.ubica.w, h: R.ubica.h, caja: { c0: 53, f0: 8, c1: 61, f1: 16 } }]);
+    // la hoja lleva el código de la calicata, como en el original
+    var nh = String(C.cod || 'Registro').replace(/[\\\/?*\[\]:']/g, '-').slice(0, 31), nx = nh.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), wb = await lee(L, 'xl/workbook.xml'); L.extra['xl/workbook.xml'] = wb.replace('name="Registro"', 'name="' + nx + '"').replace(/'Registro'!/g, "'" + nx + "'!");
     var r = await M().guardar(L); r.hoja = h; return r;
   }
   G.CalMotor = { n: n, rhoAgua: rhoAgua, cono: cono, agua: agua, infil: infil, vel: vel, volMin: volMin, anillo: anillo, ANILLO: ANILLO, dmy: dmy, serie: serie, exCono: exCono, exAgua: exAgua, exInfil: exInfil, exVel: exVel, exRegistro: exRegistro, sugiere: sugiere };
