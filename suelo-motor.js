@@ -15,7 +15,7 @@
     var g = [], i, T = [0, 0, 0], ll = [0, 0, 0], tot = 0, rec = null, u = 0; for (i = 0; i < 18; i++) { var x = n((e.g || [])[i]); g.push(x); if (x !== null) { T[Math.floor(i / 6)] += x; ll[Math.floor(i / 6)]++; tot += x; u = i + 1; if (!rec && T[Math.floor(i / 6)] >= 50) rec = { p: i + 1, por: '50 golpes en el tramo de ' + ['1 a 6"', '7 a 12"', '13 a 18"'][Math.floor(i / 6)] }; else if (!rec && tot >= 100) rec = { p: i + 1, por: '100 golpes en total' }; } }
     var rp = n(e.rp), falta = []; for (i = 0; i < (rp || 18); i++) if (g[i] === null) falta.push(i + 1);
     var R = { g: g, T: T, N1: T[0], N2: T[1], N3: T[2], tot: tot, u: u, sug: rec, cerrado: rp !== null && rp >= 1, rp: rp, falta: falta }; R.completo = !falta.length && u > 0;
-    R.rechazo = R.cerrado || (R.completo && T[1] + T[2] > 50); R.N = !R.completo ? null : R.cerrado && rp < 18 ? 'R' : T[1] + T[2] > 50 ? 'R' : T[1] + T[2]; R.Nf = T[1] + T[2] > 50 ? 'R' : T[1] + T[2];
+    R.rechazo = R.cerrado || (R.completo && T[1] + T[2] > 50); R.N = !R.completo ? null : R.cerrado && rp < 18 ? 'R' : T[1] + T[2] > 50 ? 'R' : T[1] + T[2]; R.tx = R.N === null ? '' : R.N === 'R' ? 'R (' + (T[1] + T[2] || T[0]) + ')' : String(R.N); // con rechazo: R y, entre paréntesis, los golpes contados
     return R;
   }
   // penetración real en metros: 18" o hasta donde se paró
@@ -114,9 +114,12 @@
     } else {
       L = await P.abrir(await renombra(buf, new RegExp(e.t + '-01 modelo', 'g'), no)); h = no; await letra(L); var R = golpes(e), sp = e.t === 'SPT', f = sp ? 36 : 35, V = {}, i;
       V = { Y2: tx(C.proy), BO2: tx(C.cod), BR3: n(e.num), C4: a, I4: b, AB4: na, AW4: serie(e.fecha), BG4: hora(e.hIni), B5: 'Supervisor QC' + (tx(C.contr) ? ' (' + tx(C.contr) + ')' : ''), E5: tx(e.qc), AW5: tx(e.qa), D6: n(e.em), AA6: n(e.db), AQ6: tx(e.cs), BI6: n(e.cd), BQ6: n(e.car), D7: n(e.b3), L7: n(e.b15), U7: n(e.b1), AD7: n(e.b05), AQ7: n(e.pc), BC7: n(e.p3), BI7: n(e.p15), BM7: n(e.p1), BS7: n(e.p05), D30: n(e.rec), F30: tx(e.desc), AR34: tx(e.sucs), BJ32: tx(e.dm), BJ33: tx(e.ana), BO32: tx(e.tm), BM33: tx(e.nota), BJ34: tx([R.cerrado ? comentario(e) + ': ' + anota(e) + '.' : '', e.obs].filter(Boolean).join(' ')) };
-      for (i = 0; i < 18; i++) V['C' + (11 + i)] = R.g[i]; V['D' + f] = tx(C.contr); V['AI' + f] = tx(e.sup); V['BH' + f] = tx(e.per); V['BN' + f] = tx(e.maq); if (sp) { V.CA4 = n(e.gam); V.CF4 = n(e.er); } pon(L, h, V); await marca(L, h, 4, e.cm); await marca(L, h, 5, e.cba);
+      for (i = 0; i < 18; i++) V['C' + (11 + i)] = R.g[i]; V['D' + f] = tx(C.contr); V['AI' + f] = tx(e.sup); V['BH' + f] = tx(e.per); V['BN' + f] = tx(e.maq); if (sp) { V.CA4 = n(e.gam); V.CF4 = n(e.er); } pon(L, h, V);
+      // rechazo en el SPT (autorizado por Juan el 26/12/2026): «R (golpes)»; sin rechazo las fórmulas del formato quedan igual
+      if (sp && R.N === 'R') { P.fijarFormula(L, h, 'D34', '"R ("&IF(C32+C33>0,C32+C33,C31)&")"'); P.fijarFormula(L, h, 'D35', 'IF(ISNUMBER(D34),IF(CM4>50,"R",CM4),"R")'); }
+      await marca(L, h, 4, e.cm); await marca(L, h, 5, e.cba);
       var s = L.orden.filter(function (q) { return /summary/i.test(q); })[0]; if (s) {
-        P.fijar(L, s, 'A3', sp ? 'Standard Penetration Test ' + dd(e.num) : 'LPT Test ' + dd(e.num)); P.fijar(L, s, 'T3', comentario(e)); if (sp) P.fijar(L, s, 'S3', n(e.b05));
+        P.fijar(L, s, 'A3', sp ? 'Standard Penetration Test ' + dd(e.num) : 'LPT Test ' + dd(e.num)); P.fijar(L, s, 'T3', comentario(e)); if (sp) { P.fijar(L, s, 'S3', n(e.b05)); if (R.N === 'R') P.fijarFormula(L, s, 'L3', "'" + h + "'!D34"); }
         // en el LPT esta fila venía con #REF!: se une a la hoja del ensayo, igual que en el SPT
         else { var M = { B: 'AW4', C: 'BG4', D: 'BR3', E: 'C4', F: 'I4', G: 'D29', H: 'D30', I: 'C31', J: 'C32', K: 'C33', L: 'D34', M: 'AR34', N: 'AB4', O: 'D7', P: 'L7', Q: 'U7', R: 'AD7' }; Object.keys(M).forEach(function (k) { P.fijarFormula(L, s, k + '3', "'" + h + "'!" + M[k]); }); P.fijar(L, s, 'S3', tx(e.ana)); }
       }

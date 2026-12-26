@@ -289,6 +289,7 @@ Esquema.montar($('esq'),'certificado',[['[data-k=modelo]','modelo'],['[data-k=se
 /* volver a donde estabas */
 (function(){var v=LS.get('vw_nav',{}),a=LS.get('proyecto_activo',null),L=LS.get('sondajes',[]);if(!a||!L.some(function(x){return x.id===a;})){verLista();return;}abrirSon(a);if(v.son===a&&v.sen&&V.sen.some(function(s){return s.id===v.sen;}))abrirSen(v.sen,v.p);else if(v.son===a&&v.mez)verMez();})();
 </script>
+<script src="ayuda-calc.js"></script>
 <script src="pwa.js"></script>
 </body>
 </html>

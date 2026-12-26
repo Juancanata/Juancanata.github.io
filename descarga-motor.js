@@ -41,12 +41,16 @@
   }
   function serie(iso) { if (!/^\d{4}-\d\d-\d\d/.test(iso || '')) return null; var q = iso.split('-'); return Math.round((Date.UTC(+q[0], +q[1] - 1, +q[2].slice(0, 2)) - Date.UTC(1899, 11, 30)) / 864e5); }
   // C = {cod, nproy, cli, ubic, norte, este}
-  async function excel(buf, C, d) {
-    var P = G.PermMotor, L = await P.abrir(buf), h = L.orden[0], c = calc(d), t = function (m) { return m === null ? null : m / 1440; }, V = {}, i, r, cod = tx(C.cod) ? ' ' + tx(C.cod) : '', num = /^\d+$/.test(String(C.nproy || '').trim()) ? +C.nproy : tx(C.nproy);
+  // los dos gráficos del cálculo pasan de línea de tendencia lineal a logarítmica
+  async function logaritmica(buf) { var P = G.PermMotor, L = P.zipRead(buf), o = []; for (var i = 0; i < L.length; i++) { var e = L[i]; if (/^xl\/charts\/chart[12]\.xml$/.test(e.name)) e = await P.mkEntry(e.name, new TextEncoder().encode(new TextDecoder().decode(await P.entryBytes(e)).replace(/<c:trendlineType val="linear"\/>/g, '<c:trendlineType val="log"/>'))); o.push(e); } return P.zipWrite(o).arrayBuffer(); }
+  // corr: línea de tendencia logarítmica en los dos gráficos y ciclo de 1 a 10. Apagado: espera la autorización de Juan
+  async function excel(buf, C, d, corr) {
+    var P = G.PermMotor, L = await P.abrir(corr ? await logaritmica(buf) : buf), h = L.orden[0], c = calc(d), t = function (m) { return m === null ? null : m / 1440; }, V = {}, i, r, cod = tx(C.cod) ? ' ' + tx(C.cod) : '', num = /^\d+$/.test(String(C.nproy || '').trim()) ? +C.nproy : tx(C.nproy);
     V = { B2: 'SHUT-IN RECOVERY TEST' + cod, B37: 'DISCHARGE TEST' + cod, D4: num, D5: tx(C.cli), D6: tx(C.ubic), D41: tx(C.ubic), D7: tx(d.inv), E8: t(c.h.ab), E9: t(c.h.ce), D10: n(d.desde), D44: n(d.desde), G44: n(d.hasta), K6: n(C.norte), K7: n(C.este), L9: c.pc, C16: t(c.h.r0), C50: t(c.h.c0), K39: 'DT-' + String(parseInt(d.num, 10) || 1).padStart(2, '0'), K40: serie(d.fecha), C71: tx(d.nota) ? 'Nota: ' + String(d.nota).trim().replace(/^nota:\s*/i, '') : null };
     for (i = 0; i < 13; i++) { V['O' + (16 + i)] = c.R[i].p; V['O' + (50 + i)] = c.D[i].v; } Object.keys(V).forEach(function (k) { P.fijar(L, h, k, V[k]); });
     // celdas amarillas: la ecuación de cada recta, como pide el formato
     var ec = function (f, j) { var g = function (x) { return String(+x.toPrecision(6)); }; return g(f.a) + '*LN(' + j + ')' + (f.b < 0 ? '-' : '+') + g(Math.abs(f.b)); }; [['K16', c.fr, 'J16'], ['K17', c.fr, 'J17'], ['K50', c.fd, 'J50'], ['K51', c.fd, 'J51']].forEach(function (q) { P.soltarFormula(L, h, q[0]); if (q[1]) P.fijarFormula(L, h, q[0], ec(q[1], q[2])); else P.fijar(L, h, q[0], null); });
+    if (corr) P.fijar(L, h, 'J51', 10);
     // lecturas que no se tomaron: su fila queda en blanco
     var va = function (k) { P.soltarFormula(L, h, k); P.fijar(L, h, k, null); }; for (i = 0; i < 13; i++) { r = 16 + i; if (c.R[i].p === null) ['C', 'D', 'F', 'H', 'P'].forEach(function (k) { if (k !== 'C' || i) va(k + r); }); r = 50 + i; if (i && (c.D[i].v === null || c.D[i - 1].v === null)) { ['F', 'H', 'P', 'Q', 'R', 'S'].concat(c.D[i].v === null ? ['C', 'D'] : []).forEach(function (k) { va(k + r); }); if (i === 1) va('AA51'); } }
     var g = await P.guardar(L); return { blob: g.blob, book: g.book, hoja: h };

@@ -502,7 +502,7 @@ function ensGuardia(t){if(!t.date||!t.hole)return[];const o=[],f2=v=>nN(v)===nul
   return o.sort((a,b)=>a.hi.localeCompare(b.hi)||a.d-b.d);}
 // SPT, LPT y Shelby de la guardia, con su N y su recuperación en observaciones
 function sueGuardia(t){if(!t.date||!t.hole)return[];const o=[],f2=v=>nN(v)===null?'':nN(v).toFixed(2);sonIds(t.hole).forEach(id=>((lsj('suel_'+id,null)||{}).e||[]).forEach(e=>{if(nN(e.desde)===null||nN(e.hasta)===null||!deGuardia(e,t))return;
-  const R=e.t==='SH'?null:SueloMotor.golpes(e);if(R?!R.u:nN(e.rec)===null&&nN(e.seg)===null)return;const T=e.t==='SH'?'Shelby':e.t,ob=[R&&R.N!==null?(R.N==='R'?'Rechazo: ':'N = '+R.N+' (')+SueloMotor.anota(e)+(R.N==='R'?'':')'):'',nN(e.rec)===null?'':'Recuperación '+String(e.rec).replace(',','.')+' cm',e.sucs||''].filter(Boolean).join('. ');
+  const R=e.t==='SH'?null:SueloMotor.golpes(e);if(R?!R.u:nN(e.rec)===null&&nN(e.seg)===null)return;const T=e.t==='SH'?'Shelby':e.t,ob=[R&&R.N!==null?'N = '+R.tx+(R.N==='R'?': rechazo, ':' (')+SueloMotor.anota(e)+(R.N==='R'?'':')'):'',nN(e.rec)===null?'':'Recuperación '+String(e.rec).replace(',','.')+' cm',e.sucs||''].filter(Boolean).join('. ');
   o.push({id:'S'+e.id,n:T+'-'+e.num,k:e.t.toLowerCase(),tipo:T,d:f2(e.desde),h:f2(e.hasta),na:e.seco?'Seco':f2(e.gw),hi:e.hIni||'',hf:e.hFin||'',ob,com:''});}));return o.sort((a,b)=>a.hi.localeCompare(b.hi)||a.d-b.d);}
 /* pone una fila de la app: corrige lo que esté vacío o igual a lo que trajo antes, nunca lo escrito a mano */
 function filaApp(st,id,au,igual,x){let r=st.rows.find(q=>q.app===id)||st.rows.find(q=>!q.app&&igual(q.v));if(!r){r={ri:0,v:{}};st.rows.push(r);}

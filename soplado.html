@@ -1063,6 +1063,7 @@ Esquema.montar($('esq'),'soplado',[['#fondo','fondo'],['#dHole,#dSel','dHole'],[
 // dos pantallas: ?tab=niv es el nivel de agua durante la perforación; el resto es el soplado (vaciado) y su recuperación
 {const q=new URLSearchParams(location.search).get('tab');if(q==='niv'){document.title=$('hTit').textContent='Nivel de agua';$('hSub').textContent='Se mide con la sonda durante la perforación, en cada guardia. No es el nivel real del terreno.';setTab('niv',true);}else if(q==='cal'||q==='mon')setTab(q);}
 </script>
+<script src="ayuda-calc.js"></script>
 <script src="pwa.js"></script>
 </body>
 </html>
