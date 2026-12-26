@@ -347,6 +347,9 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
     const pv={};(CA.piez||[]).forEach(p=>{if(p.b)pv[p.t||'PVC']=(pv[p.t||'PVC']||0)+p.b;});
     if(Object.keys(pv).length)m+='<h3>Tubería del piezómetro (diseño)</h3><table>'+Object.entries(pv).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="n">'+f2(v)+' m</td><td class="n">≈ '+Math.ceil(v/3)+' tubos de 3 m</td></tr>').join('')+'</table>';
     m+='<div class="hint">Datos de la app Piezómetro Casagrande (con sus pérdidas y tamaños de saco: grava '+CA.sacoG+' L, bentonita '+CA.sacoB+' L).</div>';}
+  // lista de tubos de la app Tubería: lo que hay que tener en campo y lo ya bajado
+  const TU=((get('tub_'+SON.id,null)||{}).pz||[]).filter(z=>(z.tubos||[]).length);
+  if(TU.length)m+='<h3>Lista de tubos</h3><table>'+TU.map(z=>{const r=z.tubos.filter(t=>t.t==='R').length,b=(z.baj||[]).length;return '<tr><td><a href="tuberia.html" style="color:var(--pri);font-weight:700">'+esc(z.n)+'</a></td><td class="n">'+(z.tubos.length-r)+' ciegos</td><td class="n">'+r+' ranurados</td><td class="n">'+(b>=z.tubos.length?'bajada':b?b+' bajados':'por bajar')+'</td></tr>';}).join('')+'</table>';
   $('mats').innerHTML=m;
   // tubería abandonada en el pozo (casing que se deja por terreno inestable, tubería atrapada, etc.)
   const AB=CFG.aband||[];let a='<h3>Tubería abandonada en el pozo</h3><div class="hint">El casing normalmente se saca para instalar; anótalo aquí solo si se deja (terreno inestable) o si alguna tubería quedó atrapada.</div>';

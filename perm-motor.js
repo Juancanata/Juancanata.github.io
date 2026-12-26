@@ -370,5 +370,5 @@ async function guardar(L) {
   return { blob: zipWrite(out), book: book };
 }
 
-G.PermMotor = { mkEntry: mkEntry, zipWrite: zipWrite, abrir: abrir, fijar: fijar, fijarFormula: fijarFormula, soltarFormula: soltarFormula, guardar: guardar, parse: parse, Book: Book, shiftFormula: shiftFormula, isErr: isErr };
+G.PermMotor = { mkEntry: mkEntry, zipWrite: zipWrite, zipRead: zipRead, entryBytes: entryBytes, abrir: abrir, fijar: fijar, fijarFormula: fijarFormula, soltarFormula: soltarFormula, guardar: guardar, parse: parse, Book: Book, shiftFormula: shiftFormula, isErr: isErr };
 })(typeof window !== 'undefined' ? window : globalThis);

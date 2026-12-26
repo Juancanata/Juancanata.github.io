@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>try{(function(){var T=localStorage.getItem("tema")||"auto",h=new Date().getHours(),M=JSON.parse(localStorage.getItem("turno_mano")||"null"),n=M&&M.hasta>Date.now()?M.t=="N":h<7||h>=19,d=document.documentElement;d.dataset.tema=T=="auto"?(n?"oscuro":"claro"):T;if(localStorage.getItem("anim")=="no")d.dataset.anim="no"})()}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tubería</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="plan.css"><link rel="stylesheet" href="tema.css">
+</head>
+<body>
+<header><h1>Tubería del piezómetro</h1></header>
+<main id="m"></main>
+<script src="perm-motor.js"></script>
+<script src="tuberia-motor.js"></script>
+<script>
+'use strict';
+(function () {
+  var T = window.Tuberia, n = T.n, f2 = T.f2, $ = function (i) { return document.getElementById(i); }, V = { v: 'son' }, ID = null, P = {}, X = null, Z = null, GUA = '';
+  function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { alert('No se pudo guardar: la memoria del teléfono está llena.'); return false; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+  function f3(v) { return v == null ? '–' : v.toFixed(3); }
+  function sello() { return X ? JSON.stringify(X.pz) : ''; }
+  // solo escribe si hubo cambios, para no pisar lo que llegó de otro equipo
+  function guarda() { if (!X || sello() === GUA) return; GUA = sello(); X.upd = Date.now(); if (put('tub_' + ID, X)) { var L = get('sondajes', []), s = L.filter(function (q) { return q.id === ID; })[0]; if (s) { s.upd = Date.now(); put('sondajes', L); } } }
+  function carga() { ID = get('proyecto_activo', null); P = (ID && get('sondaje_' + ID, null)) || {}; if (!ID || !P.codigo || P.tipo === 'calicata') { ID = null; X = null; return; } X = get('tub_' + ID, null) || { v: 1, pz: [] }; X.pz = X.pz || []; GUA = sello(); }
+  function nav() { put('tub_nav', { son: ID, pz: Z && Z.id, v: V.v }); }
+  function calc() { return T.calc(Z); }
+
+  /* ---------- dibujo de la columna: sirve también de resumen de tramos ---------- */
+  function columna(c, k, H) {
+    if (!c.g.length || c.fondo === null) return ''; var q = T.cono(Z, c), y0 = 26, tot = c.fondo + Math.max(0, c.sobra), h = [], mn = 30, re = H - mn * c.g.length, s = '', y = y0; c.g.forEach(function (g) { h.push(mn + re * (g.bot - g.top) / tot); });
+    var yt = null, ys = []; c.g.forEach(function (g, i) { ys.push(y); y += h[i]; }); var de = function (z) { for (var i = 0; i < c.g.length; i++) if (z <= c.g[i].bot + 1e-6) return ys[i] + (z - c.g[i].top) / (c.g[i].bot - c.g[i].top) * h[i]; return y; }; yt = c.sobra > 0 ? de(0) : y0;
+    s += '<rect x="58" y="' + yt + '" width="44" height="' + (y + 22 - yt) + '" fill="var(--soft)" stroke="var(--line)"/><path d="M8 ' + yt + 'H104" stroke="var(--muted)" stroke-width="2"/><text x="8" y="' + (yt - 6) + '" font-size="12" class="m">Terreno</text>';
+    c.g.forEach(function (g, i) {
+      var a = ys[i], b = h[i], R = g.t === 'R', ba = k == null || k >= g.a, me = k != null && !ba && k >= g.de, fx = function (yy, hh, o) { return '<rect x="68" y="' + yy + '" width="24" height="' + hh + '" fill="' + (R ? '#ED6631' : 'var(--muted)') + '" opacity="' + o + '"/>'; }; s += fx(a, b, ba ? 1 : .22); if (me) { var fr = (k - g.de + 1) / g.k; s += fx(a + b * (1 - fr), b * fr, 1); }
+      if (R) for (var z = a + 5; z < a + b - 3; z += 6) s += '<path d="M72 ' + z + 'h16" stroke="#000" stroke-width="1.6" opacity="' + (ba || me ? .75 : .3) + '"/>';
+      s += '<path d="M104 ' + a + 'h10" stroke="var(--line)" stroke-width="1.5"/><text x="118" y="' + (a + (i ? 4 : 1)) + '" font-size="13" class="m">' + (g.top < 0 ? '+' + f2(-g.top) : f2(g.top)) + '</text><text x="168" y="' + (a + b / 2 + 5) + '" font-size="15" font-weight="700">' + g.k + (R ? ' ranurado' : ' ciego') + (g.k > 1 ? 's' : '') + '</text>';
+    });
+    s += '<path d="M68 ' + y + 'h24l-9 14h-6z" fill="var(--fg)"/><text x="118" y="' + (y + 4) + '" font-size="13" class="m">' + f2(c.fondo - c.pl) + '</text><text x="168" y="' + (y + 14) + '" font-size="13" class="m">Punta lápiz, fondo ' + f2(c.fondo) + '</text>';
+    if (q && q.bot > 0) { var yc = Math.max(de(Math.max(q.top, c.g[0].top)), ys[0]); s += '<path d="M56 ' + (yc - 9) + 'L68 ' + (yc + 5) + 'M104 ' + (yc - 9) + 'L92 ' + (yc + 5) + '" stroke="var(--pri)" stroke-width="5" stroke-linecap="round"/><text x="8" y="' + (yc + 2) + '" font-size="12" font-weight="700" style="fill:var(--pri)">Cono</text>'; }
+    return '<svg class="dib" viewBox="0 0 330 ' + (y + 26) + '" role="img" aria-label="Columna de tubería" style="max-width:380px">' + s + '</svg>';
+  }
+
+  /* ---------- pantallas ---------- */
+  var VI = {};
+  function inp(k, l, o) { o = o || {}; return '<label class="f' + (o.w ? ' w' : '') + '">' + l + '<input data-k="' + k + '" value="' + esc(o.v !== undefined ? o.v : Z[k]) + '"' + (o.txt ? '' : ' inputmode="decimal"') + ' autocomplete="off"' + (o.ph ? ' placeholder="' + o.ph + '"' : '') + '></label>'; }
+  VI.son = function () {
+    var cas = deCasa(), h = '<div class="res-son"><div><b>' + esc([P.codigo, P.mina].filter(Boolean).join(' · ')) + '</b><span>' + esc([P.ubic, n(P.prof) ? 'Programado a ' + f2(n(P.prof)) + ' m' : ''].filter(Boolean).join(' · ') || 'Tubería de sus piezómetros') + '</span></div></div>';
+    h += '<div class="card"><h2>Piezómetros</h2>' + (X.pz.length ? X.pz.map(function (z) { var c = T.calc(z), b = (z.baj || []).length, t = c.F.length, e = !t ? ['w', 'Sin lista'] : b >= t ? ['o', 'Bajada'] : b ? ['w', b + ' de ' + t] : c.med < t ? ['w', 'Por medir'] : ['o', 'Medida']; return '<button type="button" class="fi" data-ab="' + z.id + '"><span><b>' + esc(z.n) + '</b><small>' + (t ? t + ' tubos: ' + c.C + ' ciegos y ' + c.R + ' ranurados · fondo ' + f2(c.fondo) + ' m' : 'Falta el diseño') + '</small></span><em class="' + e[0] + '">' + e[1] + '</em></button>'; }).join('') : '<p class="nt">Aún no hay piezómetros. Crea el primero abajo.</p>') + '<button type="button" class="btn pri" data-nu style="width:100%;margin-top:12px">+ Nuevo piezómetro</button>' +
+      cas.map(function (q, i) { return '<button type="button" class="btn" data-cas="' + i + '" style="width:100%;margin-top:8px">Traer ' + esc(q.n) + ' de Casagrande</button>'; }).join('') + '</div>';
+    if (X.pz.some(function (z) { return (z.tubos || []).length; })) h += '<div class="card"><h2>Excel</h2><p class="nt">Sale con tu cálculo de tubería: una hoja por piezómetro y con sus fórmulas.</p><div id="nom"></div><button type="button" class="btn pri" data-xl style="width:100%;margin-top:10px">Descargar Excel</button></div>';
+    return h + '<a class="btn" href="manuales.html?m=piezometros">Manual de piezómetros</a>';
+  };
+  VI.son.pinta = function () { nombre(); };
+  function pest() { var c = calc(), b = (Z.baj || []).length; return '<div class="miga"><button type="button" data-ir="son">‹ ' + esc(P.codigo) + ' · ' + esc(Z.n) + '</button></div><div class="seg3">' + [['dis', 'Diseño'], ['med', 'Medir' + (c.F.length ? ' ' + c.med + '/' + c.F.length : '')], ['baj', 'Bajar' + (b ? ' ' + b + '/' + c.F.length : '')]].map(function (q) { return '<button type="button" data-ir="' + q[0] + '" aria-pressed="' + (V.v === q[0]) + '">' + q[1] + '</button>'; }).join('') + '</div>'; }
+  VI.dis = function () {
+    var R = Z.ran || [], q = Z.cono || {};
+    return pest() + '<div class="card"><h2>Diseño</h2><div class="g">' + inp('n', 'Nombre', { txt: 1 }) + inp('fondo', 'Fondo de la tubería (m)', { ph: 'ej. 150' }) + inp('pl', 'Punta lápiz (m)') + inp('lt', 'Largo de cada tubo (m)') + inp('min', 'Sobrante mínimo (m)') + '</div><p class="nt" style="margin-top:8px">El sobrante es lo que debe quedar sobre el terreno.</p></div>' +
+      '<div class="card"><h2>Tramos ranurados</h2>' + R.map(function (r, i) { return '<div class="tres"><label class="f">Desde (m)<input data-ra="' + i + '" value="' + esc(r.a) + '" inputmode="decimal" autocomplete="off"></label><label class="f">Hasta (m)<input data-rb="' + i + '" value="' + esc(r.b) + '" inputmode="decimal" autocomplete="off"></label><button type="button" class="x" data-rx="' + i + '" aria-label="Quitar tramo">×</button></div>'; }).join('') + '<button type="button" class="btn" data-rn style="width:100%">+ Tramo ranurado</button></div>' +
+      '<div class="card"><h2>Cono invertido</h2><div class="seg3"><button type="button" data-co="1" aria-pressed="' + !q.no + '">Lleva</button><button type="button" data-co="0" aria-pressed="' + !!q.no + '">No lleva</button></div>' + (q.no ? '' : '<div class="g" style="margin-top:10px">' + inp('ca', 'Desde (m sobre el ranurado)', { v: q.a == null ? '3' : q.a }) + inp('cb', 'Hasta (m sobre el ranurado)', { v: q.b == null ? '4' : q.b }) + '</div>') + '</div>' +
+      '<div class="card"><h2>Lista de tubos</h2><div id="res"></div></div><button type="button" class="btn pri" data-ir="med">Siguiente: medir los tubos</button><button type="button" class="btn peli" data-del>Eliminar piezómetro</button>';
+  };
+  VI.dis.pinta = function () {
+    var c = calc(), h = '', q = T.cono(Z, c), k = T.compara(Z, c); if (!c.F.length) { $('res').innerHTML = '<p class="nt">Escribe el fondo y los tramos ranurados. La lista se arma sola.</p>'; return; }
+    var man = manual(), it = '<div class="kp"><div><span>Tubos</span><b>' + c.F.length + '</b><small>' + c.C + ' ciegos y ' + c.R + ' ranurados</small></div><div><span>' + (c.sobra >= 0 ? 'Sobra' : 'Falta') + '</span><b>' + f2(Math.abs(c.sobra)) + ' m</b><small>' + (c.sobra >= 0 ? 'sobre el terreno' : 'para llegar al terreno') + '</small></div></div>';
+    k.L.forEach(function (r) { it += r.g ? '<div class="' + (Math.max(Math.abs(r.da), Math.abs(r.db)) > c.nom / 2 + .05 ? 'av' : 'ok') + '">Diseño ' + f2(r.a) + ' a ' + f2(r.b) + ' m. Queda <b>' + f2(r.g.top) + ' a ' + f2(r.g.bot) + ' m</b>.</div>' : '<div class="mal">El tramo de ' + f2(r.a) + ' a ' + f2(r.b) + ' m quedó sin tubo ranurado. Es más corto que medio tubo o está fuera de la columna.</div>'; });
+    k.mas.forEach(function (g) { it += '<div class="av">Hay ranurado de ' + f2(g.top) + ' a ' + f2(g.bot) + ' m que no está en el diseño.</div>'; }); if (!T.rans(Z).length) it += '<div class="av">Falta poner los tramos ranurados.</div>';
+    if (q) it += '<p class="nt" style="margin-top:10px">Cono invertido entre <b>' + f2(q.top) + ' y ' + f2(q.bot) + ' m</b>, en el tubo ' + q.tubos.slice().sort(function (a, b) { return a - b; }).join(' y ') + '.</p>'; if (c.med < c.F.length) it += '<p class="nt" style="margin-top:6px">' + (c.F.length - c.med) + ' tubos sin medir: se calculan con ' + f3(c.nom) + ' m.</p>';
+    if (man) it += '<div class="av">Cambiaste tubos a mano. <button type="button" class="lk" data-arm>Volver a armar con el diseño</button></div>';
+    $('res').innerHTML = '<div class="lado"><div>' + columna(c, null, 300) + '</div><div>' + it + '</div></div>';
+  };
+  function manual() { var A = T.armar(Z), B = Z.tubos || []; return !!Z.mano && (A.length !== B.length || A.some(function (t, i) { return t.t !== B[i].t; })); }
+  // con cada cambio del diseño se vuelve a armar, salvo que ya haya tubos cambiados a mano o bajados
+  function rearma() { if (Z.mano || (Z.baj || []).length) return; if (n(Z.fondo) === null) return; Z.tubos = T.armar(Z); }
+
+  VI.med = function () { if (V.s == null) V.s = falta(); return pest() + '<div class="card cap" id="cap"></div><div class="card" style="padding:6px 4px"><table class="tub"><thead><tr><th>N°</th><th>Tipo</th><th>Medida</th><th>Desde</th><th>Hasta</th></tr></thead><tbody id="tb"></tbody></table></div><div class="dos"><button type="button" class="btn" data-mas>+ Tubo arriba</button><button type="button" class="btn" data-men>Quitar el último</button></div><p class="nt">El tubo 1 es el de más abajo, el primero que se baja.</p>'; };
+  function falta() { var T0 = Z.tubos || []; for (var i = 0; i < T0.length; i++) if (n(T0[i].m) === null) return i; return T0.length ? T0.length - 1 : 0; }
+  VI.med.pinta = function (solo) {
+    var c = calc(), o = c.F[V.s]; if (!c.F.length) { $('cap').innerHTML = '<p class="nt">Primero completa el diseño.</p>'; $('tb').innerHTML = ''; return; } if (!o) { V.s = 0; o = c.F[0]; }
+    var b = (Z.baj || []).length;
+    if (!solo) {
+      var cu = {}; c.F.forEach(function (q) { if (q.ok) cu[f3(q.L)] = (cu[f3(q.L)] || 0) + 1; }); var fr = Object.keys(cu).sort(function (x, y) { return cu[y] - cu[x]; }).slice(0, 4).sort(); if (!fr.length) fr = n(Z.lt) <= 3.5 ? ['2.990', '2.995', '3.000'] : ['5.990', '5.995', '6.000'];
+      $('cap').innerHTML = '<div class="t"><b>Tubo ' + o.n + '</b><span class="nt">' + c.med + ' de ' + c.F.length + ' medidos</span></div><div class="seg3"><button type="button" data-ti="C" aria-pressed="' + (o.t === 'C') + '">Ciego</button><button type="button" data-ti="R" aria-pressed="' + (o.t === 'R') + '">Ranurado</button></div><div class="e"><input id="me" value="' + esc(Z.tubos[V.s].m) + '" inputmode="decimal" autocomplete="off" aria-label="Medida del tubo ' + o.n + ' en metros" placeholder="' + f3(c.nom) + '"><button type="button" class="btn pri" data-sig>Guardar ›</button></div><div class="chs">' + fr.map(function (v) { return '<button type="button" data-va="' + v + '">' + v + '</button>'; }).join('') + '</div><div id="ra"></div>';
+    }
+    $('ra').innerHTML = o.raro ? '<div class="av">Mide ' + f3(o.L) + ' m y los demás cerca de ' + f3(c.md) + ' m. Vuelve a medirlo.</div>' : '';
+    $('tb').innerHTML = c.F.map(function (q) { return '<tr data-i="' + q.i + '" class="' + [q.t === 'R' ? 'r' : '', q.ok ? '' : 'fal', q.raro ? 'raro' : '', q.i === V.s ? 's' : '', q.n <= b ? 'baj' : ''].join(' ') + '"><td>' + q.n + '</td><td>' + (q.t === 'R' ? 'Ranurado' : 'Ciego') + '</td><td>' + (q.ok ? f3(q.L) : 'falta') + '</td><td>' + f2(q.top) + '</td><td>' + f2(q.bot) + '</td></tr>'; }).join('');
+  };
+  function anota(v) { v = T.medida(v); var x = n(v); if (x === null || x <= 0) { $('me').focus(); return; } if (x > 7 && !confirm('Mide ' + v + ' m. ¿Está bien?')) return; Z.tubos[V.s].m = v; var c = calc(); if (c.F[V.s].raro && !V.av) { V.av = 1; guarda(); pinta(); return; } V.av = 0; if (V.s < Z.tubos.length - 1) V.s++; guarda(); var y = scrollY, foc = document.activeElement && document.activeElement.id === 'me'; pinta(); scrollTo(0, y); if (foc) { var e = $('me'); e.focus(); e.select(); } }
+
+  VI.baj = function () { return pest() + '<div class="card" id="bj"></div><div class="card"><div id="bd"></div></div>'; };
+  VI.baj.pinta = function () {
+    var c = calc(), B = Z.baj = Z.baj || [], k = B.length, t = c.F.length, h = ''; if (!t) { $('bj').innerHTML = '<p class="nt">Primero completa el diseño.</p>'; return; } var o = c.F[k], q = T.cono(Z, c);
+    h = '<div class="gran">' + k + ' <small>de ' + t + ' tubos bajados</small></div><div class="bar" style="margin:10px 0"><i style="width:' + k / t * 100 + '%"></i></div><div class="kp"><div><span>Tubería armada</span><b>' + f2(k ? T.metida(c, k) : 0) + ' m</b><small>de ' + f2(c.tot) + ' m</small></div><div><span>Ritmo</span>' + ritmo(B, t) + '</div></div>';
+    if (o) {
+      var j = k; while (j < t && c.F[j].t === o.t) j++;
+      h += '<div class="sig' + (o.t === 'R' ? ' r' : '') + '"><span class="nt">Sigue</span><b>Tubo ' + o.n + ' · ' + (o.t === 'R' ? 'Ranurado' : 'Ciego') + ' · ' + f3(o.L) + ' m</b><span class="nt">Quedará de ' + f2(o.top) + ' a ' + f2(o.bot) + ' m. ' + (j < t ? (j - k === 1 ? 'Después cambia a ' : 'Faltan ' + (j - k) + ' iguales y cambia a ') + (o.t === 'R' ? 'ciego.' : 'ranurado.') : 'Es del último tramo.') + '</span></div>' + (o.ok ? '' : '<div class="av">Este tubo no está medido.</div>');
+      if (q && q.tubos.indexOf(o.n) >= 0) h += '<div class="av"><b>Este tubo lleva el cono invertido</b>, de ' + f2(Math.max(0, o.bot - q.bot)) + ' a ' + f2(Math.min(o.L, o.bot - q.top)) + ' m desde su extremo de abajo.</div>';
+      h += '<button type="button" class="btn pri baj" data-bj style="width:100%;margin-top:10px">Bajado ✓</button>';
+    } else h += '<div class="ok" style="font-size:16px"><b>Tubería completa.</b> ' + (c.sobra >= 0 ? 'Sobran ' + f2(c.sobra) + ' m sobre el terreno.' : 'Faltan ' + f2(-c.sobra) + ' m para llegar al terreno.') + '</div>';
+    if (k) h += '<button type="button" class="btn" data-bd style="width:100%;margin-top:10px">Deshacer el tubo ' + k + '</button>'; h += '<button type="button" class="btn" data-cp style="width:100%;margin-top:10px">Copiar resumen</button>';
+    $('bj').innerHTML = h; $('bd').innerHTML = columna(c, k, 300);
+  };
+  // minutos por tubo según los últimos 10, sin contar paradas de más de 30 minutos
+  function ritmo(B, t) { var D = []; for (var i = Math.max(1, B.length - 10); i < B.length; i++) { var m = (B[i] - B[i - 1]) / 6e4; if (m > 0 && m <= 30) D.push(m); } if (D.length < 2) return '<b>–</b><small>sale con 3 tubos</small>'; var p = D.reduce(function (a, b) { return a + b; }, 0) / D.length, fa = (t - B.length) * p, x = fa >= 60 ? Math.floor(fa / 60) + ' h ' + Math.round(fa % 60) + ' min' : Math.max(1, Math.round(fa)) + ' min'; return '<b>' + (p < 1 ? '&lt;1' : p.toFixed(p < 10 ? 1 : 0)) + ' min</b>' + (t > B.length ? '<small>por tubo. Faltan unos ' + x + '</small>' : '<small>por tubo</small>'); }
+
+  /* piezómetros de este sondaje que ya están en la app Casagrande */
+  function deCasa() { var o = []; get('casagrande_list', []).forEach(function (it) { var d = get('casagrande_p_' + it.id, null) || {}; if (String(d.codigo || it.code || '').trim().toUpperCase() !== String(P.codigo).trim().toUpperCase()) return; (d.piez || []).forEach(function (p) { if (n(p.b) === null) return; var nm = p.n || 'PIEZ'; if (X.pz.some(function (z) { return z.cas === it.id + '|' + nm; })) return; o.push({ k: it.id + '|' + nm, n: nm, b: p.b, st: d.stick, ran: String(p.ran || '').split(/[;\/]/).map(function (x) { var q = x.split(/[-–a]+/).map(n).filter(function (y) { return y !== null; }); return q.length === 2 && q[1] > q[0] ? { a: String(q[0]), b: String(q[1]) } : null; }).filter(Boolean) }); }); }); return o; }
+  function nuevo(q) { var k = X.pz.length + 1, u = X.pz[X.pz.length - 1] || {}; Z = { id: uid(), n: q ? q.n : 'PIEZ-' + String(k).padStart(2, '0'), fondo: q ? String(q.b) : '', pl: u.pl || '0.10', lt: u.lt || (q ? '3' : '6'), min: q && n(q.st) ? String(q.st) : u.min || '0.50', ran: q ? q.ran : [{ a: '', b: '' }], cono: { a: '3', b: '4' }, tubos: [], baj: [] }; if (q) Z.cas = q.k; X.pz.push(Z); rearma(); guarda(); ir('dis'); }
+
+  function nombre() { var e = $('nom'); if (!e) return; if (!window.Proyectos || !Proyectos.formato) { setTimeout(nombre, 120); return; } Proyectos.lineaNombre(e, Proyectos.formato('TUBERIA', { cod: P.codigo }, ID), function () {}); }
+  async function excel(B) { var L = X.pz.filter(function (z) { return (z.tubos || []).length; }), t = B.textContent; B.disabled = true; B.textContent = 'Preparando…'; try { var r = await fetch('plantillas/tuberia.xlsx'); if (!r.ok) throw new Error('no se encontró la plantilla'); var b = await T.excel(await r.arrayBuffer(), L), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = Proyectos.nombreDe(Proyectos.formato('TUBERIA', { cod: P.codigo }, ID)); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 30000); } catch (e) { alert('No se pudo crear el Excel: ' + e.message); } B.disabled = false; B.textContent = t; }
+
+  function pinta() { var y = V.v; $('m').innerHTML = VI[y](); if (VI[y].pinta) VI[y].pinta(); }
+  function ir(v, o) { guarda(); V = Object.assign({ v: v }, o || {}); if (v === 'son') Z = null; nav(); pinta(); scrollTo(0, 0); }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button,tr[data-i]'); if (!b || !X || !$('m').contains(b)) return; var d = b.dataset;
+    if (d.ir) { ir(d.ir); return; } if (d.ab) { Z = X.pz.filter(function (z) { return z.id === d.ab; })[0]; var c = calc(); ir((Z.baj || []).length ? 'baj' : c.F.length && c.med ? 'med' : 'dis'); return; }
+    if ('nu' in d) { nuevo(); return; } if (d.cas) { nuevo(deCasa()[+d.cas]); return; } if ('xl' in d) { excel(b); return; }
+    if ('rn' in d) { (Z.ran = Z.ran || []).push({ a: '', b: '' }); pinta(); return; } if (d.rx) { Z.ran.splice(+d.rx, 1); rearma(); guarda(); pinta(); return; } if (d.co) { Z.cono = Object.assign({}, Z.cono, { no: d.co === '0' ? 1 : 0 }); guarda(); var y0 = scrollY; pinta(); scrollTo(0, y0); return; }
+    if ('arm' in d) { if ((Z.baj || []).length && !confirm('Ya hay tubos bajados. ¿Volver a armar la lista?')) return; Z.mano = 0; Z.tubos = T.armar(Z); guarda(); pinta(); return; }
+    if ('del' in d) { if (!confirm('¿Eliminar ' + Z.n + ' con sus medidas? No se puede deshacer.')) return; X.pz = X.pz.filter(function (z) { return z !== Z; }); ir('son'); return; }
+    if (d.i !== undefined && b.tagName === 'TR') { V.s = +d.i; V.av = 0; VI.med.pinta(); return; } if (d.ti) { if (Z.tubos[V.s].t !== d.ti) { Z.tubos[V.s].t = d.ti; Z.mano = 1; } guarda(); VI.med.pinta(); return; }
+    if (d.va) { V.av = 1; anota(d.va); return; } if ('sig' in d) { anota($('me').value || ''); return; }
+    if ('mas' in d) { (Z.tubos = Z.tubos || []).push({ t: 'C', m: '' }); Z.mano = 1; V.s = Z.tubos.length - 1; guarda(); pinta(); return; }
+    if ('men' in d) { if (!(Z.tubos || []).length) return; if ((Z.baj || []).length >= Z.tubos.length) { alert('Ese tubo ya está bajado.'); return; } if (n(Z.tubos[Z.tubos.length - 1].m) !== null && !confirm('¿Quitar el tubo ' + Z.tubos.length + '?')) return; Z.tubos.pop(); Z.mano = 1; V.s = Math.min(V.s, Math.max(0, Z.tubos.length - 1)); guarda(); pinta(); return; }
+    if ('bj' in d) { Z.baj.push(Date.now()); guarda(); if (navigator.vibrate) navigator.vibrate(20); var y1 = scrollY; pinta(); scrollTo(0, y1); return; } if ('bd' in d) { Z.baj.pop(); guarda(); pinta(); return; }
+    if ('cp' in d) { var tx = T.resumen(Z, P.codigo); if ((Z.baj || []).length) tx += '\n\nBajados: ' + Z.baj.length + ' de ' + Z.tubos.length + ' tubos (' + f2(T.metida(calc(), Z.baj.length)) + ' m).'; (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { b.textContent = 'Copiado ✓'; setTimeout(function () { b.textContent = 'Copiar resumen'; }, 2200); }, function () { prompt('Copia el resumen:', tx); }); }
+  });
+  document.addEventListener('input', function (ev) {
+    var i = ev.target, d = i.dataset; if (!Z || !$('m').contains(i)) return; if (i.id === 'me') { V.av = 0; return; }
+    if (d.k === 'ca' || d.k === 'cb') { Z.cono = Object.assign({}, Z.cono); Z.cono[d.k[1]] = i.value; } else if (d.k) Z[d.k] = i.value; else if (d.ra) Z.ran[+d.ra].a = i.value; else if (d.rb) Z.ran[+d.rb].b = i.value; else return;
+    if (d.k !== 'n') rearma(); guarda(); if (V.v === 'dis') VI.dis.pinta();
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id === 'me') { ev.preventDefault(); anota(ev.target.value); } });
+  ['pagehide', 'visibilitychange'].forEach(function (e) { window.addEventListener(e, guarda); });
+  function inicio() {
+    carga(); if (!X) { $('m').innerHTML = '<div class="card" id="sin"></div>'; var k = 0; (function pon() { if (window.Proyectos && Proyectos.vacio) Proyectos.vacio('sin', 'Para armar la tubería de sus piezómetros.'); else if (++k < 60) setTimeout(pon, 100); })(); return; }
+    var N = get('tub_nav', {}); if (N.son === ID && N.pz && (Z = X.pz.filter(function (z) { return z.id === N.pz; })[0]) && VI[N.v]) V = { v: N.v }; else Z = null; pinta();
+  }
+  window.TuberiaApp = { ir: ir, datos: function () { return X; }, abre: function (id) { Z = X.pz.filter(function (z) { return z.id === id; })[0]; ir('dis'); } }; inicio();
+})();
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>

@@ -28,18 +28,19 @@
   function finL() { return FIN.map(function (x) { return MAN() && x === 'Límite del equipo' ? [x, 'No se puede seguir a mano'] : x; }); }
   var PASOS = [['Datos', 'Datos generales'], ['Excavar', 'Excavar'], ['Registrar', 'Registrar estratos'], ['Ensayos', 'Ensayos'], ['Fotos', 'Fotos'], ['Cerrar', 'Cerrar la calicata']];
   function vacia() { return { v: 1, chk: {}, exc: { prof: '', hIni: '', hFin: '', na: '', naV: '', roca: '', pared: '', fin: '', nota: '' }, estr: [], ens: [], sin: { si: false, por: '', nota: '' }, fotos: [], cie: { hora: '', nota: '' } }; }
-  function leeX(id) { var g = null; try { g = JSON.parse(localStorage.getItem('cal_' + id) || 'null'); } catch (e) {} var b = vacia(); return g ? Object.assign(b, g, { exc: Object.assign(b.exc, g.exc), sin: Object.assign(b.sin, g.sin), cie: Object.assign(b.cie, g.cie) }) : b; }
+  function leeX(id) { var g = null; try { g = JSON.parse(localStorage.getItem('cal_' + id) || 'null'); } catch (e) {} var b = vacia(); b = g ? Object.assign(b, g, { exc: Object.assign(b.exc, g.exc), sin: Object.assign(b.sin, g.sin), cie: Object.assign(b.cie, g.cie) }) : b; 
+    if (!b.nn) { b.nn = 1; b.num = ''; b.ens.forEach(function (z) { z.num = ''; }); } return b; } // nn: los números de cuando se contaba por unidad minera se vuelven a contar una vez
   function cargar() { ID = Proyectos.activoId(); P = Proyectos.activo() || {}; if (P.tipo !== 'calicata') { ID = null; X = null; return; } X = leeX(ID); numera(); GUA = sello(); }
   /* las calicatas de la misma unidad minera, con sus datos. conCal hace una cuenta como si esa fuera la elegida */
   var mina = function (p) { return String(p.mina || '').trim().toLowerCase(); };
   function todasC(libre) { return Proyectos.lista().map(function (q) { return { id: q.id, P: q.id === ID ? P : Proyectos.datos(q.id) || {} }; }).filter(function (q) { return q.P.tipo === 'calicata' && (libre || mina(q.P) === mina(P)); }).map(function (q) { q.X = q.id === ID ? X : leeX(q.id); return q; }); }
   function conCal(q, f) { var a = [ID, P, X]; ID = q.id; P = q.P; X = q.X; try { return f(); } finally { ID = a[0]; P = a[1]; X = a[2]; } }
-  /* N° de ensayo: cuenta los ensayos del mismo tipo en la unidad minera, por fecha y hora. t = cono, agua, inf, vel o reg (hoja de registro) */
-  function correl(t) {
-    var L = [], pv = 0, us = {}; todasC().forEach(function (q) { if (t === 'reg') L.push({ o: q.X, k: q.id, cod: q.P.codigo }); else q.X.ens.forEach(function (z) { if (z.t === t) L.push({ o: z, k: (z.fecha || '') + 'T' + (z.hora || '') + z.id, cod: q.P.codigo, q: q }); }); });
+  /* N° de ensayo: cuenta los ensayos del mismo tipo dentro de la calicata, por fecha y hora (el 2.º cono de arena es el 02). t = cono, agua, inf, vel o reg (hoja de registro) */
+  function correl(t, q) {
+    q = q || { X: X, P: P }; var L = [], pv = 0, us = {}; if (t === 'reg') L.push({ o: q.X, k: '', cod: q.P.codigo }); else q.X.ens.forEach(function (z) { if (z.t === t) L.push({ o: z, k: (z.fecha || '') + 'T' + (z.hora || '') + z.id, cod: q.P.codigo }); });
     L.sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : 0; }); L.forEach(function (x) { x.n = parseInt(x.o.num, 10) || 0; if (x.n) us[x.n] = 1; }); L.forEach(function (x) { if (!x.n) { x.n = pv + 1; while (us[x.n]) x.n++; us[x.n] = 1; } pv = Math.max(pv, x.n); }); return L;
   }
-  function numera() { ['reg', 'cono', 'agua', 'inf', 'vel'].forEach(function (t) { if (t !== 'reg' && !X.ens.some(function (z) { return z.t === t && !z.num; })) return; if (t === 'reg' && X.num) return; correl(t).forEach(function (x) { if (!x.o.num && (x.o === X || X.ens.indexOf(x.o) >= 0)) x.o.num = String(x.n); }); }); }
+  function numera() { ['reg', 'cono', 'agua', 'inf', 'vel'].forEach(function (t) { correl(t).forEach(function (x) { if (!x.o.num) x.o.num = String(x.n); }); }); }
   var GUA = ''; function sello() { return X ? JSON.stringify(Object.assign({}, X, { upd: 0 })) : ''; }
   function guarda(ya) { if (!ID || !X || !localStorage.getItem('sondaje_' + ID)) return; clearTimeout(tG); var f = function () { var se = sello(); if (se === GUA) return; /* sin cambios no se escribe: así no pisa lo que llegó de otro equipo */ GUA = se; X.upd = Date.now(); try { localStorage.setItem('cal_' + ID, JSON.stringify(X)); } catch (e) { alert('No se pudo guardar en el teléfono: falta espacio.'); } }; if (ya) f(); else tG = setTimeout(f, 250); }
   window.addEventListener('pagehide', function () { if (X) guarda(true); }); document.addEventListener('visibilitychange', function () { if (document.hidden && X) guarda(true); });
@@ -504,7 +505,7 @@
       R.map(function (r) { var q = EST[r.e], pc = r.pp ? Math.min(100, r.p / r.pp * 100) : r.p ? 100 : 0; return '<button type="button" class="ec" data-abre="' + r.id + '"><div><b>' + esc(r.cod) + '</b><em class="' + q[1] + '">' + q[0] + '</em></div><div class="bar"><i' + (r.e >= 2 ? ' class="t"' : '') + ' style="width:' + pc + '%"></i></div><p>' + [r.pp ? r.p.toFixed(2) + ' de ' + r.pp.toFixed(2) + ' m' : r.p ? r.p.toFixed(2) + ' m' : 'Sin profundidad programada', r.ens.length ? r.ens.length + (r.ens.length === 1 ? ' ensayo' : ' ensayos') : r.sin ? 'sin ensayos' : '', r.mu ? r.mu + (r.mu === 1 ? ' muestra' : ' muestras') : ''].filter(Boolean).join(' · ') + '</p>' + (r.fal.length && r.e ? '<p class="fa">Falta: ' + esc(r.fal.slice(0, 3).join(', ')) + (r.fal.length > 3 ? ' y ' + (r.fal.length - 3) + ' más' : '') + '.</p>' : '') + '</button>'; }).join('') + tablaE(Q) + '</div>' + pie('<button type="button" class="btn pri" data-ir="ruta">Volver a la ruta</button>');
   };
   function tablaE(Q) {
-    var h = Q.length ? conCal(Q[0], function () { return Object.keys(ENS).map(function (t) { var L = correl(t); return !L.length ? '' : '<div class="lb" style="margin-top:12px">' + ENS[t].t + '</div><table class="tab"><thead><tr><th>N°</th><th style="text-align:left">Calicata</th><th>Prof. (m)</th><th>Resultado</th></tr></thead><tbody>' + L.slice().sort(function (a, b) { return a.n - b.n; }).map(function (x) { return '<tr><td>' + String(x.n).padStart(2, '0') + '</td><td style="text-align:left">' + esc(x.cod) + '</td><td>' + f2(x.o.prof) + '</td><td>' + esc(resumenEns(x.o).t.replace('✓ ', '') + (t === 'inf' && resumenEns(x.o).ok ? ' cm/s' : '')) + '</td></tr>'; }).join('') + '</tbody></table>'; }).join(''); }) : '';
+    var h = Q.length ? conCal(Q[0], function () { return Object.keys(ENS).map(function (t) { var L = []; Q.forEach(function (q) { L = L.concat(correl(t, q).sort(function (a, b) { return a.n - b.n; })); }); return !L.length ? '' : '<div class="lb" style="margin-top:12px">' + ENS[t].t + '</div><table class="tab"><thead><tr><th style="text-align:left">Calicata</th><th>N°</th><th>Prof. (m)</th><th>Resultado</th></tr></thead><tbody>' + L.map(function (x) { return '<tr><td style="text-align:left">' + esc(x.cod) + '</td><td>' + String(x.n).padStart(2, '0') + '</td><td>' + f2(x.o.prof) + '</td><td>' + esc(resumenEns(x.o).t.replace('✓ ', '') + (t === 'inf' && resumenEns(x.o).ok ? ' cm/s' : '')) + '</td></tr>'; }).join('') + '</tbody></table>'; }).join(''); }) : '';
     return h ? '<details class="gu"><summary>Ensayos hechos</summary><div style="padding-bottom:12px">' + h + '</div></details>' : '';
   }
 
@@ -521,7 +522,7 @@
     return N;
   }
   function lineaN() { var e = $('nomX'); if (!e || !X) return; var q = V.v === 'ensayo' ? String(V.e) : 'reg', o = oNom(q); o.ver = nombres()[q]; Proyectos.lineaNombre(e, o, lineaN);
-    var t = q === 'reg' ? 'reg' : X.ens[+q].t, yo = q === 'reg' ? X : X.ens[+q], C = correl(t), nu = (C.filter(function (x) { return x.o === yo; })[0] || {}).n, r = C.filter(function (x) { return x.o !== yo && x.n === nu; })[0]; if (r) e.insertAdjacentHTML('beforeend', '<div class="av">El N° ' + String(nu).padStart(2, '0') + ' ya lo tiene ' + esc(r.cod) + '.</div>'); }
+    var t = q === 'reg' ? 'reg' : X.ens[+q].t, yo = q === 'reg' ? X : X.ens[+q], C = correl(t), nu = (C.filter(function (x) { return x.o === yo; })[0] || {}).n, r = C.filter(function (x) { return x.o !== yo && x.n === nu; })[0]; if (r) e.insertAdjacentHTML('beforeend', '<div class="av">El N° ' + String(nu).padStart(2, '0') + ' ya lo tiene otro ensayo igual de esta calicata.</div>'); }
   document.addEventListener('change', function (ev) { var d = ev.target.dataset || {}; if (d.k === 'prof' || d.k === 'num' || d.nreg != null) setTimeout(lineaN, 50); });
   async function excel(q) {
     var C = cabD(), nm = nombres()[q];
@@ -672,7 +673,7 @@
   });
   function refrescaPc(cl) { var e = V.o, ab = document.activeElement; VI.estr.pinta(true); muro(); e._cl = cl; if (ab && ab.focus) ab.focus({ preventScroll: true }); }
   document.addEventListener('change', function (ev) {
-    var i = ev.target; if (!X) return; if (i.dataset.k || i.dataset.co) setTimeout(pintaBarra, 0); if (i.dataset.co) { i.value = P[i.dataset.co] || ''; return; } if (i.dataset.prog != null) { pinta(); return; } if (i.dataset.slot && i.files) { var f = i.files[0]; i.value = ''; if (f) agregaFoto(i.dataset.slot, f); return; }
+    var i = ev.target; if (!X) return; if (i.dataset.k || i.dataset.co) setTimeout(pintaBarra, 0); if (i.dataset.co) { i.value = P[i.dataset.co] || ''; return; } if (i.dataset.prog != null) { setTimeout(function () { if (V.v === 'est') pinta(true); }, 300); return; } if (i.dataset.slot && i.files) { var f = i.files[0]; i.value = ''; if (f) agregaFoto(i.dataset.slot, f); return; }
     if (i.id === 'lmV') { i.blur(); limite(i.value); return; }
     if (i.dataset.pc && V.v === 'estr') { var e = V.o; if (S.clase(e.sucs) === 'fino' ? (e.comp || []).some(function (c) { return COMP.indexOf(c) >= 0; }) : (e.comp || []).some(function (c) { return CONS.indexOf(c) >= 0; })) e.comp = []; if (e._cl !== S.clase(e.sucs)) { delete e._cl; pinta(); } delete e._cl; guarda(); return; }
     if (i.dataset.k === 'prof' && V.v === 'exc') { ajustaUlt(); guarda(true); pinta(); return; } if (i.dataset.k === 'prof' && V.v === 'ensayo') { guarda(true); pinta(); return; } if (i.dataset.k === 'tm') { pinta(); return; }

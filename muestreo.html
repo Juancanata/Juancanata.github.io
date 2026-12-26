@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>try{(function(){var T=localStorage.getItem("tema")||"auto",h=new Date().getHours(),M=JSON.parse(localStorage.getItem("turno_mano")||"null"),n=M&&M.hasta>Date.now()?M.t=="N":h<7||h>=19,d=document.documentElement;d.dataset.tema=T=="auto"?(n?"oscuro":"claro"):T;if(localStorage.getItem("anim")=="no")d.dataset.anim="no"})()}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan de muestreo</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="plan.css"><link rel="stylesheet" href="tema.css">
+</head>
+<body>
+<header><h1>Plan de muestreo</h1></header>
+<main id="m"></main>
+<input type="file" id="fTpl" accept=".xlsx" hidden>
+<script src="perm-motor.js"></script>
+<script src="muestreo-motor.js"></script>
+<script>
+'use strict';
+(function () {
+  var M = window.Muestreo, n = M.n, f2 = M.f2, $ = function (i) { return document.getElementById(i); }, V = { v: 'plan' }, ID = null, P = {}, X = null, C = [], LOG = null, LITO = [], GUA = '', TPL = null;
+  function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { alert('No se pudo guardar: la memoria del teléfono está llena.'); return false; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+  function hoy() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function limpia(q) { q = q || {}; q.roca = q.roca || []; q.tierra = q.tierra || []; return q; }
+  function sello() { return X ? JSON.stringify([X.roca, X.tierra, X.z0, X.z1, X.suelo, X.zona]) : ''; }
+  function guarda() { if (!X || sello() === GUA) return; GUA = sello(); X.upd = Date.now(); if (put('mues_' + ID, X)) { var L = get('sondajes', []), s = L.filter(function (q) { return q.id === ID; })[0]; if (s) { s.upd = Date.now(); put('sondajes', L); } } }
+  function carga() { ID = get('proyecto_activo', null); P = (ID && get('sondaje_' + ID, null)) || {}; if (!ID || !P.codigo || P.tipo === 'calicata') { ID = null; X = null; return; } X = limpia(get('mues_' + ID, null) || { v: 1 }); GUA = sello(); LOG = get('logueo_' + ID, null); LITO = get('logueo_lito', []); C = M.corridas(LOG, LITO); }
+  function z0() { var v = n(X.z0); return v === null ? 15 : v; } function z1() { var v = n(X.z1); return v === null ? 60 : v; } function suelo() { var v = n(X.suelo); return v !== null ? v : M.profSuelo(LOG); }
+  function dia() { return String(P.tubD || '').replace(/\s/g, '').toUpperCase(); }
+  function op(m) { return { C: C, z0: z0(), z1: z1(), suelo: suelo(), dia: dia(), otras: X.roca }; }
+  function orden(L) { return L.slice().sort(function (p, q) { var a = n(p.a), b = n(q.a); return (a === null ? 1e9 : a) - (b === null ? 1e9 : b); }); }
+  function peor(R) { return R.some(function (r) { return r[0] === 'mal'; }) ? ['x', 'Corregir'] : R.length ? ['w', 'Revisar'] : ['o', 'Cumple']; }
+  function av(R) { return R.map(function (r) { return '<div class="' + r[0] + '">' + esc(r[1]) + '</div>'; }).join(''); }
+  function ayuda(u, t) { return '<a class="q" href="manuales.html?m=testigos#' + u + '" aria-label="' + t + '" style="text-decoration:none">?</a>'; }
+
+  /* ---------- dibujos ---------- */
+  // el sondaje a lo largo: suelo, zona recomendada, RQD del logueo y dónde va cada muestra
+  function tira() {
+    var L = orden(X.roca).filter(function (m) { return n(m.a) !== null; }), a = suelo() || 0, zm = Math.max(z1() + 4, a + 4, L.length ? n(L[L.length - 1].b) || n(L[L.length - 1].a) : 0, 20), H = 300, Y = function (z) { return 14 + z / zm * H; }, s = '', last = 0, pas = zm > 120 ? 20 : zm > 50 ? 10 : 5;
+    s += '<rect x="44" y="14" width="66" height="' + H + '" fill="var(--soft)" stroke="var(--line)"/><rect x="44" y="' + Y(Math.max(z0(), 0)) + '" width="66" height="' + (Y(Math.min(z1(), zm)) - Y(z0())) + '" fill="var(--accbg)"/>'; if (a) s += '<rect x="44" y="14" width="66" height="' + (Y(a) - 14) + '" fill="#B8945F" opacity=".55"/><text x="77" y="' + Math.max(26, (14 + Y(a)) / 2 + 4) + '" font-size="11" text-anchor="middle">Suelo</text>';
+    C.forEach(function (c) { if (c.rqd === null || c.d > zm) return; s += '<rect x="44" y="' + Y(c.d) + '" width="' + Math.min(66, c.rqd * 66) + '" height="' + Math.max(1, Y(Math.min(c.h, zm)) - Y(c.d) - .6) + '" fill="var(--muted)" opacity=".38"/>'; });
+    for (var z = 0; z <= zm; z += pas) s += '<path d="M39 ' + Y(z) + 'h5" stroke="var(--muted)"/><text x="35" y="' + (Y(z) + 4) + '" font-size="11.5" text-anchor="end" class="m">' + z + '</text>';
+    L.forEach(function (m) { var y = Y((n(m.a) + (n(m.b) || n(m.a))) / 2), t = Math.max(y, last + 16); last = t; s += '<path d="M44 ' + y + 'H112L126 ' + t + 'h6" fill="none" stroke="#ED6631" stroke-width="2.4"/><text x="136" y="' + (t + 4.5) + '" font-size="12.5" font-weight="700">' + esc(m.cod || m.t) + '</text>'; });
+    return '<svg class="dib" viewBox="0 0 240 ' + (Math.max(H + 14, last) + 24) + '" role="img" aria-label="Dónde va cada muestra" style="max-width:280px">' + s + '<text x="44" y="' + (H + 30) + '" font-size="11.5" class="m">' + (C.length ? 'Gris: RQD. ' : '') + 'Naranja: zona</text></svg>';
+  }
+  // el testigo del tramo, a escala, con los especímenes que salen
+  function testigo(m) {
+    var a = n(m.a), b = n(m.b), c = M.roca(m.t), L = a !== null && b !== null && b > a ? b - a : 0, tot = Math.max(L, c[2]) * 1.02, W = 300, E = function (z) { return 10 + z / tot * W; }, s = '';
+    if (L) s += '<rect x="10" y="22" width="' + (L / tot * W) + '" height="44" rx="5" fill="var(--soft)" stroke="var(--muted)" stroke-width="1.5"/>'; var k = c[6][0], l = c[6][1], f = n(m.fr);
+    if (k && L) { var e = n(m.esp) || k; if (m.t === 'PLTD' && e * l > L) l = L / e; if (m.t !== 'PLTD' && m.t !== 'PLTA') e = k; for (var i = 0; i < e && (i + 1) * l <= L + 1e-6; i++) s += '<rect x="' + (E(i * l) + 1) + '" y="24" width="' + (l / tot * W - 2) + '" height="40" rx="3" fill="#ED6631" opacity=".85"/><text x="' + E((i + .5) * l) + '" y="49" font-size="13" font-weight="700" text-anchor="middle" style="fill:#000">' + (i + 1) + '</text>'; }
+    if (m.t === 'CDdisc' && L && f !== null && f > a && f < b) s += '<rect x="' + E(Math.max(0, f - a - .06)) + '" y="24" width="' + ((Math.min(L, f - a + .06) - Math.max(0, f - a - .06)) / tot * W) + '" height="40" fill="#ED6631" opacity=".85"/><path d="M' + (E(f - a) - 9) + ' 16L' + (E(f - a) + 9) + ' 72" stroke="var(--fg)" stroke-width="3"/>';
+    if (m.t !== 'CDdisc') C.forEach(function (r) { r.fr.forEach(function (x) { if (x.p > a && x.p < b) s += '<path d="M' + (E(x.p - a) - 6) + ' 18L' + (E(x.p - a) + 6) + ' 70" stroke="var(--bad)" stroke-width="2.5"/>'; }); });
+    s += '<path d="M10 82H' + E(c[2]) + 'M10 77v10M' + E(c[2]) + ' 77v10" stroke="var(--fg)" stroke-width="1.8" fill="none"/><text x="10" y="102" font-size="13">Mínimo ' + f2(c[2]) + ' m</text>' + (L ? '<text x="310" y="14" font-size="13" font-weight="700" text-anchor="end">' + f2(L) + ' m</text>' : '<text x="160" y="50" font-size="13" text-anchor="middle" class="m">Escribe el tramo</text>');
+    return '<svg class="dib" viewBox="0 0 320 108" role="img" aria-label="Testigo a escala" style="max-width:420px;margin-top:10px">' + s + '</svg>';
+  }
+
+  /* ---------- plan ---------- */
+  var VI = {};
+  function setsH() {
+    var S = M.sugiere(C, Math.max(z0(), suelo() || 0), z1()), h = '', cen = [];
+    [1, 2].forEach(function (k) {
+      var L = orden(X.roca.filter(function (m) { return +m.set === k; })), a = L.length ? n(L[0].a) : null, b = L.length ? n(L[L.length - 1].b) : null, su = S[k - 1] || {}, fal = M.BASE.filter(function (t) { return !L.some(function (m) { return m.t === t; }); }), hu = fal.filter(function (t) { return su[t]; }); cen.push(a === null || b === null ? null : [a, b]);
+      h += '<div class="st"><p><b>Set ' + k + '</b>' + (a !== null && b !== null ? ' · ' + f2(a) + ' a ' + f2(b) + ' m' : '') + '</p><div class="chs">' + M.BASE.map(function (t) { var ok = fal.indexOf(t) < 0; return '<button type="button" ' + (ok ? 'class="h" data-er="' + L.filter(function (m) { return m.t === t; })[0].id + '"' : 'data-nr="' + t + '" data-set="' + k + '"') + '>' + (ok ? '✓ ' : '+ ') + t + '</button>'; }).join('') + '</div>' + (hu.length ? '<p class="nt" style="margin-top:8px">Dónde buscar: ' + hu.map(function (t) { return t + ' en ' + f2(su[t].d) + ' a ' + f2(su[t].h); }).join('; ') + '.</p>' : '') + '</div>';
+    });
+    if (cen[0] && cen[1]) { var d = Math.max(cen[1][0], cen[0][0]) - Math.min(cen[1][1], cen[0][1]); h += '<div class="' + (d < 8 ? 'av' : 'ok') + '">Los sets están separados ' + f2(Math.max(0, d)) + ' m.' + (d < 8 ? ' Se recomienda unos 10 m.' : '') + '</div>'; }
+    return h;
+  }
+  function listaR() { return X.roca.length ? orden(X.roca).map(function (m) { var e = peor(M.revisaRoca(m, op(m))); return '<button type="button" class="fi" data-er="' + m.id + '"><span><b>' + esc(m.cod || m.t) + '</b><small>' + (n(m.a) !== null && n(m.b) !== null ? f2(n(m.a)) + ' a ' + f2(n(m.b)) + ' m · ' : '') + (+m.set ? 'Set ' + m.set : 'Adicional') + (m.lit ? ' · ' + esc(m.lit) : '') + '</small></span><em class="' + e[0] + '">' + e[1] + '</em></button>'; }).join('') : '<p class="nt">Toca un ensayo de arriba para agregar la primera.</p>'; }
+  VI.plan = function () {
+    var ro = V.s !== 'suelo', T = todos(), nT = T.reduce(function (s, q) { return s + q.X.roca.length + q.X.tierra.length; }, 0), nE = X.roca.length + X.tierra.length, tod = V.todos && T.length > 0, cab = cabec();
+    var h = '<div class="res-son"><div><b>' + esc([P.codigo, P.mina].filter(Boolean).join(' · ')) + '</b><span>' + esc(C.length ? C.length + ' corridas en el logueo' : 'Sin logueo: las muestras se ponen a mano') + '</span></div></div><div class="seg3"><button type="button" data-s="roca" aria-pressed="' + ro + '">Roca (' + X.roca.length + ')</button><button type="button" data-s="suelo" aria-pressed="' + !ro + '">Suelo (' + X.tierra.length + ')</button></div>';
+    if (ro) {
+      h += '<div class="card"><h2>Dos sets por sondaje' + ayuda('c2', 'Ver el plan de muestreo en el manual') + '</h2><div class="lado"><div id="tira">' + tira() + '</div><div><div id="sets">' + setsH() + '</div><div class="st"><p><b>Carga puntual</b></p><div class="chs"><button type="button" data-nr="PLTA" data-set="0">+ PLTA</button><button type="button" data-nr="PLTD" data-set="0">+ PLTD</button></div></div></div></div></div>';
+      h += '<div class="card"><h2>Muestras de roca</h2>' + '<div id="lis">' + listaR() + '</div></div>';
+      h += '<details class="card"><summary>Profundidades</summary><div class="g" style="padding-top:6px"><label class="f">Suelo hasta (m)<input data-x="suelo" value="' + esc(X.suelo) + '" inputmode="decimal" autocomplete="off" placeholder="' + (M.profSuelo(LOG) === null ? 'ej. 8.40' : f2(M.profSuelo(LOG))) + '"></label><label class="f">Muestrear desde (m)<input data-x="z0" value="' + esc(X.z0) + '" inputmode="decimal" autocomplete="off" placeholder="15"></label><label class="f">Muestrear hasta (m)<input data-x="z1" value="' + esc(X.z1) + '" inputmode="decimal" autocomplete="off" placeholder="60"></label></div></details>';
+    } else {
+      h += '<div class="card"><h2>Agregar muestra</h2><div class="chs">' + M.TIPOS.map(function (t) { return '<button type="button" data-ns="' + t[0] + '">+ ' + t[1] + '</button>'; }).join('') + '</div><p class="nt" style="margin-top:10px">«Tramo protegido» es un suelo de interés donde no se hizo SPT, LPT ni Shelby.</p></div>';
+      h += '<div class="card"><h2>Muestras de suelo</h2>' + (X.tierra.length ? orden(X.tierra).map(function (m) { var e = peor(M.revisaSuelo(m, X.tierra)); return '<button type="button" class="fi" data-es="' + m.id + '"><span><b>' + M.etiqueta(m) + (m.sucs ? ' · ' + esc(m.sucs) : '') + '</b><small>' + (n(m.a) !== null && n(m.b) !== null ? f2(n(m.a)) + ' a ' + f2(n(m.b)) + ' m<br>' : '') + esc((m.e || []).map(function (k) { return M.suelo(k)[1]; }).join(', ') || 'Sin ensayos') + '</small></span><em class="' + e[0] + '">' + e[1] + '</em></button>'; }).join('') : '<p class="nt">Aún no hay muestras de suelo.</p>') + '</div>';
+    }
+    h += '<div class="card"><h2>Excel del plan</h2>' + (T.length > 1 || (T.length && !nE) ? '<div class="seg3" style="margin-bottom:10px"><button type="button" data-td="0" aria-pressed="' + !tod + '">Este sondaje (' + nE + ')</button><button type="button" data-td="1" aria-pressed="' + !!tod + '">Todos (' + nT + ')</button></div>' : '') +
+      '<details><summary>Encabezado</summary><div class="g" style="padding-top:6px"><label class="f w">Proyecto<input data-cb="proy" value="' + esc(cab.proy) + '" autocomplete="off"></label><label class="f w">Lugar y área de estudio<input data-cb="lugar" value="' + esc(cab.lugar) + '" autocomplete="off"></label><label class="f">Sector o zona<input data-x="zona" value="' + esc(X.zona == null ? P.ubic || '' : X.zona) + '" autocomplete="off"></label></div></details>' +
+      '<div id="nom"></div><button type="button" class="btn pri" data-xl style="width:100%;margin-top:10px"' + ((tod ? nT : nE) ? '' : ' disabled') + '>Descargar Excel</button><div id="tpl"></div></div><a class="btn" href="manuales.html?m=testigos">Manual de muestreo de testigos</a>';
+    return h;
+  };
+  VI.plan.pinta = function () { nombre(); plantilla(); };
+
+  /* ---------- editar roca ---------- */
+  function R() { return X.roca.filter(function (m) { return m.id === V.id; })[0]; }
+  var LARGO = { UCS: .2, TX: .45, TI: .12, CDdisc: .3, PLTA: .3, PLTD: .6 };
+  function codigo(t, m) { var k = 0; X.roca.forEach(function (q) { if (q !== m && q.t === t) { var x = /(\d+)\s*$/.exec(q.cod || ''); k = Math.max(k, x ? +x[1] : 0); } }); return t + '-' + String(k + 1).padStart(2, '0'); }
+  VI.er = function () {
+    var m = R(); if (!m) { V = { v: 'plan' }; return VI.plan(); }
+    return '<div class="miga"><button type="button" data-ir="plan">‹ Plan de ' + esc(P.codigo) + '</button></div><div class="card"><h2>Ensayo' + ayuda('c4-1', 'Ver los largos en el manual') + '</h2><div class="chs">' + M.ROCA.map(function (r) { return '<button type="button" data-t="' + r[0] + '" aria-pressed="' + (m.t === r[0]) + '">' + r[0] + '</button>'; }).join('') + '</div><p class="nt" id="cri" style="margin-top:10px"></p><div class="seg3" style="margin-top:12px">' + [['1', 'Set 1'], ['2', 'Set 2'], ['0', 'Adicional']].map(function (q) { return '<button type="button" data-st="' + q[0] + '" aria-pressed="' + (String(+m.set || 0) === q[0]) + '">' + q[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="card"><h2>Tramo</h2><div id="sug"></div><div class="g"><label class="f">Desde (m)<input data-k="a" value="' + esc(m.a) + '" inputmode="decimal" autocomplete="off"></label><label class="f">Hasta (m)<input data-k="b" value="' + esc(m.b) + '" inputmode="decimal" autocomplete="off"></label>' + (m.t === 'CDdisc' ? '<label class="f">Fractura a (m)<input data-k="fr" value="' + esc(m.fr) + '" inputmode="decimal" autocomplete="off"></label>' : '') + '</div><div id="lar"></div><div id="tes"></div><div id="rev"></div></div>' +
+      '<div class="card"><h2>Datos</h2><div class="g"><label class="f">Código de la muestra<input data-k="cod" value="' + esc(m.cod) + '" autocomplete="off"></label><label class="f">Especímenes<input data-k="esp" value="' + esc(m.esp) + '" inputmode="numeric" autocomplete="off"></label><label class="f w">Litología<input data-k="lit" value="' + esc(m.lit) + '" autocomplete="off"></label>' + (m.t === 'TX' ? '<label class="f w">Confinamiento σ3<input data-k="s3" value="' + esc(m.s3) + '" autocomplete="off" placeholder="Lo define el responsable del diseño"></label><a class="lk w" href="manuales.html?m=testigos#c4-4" style="display:inline-flex;align-items:center;text-decoration:none">¿Qué confinamiento pedir?</a>' : '') + '<label class="f w">Observación<textarea data-k="obs">' + esc(m.obs) + '</textarea></label></div></div>' +
+      '<button type="button" class="btn pri" data-ir="plan">Guardar y volver</button><button type="button" class="btn peli" data-qr>Quitar esta muestra</button>';
+  };
+  VI.er.pinta = function () {
+    var m = R(); if (!m) return; var c = M.roca(m.t), a = n(m.a), k = a === null ? null : M.enDe(C, a), s = +m.set ? (M.sugiere(C, Math.max(z0(), suelo() || 0), z1())[m.set - 1] || {})[m.t] : null, pc = function (q) { return (q.rqd === null ? '' : 'RQD ' + Math.round(q.rqd * 100) + ' %') + (q.fm === null ? '' : ', ' + (q.fme ? 'fragmentos de unos ' : 'fragmento mayor de ') + f2(q.fm) + ' m'); };
+    $('cri').innerHTML = '<b style="color:var(--fg)">' + c[1] + '.</b> ' + c[3] + '.' + (c[5] ? ' ' + c[5].charAt(0).toUpperCase() + c[5].slice(1) + '.' : '');
+    $('sug').innerHTML = a === null && s ? '<p class="nt" style="margin-bottom:10px">Búscala en la corrida de <b>' + f2(s.d) + ' a ' + f2(s.h) + ' m</b>: ' + pc(s) + (m.t === 'CDdisc' && s.fr.length ? '. Fractura a ' + f2(s.fr.filter(function (x) { return !x.f; })[0].p) + ' m' : '') + '. Mide el tramo en la caja.</p>' : k ? '<p class="nt" style="margin-bottom:10px">Corrida de ' + f2(k.d) + ' a ' + f2(k.h) + ' m: ' + (pc(k) || 'sin RQD') + '.</p>' : '';
+    $('lar').innerHTML = a !== null && n(m.b) === null ? '<div class="chs" style="margin-top:10px"><button type="button" data-la="' + LARGO[m.t] + '">Largo de ' + f2(LARGO[m.t]) + ' m</button></div>' : '';
+    $('tes').innerHTML = testigo(m); var r = a === null && n(m.b) === null ? [] : M.revisaRoca(m, op(m)); $('rev').innerHTML = r.length ? av(r) : a !== null && n(m.b) !== null ? '<div class="ok">Cumple el criterio.</div>' : '';
+  };
+  /* ---------- editar suelo ---------- */
+  function S() { return X.tierra.filter(function (m) { return m.id === V.id; })[0]; }
+  var SU = ['GW', 'GP', 'GM', 'GC', 'GW-GM', 'GW-GC', 'GP-GM', 'GP-GC', 'GC-GM', 'SW', 'SP', 'SM', 'SC', 'SW-SM', 'SW-SC', 'SP-SM', 'SP-SC', 'SC-SM', 'ML', 'CL', 'CL-ML', 'OL', 'MH', 'CH', 'OH', 'PT'];
+  VI.es = function () {
+    var m = S(); if (!m) { V = { v: 'plan', s: 'suelo' }; return VI.plan(); }
+    return '<div class="miga"><button type="button" data-ir="plan">‹ Plan de ' + esc(P.codigo) + '</button></div><div class="card"><h2>Muestra</h2><div class="chs">' + M.TIPOS.map(function (t) { return '<button type="button" data-tt="' + t[0] + '" aria-pressed="' + (m.t === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div class="g" style="margin-top:12px"><label class="f">Muestra<input data-k="cod" value="' + esc(M.etiqueta(m)) + '" autocomplete="off"></label><label class="f">SUCS visual<select data-k="sucs"><option value="">–</option>' + SU.map(function (s) { return '<option' + (m.sucs === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label><label class="f">Desde (m)<input data-k="a" value="' + esc(m.a) + '" inputmode="decimal" autocomplete="off"></label><label class="f">Hasta (m)<input data-k="b" value="' + esc(m.b) + '" inputmode="decimal" autocomplete="off"></label></div><div id="lar"></div></div>' +
+      '<div class="card"><h2>Ensayos' + ayuda('c9', 'Ver suelos en el manual') + '</h2><div class="chs">' + M.SUELO.map(function (e) { return '<button type="button" data-en="' + e[0] + '" aria-pressed="' + ((m.e || []).indexOf(e[0]) >= 0) + '">' + e[1] + '</button>'; }).join('') + '</div><div id="usu"></div><div id="rev"></div><label class="f" style="margin-top:12px">Comentarios<textarea data-k="obs">' + esc(m.obs) + '</textarea></label></div>' +
+      '<button type="button" class="btn pri" data-ir="plan">Guardar y volver</button><button type="button" class="btn peli" data-qs>Quitar esta muestra</button>';
+  };
+  VI.es.pinta = function () {
+    var m = S(); if (!m) return; var u = M.ensayosDe(m.t, m.sucs), fa = u.filter(function (k) { return (m.e || []).indexOf(k) < 0; }), g = m.t === 'SH' ? .6 : .45;
+    $('lar').innerHTML = n(m.a) !== null && n(m.b) === null ? '<div class="chs" style="margin-top:10px"><button type="button" data-la="' + g + '">Largo de ' + f2(g) + ' m</button></div>' : '';
+    $('usu').innerHTML = fa.length ? '<p class="nt" style="margin-top:10px">Lo usual: ' + u.map(function (k) { return M.min(M.suelo(k)[1]); }).join(', ') + '. <button type="button" class="lk" data-us>Marcar</button></p>' : '';
+    var r = n(m.a) === null && n(m.b) === null ? [] : M.revisaSuelo(m, X.tierra); $('rev').innerHTML = r.length ? av(r) : n(m.a) !== null ? '<div class="ok">Cumple el criterio.</div>' : '';
+  };
+  // SUCS y litología salen del logueo mientras no se escriban a mano
+  function delLogueo(m, ro) { var a = n(m.a), b = n(m.b); if (a === null) return; if (ro) { var k = M.enDe(C, a); if (k && k.lit && (!m.lit || m.litA)) { m.lit = k.lit; m.litA = 1; var e = document.querySelector('[data-k=lit]'); if (e) e.value = m.lit; } } else { var s = M.sucsEn(LOG, a, b === null ? a : b); if (s && (!m.sucs || m.sucsA)) { m.sucs = s; m.sucsA = 1; var g = document.querySelector('[data-k=sucs]'); if (g) g.value = s; } } }
+
+  /* ---------- Excel ---------- */
+  function mina(p) { return String(p.mina || '').trim().toLowerCase(); }
+  function todos() { return get('sondajes', []).map(function (s) { return { id: s.id, P: get('sondaje_' + s.id, null) || {}, X: s.id === ID ? X : limpia(get('mues_' + s.id, null)) }; }).filter(function (q) { return q.P.tipo !== 'calicata' && mina(q.P) === mina(P) && q.X.roca.length + q.X.tierra.length; }).sort(function (a, b) { return String(a.P.codigo).localeCompare(String(b.P.codigo), 'es', { numeric: true }); }); }
+  function cabec() { var c = (get('mues_cab', {}) || {})[mina(P)] || {}; return { proy: c.proy == null ? (TPL ? '' : P.nproy || '') : c.proy, lugar: c.lugar == null ? (TPL ? '' : [P.mina, P.ubic].filter(Boolean).join(' - ')) : c.lugar }; }
+  function fmt() { var t = V.todos; return Proyectos.formato('MUESTREO', { cod: t ? ('Sondajes ' + (P.mina || '')).trim() : P.codigo, fecha: hoy() }, ID); }
+  function nombre() { var e = $('nom'); if (!e) return; if (!window.Proyectos || !Proyectos.formato) { setTimeout(nombre, 120); return; } Proyectos.lineaNombre(e, fmt(), function () {}); }
+  async function excel(B) {
+    var L = V.todos ? todos() : [{ id: ID, P: P, X: X }], mal = 0; L.forEach(function (q) { q.X.tierra.forEach(function (m) { if (M.revisaSuelo(m, q.X.tierra).some(function (r) { return r[0] === 'mal'; })) mal++; }); }); if (!V.todos) X.roca.forEach(function (m) { if (M.revisaRoca(m, op(m)).some(function (r) { return r[0] === 'mal'; })) mal++; });
+    if (mal && !confirm(mal + (mal === 1 ? ' muestra no cumple' : ' muestras no cumplen') + ' el criterio. ¿Descargar igual?')) return; var t = B.textContent; B.disabled = true; B.textContent = 'Preparando…';
+    try {
+      var buf = TPL ? TPL.buf : await fetch('plantillas/plan_muestreo.xlsx').then(function (r) { if (!r.ok) throw new Error('no se encontró la plantilla'); return r.arrayBuffer(); }), c = cabec(); c.fecha = hoy();
+      var D = L.map(function (q) { var g = get('logueo_' + q.id, null), s = n(q.X.suelo); if (s === null) s = M.profSuelo(g); return { cod: q.P.codigo, zona: q.X.zona == null ? q.P.ubic || '' : q.X.zona, suelo: s, roca: orden(q.X.roca), tierra: orden(q.X.tierra) }; }), b = await M.excel(buf, c, D), a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = Proyectos.nombreDe(fmt()); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 30000);
+    } catch (e) { alert('No se pudo crear el Excel: ' + e.message); } B.disabled = false; B.textContent = t;
+  }
+  // la plantilla propia (con las fotos de ejemplo) se guarda solo en este equipo
+  var BD = null; function idb() { return BD = BD || new Promise(function (ok, ko) { if (!window.indexedDB) return ko(new Error('sin almacén')); var r = indexedDB.open('muestreo', 1); r.onupgradeneeded = function () { r.result.createObjectStore('a'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ko(r.error); }; }); }
+  function bd(modo, f) { return idb().then(function (d) { return new Promise(function (ok, ko) { var t = d.transaction('a', modo), q = f(t.objectStore('a')); t.oncomplete = function () { ok(q && q.result); }; t.onerror = function () { ko(t.error); }; }); }); }
+  function plantilla() { var e = $('tpl'); if (!e) return; e.innerHTML = '<p class="nt" style="margin-top:12px">' + (TPL ? 'Se llena tu plantilla: <b style="color:var(--fg)">' + esc(TPL.name) + '</b>. <button type="button" class="lk" data-tq>Quitar</button>' : 'Sale con los criterios, la hoja de rocas y la de suelos. Para que salga también la hoja de fotos de ejemplo, carga tu plantilla una vez. Se guarda solo en este equipo.') + '</p>' + (TPL ? '' : '<button type="button" class="btn" data-tc style="width:100%;margin-top:8px">Cargar mi plantilla</button>'); }
+  $('fTpl').addEventListener('change', async function () { var f = this.files[0]; this.value = ''; if (!f) return; try { var b = await f.arrayBuffer(); await M.excel(b.slice(0), { fecha: hoy() }, []); TPL = { name: f.name, buf: b }; await bd('readwrite', function (s) { return s.put(TPL, 'tpl'); }); } catch (e) { alert('No se pudo usar esa plantilla. ' + (e.message || '')); } pinta(); });
+
+  function pinta() { var v = V.v; $('m').innerHTML = VI[v](); v = V.v; if (VI[v].pinta) VI[v].pinta(); }
+  function ir(v, o) { guarda(); V = Object.assign({ v: v, s: V.s, todos: V.todos }, o || {}); pinta(); scrollTo(0, v === 'plan' ? V.y || 0 : 0); }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b || !X || !$('m').contains(b)) return; var d = b.dataset, m;
+    if (d.ir) { ir(d.ir, { y: V.y }); return; } if (d.s) { V.s = d.s; var y = scrollY; pinta(); scrollTo(0, y); return; } if (d.td) { V.todos = +d.td; var y2 = scrollY; pinta(); scrollTo(0, y2); return; }
+    if (d.nr) { m = { id: uid(), t: d.nr, set: +d.set, a: '', b: '', lit: '', cod: codigo(d.nr), esp: M.roca(d.nr)[4], s3: '', fr: '', obs: '' }; X.roca.push(m); ir('er', { id: m.id, y: scrollY }); return; } if (d.er) { ir('er', { id: d.er, y: scrollY }); return; }
+    if (d.ns) { var k = X.tierra.filter(function (q) { return q.t === d.ns; }).reduce(function (s, q) { return Math.max(s, parseInt(q.num, 10) || 0); }, 0) + 1; m = { id: uid(), t: d.ns, num: k, a: '', b: '', sucs: '', e: [], obs: '' }; X.tierra.push(m); ir('es', { id: m.id, y: scrollY }); return; } if (d.es) { ir('es', { id: d.es, y: scrollY }); return; }
+    if (d.t) { m = R(); if (m.t === d.t) return; var au = m.cod === '' || new RegExp('^' + m.t + '-\\d+$').test(m.cod); if (String(m.esp) === M.roca(m.t)[4]) m.esp = M.roca(d.t)[4]; m.t = d.t; if (au) m.cod = codigo(d.t, m); if (m.t !== 'CDdisc') m.fr = ''; if (m.t !== 'TX') m.s3 = ''; guarda(); pinta(); return; } if (d.st) { R().set = +d.st; guarda(); pinta(); return; }
+    if (d.la) { m = V.v === 'er' ? R() : S(); m.b = f2(n(m.a) + +d.la); guarda(); var y1 = scrollY; pinta(); scrollTo(0, y1); return; }
+    if (d.tt) { m = S(); if (m.t !== d.tt) { m.t = d.tt; m.cod = ''; m.num = X.tierra.filter(function (q) { return q !== m && q.t === d.tt; }).reduce(function (s, q) { return Math.max(s, parseInt(q.num, 10) || 0); }, 0) + 1; } guarda(); pinta(); return; }
+    if (d.en) { m = S(); m.e = m.e || []; var i = m.e.indexOf(d.en); if (i >= 0) m.e.splice(i, 1); else m.e.push(d.en); m.e = M.SUELO.map(function (s) { return s[0]; }).filter(function (q) { return m.e.indexOf(q) >= 0; }); b.setAttribute('aria-pressed', i < 0); guarda(); VI.es.pinta(); return; }
+    if ('us' in d) { m = S(); var u = M.ensayosDe(m.t, m.sucs).concat(m.e || []); m.e = M.SUELO.map(function (s) { return s[0]; }).filter(function (q) { return u.indexOf(q) >= 0; }); guarda(); var y3 = scrollY; pinta(); scrollTo(0, y3); return; }
+    if ('qr' in d || 'qs' in d) { if (!confirm('¿Quitar esta muestra?')) return; X.roca = X.roca.filter(function (q) { return q.id !== V.id; }); X.tierra = X.tierra.filter(function (q) { return q.id !== V.id; }); ir('plan'); return; }
+    if ('xl' in d) { excel(b); return; } if ('tc' in d) { $('fTpl').click(); return; } if ('tq' in d) { if (!confirm('¿Quitar tu plantilla de este equipo?')) return; TPL = null; bd('readwrite', function (s) { return s.delete('tpl'); }).catch(function () {}); pinta(); }
+  });
+  ['input', 'change'].forEach(function (t) { document.addEventListener(t, function (ev) {
+    var i = ev.target, d = i.dataset; if (!X || !$('m').contains(i)) return;
+    if (d.cb) { var K = get('mues_cab', {}) || {}, c = K[mina(P)] = K[mina(P)] || {}; c[d.cb] = i.value; put('mues_cab', K); return; } if (d.x) { X[d.x] = i.value; guarda(); if (t === 'input' && d.x !== 'zona') { $('tira').innerHTML = tira(); $('sets').innerHTML = setsH(); $('lis').innerHTML = listaR(); } return; }
+    // al salir de un campo no se vuelve a dibujar: si no, se pierde el toque en el botón de al lado
+    if (!d.k || (t === 'change' && i.tagName !== 'SELECT' && d.k !== 'fr')) return; var ro = V.v === 'er', m = ro ? R() : S(); if (!m) return; m[d.k] = i.value; if (d.k === 'lit') m.litA = 0; if (d.k === 'sucs') m.sucsA = 0; if (d.k === 'cod' && !ro) { var x = /(\d+)\s*$/.exec(i.value); if (x) m.num = +x[1]; }
+    if (ro && d.k === 'fr' && t === 'change' && n(m.fr) !== null && n(m.a) === null && n(m.b) === null) { m.a = f2(n(m.fr) - .15); m.b = f2(n(m.fr) + .15); document.querySelector('[data-k=a]').value = m.a; document.querySelector('[data-k=b]').value = m.b; }
+    if (d.k === 'a' || d.k === 'b' || d.k === 'fr') delLogueo(m, ro); guarda(); VI[V.v].pinta();
+  }); });
+  ['pagehide', 'visibilitychange'].forEach(function (e) { window.addEventListener(e, guarda); });
+  carga();
+  if (!X) { $('m').innerHTML = '<div class="card" id="sin"></div>'; var k = 0; (function pon() { if (window.Proyectos && Proyectos.vacio) Proyectos.vacio('sin', 'Para hacer su plan de muestreo.'); else if (++k < 60) setTimeout(pon, 100); })(); }
+  else { pinta(); bd('readonly', function (s) { return s.get('tpl'); }).then(function (t) { if (t && t.buf) { TPL = t; if (V.v === 'plan') pinta(); } }).catch(function () {}); }
+  window.MuestreoApp = { ir: ir, datos: function () { return X; } };
+})();
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>

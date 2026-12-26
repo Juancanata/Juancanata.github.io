@@ -139,7 +139,7 @@
 
   // 2. Barra de arriba y menú ☰ (en la app instalada no hay barra del navegador)
   var esInicio = /\/(index\.html)?$/.test(location.pathname);
-  /* ---------- las 12 apps (una sola lista: la usan el inicio y el botón ☰) ---------- */
+  /* ---------- las apps (una sola lista: la usan el inicio y el botón ☰) ---------- */
   var IC = { inicio: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z', mas: 'M4 7h16M4 12h16M4 17h16', man: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z',
     hoy: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4M16 3v4M8.5 13.5l2.5 2.5 4.5-5', cerrar: 'M6 6l12 12M18 6L6 18', act: 'M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5', tel: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 6v7M9 10.5l3 3 3-3M10 18h4',
     nom: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', tema: 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z', anim: 'M5 3l1.6 3.4L10 8l-3.4 1.6L5 13 3.4 9.6 0 8l3.4-1.6zM16 8l2.2 4.8L23 15l-4.8 2.2L16 22l-2.2-4.8L9 15l4.8-2.2z', nube: 'M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8.5 5.3 5.3 0 0 1 17.5 19zM12 16v-5M9.8 12.8L12 10.6l2.2 2.2' };
@@ -149,11 +149,13 @@
     { u: 'soplado.html?tab=niv', n: 'Nivel de agua', l: 'Nivel de agua', d: 'M12 3c-3.5 4.5-6 7.8-6 11a6 6 0 0 0 12 0c0-3.2-2.5-6.5-6-11zM9.5 15a2.5 2.5 0 0 0 2.5 2.5' },
     { u: 'logueo.html', n: 'Logueo', l: 'Logueo', d: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 9h18M3 14h18M9 4v16' },
     { u: 'fotos.html', n: 'Fotos de cajas', l: 'Fotos de cajas', d: 'M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0' },
+    { u: 'muestreo.html', n: 'Muestreo', l: 'Plan de muestreo', d: 'M8 4H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3M9 2.5h6v4H9zM8 11h8M8 15h3M13 15h3M8 18.5h5' },
     { u: 'lugeon.html', n: 'Lugeon', l: 'Lugeon', d: 'M3 20h18M3 20V4M6 16l4-5 3 3 6-7' },
     { u: 'perm.html', n: 'Lefranc', l: 'Lefranc', d: 'M8 2h8M9 2v6l-4 9a3 3 0 0 0 2.7 4h8.6a3 3 0 0 0 2.7-4l-4-9V2M7 15h10' },
     { u: 'soplado.html', n: 'Soplado', l: 'Soplado del pozo', d: 'M7 3v18M17 3v18M12 15V6M8.8 9.2 12 6l3.2 3.2M7 18.5h10' },
     { u: 'casagrande.html', n: 'Casagrande', l: 'Casagrande', d: 'M10 2h4v20h-4zM10 15h4M10 17h4M10 19h4M5 6h3M16 6h3' },
     { u: 'vibrante.html', n: 'Cuerda vibrante', l: 'Cuerda vibrante', d: 'M12 2v7M10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-6a1.5 1.5 0 0 1 1.5-1.5zM11 21h2M5 11c-1 1.6-1 3.4 0 5M19 11c1 1.6 1 3.4 0 5' },
+    { u: 'tuberia.html', n: 'Tubería', l: 'Tubería del piezómetro', d: 'M9 2h6v20H9zM9 7h6M9 12h6M9 17h6M11.5 14.5h1M11.5 19.5h1M4 4v16M3 4h2M3 20h2' },
     { u: 'reporte.html', n: 'Reporte diario', l: 'Reporte diario', d: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6M9 9h2' },
     { u: 'relevo.html', n: 'Cambio de guardia', l: 'Cambio de guardia', d: 'M4 8h13l-3-3M20 16H7l3 3' },
     { u: 'calicatas.html', n: 'Calicata', l: 'Calicata', d: 'M2 6h20M5 6l3 14h8l3-14M8 11h8M9.5 15.5h5' }];

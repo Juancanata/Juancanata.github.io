@@ -14,13 +14,13 @@
   /* ---------- grupos ---------- */
   var ZONAS = [
     { n: 'Máquina', x: 112, y: 100, w: 132, h: 336, px: 80, py: 120, a: ['estado.html', 'sarta.html', 'soplado.html?tab=niv'] },
-    { n: 'Cajas', x: 8, y: 446, w: 140, h: 104, px: 34, py: 62, a: ['logueo.html', 'fotos.html'] },
+    { n: 'Cajas', x: 8, y: 446, w: 140, h: 104, px: 34, py: 62, a: ['logueo.html', 'fotos.html', 'muestreo.html'] },
     { n: 'Carpa', x: 6, y: 312, w: 104, h: 122, px: 16, py: 84, a: ['reporte.html', 'relevo.html'] },
     { n: 'Ensayos', x: 262, y: 304, w: 126, h: 120, px: 12, py: 94, c: 0 },
     { n: 'Piezómetro', x: 244, y: 424, w: 142, h: 126, px: 6, py: 84, c: 1 }];
   var CAPAS = [
     { n: 'Ensayos', k: 'k2', c: 'var(--c2)', a: ['lugeon.html', 'perm.html', 'soplado.html'] },
-    { n: 'Piezómetros', k: 'k3', c: 'var(--c3)', a: ['casagrande.html', 'vibrante.html'] },
+    { n: 'Piezómetros', k: 'k3', c: 'var(--c3)', a: ['casagrande.html', 'tuberia.html', 'vibrante.html'] },
     { n: 'Manuales', k: '', c: 'var(--c4)', a: [{ u: 'manuales.html?tarea=', n: '¿Qué haré hoy?', d: IC.hoy }, { u: 'manuales.html', n: 'Manuales', d: IC.man }, { u: '', n: 'Más', d: IC.mas }] }];
   var S = { ab: false, z: 0, c: 0 }; try { var g0 = JSON.parse(sessionStorage.getItem('inicioG') || 'null'); if (g0) S = { ab: !!g0.ab, z: Math.min(2, +g0.z || 0), c: Math.min(2, +g0.c || 0) }; } catch (e) {}
   function guardar() { try { sessionStorage.setItem('inicioG', JSON.stringify(S)); } catch (e) {} }
@@ -132,7 +132,7 @@
     return [['rep', 'Reporte diario', 'reporte.html', okRep], ['ens', en ? 'Ensayo ' + corto(en.d) + ' – ' + corto(en.h) + ' m' : x.fin ? '' : 'Ensayo ' + corto(x.d) + ' – ' + corto(x.h) + ' m', 'lugeon.html', !!en], ['rel', 'Cambio de guardia', 'relevo.html', okRel]].filter(function (k) { return k[1]; }).map(function (k) { return { id: k[0], t: k[1], u: k[2], solo: k[3], ok: k[3] || !!M[k[0]], M: M }; });
   }
   function datos() { // todo lo que se lee del sondaje en la pantalla
-    var P = pendientes(), dep = function (i) { var x = P.filter(function (q) { return q.id === i; })[0]; return x ? (x.ok ? '✓ Listo' : 'Falta hoy') : ''; }, na = R && R.na[R.na.length - 1], x = R && R.prox, z = ZONAS[S.z], sub = [[R && R.prof ? f2(R.prof) + ' m' : 'Avance', 'Tubos y pateros', na ? f2(na.v) + ' m' : 'Sin lecturas'], ['Roca y suelo', 'Con su nombre'], [dep('rep') || 'Word y flash', dep('rel') || 'Relevo']][S.z];
+    var P = pendientes(), dep = function (i) { var x = P.filter(function (q) { return q.id === i; })[0]; return x ? (x.ok ? '✓ Listo' : 'Falta hoy') : ''; }, na = R && R.na[R.na.length - 1], x = R && R.prox, z = ZONAS[S.z], sub = [[R && R.prof ? f2(R.prof) + ' m' : 'Avance', 'Tubos y pateros', na ? f2(na.v) + ' m' : 'Sin lecturas'], ['Roca y suelo', 'Con su nombre', 'Laboratorio'], [dep('rep') || 'Word y flash', dep('rel') || 'Relevo']][S.z];
     document.querySelectorAll('#plat .zo').forEach(function (b) { var q = ZONAS[+b.dataset.z]; if (q.c === undefined) b.setAttribute('aria-pressed', +b.dataset.z === S.z); });
     $('zNom').textContent = z.n; $('zSub').innerHTML = !R ? '<button type="button" data-hoja="son">Elegir sondaje ›</button>' : S.z === 0 ? '<button type="button" data-hoja="pozo">' + f2(R.prof) + ' m' + (R.prog ? ' de ' + corto(R.prog) + ' m' : '') + ' ›</button>' : S.z === 1 ? 'Testigos' : 'Turno ' + (Turno.actual().t === 'N' ? 'noche' : 'día');
     if ($('zApps').dataset.z !== String(S.z) || !$('zApps').firstChild) { $('zApps').innerHTML = '<div class="ap c' + z.a.length + '">' + z.a.map(function (a, i) { return tarjeta(a, i, sub[i]); }).join('') + '</div>'; $('zApps').dataset.z = S.z; }
