@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>try{(function(){var T=localStorage.getItem("tema")||"auto",h=new Date().getHours(),M=JSON.parse(localStorage.getItem("turno_mano")||"null"),n=M&&M.hasta>Date.now()?M.t=="N":h<7||h>=19,d=document.documentElement;d.dataset.tema=T=="auto"?(n?"oscuro":"claro"):T;if(localStorage.getItem("anim")=="no")d.dataset.anim="no"})()}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ensayo de descarga</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="plan.css"><link rel="stylesheet" href="tema.css">
+</head>
+<body>
+<header><h1>Ensayo de descarga</h1></header>
+<main id="m"></main>
+<input type="file" id="fTpl" accept=".xlsx" hidden>
+<script src="perm-motor.js"></script>
+<script src="descarga-motor.js"></script>
+<script src="resumen.js"></script>
+<script>
+'use strict';
+(function () {
+  var M = window.DescMotor, n = M.n, T = M.T, $ = function (i) { return document.getElementById(i); }, V = { v: 'lis' }, ID = null, P = {}, X = null, GUA = '', TPL = null, tK = 0;
+  function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { alert('No se pudo guardar: la memoria del teléfono está llena.'); return false; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+  function z2(x) { return String(x).padStart(2, '0'); }
+  function hoy() { var d = new Date(); return d.getFullYear() + '-' + z2(d.getMonth() + 1) + '-' + z2(d.getDate()); }
+  function hh(ms) { var d = new Date(ms); return z2(d.getHours()) + ':' + z2(d.getMinutes()); }
+  function f2(x) { return x == null ? '' : (+x).toFixed(2); }
+  function sello() { return X ? JSON.stringify(X.e) : ''; }
+  function guarda() { if (!X || sello() === GUA) return; var e = E(); if (e) { e.hIni = e.ab || ''; e.hFin = e.ce ? M.mas(e.r0 || M.mas(e.ce, 1), T[Math.max(0, ultima(e.p))]) : ''; } GUA = sello(); X.upd = Date.now(); if (put('dt_' + ID, X)) { var L = get('sondajes', []), s = L.filter(function (q) { return q.id === ID; })[0]; if (s) { s.upd = Date.now(); put('sondajes', L); } } }
+  function carga() { ID = get('proyecto_activo', null); P = (ID && get('sondaje_' + ID, null)) || {}; if (!ID || !P.codigo || P.tipo === 'calicata') { ID = null; X = null; return; } X = get('dt_' + ID, null) || { v: 1 }; X.e = X.e || []; GUA = sello(); }
+  function E() { return X && V.id ? X.e.filter(function (q) { return q.id === V.id; })[0] : null; }
+  function nom(e) { return 'DT-' + z2(parseInt(e.num, 10) || 1); }
+  function ultima(L) { var u = -1; (L || []).forEach(function (x, i) { if (n(x) !== null) u = i; }); return u; }
+  function man(u, t) { return '<a class="q" href="manuales.html?m=descarga' + (u ? '#' + u : '') + '" aria-label="' + t + '" style="text-decoration:none">?</a>'; }
+  function av(R) { return R.map(function (r) { return '<div class="' + r[0] + '">' + esc(r[1]) + '</div>'; }).join(''); }
+  function peor(R) { return R.some(function (r) { return r[0] === 'mal'; }) ? ['x', 'Falta'] : R.length ? ['w', 'Revisar'] : ['o', 'Listo']; }
+  function inp(e, k, l, o) { o = o || {}; return '<label class="f' + (o.w ? ' w' : '') + '">' + l + '<input data-k="' + k + '" value="' + esc(e[k]) + '" autocomplete="off"' + (o.ty ? ' type="' + o.ty + '"' : o.tx ? '' : ' inputmode="decimal"') + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + '></label>'; }
+
+  /* el pozo que fluye: obturador abajo, válvula, caudalímetro y manómetro arriba */
+  function dib(e, est) {
+    var c = M.calc(e), u = ultima(e.p), ps = est === 'ab' ? 0 : est === 'ce' ? (u >= 0 ? n(e.p[u]) : 0) : c.pc || 0, mx = Math.max(c.pc || 0, ps, 1), an = -120 + 240 * Math.min(1, ps / mx), ab = est === 'ab';
+    return '<svg class="ens-dib" viewBox="0 0 320 214" role="img" aria-label="' + (ab ? 'Válvula abierta: el agua sale y se mide el caudal' : 'Válvula cerrada: la presión sube') + '" style="max-width:380px"><rect x="0" y="86" width="320" height="128" fill="#C9A36A" opacity=".4"/><rect x="0" y="162" width="320" height="40" fill="#2F7FA8" opacity=".35"/><text x="8" y="186" font-size="12.500">Acuífero a presión</text>' +
+      '<rect x="146" y="80" width="28" height="122" fill="var(--card)" stroke="var(--muted)" stroke-width="1.500"/><rect x="156" y="60" width="8" height="106" fill="#2F7FA8"/><path d="M146 146h10v14h-10zM164 146h10v14h-10z" fill="var(--fg)"/><rect x="147" y="162" width="26" height="39" fill="#2F7FA8" opacity=".75"/><text x="182" y="157" font-size="12.500">Obturador</text><path d="M182 164v36m-4-36h8m-8 36h8" stroke="var(--fg)" stroke-width="1.500"/><text x="192" y="187" font-size="12.500" font-weight="700">' + (c.L ? f2(c.L) + ' m' : 'Tramo') + '</text>' +
+      '<path d="M160 60H250" stroke="' + (ab ? '#2F7FA8' : 'var(--muted)') + '" stroke-width="9" fill="none"/><path d="M160 64V32" stroke="#2F7FA8" stroke-width="8"/>' + (ab ? '<path class="chorro" d="M254 60q26 0 30 40" stroke="#2F7FA8" stroke-width="7" fill="none"/>' : '') + '<g transform="translate(190 60)"><path d="M-10 -8L10 8V-8L-10 8Z" fill="' + (ab ? '#ED6631' : 'var(--fg)') + '"/><path d="M0 0V-15M' + (ab ? '0 -15h13' : '-8 -15h16') + '" stroke="var(--fg)" stroke-width="3.500"/></g><text x="176" y="34" font-size="12.500" font-weight="700">' + (ab ? 'Abierta' : 'Cerrada') + '</text><rect x="216" y="47" width="30" height="26" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="2"/><text x="231" y="64.500" font-size="11.500" text-anchor="middle" font-weight="700">m³</text>' +
+      '<circle cx="112" cy="34" r="25" fill="var(--card)" stroke="var(--fg)" stroke-width="2.500"/><path d="M137 34H160" stroke="var(--fg)" stroke-width="4"/><path d="M112 34L' + (112 + 17 * Math.sin(an * Math.PI / 180)).toFixed(1) + ' ' + (34 - 17 * Math.cos(an * Math.PI / 180)).toFixed(1) + '" stroke="#ED6631" stroke-width="3" stroke-linecap="round"/><text x="80" y="30" font-size="12.500" text-anchor="end" class="m">Manómetro</text><text x="80" y="48" font-size="15" text-anchor="end" font-weight="700">' + (ab ? '' : (ps || 0) + ' psi') + '</text></svg>';
+  }
+
+  var VI = {};
+  VI.lis = function () {
+    var h = '<div class="res-son"><div><b>' + esc([P.codigo, P.mina].filter(Boolean).join(' · ')) + '</b><span>' + (X.e.length ? X.e.length + (X.e.length === 1 ? ' ensayo' : ' ensayos') : 'Sin ensayos de descarga') + '</span></div></div>';
+    if (X.e.length) h += '<div class="card"><h2>Ensayos</h2>' + X.e.map(function (e) { var r = peor(M.revisa(e)), c = M.calc(e); return '<button type="button" class="fi" data-ab="' + e.id + '"><span><b>' + nom(e) + (c.K ? ' · K ' + M.e(c.K) + ' cm/s' : '') + '</b><small>' + (c.L ? f2(n(e.desde)) + ' a ' + f2(n(e.hasta)) + ' m' : 'Sin tramo') + (e.fecha ? ' · ' + e.fecha.split('-').reverse().join('/') : '') + '</small></span><em class="' + r[0] + '">' + r[1] + '</em></button>'; }).join('') + '</div>';
+    return h + '<button type="button" class="btn pri" data-nu>+ Nuevo ensayo de descarga</button><div class="card"><h2>¿Cuándo se hace?' + man('c15', 'Ver en el manual') + '</h2>' + dib({ desde: '20', hasta: '25', pc: '2.1' }, 'ab') + '<p class="nt" style="margin-top:10px">Cuando el agua sale sola por la boca del pozo. Se abre la válvula y se mide el caudal 40 minutos. Después se cierra y se mide cómo sube la presión.</p></div><details class="card" id="cTpl"><summary>Plantilla de Excel</summary><div id="tpl"></div></details><a class="btn" href="manuales.html?m=descarga">Manual de descarga y bombeo</a>';
+  };
+  VI.lis.pinta = function () { $('tpl').innerHTML = '<div class="cnt"><span><small style="color:var(--muted);word-break:break-word">' + (TPL ? esc(TPL.name) : 'Se usa la de la app') + '</small></span><button type="button" class="btn sm" style="width:auto;font-size:14px" data-' + (TPL ? 'tq' : 'tc') + '>' + (TPL ? 'Quitar' : 'Cargar la mía') + '</button></div>'; };
+  var PE = [['datos', 'Datos'], ['descarga', 'Descarga'], ['recup', 'Recuperar'], ['result', 'Resultado']];
+  VI.en = function () {
+    var e = E(); if (!e) { V = { v: 'lis' }; return VI.lis(); } var i = PE.findIndex(function (q) { return q[0] === V.t; }); if (i < 0) { V.t = 'datos'; i = 0; } var sg = PE[i + 1];
+    return '<div class="miga" style="justify-content:space-between;align-items:center"><button type="button" data-ir="lis">‹ ' + esc(P.codigo) + '</button><b style="font-size:18px">' + nom(e) + '</b></div><div class="pes"><div class="seg3">' + PE.map(function (q) { return '<button type="button" data-p="' + q[0] + '" aria-pressed="' + (V.t === q[0]) + '">' + q[1] + '</button>'; }).join('') + '</div></div>' + TA[V.t](e) + (sg ? '<button type="button" class="btn pri" data-p="' + sg[0] + '">Seguir: ' + { descarga: 'descarga', recup: 'recuperación', result: 'resultado' }[sg[0]] + '</button>' : '') + (V.t === 'datos' ? '<button type="button" class="btn peli" data-qe>Quitar este ensayo</button>' : '');
+  };
+  VI.en.pinta = function () { var e = E(); if (e && TA[V.t].pinta) TA[V.t].pinta(e); };
+  var TA = {};
+  TA.datos = function (e) {
+    var fal = [['proy', 'N° de proyecto'], ['ubic', 'ubicación'], ['norte', 'norte'], ['este', 'este']].filter(function (q) { return !String(P[q[0]] || '').trim(); }).map(function (q) { return q[1]; });
+    return '<div class="card"><h2>Tramo y presión' + man('c15-1', 'Ver cómo se prepara') + '</h2><div class="g">' + inp(e, 'desde', 'Desde (m)') + inp(e, 'hasta', 'Hasta (m)') + inp(e, 'pc', 'Presión de cierre (psi)', { ph: M.calc(e).pcs === null ? 'ej. 2.1' : String(M.calc(e).pcs) }) + inp(e, 'num', 'N° de ensayo') + inp(e, 'fecha', 'Fecha', { ty: 'date' }) + '</div><p class="nt" style="margin-top:10px">La presión de cierre es la del manómetro con la válvula cerrada y ya quieta. Si la dejas vacía, uso la más alta que leas.</p><div id="rT"></div></div><div class="card"><h2>Otros datos</h2><div class="g">' + inp(e, 'inv', 'Ingeniero o investigador', { tx: 1, w: 1 }) + inp(e, 'nota', 'Nota', { tx: 1, w: 1, ph: 'ej. Obturador inflado a 250 psi' }) + '</div>' + (fal.length ? '<div class="av">Al proyecto le falta: ' + fal.join(', ') + '. Sale en el encabezado del Excel.</div>' : '<p class="nt" style="margin-top:10px">El proyecto, la ubicación y las coordenadas salen de los datos del sondaje.</p>') + '</div>';
+  };
+  TA.datos.pinta = function (e) { var a = n(e.desde), b = n(e.hasta); $('rT').innerHTML = a !== null && b !== null && b <= a ? '<div class="mal">«Hasta» debe ser mayor que «Desde».</div>' : ''; };
+
+  /* lecturas en minutos fijos con cuenta regresiva. re = recuperación: la primera va 1 min después de cerrar */
+  function t0(e, re) { var x = re ? e.tC : e.tA; return x ? x + (re ? 6e4 : 0) : 0; }
+  function hora0(e, re) { return re ? e.r0 || (e.ce ? M.mas(e.ce, 1) : '') : e.c0 || e.ab || ''; }
+  function tabla(e, re) {
+    var c = M.calc(e), F = re ? c.R : c.D, A = re ? e.p : e.v, h = hora0(e, re);
+    return '<table class="lec"><tr><th>Min</th><th>Hora</th><th>' + (re ? 'Presión (psi)' : 'Caudalímetro (m³)') + '</th><th>' + (re ? 'Falta (m)' : 'L/min') + '</th></tr>' + T.map(function (t, i) { return '<tr data-f="' + i + '"><td><b>' + t + '</b></td><td>' + (h ? M.mas(h, t) : '–') + '</td><td><input data-l="' + i + '" value="' + esc((A || [])[i]) + '" inputmode="decimal" autocomplete="off" aria-label="Lectura del minuto ' + t + '"></td><td data-r="' + i + '">' + der(F[i], re) + '</td></tr>'; }).join('') + '</table>';
+  }
+  function der(x, re) { return re ? x.y === null ? '–' : f2(x.y) : x.lm === null ? '–' : x.lm.toFixed(2); }
+  TA.descarga = function (e) { return '<div class="card"><h2>Válvula abierta' + man('c15-2', 'Ver el paso a paso') + '</h2><div id="dD">' + dib(e, 'ab') + '</div><div id="cK" style="margin-top:10px"></div><div class="g">' + inp(e, 'ab', 'Se abrió a las', { ty: 'time' }) + inp(e, 'c0', 'Primera lectura', { ty: 'time' }) + '</div></div><div class="card"><h2>Lecturas</h2><p class="nt">El minuto 0 es el número que marca el caudalímetro al abrir.</p><div id="tb">' + tabla(e, false) + '</div><div id="rL"></div></div>'; };
+  TA.recup = function (e) { return '<div class="card"><h2>Válvula cerrada' + man('c15-3', 'Ver el paso a paso') + '</h2><div id="dD">' + dib(e, 'ce') + '</div><div id="cK" style="margin-top:10px"></div><div class="g">' + inp(e, 'ce', 'Se cerró a las', { ty: 'time' }) + inp(e, 'r0', 'Primera lectura', { ty: 'time' }) + '</div></div><div class="card"><h2>Lecturas</h2><p class="nt">El minuto 0 es un minuto después de cerrar. «Falta» es lo que queda para llegar a la presión de cierre.</p><div id="tb">' + tabla(e, true) + '</div><div id="rL"></div></div>'; };
+  TA.descarga.pinta = function (e) { lecturas(e, false); reloj(); }; TA.recup.pinta = function (e) { lecturas(e, true); reloj(); };
+  function lecturas(e, re) { var c = M.calc(e), F = re ? c.R : c.D, q = re ? 'recup' : 'descarga'; document.querySelectorAll('[data-r]').forEach(function (x) { x.textContent = der(F[+x.dataset.r], re); }); var W = ultima(re ? e.p : e.v) < 0 ? [] : M.revisa(e).filter(function (r) { return r[2] === q && !/^Falta/.test(r[1]); }); $('rL').innerHTML = (!re && c.Q ? '<p class="nt" style="margin-top:10px">Caudal medio de 20 a 40 min: <b style="color:var(--fg)">' + f2(c.Q) + ' m³/día</b> (' + (c.Q / 1.44).toFixed(2) + ' L/min).</p>' : '') + av(W); $('dD').innerHTML = dib(e, re ? 'ce' : 'ab'); }
+  function mmss(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + z2(s % 60); }
+  var avisado = '';
+  function reloj() {
+    clearTimeout(tK); var e = E(), k = $('cK'); if (!e || !k || V.v !== 'en' || (V.t !== 'descarga' && V.t !== 'recup')) return; var re = V.t === 'recup', t = t0(e, re), A = (re ? e.p : e.v) || [], h; document.querySelectorAll('.lec tr.ah').forEach(function (x) { x.classList.remove('ah'); });
+    if (!t) { h = '<button type="button" class="btn pri" data-' + (re ? 'ce' : 'ab') + ' style="width:100%;min-height:60px;margin-bottom:12px;font-size:17px">' + (re ? 'Cerrar la válvula ahora' : 'Abrir la válvula ahora') + '</button>'; if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } return; }
+    var s = (Date.now() - t) / 1000, i = 0; while (i < 13 && (n(A[i]) !== null || (i < 12 && s > T[i + 1] * 60 - 5))) i++; if (i > 12) { h = '<div class="ok" style="margin:0 0 12px">Lecturas completas.' + (re ? '' : ' Ya puedes cerrar la válvula.') + '</div>'; k.innerHTML = h; k.dataset.h = ''; return; }
+    var f = T[i] * 60 - s, ya = f <= 0; k.dataset.h = ''; k.innerHTML = '<div class="cro' + (ya ? ' lee' : '') + '"><div>' + (ya ? 'Lee ahora: minuto ' + T[i] : 'Siguiente lectura: minuto ' + T[i]) + '<b>' + (ya ? (re ? 'Presión' : 'Caudalímetro') : mmss(f)) + '</b></div><button type="button" class="btn sm" style="width:auto" data-rz>Reiniciar</button></div>'; var tr = document.querySelector('.lec tr[data-f="' + i + '"]'); if (tr) tr.classList.add('ah');
+    var kk = e.id + V.t + i; if (ya && avisado !== kk) { avisado = kk; try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (x) {} } tK = setTimeout(reloj, 500);
+  }
+
+  /* resultado */
+  function grafico(P0, f, o) {
+    var W = 320, H = 210, x0 = 44, y0 = 172, x1 = 308, yT = 16, L = P0.filter(function (p) { return p.x > 0 && p.y !== null; }); if (L.length < 2) return '<p class="nt">Faltan lecturas para el gráfico.</p>'; var mx = Math.max.apply(null, L.map(function (p) { return p.x; })), de = Math.ceil(Math.log10(mx) - 1e-9) || 1, my = Math.max.apply(null, L.map(function (p) { return p.y; })) * 1.12 || 1, A = function (x) { return x0 + Math.log10(x) / de * (x1 - x0); }, B = function (y) { return y0 - y / my * (y0 - yT); }, s = '', i, k, pa = Math.pow(10, Math.floor(Math.log10(my / 3))); pa = my / pa > 12 ? pa * 5 : my / pa > 6 ? pa * 2 : pa;
+    for (i = 0; i <= de; i++) { s += '<path d="M' + A(Math.pow(10, i)) + ' ' + yT + 'V' + y0 + '" stroke="var(--line)"/><text x="' + A(Math.pow(10, i)) + '" y="' + (y0 + 16) + '" font-size="12" text-anchor="middle" class="m">' + Math.pow(10, i) + '</text>'; if (i < de) for (k = 2; k < 10; k++) s += '<path d="M' + A(k * Math.pow(10, i)) + ' ' + yT + 'V' + y0 + '" stroke="var(--line)" opacity=".5"/>'; }
+    for (k = 0; k <= my; k += pa) s += '<path d="M' + x0 + ' ' + B(k) + 'H' + x1 + '" stroke="var(--line)"/><text x="' + (x0 - 6) + '" y="' + (B(k) + 4) + '" font-size="12" text-anchor="end" class="m">' + (+k.toFixed(3)) + '</text>';
+    if (f) { var xa = 1, xb = Math.pow(10, de), g = function (x) { return f.a * Math.log(x) + f.b; }; if (g(xa) < 0 && f.a > 0) xa = Math.exp(-f.b / f.a); if (g(xb) > my && f.a > 0) xb = Math.exp((my - f.b) / f.a); if (xb > xa) s += '<path d="M' + A(xa) + ' ' + B(g(xa)) + 'L' + A(xb) + ' ' + B(g(xb)) + '" stroke="var(--fg)" stroke-width="2"/>'; }
+    L.forEach(function (p) { var en = p.i >= o.a && p.i <= o.b; s += '<circle cx="' + A(p.x) + '" cy="' + B(p.y) + '" r="4.500" fill="' + (en ? '#ED6631' : 'none') + '" stroke="' + (en ? '#ED6631' : 'var(--muted)') + '" stroke-width="2"/>'; });
+    return '<svg class="ens-dib gr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + o.t + '" style="max-width:460px">' + s + '<text x="' + x0 + '" y="10" font-size="12" class="m">' + o.y + '</text><text x="' + x1 + '" y="' + (y0 + 34) + '" font-size="12" text-anchor="end" class="m">' + o.x + '</text></svg>';
+  }
+  function sel(k, v, d, c, et) { return '<select data-s="' + k + '" aria-label="' + et + '">' + T.map(function (t, i) { return i < d ? '' : '<option value="' + i + '"' + (i === v ? ' selected' : '') + '>' + t + ' min</option>'; }).join('') + '</select>'; }
+  TA.result = function (e) { return '<div id="rG"></div><div class="card"><h2>Recuperación' + man('c15-4', 'Ver el cálculo') + '</h2><div id="g1"></div><p class="nt" style="margin:10px 0">Elige las lecturas que forman la recta. Las que quedan fuera salen vacías.</p><div class="g" id="s1"></div></div><div class="card"><h2>Descarga' + man('c15-4', 'Ver el cálculo') + '</h2><div id="g2"></div><div class="g" id="s2" style="margin-top:10px"></div></div><div class="card"><h2>Excel</h2><div id="rA"></div><div id="nom"></div><button type="button" class="btn pri" data-xl style="width:100%;margin-top:10px">Descargar Excel</button></div>'; };
+  TA.result.pinta = function (e) {
+    var c = M.calc(e), k = function (a, b, d) { return '<div><span>' + a + '</span><b style="white-space:nowrap">' + b + '</b><small>' + (d || '') + '</small></div>'; }, r2 = function (f) { return f && f.r2 !== null ? 'cm/s · R² ' + f.r2.toFixed(2) : 'cm/s'; };
+    $('rG').innerHTML = '<div class="kp">' + k('K media', c.K ? M.e(c.K) : '–', c.K ? 'cm/s · ' + M.clase(c.K) : 'cm/s') + k('Caudal medio', c.Q === null ? '–' : f2(c.Q), 'm³/día') + k('K de recuperación', c.Kr ? M.e(c.Kr) : '–', r2(c.fr)) + k('K de descarga', c.Kd ? M.e(c.Kd) : '–', r2(c.fd)) + '</div>';
+    $('g1').innerHTML = grafico(c.R, c.fr, { a: c.rg.r0, b: c.rg.r1, x: 't / t′ (escala logarítmica)', y: 'Lo que falta para la presión de cierre (m)', t: 'Recuperación' }); $('g2').innerHTML = grafico(c.D, c.fd, { a: c.rg.d0, b: c.rg.d1, x: 'Minutos desde que se abrió (escala logarítmica)', y: 'Presión ÷ caudal (día/m²)', t: 'Descarga' });
+    if (!$('s1').children.length) { $('s1').innerHTML = '<label class="f">Recta desde' + sel('fr0', c.rg.r0, 0, 0, 'Recuperación: primera lectura de la recta') + '</label><label class="f">hasta' + sel('fr1', c.rg.r1, 0, 0, 'Recuperación: última lectura de la recta') + '</label>'; $('s2').innerHTML = '<label class="f">Recta desde' + sel('fd0', c.rg.d0, 1, 0, 'Descarga: primera lectura de la recta') + '</label><label class="f">hasta' + sel('fd1', c.rg.d1, 1, 0, 'Descarga: última lectura de la recta') + '</label>'; }
+    var W = M.revisa(e); $('rA').innerHTML = (W.length ? W.map(function (r) { return '<button type="button" class="' + r[0] + '"' + (r[2] === 'result' ? '' : ' data-p="' + r[2] + '"') + ' style="display:block;width:100%;text-align:left;border:0;cursor:pointer;font:14px/1.4 Roboto,Arial,sans-serif;min-height:44px">' + esc(r[1]) + '</button>'; }).join('') : '<div class="ok" style="margin-top:0">Todo completo.</div>') + (c.KF ? '<div class="av">En el Excel la K media saldrá ' + M.e(c.KF) + ' cm/s. Tu formato resta entre 1 y 20 minutos, y el ciclo es de 1 a 10. La correcta es ' + M.e(c.K) + '.</div>' : ''); nombre(e);
+  };
+  function fmt(e) { return Proyectos.formato('DT', { cod: P.codigo, tipo: 'DT', num: n(e.num) || 1, pre: X.e.indexOf(e) + 1, desde: n(e.desde), hasta: n(e.hasta), fecha: e.fecha }, ID); }
+  function nombre(e) { var x = $('nom'); if (!x) return; if (!window.Proyectos || !Proyectos.formato) { setTimeout(function () { nombre(e); }, 120); return; } Proyectos.lineaNombre(x, fmt(e), function () {}); }
+  async function excel(e, B) {
+    var W = M.revisa(e).filter(function (r) { return r[0] === 'mal'; }); if (W.length && !confirm(W[0][1] + ' ¿Descargar igual?')) return; var t = B.textContent; B.disabled = true; B.textContent = 'Preparando…';
+    try { var buf = TPL ? TPL.buf.slice(0) : await fetch('plantillas/dt.xlsx').then(function (r) { if (!r.ok) throw new Error('no se encontró la plantilla'); return r.arrayBuffer(); }), r = await M.excel(buf, { cod: P.codigo, nproy: P.proy, cli: P.cli || P.mina, ubic: P.ubic, norte: P.norte, este: P.este }, e), a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = Proyectos.nombreDe(fmt(e)); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 30000);
+    } catch (x) { alert('No se pudo crear el Excel: ' + x.message); } B.disabled = false; B.textContent = t;
+  }
+  var BD = null; function idb() { return BD = BD || new Promise(function (ok, ko) { if (!window.indexedDB) return ko(new Error('sin almacén')); var r = indexedDB.open('suelo', 1); r.onupgradeneeded = function () { r.result.createObjectStore('a'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ko(r.error); }; }); }
+  function bd(modo, f) { return idb().then(function (d) { return new Promise(function (ok, ko) { var t = d.transaction('a', modo), q = f(t.objectStore('a')); t.oncomplete = function () { ok(q && q.result); }; t.onerror = function () { ko(t.error); }; }); }); }
+  $('fTpl').addEventListener('change', async function () { var f = this.files[0]; this.value = ''; if (!f) return; try { var b = await f.arrayBuffer(); await M.excel(b.slice(0), { cod: 'X' }, { num: 1 }); TPL = { name: f.name, buf: b }; await bd('readwrite', function (s) { return s.put(TPL, 'tpl_DT'); }); } catch (x) { alert('Esa plantilla no es la de descarga. ' + (x.message || '')); } VI.lis.pinta(); });
+
+  function pinta() { var v = V.v; $('m').innerHTML = VI[v](); v = V.v; if (VI[v].pinta) VI[v].pinta(); }
+  function ir(v, o) { guarda(); clearTimeout(tK); V = Object.assign({ v: v, y: V.y }, o || {}); pinta(); scrollTo(0, v === 'lis' ? V.y || 0 : 0); vela(); }
+  var wake = null; function vela() { var on = V.v === 'en' && (V.t === 'descarga' || V.t === 'recup'); try { if (!on) { if (wake) wake.release(); wake = null; } else if (navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(function (w) { wake = w; w.addEventListener('release', function () { wake = null; }); }).catch(function () {}); } catch (e) {} }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b || !X || !$('m').contains(b)) return; var d = b.dataset, e = E();
+    if ('nu' in d) { var k = X.e.reduce(function (s, q) { return Math.max(s, parseInt(q.num, 10) || 0); }, 0) + 1; e = { id: uid(), num: k, desde: '', hasta: '', pc: '', fecha: hoy(), turno: window.Turno && Turno.actual().t === 'N' ? 'Noche' : 'Día', inv: P.ing || '', nota: '', ab: '', c0: '', ce: '', r0: '', p: [], v: [] }; X.e.push(e); ir('en', { id: e.id, t: 'datos', y: scrollY }); return; }
+    if ('p' in d) { ir('en', { id: V.id, t: d.p, y: V.y }); return; } if (d.ir) { ir(d.ir); return; }
+    if ('rz' in d) { if (!confirm('¿Empezar otra vez el cronómetro? Las lecturas se quedan.')) return; if (V.t === 'recup') e.tC = 0; else e.tA = 0; guarda(); reloj(); return; }
+    if (d.ab && V.v === 'lis') { ir('en', { id: d.ab, t: 'datos', y: scrollY }); return; }
+    if ('ab' in d) { e.tA = Date.now(); e.ab = hh(e.tA); e.c0 = e.ab; e.fecha = hoy(); guarda(); var y = scrollY; pinta(); scrollTo(0, y); return; } if ('ce' in d) { if (!e.tA && !e.ab && !confirm('Aún no se abrió la válvula. ¿Cerrar igual?')) return; e.tC = Date.now(); e.ce = hh(e.tC); e.r0 = M.mas(e.ce, 1); guarda(); var y2 = scrollY; pinta(); scrollTo(0, y2); return; }
+    if ('qe' in d) { if (!confirm('¿Quitar ' + nom(e) + ' con sus lecturas?')) return; X.e = X.e.filter(function (q) { return q !== e; }); V.id = null; ir('lis'); return; }
+    if ('xl' in d) { excel(e, b); return; } if ('tc' in d) { $('fTpl').click(); return; } if ('tq' in d) { if (!confirm('¿Quitar tu plantilla de este equipo?')) return; TPL = null; bd('readwrite', function (s) { return s.delete('tpl_DT'); }).catch(function () {}); VI.lis.pinta(); }
+  });
+  document.addEventListener('input', function (ev) {
+    var i = ev.target, d = i.dataset, e = E(); if (!e || !$('m').contains(i)) return; if (d.s) { e[d.s] = i.value; guarda(); TA.result.pinta(e); return; }
+    if (d.l) { var re = V.t === 'recup', K = re ? 'p' : 'v'; e[K] = e[K] || []; for (var k = 0; k < 13; k++) if (e[K][k] == null) e[K][k] = ''; e[K][+d.l] = i.value; guarda(); lecturas(e, re); return; }
+    if (!d.k) return; e[d.k] = i.value; if (d.k === 'ab') { e.c0 = i.value; e.tA = 0; var c = document.querySelector('[data-k=c0]'); if (c) c.value = i.value; } if (d.k === 'ce') { e.r0 = i.value ? M.mas(i.value, 1) : ''; e.tC = 0; var r = document.querySelector('[data-k=r0]'); if (r) r.value = e.r0; } guarda(); if (/^(ab|c0|ce|r0)$/.test(d.k)) { $('tb').innerHTML = tabla(e, V.t === 'recup'); lecturas(e, V.t === 'recup'); reloj(); } else if (TA[V.t].pinta) TA[V.t].pinta(e);
+  });
+  ['pagehide', 'visibilitychange'].forEach(function (t) { window.addEventListener(t, function () { guarda(); if (!document.hidden) { vela(); reloj(); } }); });
+  carga(); var q = new URLSearchParams(location.search).get('e'); if (X && q && X.e.some(function (e) { return e.id === q; })) V = { v: 'en', id: q, t: 'datos' };
+  if (!X) { $('m').innerHTML = '<div class="card" id="sin"></div>'; var k = 0; (function pon() { if (window.Proyectos && Proyectos.vacio) Proyectos.vacio('sin', 'Para registrar ensayos de descarga.'); else if (++k < 60) setTimeout(pon, 100); })(); }
+  else { pinta(); bd('readonly', function (s) { return s.get('tpl_DT'); }).then(function (x) { if (x && x.buf) { TPL = x; if (V.v === 'lis') VI.lis.pinta(); } }).catch(function () {}); }
+  window.DescargaApp = { ir: ir, datos: function () { return X; }, guarda: guarda };
+})();
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>

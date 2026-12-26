@@ -89,6 +89,8 @@ body:has(.porSec.abierta) #addSec{display:none!important}
 <link rel="stylesheet" href="tema.css">
 <script src="iconos.js"></script>
 <script src="secciones.js"></script>
+<script src="suelo-motor.js"></script>
+<script src="descarga-motor.js"></script>
 </head>
 <body>
 <button class="btn sm pri hide" id="addSec" aria-label="Agregar campos" title="Agregar campos">+ Agregar campos</button>
@@ -494,8 +496,14 @@ function ensGuardia(t){if(!t.date||!t.hole)return[];const o=[],f2=v=>nN(v)===nul
         com:e.UL!=null?'Ensayo Lugeon PT-'+e.num+' ('+f2(e.desde)+'–'+f2(e.hasta)+' m): '+u(e.UL)+' UL, '+String(e.flujoTx||'').toLowerCase()+(e.cambia&&e.ULt!=null?' (con presión total: '+u(e.ULt)+' UL, '+String(e.flujoT||'').toLowerCase()+')':'')+'.':''});});
     lsj('perm_'+id,[]).filter(conLect).forEach(e=>{if(nN(e.desde)===null||nN(e.hasta)===null||!deGuardia(e,t))return;const T=String(e.tipo||'').toUpperCase();let q=null;
       if(T==='CHT')(e.l||[]).forEach((x,i)=>{const a=nN(x),b=i?nN(e.l[i-1]):null,t1=nN((e.t||[])[i]),t0=i?nN((e.t||[])[i-1]):null;if(a!==null&&b!==null&&a>b){const dt=t1!==null&&t0!==null&&t1>t0?t1-t0:1,v=(a-b)*1000/dt;if(q===null||v>q)q=v;}});
-      o.push({id:'P'+e.id,n:'Lefranc '+T+'-'+e.num,k:'lef',tipo:'Lefranc '+T,d:f2(e.desde),h:f2(e.hasta),na:nN(e.gw)===null?'Seco':(nN(e.gw)/100).toFixed(2),hi:e.hIni||'',hf:e.hFin||'',K:kx(e.K),q:q===null?'':q.toFixed(2),com:''});});});
+      o.push({id:'P'+e.id,n:'Lefranc '+T+'-'+e.num,k:'lef',tipo:'Lefranc '+T,d:f2(e.desde),h:f2(e.hasta),na:nN(e.gw)===null?'Seco':(nN(e.gw)/100).toFixed(2),hi:e.hIni||'',hf:e.hFin||'',K:kx(e.K),q:q===null?'':q.toFixed(2),com:''});});
+    ((lsj('dt_'+id,null)||{}).e||[]).forEach(e=>{if(nN(e.desde)===null||nN(e.hasta)===null||!e.ab||!deGuardia(e,t))return;const c=DescMotor.calc(e),qm=c.D.map(x=>x.lm).filter(x=>x!==null);if(c.np+c.nv<4)return;
+      o.push({id:'D'+e.id,n:'Descarga DT-'+e.num,k:'des',tipo:'Descarga',d:f2(e.desde),h:f2(e.hasta),na:'Surgente',hi:e.hIni||'',hf:e.hFin||'',K:kx(c.K),q:qm.length?Math.max(...qm).toFixed(2):'',com:c.pc?'Ensayo de descarga DT-'+e.num+' ('+f2(e.desde)+'–'+f2(e.hasta)+' m): presión de cierre '+c.pc+' psi'+(c.Q?', caudal medio '+(c.Q/1.44).toFixed(2)+' L/min':'')+'.':''});});});
   return o.sort((a,b)=>a.hi.localeCompare(b.hi)||a.d-b.d);}
+// SPT, LPT y Shelby de la guardia, con su N y su recuperación en observaciones
+function sueGuardia(t){if(!t.date||!t.hole)return[];const o=[],f2=v=>nN(v)===null?'':nN(v).toFixed(2);sonIds(t.hole).forEach(id=>((lsj('suel_'+id,null)||{}).e||[]).forEach(e=>{if(nN(e.desde)===null||nN(e.hasta)===null||!deGuardia(e,t))return;
+  const R=e.t==='SH'?null:SueloMotor.golpes(e);if(R?!R.u:nN(e.rec)===null&&nN(e.seg)===null)return;const T=e.t==='SH'?'Shelby':e.t,ob=[R&&R.N!==null?(R.N==='R'?'Rechazo: ':'N = '+R.N+' (')+SueloMotor.anota(e)+(R.N==='R'?'':')'):'',nN(e.rec)===null?'':'Recuperación '+String(e.rec).replace(',','.')+' cm',e.sucs||''].filter(Boolean).join('. ');
+  o.push({id:'S'+e.id,n:T+'-'+e.num,k:e.t.toLowerCase(),tipo:T,d:f2(e.desde),h:f2(e.hasta),na:e.seco?'Seco':f2(e.gw),hi:e.hIni||'',hf:e.hFin||'',ob,com:''});}));return o.sort((a,b)=>a.hi.localeCompare(b.hi)||a.d-b.d);}
 /* pone una fila de la app: corrige lo que esté vacío o igual a lo que trajo antes, nunca lo escrito a mano */
 function filaApp(st,id,au,igual,x){let r=st.rows.find(q=>q.app===id)||st.rows.find(q=>!q.app&&igual(q.v));if(!r){r={ri:0,v:{}};st.rows.push(r);}
   const an=r.auto||{};Object.keys(au).forEach(col=>{const v=String(r.v[col]==null?'':r.v[col]).trim();if(!v||v==='-'||v===an[col])r.v[col]=au[col];});Object.assign(r,{app:id,auto:au},x);return r;}
@@ -525,16 +533,18 @@ function jalarVW(t){if(!t.date||!t.hole)return;const D=sonIds(t.hole).map(id=>ls
   if(tm){fuera(tm,M.map(m=>m.id));const c=[cc(tm,/^Agua/i),cc(tm,/^Cemento/i),cc(tm,/^Bentonita/i),cc(tm,RE.vo),cc(tm,/^Fluidez/i),cc(tm,/observ/i)];
     M.sort((a,b)=>String(a.x.fecha+a.x.hIni).localeCompare(b.x.fecha+b.x.hIni)).forEach(({id,x})=>{const au={};[x.agua,x.cem,x.ben,x.vol,x.flu,[x.den?'Densidad '+x.den+' g/cm³':'',x.obs||''].filter(Boolean).join('. ')].forEach((v,i)=>{if(c[i]!==undefined)au[c[i]]=String(v||'');});
       filaApp(tm,id,au,v=>String(v[c[3]]||'').trim()===String(x.vol||'')&&String(v[c[0]]||'').trim()===String(x.agua||''),{de:'Mezcla '+(x.hIni||'')});});if(M.length)runCalc(tm);}}
-function jalarEns(){if(!SRC||SRC.flashOnly)return;SRC.faltaTabla='';try{jalarVW(target());sobraSec('vw');}catch(e){console.error(e);}const t=target(),L=ensGuardia(t).filter(e=>!NOAPP.includes(e.id));
-  let k=Object.keys(GEN).find(x=>baseK(x)==='perm');
-  if(!k&&L.length&&!SRC.removed.has('perm')&&PLANT){SRC.added.add('perm');(SRC.autoSec=SRC.autoSec||{}).perm=1;buildDoc();const s=parseSecs().find(x=>x.k==='perm');if(s)GEN.perm=genInit(s,t);k=GEN.perm?'perm':null;}
-  if(!k||!GEN[k].tables[0])return;const st=GEN[k].tables[0],c=st.M.cols,g=re=>cg(c,re),G={tipo:g(/^tipo/i),d:g(RE.d),h:g(RE.h),na:g(/nivel/i),hi:g(/inicio/i),hf:g(/t[eé]rmino|\bfin/i),K:g(/^K\b/i),q:g(/^Q\b/i)};
+function jalarEns(){if(!SRC||SRC.flashOnly)return;SRC.faltaTabla='';const t=target();try{jalarVW(t);sobraSec('vw');}catch(e){console.error(e);}try{jalarCuadro('geo',sueGuardia(t),t);}catch(e){console.error(e);}jalarCuadro('perm',ensGuardia(t),t);}
+/* clave: 'perm' (permeabilidad) o 'geo' (ensayos geotécnicos y muestreo de suelos) */
+function jalarCuadro(clave,L,t){L=L.filter(e=>!NOAPP.includes(e.id));
+  let k=Object.keys(GEN).find(x=>baseK(x)===clave);
+  if(!k&&L.length&&!SRC.removed.has(clave)&&PLANT){SRC.added.add(clave);(SRC.autoSec=SRC.autoSec||{})[clave]=1;buildDoc();const s=parseSecs().find(x=>x.k===clave);if(s)GEN[clave]=genInit(s,t);k=GEN[clave]?clave:null;}
+  if(!k||!GEN[k].tables[0])return;const st=GEN[k].tables[0],c=st.M.cols,g=re=>cg(c,re),G={tipo:g(/^tipo/i),d:g(RE.d),h:g(RE.h),na:g(/nivel/i),hi:g(/inicio/i),hf:g(/t[eé]rmino|\bfin/i),K:g(/^K\b/i),q:g(/^Q\b/i),ob:g(/^observ/i)};
   fuera(st,L.map(e=>e.id)); // los que ya no son de esta guardia se van, salvo que se hayan corregido a mano
-  const kind=s=>/lug|packer|^pt/i.test(s)?'lug':/lef|cht|fht/i.test(s)?'lef':'',cer=(a,b)=>nN(a)!==null&&nN(b)!==null&&Math.abs(nN(a)-nN(b))<0.02;
-  L.forEach(e=>{const prev=(st.M.hist||[]).filter(r=>!r.me&&kind(r.vals[G.tipo]||'')===e.k&&(e.k==='lug'||new RegExp(e.tipo.slice(-3),'i').test(r.vals[G.tipo]))).pop(),au={};
+  const kind=s=>/lug|packer|^pt/i.test(s)?'lug':/lef|cht|fht/i.test(s)?'lef':/desc|^dt/i.test(s)?'des':/spt/i.test(s)?'spt':/lpt/i.test(s)?'lpt':/shelby/i.test(s)?'sh':'',cer=(a,b)=>nN(a)!==null&&nN(b)!==null&&Math.abs(nN(a)-nN(b))<0.02;
+  L.forEach(e=>{const prev=(st.M.hist||[]).filter(r=>!r.me&&kind(r.vals[G.tipo]||'')===e.k&&(e.k!=='lef'||new RegExp(e.tipo.slice(-3),'i').test(r.vals[G.tipo]))).pop(),au={};
     if((st.M.hist||[]).some(r=>!r.me&&cer(r.vals[G.d],e.d)&&cer(r.vals[G.h],e.h)&&kind(r.vals[G.tipo]||'')===e.k))return; // ya está en un turno anterior
     Object.entries(G).forEach(([n,col])=>{if(col===undefined)return;au[col]=n==='tipo'?(prev?prev.vals[col]:e.tipo):(e[n]||'');});
-    filaApp(st,e.id,au,v=>cer(v[G.d],e.d)&&cer(v[G.h],e.h),{de:e.n,com:e.com,sinK:!e.K});});sobraSec('perm');}
+    filaApp(st,e.id,au,v=>cer(v[G.d],e.d)&&cer(v[G.h],e.h),{de:e.n,com:e.com,sinK:clave==='perm'&&!e.K});});sobraSec(clave);}
 
 /* escribe un cuadro genérico en el Word */
 function writeTable(tb,st,t,NU){const own=t.turno,f=dmy(t.date,'/',true),fixed=st.M.fixed;let M=tModel(tb);

@@ -152,6 +152,8 @@
     { u: 'muestreo.html', n: 'Muestreo', l: 'Plan de muestreo', d: 'M8 4H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3M9 2.5h6v4H9zM8 11h8M8 15h3M13 15h3M8 18.5h5' },
     { u: 'lugeon.html', n: 'Lugeon', l: 'Lugeon', d: 'M3 20h18M3 20V4M6 16l4-5 3 3 6-7' },
     { u: 'perm.html', n: 'Lefranc', l: 'Lefranc', d: 'M8 2h8M9 2v6l-4 9a3 3 0 0 0 2.7 4h8.6a3 3 0 0 0 2.7-4l-4-9V2M7 15h10' },
+    { u: 'descarga.html', n: 'Descarga', l: 'Ensayo de descarga', d: 'M4 21V9h5M9 6v6M9 9h5M14 5v8M11.5 5h5M14 9h3q4 0 4 5M21 17v1M18.500 19v1M2 21h6' },
+    { u: 'suelo.html', n: 'SPT y Shelby', l: 'SPT, LPT y Shelby', d: 'M7 2h10v5H7zM12 7v5M9 12h6v6l-3 4-3-4zM4 16v5M20 16v5' },
     { u: 'soplado.html', n: 'Soplado', l: 'Soplado del pozo', d: 'M7 3v18M17 3v18M12 15V6M8.8 9.2 12 6l3.2 3.2M7 18.5h10' },
     { u: 'casagrande.html', n: 'Casagrande', l: 'Casagrande', d: 'M10 2h4v20h-4zM10 15h4M10 17h4M10 19h4M5 6h3M16 6h3' },
     { u: 'vibrante.html', n: 'Cuerda vibrante', l: 'Cuerda vibrante', d: 'M12 2v7M10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-6a1.5 1.5 0 0 1 1.5-1.5zM11 21h2M5 11c-1 1.6-1 3.4 0 5M19 11c1 1.6 1 3.4 0 5' },

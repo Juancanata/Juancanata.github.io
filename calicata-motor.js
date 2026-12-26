@@ -76,17 +76,18 @@
 
   /* ---------- fotos y dibujos dentro del Excel ---------- */
   async function lee(L, p) { L.extra = L.extra || {}; return L.extra[p] != null ? L.extra[p] : L.leer(p); }
-  function medidas(xml) {
+  // mdw: ancho en píxeles de un dígito con la letra base del libro (7 con Calibri 11; 9 con Helv 12)
+  function medidas(xml, mdw) {
     var W = [], dw = +((/defaultColWidth="([\d.]+)"/.exec(xml) || [])[1] || 9.14), dh = +((/defaultRowHeight="([\d.]+)"/.exec(xml) || [])[1] || 15), H = {};
     xml.replace(/<col [^>]*>/g, function (c) { var a = +/min="(\d+)"/.exec(c)[1], b = Math.min(+/max="(\d+)"/.exec(c)[1], 200), w = /hidden="(1|true)"/.test(c) ? 0 : +((/ width="([\d.]+)"/.exec(c) || [])[1] || dw); for (var i = a; i <= b; i++) W[i] = w; });
     xml.replace(/<row [^>]*>/g, function (r) { H[+/ r="(\d+)"/.exec(r)[1]] = /hidden="(1|true)"/.test(r) ? 0 : +((/ ht="([\d.]+)"/.exec(r) || [])[1] || dh); });
-    return { w: function (c) { return Math.trunc((W[c] == null ? dw : W[c]) * 7 + .5) * 9525; }, h: function (r) { return Math.round((H[r] == null ? dh : H[r]) * 12700); } };
+    return { w: function (c) { return Math.trunc((W[c] == null ? dw : W[c]) * (mdw || 7) + .5) * 9525; }, h: function (r) { return Math.round((H[r] == null ? dh : H[r]) * 12700); } };
   }
   /* pone cada imagen dentro de su caja sin deformarla. I = [{b: bytes, ext: 'jpeg'|'png', w, h, caja: {c0, f0, c1, f1, x, an, y, al}, llena}] (columnas y filas desde 1; x, an, y, al: parte de la caja de 0 a 1) */
   async function imagenes(L, hoja, I) {
     I = I.filter(function (i) { return i && i.b && i.b.length; }); if (!I.length) return;
     var S = L.sheets[hoja], rel = await lee(L, S.path.replace('worksheets/', 'worksheets/_rels/') + '.rels'), dib = 'xl/drawings/' + /drawings\/(drawing\d+\.xml)"/.exec(rel)[1], rp = dib.replace('drawings/', 'drawings/_rels/') + '.rels';
-    var D = await lee(L, dib), R = await lee(L, rp), CT = await lee(L, '[Content_Types].xml'), me = medidas(S.xml), k = Object.keys(L.extra).filter(function (x) { return /media\/cal/.test(x); }).length;
+    var D = await lee(L, dib), R = await lee(L, rp), CT = await lee(L, '[Content_Types].xml'), me = medidas(S.xml, L.mdw), k = Object.keys(L.extra).filter(function (x) { return /media\/cal/.test(x); }).length;
     I.forEach(function (im) {
       var c = im.caja, W = 0, H = 0, i; for (i = c.c0; i <= c.c1; i++) W += me.w(i); for (i = c.f0; i <= c.f1; i++) H += me.h(i);
       var x0 = W * (c.x || 0), y0 = H * (c.y || 0), aw = W * (c.an || 1), ah = H * (c.al || 1), m = im.llena ? 0 : 40000; x0 += m; y0 += m; aw -= 2 * m; ah -= 2 * m;
@@ -179,7 +180,7 @@
       // la fila 22 cierra la cabecera; las uniones viejas de 22 a 45 se cambian por las nuevas
       S.xml = S.xml.replace(/<mergeCells[^>]*>([\s\S]*?)<\/mergeCells>/, function (m, x) { var L2 = (x.match(/ref="[^"]+"/g) || []).map(function (q) { return q.slice(5, -1); }).filter(function (q) { var p = q.match(/\d+/g).map(Number); return !(p[0] >= 22 && p[1] <= 45); }).concat(uni); return '<mergeCells count="' + L2.length + '">' + L2.map(function (q) { return '<mergeCell ref="' + q + '"/>'; }).join('') + '</mergeCells>'; });
       S.xml = S.xml.replace(/<row r="(\d+)"([^>]*?)(\/?)>/g, function (m, r, at, z) { return alto[r] ? '<row r="' + r + '"' + at.replace(/ ht="[^"]*"| customHeight="[^"]*"/g, '') + ' ht="' + alto[r] + '" customHeight="1"' + z + '>' : m; });
-      var me = medidas(S.xml), simb = [];
+      var me = medidas(S.xml, L.mdw), simb = [];
       if (R.simbolo) for (var s = 0; s < sim.length; s++) { var W = me.w(4) + me.w(5), H = 0; for (var q = sim[s].caja.f0; q <= sim[s].caja.f1; q++) H += me.h(q); var im = await R.simbolo(sim[s].e.sucs, W / 9525, H / 9525); if (im) simb.push({ b: im, ext: 'png', llena: true, caja: sim[s].caja }); }
       await imagenes(L, h, simb);
     }
@@ -200,5 +201,5 @@
     al.forEach(function (k, i) { var j = 2 * (i + 1); N += k * Math.sin(j * x) * Math.cosh(j * y); E += k * Math.cos(j * x) * Math.sinh(j * y); });
     return { z: z, h: lat < 0 ? 'S' : 'N', n: .9996 * A * N + (lat < 0 ? 1e7 : 0), e: 5e5 + .9996 * A * E };
   }
-  G.CalMotor = { n: n, utm: utm, rhoAgua: rhoAgua, cono: cono, agua: agua, infil: infil, vel: vel, volMin: volMin, anillo: anillo, ANILLO: ANILLO, dmy: dmy, serie: serie, exCono: exCono, exAgua: exAgua, exInfil: exInfil, exVel: exVel, exRegistro: exRegistro, sugiere: sugiere };
+  G.CalMotor = { imagenes: imagenes, reparte: reparte, n: n, utm: utm, rhoAgua: rhoAgua, cono: cono, agua: agua, infil: infil, vel: vel, volMin: volMin, anillo: anillo, ANILLO: ANILLO, dmy: dmy, serie: serie, exCono: exCono, exAgua: exAgua, exInfil: exInfil, exVel: exVel, exRegistro: exRegistro, sugiere: sugiere };
 })(typeof window !== 'undefined' ? window : globalThis);

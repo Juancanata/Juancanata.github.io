@@ -199,7 +199,7 @@
     var b = f.querySelector('#prBorrar');
     if (b) b.onclick = function () {
       if (!confirm('¿Eliminar el proyecto ' + d.codigo + ' con sus ensayos' + (cal ? '' : ' de permeabilidad') + '? No se puede deshacer.')) return;
-      try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); ls.removeItem('lug_' + id); ls.removeItem('vw_' + id); ls.removeItem('tub_' + id); ls.removeItem('mues_' + id); ls.removeItem('sarta_eq_' + id); ls.removeItem('sopl_' + id); ls.removeItem('estado_prox_' + id); ls.removeItem('cal_' + id); } catch (e) {}
+      try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); ls.removeItem('lug_' + id); ls.removeItem('vw_' + id); ls.removeItem('tub_' + id); ls.removeItem('mues_' + id); ls.removeItem('suel_' + id); ls.removeItem('dt_' + id); ls.removeItem('sarta_eq_' + id); ls.removeItem('sopl_' + id); ls.removeItem('estado_prox_' + id); ls.removeItem('cal_' + id); } catch (e) {}
       put('sondajes', get('sondajes', []).filter(function (x) { return x.id !== id; }));
       if (get('calicata_activa', null) === id) { put('calicata_activa', null); if (cal && alElegir) alElegir(); }
       if (!get('proyecto_activo', null) || get('proyecto_activo', null) === id) put('proyecto_activo', null);
@@ -325,6 +325,10 @@
     { k: 'TANDAS', n: 'Tandas de Casagrande', ext: '.csv', tit: 'tandas de Casagrande', pat: '{cod}_tandas', c: 'cod fecha', nec: [] },
     { k: 'MUESTREO', n: 'Plan de muestreo', ext: '.xlsx', tit: 'planes de muestreo', pat: '{cod} Plan de muestreo', c: 'cod fecha', nec: [['cod']] },
     { k: 'TUBERIA', n: 'Cálculo de tubería', ext: '.xlsx', tit: 'cálculos de tubería', pat: '{cod} Cálculo de tubería para instalación de piezómetro', c: 'cod fecha', nec: [['cod']] },
+    { k: 'SPT', n: 'SPT', ext: '.xlsx', tit: 'ensayos SPT', pat: '{orden:2}.-SPT-{num:2}_{desde:2.}_m_-_{hasta:2.}_m_{cod:-}', c: 'cod tipo num pre desde hasta fecha', nec: [['num', 'orden', 'tramo']] },
+    { k: 'LPT', n: 'LPT', ext: '.xlsx', tit: 'ensayos LPT', pat: '{orden:2}.-LPT-{num:2}_{desde:2.}_m_-_{hasta:2.}_m_{cod:-}', c: 'cod tipo num pre desde hasta fecha', nec: [['num', 'orden', 'tramo']] },
+    { k: 'SHELBY', n: 'Tubo Shelby', ext: '.xlsx', tit: 'ensayos Shelby', pat: '{orden:2}.-SHELBY-{num:2}_{desde:2.}_m_-_{hasta:2.}_m_{cod:-}', c: 'cod tipo num pre desde hasta fecha', nec: [['num', 'orden', 'tramo']] },
+    { k: 'DT', n: 'Descarga', ext: '.xlsx', tit: 'ensayos de descarga', pat: '{orden:2}.-DT-{num:2}_{desde:2.}_m_-_{hasta:2.}_m_{cod:-}', c: 'cod tipo num pre desde hasta fecha', nec: [['num', 'orden', 'tramo']] },
     { k: 'CAL_REG', cal: 1, n: 'Hoja de registro', ext: '.xlsx', tit: 'registros de calicata', pat: '{num:2}. {cod} Hoja logueo RevC {mina}', c: 'cod num fecha', nec: [['cod']] },
     { k: 'CAL_CONO', cal: 1, n: 'Cono de arena', ext: '.xlsx', tit: 'ensayos de cono de arena', pat: '{num:2}. {cod} Cono de arena {mina}', c: 'cod num fecha desde', nec: [['cod']] },
     { k: 'CAL_AGUA', cal: 1, n: 'Reemplazo por agua', ext: '.xlsx', tit: 'ensayos de reemplazo por agua', pat: '{num:2}. {cod} Reemplazo por agua {mina}', c: 'cod num fecha desde', nec: [['cod']] },

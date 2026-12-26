@@ -19,7 +19,7 @@
     { n: 'Ensayos', x: 262, y: 304, w: 126, h: 120, px: 12, py: 94, c: 0 },
     { n: 'Piezómetro', x: 244, y: 424, w: 142, h: 126, px: 6, py: 84, c: 1 }];
   var CAPAS = [
-    { n: 'Ensayos', k: 'k2', c: 'var(--c2)', a: ['lugeon.html', 'perm.html', 'soplado.html'] },
+    { n: 'Ensayos', k: 'k2', c: 'var(--c2)', a: ['lugeon.html', 'perm.html', 'soplado.html', 'descarga.html', 'suelo.html'] },
     { n: 'Piezómetros', k: 'k3', c: 'var(--c3)', a: ['casagrande.html', 'tuberia.html', 'vibrante.html'] },
     { n: 'Manuales', k: '', c: 'var(--c4)', a: [{ u: 'manuales.html?tarea=', n: '¿Qué haré hoy?', d: IC.hoy }, { u: 'manuales.html', n: 'Manuales', d: IC.man }, { u: '', n: 'Más', d: IC.mas }] }];
   var S = { ab: false, z: 0, c: 0 }; try { var g0 = JSON.parse(sessionStorage.getItem('inicioG') || 'null'); if (g0) S = { ab: !!g0.ab, z: Math.min(2, +g0.z || 0), c: Math.min(2, +g0.c || 0) }; } catch (e) {}
@@ -67,10 +67,10 @@
   var L = null;
   function medir() {
     var W = $('esc').clientWidth, H = $('esc').clientHeight; if (!W) { W = innerWidth; H = innerHeight; }
-    var bajo = innerHeight < 560; document.body.classList.toggle('bajo', bajo); if (bajo) { lista(); return; }
+    var bajo = innerHeight < 600; document.body.classList.toggle('bajo', bajo); if (bajo) { lista(); return; }
     var cb = $('cab').querySelector('.a').getBoundingClientRect().bottom, ph = $('hoja').offsetHeight, s = Math.max(0.55, Math.min(W / 390, (H - ph - cb - 4) / 454, 1.7)), base = H - ph + 14 * s, xa = (W - 390 * s) / 2 + 165 * s;
     var st = cb - 79, anc = Math.min(W, 620), sl = (W - anc) / 2, xb = sl + anc - 59, sb = H - $('viaje').offsetTop, top = Math.round(st + 88), h3 = Math.floor((H - top - sb - 12) / 3);
-    L = { W: W, H: H, s: s, dx: xa - xb, dy: H - ph + 32, xb: xb, sl: sl, top: top, h3: h3 };
+    L = { W: W, H: H, s: s, dx: xa - xb, dy: H - ph + 32, xb: xb, sl: sl, top: top, h3: h3, h0: Math.max(h3, 164) };
     var p = $('plat'); p.style.transform = 'translate(' + (W - 390 * s) / 2 + 'px,' + (base - 566 * s) + 'px) scale(' + s + ')'; p.style.setProperty('--k', Math.max(1, 13.5 / (15 * s)).toFixed(3));
     var sub = $('sub'); sub.style.left = L.dx + 'px'; sub.style.top = L.dy + 'px'; var al = Math.max(84, Math.min(146, h3 - 76)); sub.style.setProperty('--alto', al + 'px'); sub.classList.toggle('chico', al < 104);
     estrellas(W, base - 566 * s + 200 * s, cb); capas(); camara(0, true);
@@ -83,17 +83,17 @@
   function capas() {
     var der = L.W - (L.xb - 38), h = '<div class="cap" style="top:0;height:' + L.top + 'px"><i class="k1" style="background-color:var(--c1);border-top:4px solid var(--ac)"></i></div>';
     CAPAS.forEach(function (c, i) {
-      h += '<section class="cap" aria-label="' + c.n + '" style="top:' + (L.top + i * L.h3) + 'px;height:' + (i === 2 ? L.H : L.h3) + 'px"><i class="' + c.k + '" style="background-color:' + c.c + '"></i><svg viewBox="0 0 390 12" preserveAspectRatio="none" aria-hidden="true"><path d="M-1600 12V6H0Q40 0 82 6T170 5T258 7T340 4T390 6H2400V12Z" fill="' + c.c + '"/></svg>' +
+      h += '<section class="cap" aria-label="' + c.n + '" style="top:' + (L.top + (i ? L.h0 + (i - 1) * L.h3 : 0)) + 'px;height:' + (i === 2 ? L.H : i ? L.h3 : L.h0) + 'px"><i class="' + c.k + '" style="background-color:' + c.c + '"></i><svg viewBox="0 0 390 12" preserveAspectRatio="none" aria-hidden="true"><path d="M-1600 12V6H0Q40 0 82 6T170 5T258 7T340 4T390 6H2400V12Z" fill="' + c.c + '"/></svg>' +
         '<button type="button" class="pi" data-c="' + i + '" tabindex="-1" aria-hidden="true"></button><div class="in" style="left:' + L.sl + 'px;right:' + der + 'px"><div class="li"><button type="button" data-c="' + i + '"><span class="ch">' + c.n + '</span></button><span id="cN' + i + '"></span></div><div class="ap c' + c.a.length + '">' + c.a.map(function (a) { return tarjeta(a, 0, ''); }).join('') + '</div></div></section>'; });
-    h += '<div id="hue" aria-hidden="true"><div class="pa" style="left:' + (L.xb - 17) + 'px;height:' + L.H + 'px"></div><div class="hu" style="left:' + (L.xb - 17) + 'px"></div><div class="ag" style="left:' + (L.xb - 14) + 'px;top:' + (L.top + L.h3 + 26) + 'px"></div><div class="ba" style="left:' + (L.xb - 4) + 'px"></div><div class="br" style="left:' + L.xb + 'px"><svg viewBox="0 0 44 30" width="44" height="30"><path d="M5 2h34v13q0 5-5 11h-24q-5-6-5-11z" fill="#ED6631"/><path d="M14 13v13M22 13v13M30 13v13" stroke="#000" stroke-width="3"/></svg><span style="--dx:-20px;left:-16px"></span><span style="--dx:20px;left:12px;animation-delay:.3s"></span></div><svg id="den" width="' + L.W + '" height="' + L.H + '" style="left:0;top:0"></svg></div>';
+    h += '<div id="hue" aria-hidden="true"><div class="pa" style="left:' + (L.xb - 17) + 'px;height:' + L.H + 'px"></div><div class="hu" style="left:' + (L.xb - 17) + 'px"></div><div class="ag" style="left:' + (L.xb - 14) + 'px;top:' + (L.top + L.h0 + 26) + 'px"></div><div class="ba" style="left:' + (L.xb - 4) + 'px"></div><div class="br" style="left:' + L.xb + 'px"><svg viewBox="0 0 44 30" width="44" height="30"><path d="M5 2h34v13q0 5-5 11h-24q-5-6-5-11z" fill="#ED6631"/><path d="M14 13v13M22 13v13M30 13v13" stroke="#000" stroke-width="3"/></svg><span style="--dx:-20px;left:-16px"></span><span style="--dx:20px;left:12px;animation-delay:.3s"></span></div><svg id="den" width="' + L.W + '" height="' + L.H + '" style="left:0;top:0"></svg></div>';
     $('sub').innerHTML = h; capa(true); datos();
   }
   function capa(callado) {
-    var i = S.c, t = L.top, h = L.h3, f = i === 0 ? t + h - 20 : i === 1 ? t + 2 * h - 22 : t + 2 * h + Math.min(h - 40, 120), ay = t + h + 26, q = $('hue');
+    var i = S.c, t = L.top, h = L.h3, g = L.h0, f = i === 0 ? t + g - 20 : i === 1 ? t + g + h - 22 : t + g + h + Math.min(h - 40, 120), ay = t + g + 26, q = $('hue');
     document.querySelectorAll('#sub .li [data-c]').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.c === i); });
     q.querySelector('.hu').style.height = f + 'px'; q.querySelector('.ag').style.height = Math.max(0, f - ay - 3) + 'px';
     q.querySelector('.ba').style.height = f + 'px'; q.querySelector('.br').style.top = f + 'px'; q.querySelector('.ba').hidden = q.querySelector('.br').hidden = i !== 2;
-    $('den').innerHTML = i === 0 ? ensayoSvg(L.xb, t + 34, f) : i === 1 ? piezoSvg(L.xb, t + h + Math.round(h * .28), t + h + Math.round(h * .46), f) : '';
+    $('den').innerHTML = i === 0 ? ensayoSvg(L.xb, t + 34, f) : i === 1 ? piezoSvg(L.xb, t + g + Math.round(h * .28), t + g + Math.round(h * .46), f) : '';
   }
 
   /* ---------- la cámara baja al pozo o sube a la plataforma ---------- */

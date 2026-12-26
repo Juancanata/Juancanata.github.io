@@ -44,6 +44,7 @@
     ((R && R.ens) || []).forEach(function (e) { L.push({ tipo: e.tipo, d: +e.d, h: +e.h, de: 'reporte' }); });
     get('lug_' + id, []).filter(cuenta).forEach(function (e) { var d = num(e.desde), h = num(e.hasta); if (d !== null && h !== null && h > d) L.push({ tipo: 'Lugeon', d: d, h: h, de: 'app', fecha: e.fecha, turno: e.turno }); });
     get('perm_' + id, []).filter(cuenta).forEach(function (e) { var d = num(e.desde), h = num(e.hasta); if (d !== null && h !== null && h > d) L.push({ tipo: 'Lefranc ' + String(e.tipo || '').toUpperCase(), d: d, h: h, de: 'app', fecha: e.fecha, turno: e.turno }); });
+    ((get('dt_' + id, null) || {}).e || []).forEach(function (e) { var d = num(e.desde), h = num(e.hasta), c = function (L) { return (L || []).filter(function (x) { return num(x) !== null; }).length; }; if (d !== null && h !== null && h > d && c(e.p) + c(e.v) > 3) L.push({ tipo: 'Descarga', d: d, h: h, de: 'app', fecha: e.fecha, turno: e.turno }); });
     // el mismo ensayo puede estar en la app y también en el reporte: cuenta una sola vez (queda el de la app)
     L = L.filter(function (x) { return x.de !== 'reporte' || !L.some(function (y) { return y.de === 'app' && corto(y.tipo) === corto(x.tipo) && Math.abs(y.d - x.d) < 0.06 && Math.abs(y.h - x.h) < 0.06; }); });
     return L.sort(function (x, y) { return x.h - y.h || x.d - y.d; });

@@ -1,7 +1,7 @@
 <article data-titulo="Manual de ensayos de descarga y bombeo" data-version="1.1 · diciembre 2026">
 
 <h1>Manual de ensayos de descarga y bombeo</h1>
-<p class="sub">Descarga con aire (airlift), bombeo, recuperación y cálculo de la transmisividad · Versión 1.1 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+<p class="sub">Descarga con aire (airlift), bombeo, recuperación y cálculo de la transmisividad · Versión 1.2 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
 
 <div class="nota"><b>Para quién es este manual.</b> Para quien supervisa un ensayo de descarga o de bombeo cuando el sondaje encuentra un acuífero, aunque nunca haya visto uno. Explica cómo se hace, qué se anota y cómo se calcula. Las palabras técnicas están en el <a href="#c13">glosario</a>. El soplado, que vacía el pozo para ver su recuperación y su nivel real, está en el <a href="manuales.html?m=soplado">manual de soplado</a>.</div>
 <div class="nota"><b>Importante.</b> Manda el programa aprobado, el PETS y el permiso para descargar el agua. Los valores de aquí son una guía de campo. La interpretación final la revisa el área de hidrogeología.</div>
@@ -16,6 +16,7 @@
 <tr><td>5. Recuperación</td><td>Leer el nivel seguido. Es la parte que más vale.</td></tr>
 <tr><td>6. Calcular</td><td>Descenso residual contra t ÷ t′, en escala logarítmica.</td></tr>
 </table>
+<p><b>¿El agua sale sola por la boca del pozo?</b> Ve directo a la <a href="#c15">sección 13</a>.</p>
 <div class="formula">T = 0.183 × Q ÷ Δs     ·     K = T ÷ espesor ensayado</div>
 <p>T en m²/día si Q está en m³/día y Δs en metros por ciclo logarítmico. 1 L/s = 86.4 m³/día. 1 m/día = 1.16 × 10⁻³ cm/s.</p>
 
@@ -191,7 +192,63 @@
 <tr><td>Mezclar L/s con m³/día</td><td>Error de 86 veces</td></tr>
 </table>
 
-<h2 id="c13">13. Glosario</h2>
+<h2 id="c15">13. El pozo fluye solo: ensayo con válvula</h2>
+<p>Se hace cuando el agua sale por la boca del pozo sin bombear. No hace falta aire ni bomba: la propia presión del terreno empuja el agua. Son dos ensayos seguidos en el mismo tramo.</p>
+<figure data-fig="db_valvula"><figcaption>Figura 9. Con la válvula abierta la presión arriba es cero y se mide cuánto sale. Al cerrarla, la presión vuelve a subir.</figcaption></figure>
+<p>La app <a href="descarga.html">Ensayo de descarga</a> avisa cada lectura, calcula la K y llena el Excel.</p>
+<h3 id="c15-1">13.1 Preparar</h3>
+<ol>
+<li>Anota a qué profundidad empezó a salir el agua y más o menos cuánta.</li>
+<li>Baja el obturador (packer) hasta quedar justo encima del tramo que aporta. Ínflalo y anota su presión.</li>
+<li>Arriba van el manómetro, la válvula y el caudalímetro, en ese orden. Deja salir el aire de la tubería.</li>
+<li>Cierra la válvula y espera. Cuando 3 lecturas seguidas salen iguales, esa es la <b>presión de cierre</b>.</li>
+</ol>
+<div class="nota"><b>El manómetro importa.</b> Con 2 psi de presión, uno de 0 a 300 psi no sirve: la aguja casi no se mueve. Usa uno de rango bajo, de 0 a 15 psi, o un transductor.</div>
+<h3 id="c15-2">13.2 Válvula abierta: descarga</h3>
+<ol>
+<li>Lee el caudalímetro antes de abrir. Es la lectura del minuto 0.</li>
+<li>Abre la válvula de golpe y por completo. No la muevas más.</li>
+<li>Lee el caudalímetro a los 1, 3, 5, 7, 9, 12, 15, 20, 25, 30, 35 y 40 minutos, con 4 decimales.</li>
+<li>El caudal debe bajar de a poco. Si se queda igual desde el inicio, revisa que la válvula o la tubería no estén estrangulando la salida.</li>
+</ol>
+<h3 id="c15-3">13.3 Válvula cerrada: recuperación</h3>
+<ol>
+<li>A los 40 minutos cierra la válvula y anota la hora.</li>
+<li>La primera presión se lee un minuto después. Luego sigue con los mismos tiempos.</li>
+<li>Termina cuando la presión llega a la de cierre y no cambia. Si a los 40 minutos sigue subiendo, espera más.</li>
+</ol>
+<h3 id="c15-4">13.4 Calcular la K</h3>
+<figure data-fig="db_rectas"><figcaption>Figura 10. Las dos rectas. La escala de abajo es logarítmica.</figcaption></figure>
+<table>
+<tr><th>Ensayo</th><th>Se grafica</th><th>Fórmula</th></tr>
+<tr><td>Descarga</td><td>s ÷ Q contra los minutos</td><td>K = 0.183 ÷ (L × Δ)</td></tr>
+<tr><td>Recuperación</td><td>s′ contra t ÷ t′</td><td>K = 0.183 × Q ÷ (L × Δ)</td></tr>
+</table>
+<ul>
+<li><b>s</b>: presión de cierre en metros de agua (psi × 0.704).</li>
+<li><b>s′</b>: lo que falta para llegar a la presión de cierre, en metros.</li>
+<li><b>Q</b>: caudal en m³/día. En la recuperación va el promedio de 20 a 40 minutos.</li>
+<li><b>t ÷ t′</b>: tiempo desde que se abrió, entre tiempo desde que se cerró.</li>
+<li><b>L</b>: largo del tramo, en metros. K sale en m/día; divide entre 864 para tener cm/s.</li>
+</ul>
+<div class="ej"><b>Ejemplo.</b> Tramo de 5.00 m, presión de cierre 2.1 psi, caudal final 1.15 m³/día.<br>Recuperación: Δ = 1.00 m. K = 0.183 × 1.15 ÷ (5 × 1.00) = 0.042 m/día = 4.9 × 10⁻⁵ cm/s.<br>Descarga: Δ = 0.505. K = 0.183 ÷ (5 × 0.505) = 0.073 m/día = 8.4 × 10⁻⁵ cm/s.<br>K media (raíz del producto) = <b>6.4 × 10⁻⁵ cm/s</b>.</div>
+<div class="nota"><b>Dos errores que cambian mucho la K en el Excel.</b>
+<ul>
+<li>La línea de tendencia tiene que ser <b>logarítmica</b>. Si es lineal y sus números se ponen en una fórmula con LN, la K sale mucho mayor. En el ejemplo de arriba, la de recuperación sale más de 11 veces mayor.</li>
+<li>Un ciclo logarítmico va de 1 a 10. Si se resta entre 1 y 20, la K sale 1.3 veces menor.</li>
+</ul></div>
+<p>Las dos K deberían parecerse. Si una es más de 3 veces la otra, revisa las horas, el largo del tramo y qué puntos entran en la recta. Quita los primeros si se apartan: miden el acomodo del agua en la tubería.</p>
+<h3 id="c15-5">13.5 Problemas</h3>
+<table>
+<tr><th>Se ve</th><th>Puede ser</th><th>Qué hacer</th></tr>
+<tr><td>La presión sube y luego baja</td><td>El obturador pierde o el agua se va por fuera</td><td>Revisar su presión, moverlo a roca sana y repetir</td></tr>
+<tr><td>Sale agua por fuera de la tubería</td><td>El obturador no sella</td><td>Lo mismo. Ese ensayo no vale</td></tr>
+<tr><td>La presión no llega a la de cierre</td><td>La presión inicial no estaba quieta, o el tramo se descargó mucho</td><td>Seguir leyendo. Anotar hasta dónde llegó</td></tr>
+<tr><td>El caudal sube</td><td>Se está limpiando una fractura</td><td>Dejar salir hasta que baje parejo y repetir</td></tr>
+<tr><td>Pasa la medianoche</td><td>Las horas se restan mal</td><td>La app lo corrige sola. A mano, suma 24 h</td></tr>
+</table>
+
+<h2 id="c13">14. Glosario</h2>
 <dl>
 <dt>Acuífero</dt><dd>Terreno que guarda agua y la deja pasar con facilidad.</dd>
 <dt>Airlift</dt><dd>Sacar agua inyectando aire.</dd>
@@ -200,16 +257,19 @@
 <dt>Ciclo logarítmico</dt><dd>De 1 a 10, de 10 a 100, de 100 a 1 000.</dd>
 <dt>Descenso</dt><dd>Cuánto bajó el nivel respecto al inicial.</dd>
 <dt>Descenso residual</dt><dd>Lo que todavía falta por recuperar.</dd>
+<dt>Presión de cierre</dt><dd>La que marca el manómetro con la válvula cerrada y ya quieta.</dd>
 <dt>Transmisividad (T)</dt><dd>Permeabilidad por espesor: cuánta agua deja pasar toda la capa.</dd>
 <dt>Vertedero</dt><dd>Placa con un corte de forma conocida, para medir caudal.</dd>
 </dl>
 
-<h2 id="c14">14. Referencias</h2>
+<h2 id="c14">15. Referencias</h2>
 <ul>
 <li>Howell, R. (IMWA 2013), ensayos con aire en sondajes: caudales, duración y límites.</li>
 <li>Theis (1935) y Cooper y Jacob (1946), métodos de recuperación y de línea recta.</li>
 <li>ASTM D5269, transmisividad por recuperación (Theis).</li>
 <li>Kruseman, G. P. y de Ridder, N. A., Analysis and Evaluation of Pumping Test Data.</li>
 <li>USGS (Halford y otros, 2006), interpretación de ensayos en un solo pozo.</li>
+<li>Jacob, C. E. y Lohman, S. W. (1952), pozo que fluye con presión constante. Base de la sección 13.</li>
+<li>ASTM D5786 (campo) y D5855 (cálculo), ensayos en pozos que fluyen.</li>
 </ul>
 </article>

@@ -86,7 +86,9 @@ descarga:[
  ['¿Qué parte del ensayo da la mejor información?',['La recuperación','Los primeros 5 minutos de descarga','La limpieza'],'Sube sin los golpes del aire o de la bomba.','c0'],
  ['¿Por qué puntos se traza la recta de Theis?',['Los tardíos, con t ÷ t′ pequeño','Los primeros, con t ÷ t′ grande','Todos por igual, sin elegir'],'Los primeros miden el agua guardada en el tubo.','c6'],
  ['Para sacar K divides T entre…',['El tramo abierto con agua','Toda la profundidad del pozo','El diámetro del pozo'],'Con toda la profundidad, la K sale menor que la real.','c12'],
- ['El nivel todavía se mueve antes de empezar. ¿Qué haces?',['Esperar a que esté estable','Empezar igual y anotarlo','Empezar y restarlo después'],'Si empiezas así, la T sale mal desde el inicio.','c0']],
+ ['El nivel todavía se mueve antes de empezar. ¿Qué haces?',['Esperar a que esté estable','Empezar igual y anotarlo','Empezar y restarlo después'],'Si empiezas así, la T sale mal desde el inicio.','c0'],
+ ['El agua sale sola por la boca del pozo. ¿Cómo se hace el ensayo?',['Válvula abierta 40 min midiendo caudal, y luego cerrada midiendo la presión','Se sopla con aire hasta que deje de salir agua por la boca del pozo','Se espera a que deje de fluir y se mide el nivel con la sonda eléctrica'],'Es un pozo que fluye: su propia presión empuja el agua.','c15'],
+ ['Las rectas de ese ensayo se leen en un ciclo logarítmico. ¿Cuál es?',['De 1 a 10 minutos','De 1 a 20 minutos','De 0 a 40 minutos'],'Un ciclo multiplica por 10. Con 1 a 20 la K sale 1.3 veces menor.','c15-4']],
 parametros:[
  ['c′ = 20 kPa, φ′ = 32°, esfuerzo total 300 kPa y presión de agua 100 kPa. ¿Cuánto resiste?',['145 kPa','207 kPa','320 kPa'],'20 + (300 − 100) × 0.625 = 145 kPa. Sin agua serían 207.','c2'],
  ['Vas a poner relleno rápido sobre arcilla. ¿Qué resistencia usas?',['No drenada (Su)','c′ y φ′ con el talud seco','La residual'],'El agua no tiene tiempo de salir.','c2-2'],

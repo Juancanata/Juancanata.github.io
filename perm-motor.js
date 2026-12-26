@@ -193,6 +193,7 @@ Book.prototype.fn = function (name, args, sheet) {
       if (b) return args.length > 1 ? (args[1] ? E(1) : 0) : true;
       return args.length > 2 ? (args[2] ? E(2) : 0) : false;
     }
+    case 'AND': case 'OR': { var lo = args.map(function (x, i) { return one(E(i)); }), er = lo.filter(isErr)[0]; if (er) return er; return name === 'AND' ? lo.every(Boolean) : lo.some(Boolean); }
     case 'AVERAGE': l = nums(); if (isErr(l)) return l; return l.length ? l.reduce(function (a, b) { return a + b; }, 0) / l.length : new Err('#DIV/0!');
     case 'GEOMEAN': l = nums(); if (isErr(l)) return l; if (!l.length || l.some(function (v) { return v <= 0; })) return new Err('#NUM!'); return Math.exp(l.reduce(function (a, b) { return a + Math.log(b); }, 0) / l.length);
     case 'MAX': l = nums(); if (isErr(l)) return l; return l.length ? Math.max.apply(null, l) : 0;

@@ -76,6 +76,11 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 <div class="note">Lugeon de preferencia; Lefranc en suelo o en tramos fracturados; ensayo de descarga si se encuentra un acuífero. Si un tramo no se pudo ensayar (litología o nivel de agua), márcalo como "No se realizó".</div>
 </section>
 
+<section class="card" id="cSue" hidden>
+<h2>SPT, LPT y Shelby</h2>
+<div id="sue"></div>
+</section>
+
 <section class="card">
 <h2>Niveles de agua</h2>
 <div class="hint">Medidos durante la perforación (Nai y Naf). El nivel real, después de vaciar el pozo, se ve en <a href="soplado.html?tab=mon">Soplado del pozo</a>.</div>
@@ -91,7 +96,7 @@ input.stk{width:80px;font-size:15px;padding:4px 6px;text-align:right}
 <div class="note" id="fuente"></div>
 </div>
 </main>
-<script src="resumen.js"></script>
+<script src="resumen.js"></script><script src="suelo-motor.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
@@ -303,6 +308,9 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
   const SG=SGx;
   const sugTd=SG?'<td><b>'+SG.t+'</b><div class="hint">sugerido</div></td>':'<td></td>';
   $('ensProx').innerHTML=sig.length?cab+sig.map(f=>fila(f).replace('</td><td></td><td class="n">','</td>'+sugTd+'<td class="n">').replace('<td>'+ET.fut+'</td>','<td>'+ET.fut+'<div class="hint">'+(f.b-prof<=0.01?'listo':'faltan '+f2(f.b-prof)+' m')+(prom>0&&f.b-prof>0.01?' · ~'+Math.ceil((f.b-prof)/prom-1e-6)+' turno(s)':'')+'</div></td>')).join(''):'<tr><td class="hint">'+(prog?'No quedan ensayos por ejecutar.':'—')+'</td></tr>';
+  // SPT, LPT y Shelby de la app: no cambian el próximo ensayo de permeabilidad
+  const SU=((get('suel_'+SON.id,null)||{}).e||[]).filter(e=>num(e.desde)!==null).sort((a,b)=>num(a.desde)-num(b.desde)),SM=window.SueloMotor;$('cSue').hidden=!SU.length;
+  if(SU.length)$('sue').innerHTML='<div class="scroll"><table><tr><th>Ensayo</th><th class="n">Tramo (m)</th><th class="n">N</th><th class="n">Recuperó</th><th>SUCS</th></tr>'+SU.map(e=>{const R=e.t==='SH'?null:SM.golpes(e);return '<tr><td><a href="suelo.html?e='+esc(e.id)+'" style="color:var(--pri);font-weight:700">'+(e.t==='SH'?'Shelby':e.t)+'-'+SM.dd(e.num)+'</a></td><td class="n">'+f2(num(e.desde))+' – '+(num(e.hasta)===null?'':f2(num(e.hasta)))+'</td><td class="n">'+(R?R.N===null?'–':R.N==='R'?'Rechazo':R.N:'')+'</td><td class="n">'+(num(e.rec)===null?'–':esc(e.rec)+' cm')+'</td><td>'+esc(e.sucs||'')+'</td></tr>';}).join('')+'</table></div>';
   $('ensTab').innerHTML=filas.length?cab+filas.map(fila).join(''):'';
   $('ensSum').textContent='Ver todos los tramos ('+filas.length+': '+nH+' hechos, '+nPen+' pendientes, '+nNo+' no realizados)';
   // regla (sin pantalla: 5 · 10 · 20 m)
@@ -329,7 +337,7 @@ function pintar(){SON=window.Proyectos&&Proyectos.activo?Proyectos.activo():null
         NA.slice().reverse().map(x=>'<tr><td>'+esc(x.fecha)+'</td><td>'+(x.turno==='TD'?'Día':'Noche')+'</td><td>'+x.k+(x.de==='log'?' <span class="hint">logueo</span>':'')+'</td><td class="n">'+f2(x.vn)+'</td><td class="n">'+(x.pn!==null?f2(x.pn):'—')+'</td><td class="n">'+esc(x.h)+'</td></tr>').join('')+'</table></div></details>';
       CFG._det=det;}
     const AQ=CFG.acuif;
-    w+='<h3>Acuíferos / agua a presión</h3><div class="hint">Anota los tramos donde salió agua a presión por la tubería o el casing (ahí se hace el ensayo de descarga).</div>';
+    w+='<h3>Acuíferos / agua a presión</h3><div class="hint">Anota los tramos donde salió agua a presión por la tubería o el casing (ahí se hace el <a href="descarga.html">ensayo de descarga</a>).</div>';
     if(AQ.length)w+='<div class="scroll"><table><tr><th>Desde (m)</th><th>Hasta (m)</th><th>Nota</th><th></th></tr>'+AQ.map((x,i)=>'<tr><td><input class="stk" data-aq="'+i+'-d" inputmode="decimal" value="'+esc(x.d)+'"></td><td><input class="stk" data-aq="'+i+'-h" inputmode="decimal" value="'+esc(x.h)+'"></td><td><input data-aq="'+i+'-n" value="'+esc(x.n||'')+'" placeholder="Ej.: sale agua a presión por el casing" style="font-size:14px;padding:4px 6px"></td><td class="n"><button class="btn sm" data-aqx="'+i+'">×</button></td></tr>').join('')+'</table></div>';
     w+='<div class="btns"><button class="btn sm" id="aqAdd">+ Acuífero</button></div>';
     const zonas=[...AQ.filter(x=>num(x.d)!==null&&num(x.h)!==null).map(x=>f2(num(x.d))+'–'+f2(num(x.h))+' m (acuífero anotado)'),...((CFG._det||[]).map(x=>f2(x.d)+'–'+f2(x.h)+' m (subida del nivel)'))];
