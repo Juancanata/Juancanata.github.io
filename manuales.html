@@ -25,6 +25,8 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid v
 .man b{display:block;font-size:15px}.man span{font-size:12.5px;color:var(--muted)}.man .del{margin-left:auto;border:0;background:none;color:var(--bad,#B3261E);font-size:22px;cursor:pointer}
 /* manuales separados: Perforación y Calicatas */
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.seg button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--fg);font:700 15.5px Roboto,Arial,sans-serif;cursor:pointer}.seg [aria-pressed=true]{background:var(--naranja,#ED6631);color:#000}.area{font-size:19px;margin:18px 2px 10px}.area:first-child{margin-top:4px}
+/* grupos que se despliegan */
+html .card.gd{padding:0 14px}.gd>summary{list-style:none;cursor:pointer;min-height:58px!important;gap:10px}.gd>summary::after{content:'';flex:none;width:9px;height:9px;margin:0 4px 0 auto;border:solid var(--pri,#B84A1B);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}.gd[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}.gd>summary small{font-size:13.5px;font-weight:400;color:var(--muted)}.gd>div:last-child{padding-bottom:8px}
 /* lector */
 .top{position:sticky;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center}
 .top .btn{flex:none}
@@ -78,13 +80,13 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 <div class="seg" id="seg" role="group" aria-label="Manuales de"><button type="button" data-g="per">Perforación</button><button type="button" data-g="cal">Calicatas</button></div>
 <section class="card" id="secGuia"><div class="man" id="abreGuia" role="button" tabindex="0"><div class="ico">HOY</div><div><b>¿Qué voy a hacer hoy?</b><span>Elige la tarea y te lleva a los capítulos que necesitas</span></div></div></section>
 <div id="incluidos"></div>
-<section class="card" id="secPropios">
-<h2>Mis manuales</h2>
+<details class="card gd" id="secPropios">
+<summary>Mis manuales<small id="nPro"></small></summary><div>
 <div class="hint">PDF, Word convertido a PDF, imágenes, texto o HTML. Se guardan en este equipo.</div>
 <div id="propios"></div>
 <div class="btns"><label class="btn" for="inMan">+ Subir manual</label></div>
 <input type="file" id="inMan" class="hide" multiple accept=".pdf,.html,.htm,.md,.txt,image/*,application/pdf">
-</section>
+</div></details>
 </div>
 
 <div id="guia" class="hide"><div class="top"><button class="btn" id="bVolverG">‹ Manuales</button></div><div id="guiaC"></div></div>
@@ -118,6 +120,7 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 <script src="figuras-refuerzo.js"></script>
 <script src="calicata-dib.js"></script>
 <script src="figuras-calicatas.js"></script>
+<script src="figuras-instrumentos.js"></script>
 <script src="iconos.js"></script>
 <script src="animaciones.js"></script>
 <script src="preguntas.js"></script>
@@ -177,18 +180,22 @@ const fila=(m,at,ico,d,ex)=>'<div class="man" '+at+' role="button" tabindex="0">
 /* texto de cada manual, para buscar en todos a la vez (se lee una sola vez, también sin señal) */
 let TEXTOS=null;
 function cargarTextos(){return TEXTOS=TEXTOS||Promise.all(INCLUIDOS.map(async m=>{try{const d=new DOMParser().parseFromString(await(await fetch(m.src)).text(),'text/html');d.querySelectorAll('script,style,[data-l="'+(IDI==='es'?'en':'es')+'"]').forEach(e=>e.remove());return[m.id,sinT(d.body.textContent)];}catch(e){return[m.id,''];}})).then(Object.fromEntries);}
+/* los grupos salen cerrados; mientras la app siga abierta recuerda los que abriste */
+const ABI=new Set((()=>{try{return JSON.parse(sessionStorage.getItem('man_grupos')||'[]');}catch(e){return[];}})());
+if(/^#g-/.test(location.hash))ABI.add(location.hash.slice(3));
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('.gd')||$('busG').value.trim().length>1)return;const g=d.id.replace(/^g-/,'');if(d.open)ABI.add(g);else ABI.delete(g);try{sessionStorage.setItem('man_grupos',JSON.stringify([...ABI]));}catch(x){}},true);
 let NP=0;
 async function pintarLista(){const mio=++NP,q=sinT($('busG').value.trim()),TX=q.length>1?await cargarTextos():null,L=await propios();if(mio!==NP)return;
   const cuenta=m=>TX?TX[m.id].split(q).length-1:0,va=m=>!TX||sinT(m.t+' '+m.d).includes(q)||cuenta(m)>0;
   const sec=(t,B,g)=>{const M=B.filter(va);if(TX)M.sort((a,b)=>cuenta(b)-cuenta(a));
-    return M.length?'<section class="card"'+(g?' id="g-'+g+'" style="scroll-margin-top:150px"':'')+'><h2>'+t+'</h2>'+M.map(m=>{const n=cuenta(m);return fila(m,'data-inc="'+m.id+'"',m.ico,TX&&n?n+(n===1?' vez':' veces')+' en este manual':esc(m.d));}).join('')+'</section>':'';};
-  const de=ids=>ids.map(id=>INCLUIDOS.find(m=>m.id===id)),HA={cal:()=>sec('Calicatas',de(M_CAL))+(TX?'':sec('También sirven en calicatas',de(M_TAMB))),per:()=>GRUPOS.map(([g,t])=>sec(t,INCLUIDOS.filter(m=>m.g===g&&!M_CAL.includes(m.id)),g)).join('')};
+    return M.length?'<details class="card gd" id="g-'+g+'" style="scroll-margin-top:150px"'+(TX||ABI.has(g)?' open':'')+'><summary>'+t+'<small>'+M.length+(M.length===1?' manual':' manuales')+'</small></summary><div>'+M.map(m=>{const n=cuenta(m);return fila(m,'data-inc="'+m.id+'"',m.ico,TX&&n?n+(n===1?' vez':' veces')+' en este manual':esc(m.d));}).join('')+'</div></details>':'';};
+  const de=ids=>ids.map(id=>INCLUIDOS.find(m=>m.id===id)),HA={cal:()=>sec('Calicatas y sus ensayos',de(M_CAL),'cal')+(TX?'':sec('También sirven en calicatas',de(M_TAMB),'tamb')),per:()=>GRUPOS.map(([g,t])=>sec(t,INCLUIDOS.filter(m=>m.g===g&&!M_CAL.includes(m.id)),g)).join('')};
   // al buscar salen los dos grupos, cada uno con su título
   const H=TX?[AREA,AREA==='cal'?'per':'cal'].map(a=>{const h=HA[a]();return h?'<h1 class="area">'+NOMA[a]+'</h1>'+h:'';}).join(''):HA[AREA]();
   $('seg').classList.toggle('hide',!!TX);document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===AREA));
   const P=L.filter(m=>!TX||sinT(m.t+' '+m.name).includes(q));
   $('incluidos').innerHTML=H||(P.length?'':'<section class="card"><div class="hint">Ningún manual tiene «'+esc($('busG').value.trim())+'». Prueba con otra palabra.</div></section>');
-  $('secPropios').classList.toggle('hide',!!TX&&!P.length);$('secGuia').classList.toggle('hide',!!TX);
+  $('secPropios').classList.toggle('hide',!!TX&&!P.length);$('secPropios').open=TX?P.length>0:ABI.has('secPropios');$('nPro').textContent=L.length?L.length+(L.length===1?' manual':' manuales'):'Sube los tuyos';$('secGuia').classList.toggle('hide',!!TX);
   $('propios').innerHTML=P.length?P.map(m=>fila(m,'data-pro="'+m.id+'"',TIPO(m.name),esc(m.name)+' · '+(m.kb>1024?(m.kb/1024).toFixed(1)+' MB':m.kb+' KB'),'<button class="del" data-del="'+m.id+'" aria-label="Quitar">×</button>')).join(''):'<div class="hint" style="margin-top:8px">Aún no has subido manuales.</div>';}
 
 /* ---------- idioma (manuales bilingües) ---------- */

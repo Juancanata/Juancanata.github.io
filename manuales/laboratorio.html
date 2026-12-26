@@ -1,7 +1,7 @@
-<article data-titulo="Manual de muestras y ensayos de laboratorio" data-version="1.0 · diciembre 2026">
+<article data-titulo="Manual de muestras y ensayos de laboratorio" data-version="1.1 · diciembre 2026">
 
 <h1>Manual de muestras y ensayos de laboratorio</h1>
-<p class="sub">Elegir, embalar y enviar muestras, y revisar UCS, carga puntual, triaxial y corte directo · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+<p class="sub">Elegir, embalar y enviar muestras, y revisar UCS, carga puntual, triaxial y corte directo · Versión 1.1 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
 
 <div class="nota"><b>Para quién es este manual.</b> Para quien elige muestras en la caja, las manda al laboratorio o revisa los resultados antes de usarlos. Explica qué hace cada ensayo, qué debe traer el informe y cómo encontrar errores. Las palabras técnicas están en el <a href="#c13">glosario</a>.</div>
 <div class="nota"><b>Importante.</b> Los rangos de este manual sirven para <b>encontrar valores raros</b>, no para diseñar ni para rechazar solos un ensayo. Un valor fuera de rango se investiga. Manda la especificación del proyecto y la norma vigente.</div>
@@ -99,9 +99,10 @@
 
 <h2 id="c5">5. Compresión simple (UCS)</h2>
 <h3 id="c5-1">5.1 Qué es</h3>
+<figure data-fig="im_ucs"><figcaption>Figura 4. Prensa para compresión simple, con sus partes.</figcaption></figure>
 <p>Se comprime un cilindro de roca hasta romperlo. La norma pide que falle entre 2 y 15 minutos, con carga continua.</p>
 <div class="ej"><b>Ejemplo.</b> HQ de 63.5 mm: A = 3 167 mm². Rompió con 250 kN = 250 000 N. UCS = 250 000 ÷ 3 167 = <b>78.9 MPa</b>: roca resistente (R4).</div>
-<figure data-fig="lb_roturas"><figcaption>Figura 4. Formas de rotura. Si rompe por una estructura previa, el valor no representa a la roca intacta.</figcaption></figure>
+<figure data-fig="lb_roturas"><figcaption>Figura 5. Formas de rotura. Si rompe por una estructura previa, el valor no representa a la roca intacta.</figcaption></figure>
 <table>
 <tr><th>Grado</th><th>Roca</th><th>UCS (MPa)</th></tr>
 <tr><td>R0</td><td>Extremadamente débil</td><td>0.25–1</td></tr>
@@ -130,7 +131,7 @@
 </ul>
 
 <h2 id="c6">6. Carga puntual (PLT)</h2>
-<figure data-fig="lb_plt"><figcaption>Figura 5. Ensayo diametral y axial, con las medidas que pide la norma.</figcaption></figure>
+<figure data-fig="lb_plt"><figcaption>Figura 6. Ensayo diametral y axial, con las medidas que pide la norma.</figcaption></figure>
 <h3 id="c6-1">6.1 Hacerlo bien</h3>
 <ol>
 <li>Diámetro o altura entre 30 y 85 mm.</li>
@@ -156,7 +157,8 @@
 </ul>
 
 <h2 id="c7">7. Triaxial en roca</h2>
-<figure data-fig="lb_mohr"><figcaption>Figura 6. Círculos de Mohr de tres probetas y su envolvente.</figcaption></figure>
+<figure data-fig="im_triaxial"><figcaption>Figura 7. Celda triaxial de roca (celda de Hoek).</figcaption></figure>
+<figure data-fig="lb_mohr"><figcaption>Figura 8. Círculos de Mohr de tres probetas y su envolvente.</figcaption></figure>
 <p>Cada probeta se comprime con una presión alrededor (σ₃) y se mide el esfuerzo máximo (σ₁). Con 3 a 5 probetas de la misma roca se traza la envolvente.</p>
 <div class="ej"><b>Ejemplo.</b> σ₃ = 5, 10 y 20 MPa; σ₁ = 118, 146 y 203 MPa. La recta σ₁ = 89.5 + 5.67 σ₃ da <b>φ = 44°</b> y <b>c = 18.8 MPa</b>. El valor con σ₃ = 0 (89.5 MPa) debe parecerse al UCS medido.</div>
 <p class="formula">sen φ = (m − 1) ÷ (m + 1) &nbsp;·&nbsp; c = b ÷ (2 √m)</p>
@@ -170,7 +172,8 @@
 </ul>
 
 <h2 id="c8">8. Corte directo</h2>
-<figure data-fig="lb_corte"><figcaption>Figura 7. A la izquierda, una prueba con pico y residual. A la derecha, las dos rectas de resistencia.</figcaption></figure>
+<figure data-fig="im_corte"><figcaption>Figura 9. Caja de corte directo.</figcaption></figure>
+<figure data-fig="lb_corte"><figcaption>Figura 10. A la izquierda, una prueba con pico y residual. A la derecha, las dos rectas de resistencia.</figcaption></figure>
 <p>Se aplica un esfuerzo normal y se desliza una mitad sobre la otra.</p>
 <div class="ej"><b>Ejemplo en suelo.</b> Normal 100, 200 y 400 kPa. Pico 82, 140 y 258 kPa: <b>φ = 30°, c = 23 kPa</b>. Residual 60, 112 y 216 kPa: <b>φ = 27°, c = 8 kPa</b>.</div>
 <table>

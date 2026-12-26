@@ -12,7 +12,7 @@
     appId: '1:805477773715:web:c7b639c194b5ff38673866'
   };
   // Lo que es solo de este equipo y no se sube
-  var NO = /^(tema|anim|turno_mano|hoy_marcas|soplado_paso|soplado_nuevo|sarta_paso|casa_paso|crono_.*|sin_dibujo_.*|inicioTab|ultimoCalculo|ultimasApps|guia_cal|ultimoReporte|perm_nav|perm_migrado|lug_nav|vw_nav|proyecto_activo|proyecto_tipo|calicata_activa|proy_ofrecido_.*|proy_apl_.*|sync_.*|firebase.*|pwa.*)$/;
+  var NO = /^(tema|anim|turno_mano|hoy_marcas|soplado_paso|soplado_nuevo|sarta_paso|casa_paso|crono_.*|sin_dibujo_.*|inicioTab|ultimoCalculo|ultimasApps|guia_cal|guia_des|ultimoReporte|perm_nav|perm_migrado|lug_nav|vw_nav|proyecto_activo|proyecto_tipo|calicata_activa|proy_ofrecido_.*|proy_apl_.*|sync_.*|firebase.*|pwa.*)$/;
   var MAX = 900000; // Firestore acepta hasta ~1 MB por documento
   var ls = window.localStorage;
   function get(k, d) { try { var v = JSON.parse(ls.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }

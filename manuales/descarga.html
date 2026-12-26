@@ -1,7 +1,7 @@
-<article data-titulo="Manual de ensayos de descarga y bombeo" data-version="1.0 · diciembre 2026">
+<article data-titulo="Manual de ensayos de descarga y bombeo" data-version="1.1 · diciembre 2026">
 
 <h1>Manual de ensayos de descarga y bombeo</h1>
-<p class="sub">Descarga con aire (airlift), bombeo, recuperación y cálculo de la transmisividad · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+<p class="sub">Descarga con aire (airlift), bombeo, recuperación y cálculo de la transmisividad · Versión 1.1 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
 
 <div class="nota"><b>Para quién es este manual.</b> Para quien supervisa un ensayo de descarga o de bombeo cuando el sondaje encuentra un acuífero, aunque nunca haya visto uno. Explica cómo se hace, qué se anota y cómo se calcula. Las palabras técnicas están en el <a href="#c13">glosario</a>. El soplado, que vacía el pozo para ver su recuperación y su nivel real, está en el <a href="manuales.html?m=soplado">manual de soplado</a>.</div>
 <div class="nota"><b>Importante.</b> Manda el programa aprobado, el PETS y el permiso para descargar el agua. Los valores de aquí son una guía de campo. La interpretación final la revisa el área de hidrogeología.</div>
@@ -32,6 +32,7 @@
 </table>
 
 <h2 id="c2">2. Antes de empezar</h2>
+<figure data-fig="im_bombeo"><figcaption>Figura 2. Equipo de una prueba de bombeo.</figcaption></figure>
 <ul class="check">
 <li>Pozo limpio, con el agua saliendo clara. El lodo tapa y da una T menor.</li>
 <li><b>Nivel inicial estable:</b> 3 lecturas iguales, separadas 10–15 min. Si venía subiendo o bajando, anota cuánto por hora.</li>
@@ -44,7 +45,7 @@
 
 <h2 id="c3">3. Descarga con aire (airlift)</h2>
 <p>Se baja una manguera de aire dentro de la tubería. Las burbujas hacen que la mezcla pese menos que el agua de afuera, y sube.</p>
-<figure data-fig="db_airlift"><figcaption>Figura 2. Descarga con aire. Lo que cuenta es la parte de la manguera que queda bajo el agua mientras se sopla.</figcaption></figure>
+<figure data-fig="db_airlift"><figcaption>Figura 3. Descarga con aire. Lo que cuenta es la parte de la manguera que queda bajo el agua mientras se sopla.</figcaption></figure>
 <div class="formula">Sumergencia (%) = metros de manguera bajo el agua ÷ largo total de la manguera × 100</div>
 <div class="ej"><b>Ejemplo.</b> Punta a 100 m. Antes de soplar el agua está a 40 m: sumergencia de 60 %. Al soplar baja a 65 m: queda (100 − 65) ÷ 100 = <b>35 %</b>. Si sigue bajando, sale cada vez menos agua y a golpes.</div>
 <ul>
@@ -67,7 +68,7 @@
 <div class="nota"><b>No uses caudalímetro de tubería:</b> el aire mezclado hace que marque mal. El agua tiene que separarse del aire en un tanque abierto.</div>
 
 <h2 id="c4">4. Medir el caudal</h2>
-<figure data-fig="db_caudal"><figcaption>Figura 3. Dos formas simples de medir: tanque con cronómetro y vertedero en V.</figcaption></figure>
+<figure data-fig="db_caudal"><figcaption>Figura 4. Dos formas simples de medir: tanque con cronómetro y vertedero en V.</figcaption></figure>
 <div class="ej"><b>Tanque.</b> Un cilindro de 200 L se llena en 80 s: 200 ÷ 80 = <b>2.5 L/s</b>. Repite 3 veces y promedia.</div>
 <div class="ej"><b>Vertedero de 90°.</b> Altura del agua 0.10 m: 1 380 × 0.10^2.5 = <b>4.4 L/s</b>. La altura se mide detrás de la V, donde el agua todavía no baja.</div>
 <p>Elige un tanque que tarde <b>más de 20 segundos</b> en llenarse. Si se llena en 5, un segundo de error ya es 20 %.</p>
@@ -97,7 +98,7 @@
 <li>Lee cuánto cambia en un ciclo, por ejemplo de 10 a 100. Eso es Δs.</li>
 <li>Calcula T y luego K.</li>
 </ol>
-<figure data-fig="db_theis"><figcaption>Figura 4. Recta de recuperación. Los círculos vacíos son del agua guardada en el tubo y no se usan.</figcaption></figure>
+<figure data-fig="db_theis"><figcaption>Figura 5. Recta de recuperación. Los círculos vacíos son del agua guardada en el tubo y no se usan.</figcaption></figure>
 <div class="ej"><b>Ejemplo.</b> Q = 0.5 L/s = 43.2 m³/día. Δs = 3.2 m por ciclo.
 <ol>
 <li>T = 0.183 × 43.2 ÷ 3.2 = <b>2.47 m²/día</b>.</li>
@@ -113,7 +114,7 @@
 
 <h2 id="c7">7. Bombeo con bomba sumergible</h2>
 <h3 id="c7-1">7.1 Por escalones</h3>
-<figure data-fig="db_escalones"><figcaption>Figura 5. Tres escalones de igual duración. A más caudal, el nivel baja cada vez más de lo esperado.</figcaption></figure>
+<figure data-fig="db_escalones"><figcaption>Figura 6. Tres escalones de igual duración. A más caudal, el nivel baja cada vez más de lo esperado.</figcaption></figure>
 <div class="formula">descenso = B × Q + C × Q²</div>
 <p>La parte B × Q la causa el terreno. La parte C × Q² es pérdida en el propio pozo: ranuras, filtro o suciedad.</p>
 <div class="ej"><b>Ejemplo.</b> Descensos de 2.5, 6.0 y 10.5 m con 1, 2 y 3 L/s. Descenso ÷ Q: 2.5, 3.0 y 3.5. Sube 0.5 por cada L/s, entonces C = 0.5 y B = 2.0. A 3 L/s, el terreno causa 6.0 m de los 10.5: eficiencia de <b>57 %</b>.</div>
@@ -127,12 +128,12 @@
 </ol>
 <p>El cálculo es el mismo: descenso contra tiempo en escala logarítmica, y T = 0.183 × Q ÷ Δs (Cooper–Jacob).</p>
 <h3 id="c7-3">7.3 Con pozo de observación</h3>
-<figure data-fig="db_cono"><figcaption>Figura 6. El bombeo baja el agua en forma de embudo. El pozo vecino muestra hasta dónde llega.</figcaption></figure>
+<figure data-fig="db_cono"><figcaption>Figura 7. El bombeo baja el agua en forma de embudo. El pozo vecino muestra hasta dónde llega.</figcaption></figure>
 <div class="formula">S = 2.25 × T × t₀ ÷ r²</div>
 <p>t₀ es el tiempo (días) donde la recta corta el descenso cero y r la distancia al pozo bombeado. S es el almacenamiento, y con un solo pozo no se puede calcular bien.</p>
 
 <h2 id="c8">8. Leer la forma de la curva</h2>
-<figure data-fig="db_formas"><figcaption>Figura 7. Tres formas que cambian la interpretación.</figcaption></figure>
+<figure data-fig="db_formas"><figcaption>Figura 8. Tres formas que cambian la interpretación.</figcaption></figure>
 <table>
 <tr><th>Se ve</th><th>Puede ser</th><th>Qué hacer</th></tr>
 <tr><td>Se aplana</td><td>Llega agua de un río, una poza o una falla abierta</td><td>Revisar que la descarga no esté volviendo al pozo</td></tr>
