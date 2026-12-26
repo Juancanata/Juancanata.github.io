@@ -1,4 +1,4 @@
-/* Apps de campo · Proyectos (un proyecto = un sondaje).
+/* Apps de campo · Proyectos (un proyecto = un sondaje o una calicata; cada tipo tiene su app y su lista).
    Los datos generales se llenan una vez y todas las apps los usan.
    Se guardan en 'sondajes' (lista) y 'sondaje_<id>' (datos); el elegido en este equipo, en 'proyecto_activo'. */
 (function () {
@@ -15,11 +15,21 @@
   function lista() { return get('sondajes', []).slice().sort(function (a, b) { return (b.upd || 0) - (a.upd || 0); }); }
   function datos(id) { return get('sondaje_' + id, null); }
   /* Un proyecto es un sondaje o una calicata. 'proyecto_activo' guarda siempre un sondaje, así las apps de perforación no cambian;
-     la calicata elegida va aparte ('calicata_activa') y la ven solo el inicio, los manuales y su app cuando 'proyecto_tipo' es calicata. */
+     la calicata elegida va aparte ('calicata_activa'). 'proyecto_tipo' dice en qué app se está: en calicatas solo se ven calicatas y en sondajes, sondajes. */
   function esCal(d) { return !!d && d.tipo === 'calicata'; }
   function veCal() { return /^(|index\.html|calicatas\.html|manuales\.html)$/.test(pag); }
+  function enCal() { return pag === 'calicatas.html' || (veCal() && get('proyecto_tipo', '') === 'calicata'); }
+  function deTipo(cal) { return lista().filter(function (x) { return esCal(datos(x.id)) === cal; }); }
+  /* cada app fija su tipo al abrirse: así «inicio» vuelve siempre a la app donde estabas */
+  function fijaTipo() { var t = pag === 'calicatas.html' ? 'calicata' : veCal() ? '' : 'sondaje'; if (t && get('proyecto_tipo', '') !== t) put('proyecto_tipo', t); }
+  /* pasar de sondajes a calicatas o al revés: abre la otra app con su último proyecto; si no tiene, muestra su lista */
+  function pasar(t) {
+    put('proyecto_tipo', t); var cal = t === 'calicata', id = get(cal ? 'calicata_activa' : 'proyecto_activo', null), d = id && datos(id);
+    if (!cal && (!d || esCal(d))) try { sessionStorage.setItem('ver_proyectos', '1'); } catch (e) {}
+    location.href = cal ? 'calicatas.html' : './';
+  }
   function activoId() {
-    if (veCal() && get('proyecto_tipo', '') === 'calicata') { var c = get('calicata_activa', null); if (c && datos(c)) return c; }
+    if (enCal()) { var c = get('calicata_activa', null); return c && esCal(datos(c)) ? c : null; }
     var id = get('proyecto_activo', null), d = id ? datos(id) : null; return d && !esCal(d) ? id : null;
   }
   function activo() { var id = activoId(); if (!id) return null; var d = datos(id); d.id = id; return d; }
@@ -50,27 +60,23 @@
   function campo(k, lbl, extra) { return '<label style="' + S.lab + (extra && extra.w ? ';grid-column:1/-1' : '') + '">' + lbl + '<input data-p="' + k + '" style="' + S.inp + '"' + (extra && extra.num ? ' inputmode="decimal"' : '') + (extra && extra.ph ? ' placeholder="' + extra.ph + '"' : '') + '></label>'; }
   function selTub(k, T, lbl) { var o = '<option value="">—</option>'; Object.keys(T).forEach(function (t) { o += '<option>' + t + '</option>'; }); return '<label style="' + S.lab + '">' + lbl + '<select data-p="' + k + '" style="' + S.inp + '">' + o + '<option>Otro</option></select></label>'; }
 
-  /* Desde otra app, elegir una calicata abre la app de calicatas */
-  function irCal(d) { if (!esCal(d) || pag === 'calicatas.html') return false; location.href = 'calicatas.html'; return true; }
-
   /* Lista de proyectos */
   function selector(alElegir) {
-    var act = activoId(), L = lista(), h = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><b style="font-size:19px">Proyectos</b><button type="button" id="prX" style="border:0;background:none;font-size:24px;color:var(--muted,#55504B);cursor:pointer">×</button></div>';
-    h += '<div style="' + S.card + '"><div style="' + S.h2 + '">Nuevo proyecto</div><div role="group" aria-label="Tipo de proyecto" style="' + S.g + ';margin-bottom:8px">' + ['sondaje', 'calicata'].map(function (t) { return '<button type="button" data-tipo="' + t + '" style="' + S.btn2 + ';margin-top:0;min-height:48px;font-weight:700">' + (t === 'sondaje' ? 'Sondaje' : 'Calicata') + '</button>'; }).join('') + '</div><div style="display:flex;gap:8px"><input id="prNuevo" placeholder="Código, p. ej. SGH-3C-22" autocapitalize="characters" style="' + S.inp + ';flex:1"><button type="button" id="prCrear" style="' + S.btn + ';width:auto;padding:0 18px;font-size:15px">Crear</button></div></div>';
-    if (!L.length) h += '<div style="text-align:center;color:var(--muted,#55504B);padding:16px;border:1px dashed var(--line,#E2DDDB);border-radius:14px">Aún no hay proyectos. Elige sondaje o calicata, escribe el código y toca «Crear».</div>';
+    var act = activoId(), cal = enCal(), L = deTipo(cal), tipo = cal ? 'calicata' : 'sondaje', h = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><b style="font-size:19px">Proyectos</b><button type="button" id="prX" aria-label="Cerrar" style="border:0;background:none;font-size:24px;min-width:44px;min-height:44px;margin-right:-10px;color:var(--muted,#55504B);cursor:pointer">×</button></div>';
+    h += '<div role="group" aria-label="Tipo de proyecto" style="' + S.g + ';margin-bottom:14px">' + ['sondaje', 'calicata'].map(function (t) { var on = t === tipo; return '<button type="button" data-tipo="' + t + '" aria-pressed="' + on + '" style="' + S.btn2 + ';margin-top:0;min-height:50px;font-weight:700' + (on ? ';background:#ED6631;border-color:#ED6631;color:#000' : '') + '">' + (t === 'sondaje' ? 'Sondajes' : 'Calicatas') + '</button>'; }).join('') + '</div>';
+    h += '<div style="' + S.card + '"><div style="' + S.h2 + '">' + (cal ? 'Nueva calicata' : 'Nuevo sondaje') + '</div><div style="display:flex;gap:8px"><input id="prNuevo" placeholder="Código, p. ej. ' + (cal ? 'CA-01' : 'SGH-3C-22') + '" autocapitalize="characters" style="' + S.inp + ';flex:1"><button type="button" id="prCrear" style="' + S.btn + ';width:auto;padding:0 18px;font-size:15px">Crear</button></div></div>';
+    if (!L.length) h += '<div style="text-align:center;color:var(--muted,#55504B);padding:16px;border:1px dashed var(--line,#E2DDDB);border-radius:14px">Aún no hay ' + (cal ? 'calicatas' : 'sondajes') + '. Escribe el código y toca «Crear».</div>';
     L.forEach(function (s) {
       var d = datos(s.id) || {}, on = s.id === act;
       h += '<div data-pid="' + s.id + '" style="display:flex;align-items:center;gap:12px;background:var(--card,#fff);border:' + (on ? '2px solid #ED6631' : '1px solid var(--line,#E2DDDB)') + ';border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer">' +
         '<span style="width:22px;height:22px;border-radius:999px;border:2px solid ' + (on ? '#ED6631' : 'var(--line,#C9C4BD)') + ';display:flex;align-items:center;justify-content:center;flex:none">' + (on ? '<span style="width:12px;height:12px;border-radius:999px;background:#ED6631"></span>' : '') + '</span>' +
-        '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">' + esc(s.codigo) + '</b><span style="font-size:12.5px;color:var(--muted,#55504B)">' + esc([esCal(d) ? 'Calicata' : 'Sondaje', d.mina, d.ubic, d.maq, d.ok ? '' : 'faltan datos'].filter(Boolean).join(' · ')) + '</span></span>' +
+        '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">' + esc(s.codigo) + '</b><span style="font-size:12.5px;color:var(--muted,#55504B)">' + esc([d.mina, d.ubic, d.maq, d.ok ? '' : 'faltan datos'].filter(Boolean).join(' · ')) + '</span></span>' +
         '<button type="button" data-edit="' + s.id + '" style="border:0;background:none;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer;padding:6px 10px;min-height:44px">Editar</button></div>';
     });
-    if (act) h += '<button type="button" id="prQuitar" style="' + S.btn2 + '">Trabajar sin proyecto</button>';
+    if (act && !cal) h += '<button type="button" id="prQuitar" style="' + S.btn2 + '">Trabajar sin proyecto</button>';
     var f = hoja(h);
     f.querySelector('#prX').onclick = function () { f.remove(); };
-    var tipo = 'sondaje', ver = function () { f.querySelectorAll('[data-tipo]').forEach(function (b) { var on = b.dataset.tipo === tipo; b.setAttribute('aria-pressed', on); b.style.background = on ? '#ED6631' : 'var(--card,#fff)'; b.style.borderColor = on ? '#ED6631' : 'var(--line,#E2DDDB)'; b.style.color = on ? '#000' : 'var(--fg,#000)'; }); f.querySelector('#prNuevo').placeholder = 'Código, p. ej. ' + (tipo === 'sondaje' ? 'SGH-3C-22' : 'CA-01'); };
-    if (esCal(datos(act)) || pag === 'calicatas.html') tipo = 'calicata';
-    f.querySelectorAll('[data-tipo]').forEach(function (b) { b.onclick = function () { tipo = b.dataset.tipo; ver(); }; }); ver();
+    f.querySelectorAll('[data-tipo]').forEach(function (b) { b.onclick = function () { if (b.dataset.tipo === tipo) return; f.remove(); pasar(b.dataset.tipo); }; });
     var crear = function () { crearProyecto(f.querySelector('#prNuevo'), alElegir, function () { f.remove(); }, tipo); };
     f.querySelector('#prCrear').onclick = crear;
     f.querySelector('#prNuevo').addEventListener('keydown', function (e) { if (e.key === 'Enter') crear(); });
@@ -80,7 +86,7 @@
         if (ed) { formulario(ed.dataset.edit, false, alElegir); return; }
         var id = el.dataset.pid, d = datos(id);
         if (d && !d.ok) { formulario(id, true, alElegir); return; }   // nuevo: primero los datos generales
-        elegir(id); if (irCal(d)) return; if (alElegir) alElegir();
+        elegir(id); if (alElegir) alElegir();
       });
     });
     var q = f.querySelector('#prQuitar'); if (q) q.onclick = function () { put('proyecto_activo', null); put('proyecto_tipo', 'sondaje'); f.remove(); oyentes.forEach(function (fn) { fn(null); }); if (alElegir) alElegir(); };
@@ -90,7 +96,8 @@
   function crearProyecto(inp, alElegir, cerrar, tipo) {
       var c = inp.value.trim().toUpperCase(); if (!c) { inp.focus(); return; }
       var L2 = get('sondajes', []), ex = L2.find(function (x) { return x.codigo === c; });
-      if (ex) { if (confirm('Ya existe ' + c + '. ¿Abrirlo?')) { cerrar(); elegir(ex.id); if (irCal(datos(ex.id))) return; if (alElegir) alElegir(); } return; }
+      if (ex && esCal(datos(ex.id)) !== (tipo === 'calicata')) { alert(c + ' ya es ' + (tipo === 'calicata' ? 'un sondaje' : 'una calicata') + '. Usa otro código.'); return; }
+      if (ex) { if (confirm('Ya existe ' + c + '. ¿Abrirlo?')) { cerrar(); elegir(ex.id); if (alElegir) alElegir(); } return; }
       var cal = tipo === 'calicata', otros = lista().map(function (x) { return datos(x.id) || {}; }), prev = otros.filter(function (d) { return esCal(d) === cal; })[0] || otros[0] || {};
       var id = uid();
       if (cal) put('sondaje_' + id, { tipo: 'calicata', codigo: c, mina: prev.mina || '', cli: prev.cli || '', ubic: '', prof: '', largo: '', ancho: '', cara: '', metodo: 'Mecánica', maq: esCal(prev) ? prev.maq || '' : '', contr: esCal(prev) ? prev.contr || '' : '', oper: '', ayud: '', ini: '', fin: '', norte: '', este: '', cota: '', ing: prev.ing || '', proy: prev.proy || '60502158', task: prev.task || '', nproy: prev.nproy || 'Investigaciones Hidrogeológicas - Geotécnicas', ok: false });
@@ -101,16 +108,17 @@
       cerrar(); formulario(id, true, alElegir);
   }
 
-  /* Pantalla vacía de una app: elegir o crear el sondaje ahí mismo */
-  function vacio(el, texto, alElegir) {
+  /* Pantalla vacía de una app: elegir o crear el sondaje (o la calicata) ahí mismo */
+  function vacio(el, texto, alElegir, cal) {
+    cal = !!cal;
     if (typeof el === 'string') el = document.getElementById(el); if (!el) return;
     alElegir = alElegir || function () { location.reload(); };
-    var L = lista().filter(function (x) { return !esCal(datos(x.id)); });
-    el.innerHTML = '<h2>' + (L.length ? '¿En qué sondaje vas a trabajar?' : 'Crea tu primer sondaje') + '</h2>' + (texto ? '<p style="margin:-4px 0 12px;font-size:14px;line-height:1.4;color:var(--muted)">' + texto + '</p>' : '') +
+    var L = deTipo(cal);
+    el.innerHTML = '<h2>' + (cal ? (L.length ? '¿En qué calicata vas a trabajar?' : 'Crea tu primera calicata') : L.length ? '¿En qué sondaje vas a trabajar?' : 'Crea tu primer sondaje') + '</h2>' + (texto ? '<p style="margin:-4px 0 12px;font-size:14px;line-height:1.4;color:var(--muted)">' + texto + '</p>' : '') +
       L.map(function (s) { var d = datos(s.id) || {};
         return '<button type="button" data-vid="' + s.id + '" style="display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);padding:10px 14px;margin-bottom:8px;cursor:pointer"><span style="flex:1;min-width:0"><b style="display:block;font-size:16px">' + esc(s.codigo) + '</b><span style="font-size:13px;color:var(--muted)">' + esc([d.mina, d.ubic, d.maq, d.ok ? '' : 'faltan datos'].filter(Boolean).join(' · ')) + '</span></span><span aria-hidden="true" style="color:var(--muted);font-size:22px">›</span></button>'; }).join('') +
-      '<label style="display:block;font-size:13px;color:var(--muted);margin:' + (L.length ? '14px' : '4px') + ' 0 4px">Nuevo sondaje</label><div style="display:flex;gap:8px"><input class="vacN" placeholder="Código, p. ej. SGH-3C-22" autocapitalize="characters" data-pr-sug="0" style="flex:1;min-width:0;border:1px solid var(--line);padding:9px 12px"><button type="button" class="btn pri vacC" style="width:auto;flex:none">Crear</button></div>';
-    var inp = el.querySelector('.vacN'), crear = function () { var antes = lista().length; crearProyecto(inp, alElegir, function () {}); if (lista().length !== antes) vacio(el, texto, alElegir); };
+      '<label style="display:block;font-size:13px;color:var(--muted);margin:' + (L.length ? '14px' : '4px') + ' 0 4px">' + (cal ? 'Nueva calicata' : 'Nuevo sondaje') + '</label><div style="display:flex;gap:8px"><input class="vacN" placeholder="Código, p. ej. ' + (cal ? 'CA-01' : 'SGH-3C-22') + '" autocapitalize="characters" data-pr-sug="0" style="flex:1;min-width:0;border:1px solid var(--line);padding:9px 12px"><button type="button" class="btn pri vacC" style="width:auto;flex:none">Crear</button></div>';
+    var inp = el.querySelector('.vacN'), crear = function () { var antes = lista().length; crearProyecto(inp, alElegir, function () {}, cal ? 'calicata' : 'sondaje'); if (lista().length !== antes) vacio(el, texto, alElegir, cal); };
     el.querySelector('.vacC').onclick = crear; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') crear(); });
     el.querySelectorAll('[data-vid]').forEach(function (b) { b.onclick = function () { var id = b.dataset.vid, d = datos(id); if (d && !d.ok) { formulario(id, true, alElegir); return; } elegir(id); alElegir(); }; });
   }
@@ -186,14 +194,14 @@
       d.codigo = (d.codigo || '').toUpperCase(); if (!d.codigo) { alert('Falta el código ' + (cal ? 'de la calicata.' : 'del sondaje.')); return; }
       d.ok = true; d.upd = Date.now(); put('sondaje_' + id, d); tocar(id, d.codigo); f.remove();
       if (alGuardar) { if (nuevo || activoId() === id) elegir(id); alGuardar(datos(id)); return; }
-      if (nuevo || activoId() === id) { elegir(id); if (irCal(d)) return; if (alElegir) alElegir(); else aplicar(true); } else selector(alElegir);
+      if (nuevo || activoId() === id) { elegir(id); if (alElegir) alElegir(); else aplicar(true); } else selector(alElegir);
     };
     var b = f.querySelector('#prBorrar');
     if (b) b.onclick = function () {
       if (!confirm('¿Eliminar el proyecto ' + d.codigo + ' con sus ensayos' + (cal ? '' : ' de permeabilidad') + '? No se puede deshacer.')) return;
       try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); ls.removeItem('lug_' + id); ls.removeItem('vw_' + id); ls.removeItem('sarta_eq_' + id); ls.removeItem('sopl_' + id); ls.removeItem('estado_prox_' + id); ls.removeItem('cal_' + id); } catch (e) {}
       put('sondajes', get('sondajes', []).filter(function (x) { return x.id !== id; }));
-      if (get('calicata_activa', null) === id) { put('calicata_activa', null); put('proyecto_tipo', 'sondaje'); }
+      if (get('calicata_activa', null) === id) { put('calicata_activa', null); if (cal && alElegir) alElegir(); }
       if (!get('proyecto_activo', null) || get('proyecto_activo', null) === id) put('proyecto_activo', null);
       f.remove(); selector(alElegir);
     };
@@ -207,7 +215,7 @@
   function plano(t) { return String(t || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function minas() { var v = {}, out = []; lista().forEach(function (s) { var m = ((datos(s.id) || {}).mina || '').trim(), k = plano(m); if (k && !v[k]) { v[k] = 1; out.push(m); } }); return out; }
   // el proyecto del código que lleva el archivo; si no existe, el elegido arriba
-  function idDe(o) { if (o.id) return o.id; var c = String(o.c.cod || '').trim().toUpperCase(), act = activoId(), L = lista().filter(function (x) { return String(x.codigo || '').toUpperCase() === c; }); return (c && L.length) ? (L.some(function (x) { return x.id === act; }) ? act : L[0].id) : (act || 'gen'); }
+  function idDe(o) { if (o.id) return o.id; var c = String(o.c.cod || '').trim().toUpperCase(), act = activoId(), L = deTipo(false).filter(function (x) { return String(x.codigo || '').toUpperCase() === c; }); return (c && L.length) ? (L.some(function (x) { return x.id === act; }) ? act : L[0].id) : (act || 'gen'); }
   function claveDe(id) { var m = plano((datos(id) || {}).mina); return m ? 'm:' + m : 's:' + id; }
   function buscar(k) { var x = get('nombres_archivo', []).find(function (y) { return y.id === k; }); return x ? x.pat : null; }
   function modelo(id, clave) { return buscar(claveDe(id) + '|' + clave) || buscar('s:' + id + '|' + clave); }
@@ -222,6 +230,7 @@
   var ent = function (x) { var v = parseInt(x, 10); return isNaN(v) ? 1 : v; };
   function armarNombre(pat, c) {
     var f = String(c.fecha || '').split('-');
+    if (pat.indexOf('{mina}') >= 0) pat = pat.replace(/\{mina\}/g, function () { return limpio(c.mina); }).replace(/\s{2,}/g, ' ').trim();
     return pat.replace(/\{(\w+)(?::([^}]*))?\}/g, function (t, k, o) {
       if (k === 'cod') return (o === '-' ? guion(c.cod) : limpio(c.cod)) || 'SONDAJE';
       if (k === 'tipo') return c.tipo;
@@ -261,7 +270,7 @@
     return { pat: s.replace(/[-]/g, function (ch) { return T[ch.charCodeAt(0) - 0xE000]; }), pre: pre, avisos: av, hay: hay };
   }
   function ejemplo(c, pre) { // datos de un archivo siguiente, solo para mostrar cómo quedaría
-    var x = Object.assign({}, c), de = n(c.desde), ha = n(c.hasta); if (c.num != null) x.num = ent(c.num) + 1; if (pre) x.pre = +pre + 1; else if (c.pre !== undefined) x.pre = null;
+    var x = Object.assign({}, c), de = n(c.desde), ha = n(c.hasta); if (c.sig) { x.cod = c.sig; return x; } if (c.num != null) x.num = ent(c.num) + 1; if (pre) x.pre = +pre + 1; else if (c.pre !== undefined) x.pre = null;
     if (de !== null && ha !== null) { x.desde = ha; x.hasta = Math.round((2 * ha - de) * 100) / 100; }
     else if (c.fecha) { var f = c.fecha.split('-'), d = new Date(+f[0], +f[1] - 1, +f[2] + 1), z = function (v) { return String(v).padStart(2, '0'); }; x.fecha = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
     return x;
@@ -274,7 +283,7 @@
     var id = idDe(o), d = datos(id), ini = nombreDe(o);
     if (!tieneNombre(o) && /^(PT|CHT|FHT)$/.test(o.clave)) { var otro = ['PT', 'CHT', 'FHT'].map(function (t) { return modelo(id, t); }).filter(Boolean)[0]; if (otro) ini = armarNombre(otro, o.c); }
     var f = hoja('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:19px">Nombre del archivo</b><button type="button" id="prX" aria-label="Cerrar" style="border:0;background:none;font-size:24px;color:var(--muted,#55504B);cursor:pointer">×</button></div>' +
-      '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.4;color:var(--muted,#55504B)">Escríbelo como quieres guardarlo. Los siguientes (' + esc(o.titulo) + ') de la misma unidad minera saldrán igual, con sus propios datos.</p>' +
+      '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.4;color:var(--muted,#55504B)">Escríbelo como quieres guardarlo. Los siguientes (' + esc(o.titulo) + ') de la misma unidad minera saldrán igual, con sus propios datos.' + (o.ejemplo ? ' <b style="color:var(--fg,#000);font-weight:500">Los números son de ejemplo: cambia solo las palabras y el orden.</b>' : '') + '</p>' +
       '<div style="' + S.card + '">' + (d ? '<label style="' + S.lab + ';margin-bottom:10px">Unidad minera<input id="nmMina" list="nmMinas" autocomplete="off" data-pr-sug="0" placeholder="Opcional" style="' + S.inp + '"></label><datalist id="nmMinas">' + minas().map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join('') + '</datalist>' : '') +
       '<label style="' + S.lab + '">Nombre de este archivo<textarea id="nmTxt" rows="2" autocapitalize="off" autocorrect="off" spellcheck="false" style="' + S.inp + ';min-height:0;resize:none;line-height:1.35"></textarea></label>' +
       '<div style="font-size:12.5px;line-height:1.4;color:var(--muted,#55504B);margin-top:10px">El siguiente se llamaría (ejemplo):<div id="nmSig" style="color:var(--fg,#000);font-weight:500;word-break:break-word;margin-top:2px"></div></div><div id="nmAv" style="font-size:12.5px;line-height:1.4;color:var(--warn,#7A4300)"></div></div>' +
@@ -290,7 +299,7 @@
     f.querySelector('#prX').onclick = fin; f.addEventListener('click', function (e) { if (e.target === f) fin(); });
     f.querySelector('#nmOk').onclick = function () {
       if (!limpio(tx.value, o.ext)) { alert('Escribe el nombre del archivo.'); return; }
-      var fa = (o.necesita || []).filter(function (g) { return !g.some(function (k) { return R.hay[k]; }); }), L = { num: 'el N° de ' + (o.lbl || 'ensayo'), tramo: 'el tramo (desde y hasta)', fecha: 'la fecha', turno: 'el turno' };
+      var fa = (o.necesita || []).filter(function (g) { return !g.some(function (k) { return R.hay[k]; }); }), L = { cod: 'el código', num: 'el N° de ' + (o.lbl || 'ensayo'), tramo: 'el tramo (desde y hasta)', fecha: 'la fecha', turno: 'el turno' };
       if (fa.length) { alert('Al nombre le falta ' + fa.map(function (g) { return g.filter(function (k) { return L[k]; }).map(function (k) { return L[k]; }).join(' o '); }).join(' y ') + '. Si no, varios archivos se llamarían igual.'); return; }
       if (mi) { var m = mi.value.trim(); if (m !== (d.mina || '')) { var x = datos(id) || {}; x.mina = m; x.upd = Date.now(); put('sondaje_' + id, x); tocar(id); } }
       guardarModelo(id, o.clave, R.pat, o.titulo); f.remove(); listo(R.pre);
@@ -299,17 +308,55 @@
   // para descargar: devuelve el nombre; la primera vez pregunta cómo guardarlo (null = se canceló)
   function nombrar(o) { return new Promise(function (si) { if (tieneNombre(o)) { si(nombreDe(o)); return; } o.descargar = true; definirNombre(o, function () { si(nombreDe(o)); }, function () { si(null); }); }); }
   // línea «Nombre: … Cambiar» para las pantallas
-  function lineaNombre(el, o, alCambiar) { el.innerHTML = '<div style="display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.35;color:var(--muted,#55504B);margin-top:10px"><span style="flex:1;min-width:0;word-break:break-word">' + (o ? 'Se guarda como: <b style="color:var(--fg,#000);font-weight:500">' + esc(nombreDe(o)) + '</b>' : '') + '</span>' + (o ? '<button type="button" style="flex:none;border:0;background:none;padding:6px 0;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer">Cambiar</button>' : '') + '</div>';
+  function lineaNombre(el, o, alCambiar) { el.innerHTML = '<div style="display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.35;color:var(--muted,#55504B);margin-top:10px"><span style="flex:1;min-width:0;word-break:break-word">' + (o ? 'Se guarda como: <b style="color:var(--fg,#000);font-weight:500">' + esc(o.ver || nombreDe(o)) + '</b>' : '') + '</span>' + (o ? '<button type="button" style="flex:none;border:0;background:none;padding:6px 0;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer">Cambiar</button>' : '') + '</div>';
     if (o) el.querySelector('button').onclick = function () { definirNombre(o, function () { lineaNombre(el, o, alCambiar); if (alCambiar) alCambiar(); }); }; }
-  // menú ☰: ver los nombres definidos y borrar uno para que lo vuelva a preguntar
-  function verNombres() {
-    var M = get('nombres_archivo', []).slice().sort(function (a, b) { return a.id < b.id ? -1 : 1; }), V = { cod: 'SONDAJE', tipo: '', num: 1, pre: 1, desde: 10, hasta: 13, fecha: '2026-12-15', turno: 'D', estado: 'D' }, ms = minas();
-    var f = hoja('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:19px">Nombres de archivos</b><button type="button" id="prX" aria-label="Cerrar" style="border:0;background:none;font-size:24px;color:var(--muted,#55504B);cursor:pointer">×</button></div><p style="margin:0 0 10px;font-size:13.5px;line-height:1.4;color:var(--muted,#55504B)">Así se guarda cada archivo. Si borras uno, la próxima descarga te preguntará el nombre otra vez.</p>' +
-      (M.length ? M.map(function (x) { var q = x.id.split('|'), k = q[0].slice(2), quien = q[0][0] === 'm' ? (ms.find(function (m) { return plano(m) === k; }) || k) : ((datos(k) || {}).codigo || 'Sin proyecto'); V.tipo = q[1] === 'CAJA' ? 'Caja' : q[1];
-        return '<div style="' + S.card + ';display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><span style="font-size:12.5px;color:var(--muted,#55504B)">' + esc(quien + ' · ' + (x.tit || q[1])) + '</span><b style="display:block;font-size:14px;font-weight:500;word-break:break-word">' + esc(armarNombre(x.pat, V)) + '</b></span><button type="button" data-nmx="' + esc(x.id) + '" style="border:0;background:none;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer;padding:6px">Borrar</button></div>'; }).join('') :
-        '<div style="text-align:center;color:var(--muted,#55504B);padding:16px;border:1px dashed var(--line,#E2DDDB);border-radius:14px">Aún no hay nombres definidos. La app te preguntará en la primera descarga.</div>'));
+  /* Todos los archivos que descarga la app, con el nombre que traen si no se cambia (el mismo que usa cada app).
+     k = datos que lleva cada uno; son los que reconoce al escribir un nombre nuevo */
+  var FORMATOS = [
+    { k: 'PT', n: 'Ensayo Lugeon', ext: '.xlsx', tit: 'ensayos Lugeon', pat: '{orden:2}.-PT-{num:2}_{cod:-}_{desde:2.}_m_-_{hasta:2.}_m_V3', c: 'cod tipo num pre desde hasta fecha', nec: [['num', 'orden', 'tramo']] },
+    { k: 'CHT', n: 'Lefranc de carga constante', ext: '.xlsx', tit: 'ensayos CHT', pat: '{num:2}.-CHT-{num:2}_{desde:2.}_m_-{hasta:2.}_m_{cod:-}_V3', c: 'cod tipo num pre desde hasta fecha', nec: [['num', 'orden', 'tramo']] },
+    { k: 'FHT', n: 'Lefranc de carga variable', ext: '.xlsx', tit: 'ensayos FHT', pat: '{num:2}.-FHT-{num:2}_{desde:2.}_m_-{hasta:2.}_m_{cod:-}_V3', c: 'cod tipo num pre desde hasta fecha', nec: [['num', 'orden', 'tramo']] },
+    { k: 'CAJA', n: 'Fotos de cajas', ext: '.jpg', tit: 'fotos de cajas', lbl: 'caja', pat: 'Caja {num:2}_({desde:2.5} m - {hasta:2.5} m)_{cod}', c: 'cod tipo num desde hasta estado', nec: [['num', 'tramo']] },
+    { k: 'REPORTE', n: 'Reporte diario', ext: '.docx', tit: 'reportes diarios', lbl: 'reporte', pat: '{num:1}_STN_{cod}_{dia}-{mes}-{anio}_{turno:TD/TN}', c: 'cod num fecha turno', nec: [['num', 'fecha'], ['turno']] },
+    { k: 'RELEVO', n: 'Cambio de guardia', ext: '.xlsx', tit: 'cambios de guardia', pat: 'Formato_Cambio_Turno_STANTEC_{cod:-}_{dia}-{mes}-{anio2}_{turno:D/N}', c: 'cod fecha turno', nec: [['fecha'], ['turno']] },
+    { k: 'LOGUEO_ROCA', n: 'Logueo de roca', ext: '.xlsx', tit: 'logueos de roca', pat: 'Logueo_Geomecánico_{cod}_{dia}-{mes}-{anio2}_T{turno:D/N}', c: 'cod fecha turno', nec: [['fecha'], ['turno']] },
+    { k: 'LOGUEO_SUELO', n: 'Registro en suelo', ext: '.xlsx', tit: 'registros en suelo', pat: '{cod}_Registro_en_Suelo', c: 'cod', nec: [] },
+    { k: 'NIVEL', n: 'Lecturas del soplado', ext: '.csv', tit: 'lecturas de recuperación del soplado', pat: '{cod}_recuperacion_soplado', c: 'cod fecha', nec: [] },
+    { k: 'TANDAS', n: 'Tandas de Casagrande', ext: '.csv', tit: 'tandas de Casagrande', pat: '{cod}_tandas', c: 'cod fecha', nec: [] },
+    { k: 'CAL_REG', cal: 1, n: 'Hoja de registro', ext: '.xlsx', tit: 'registros de calicata', pat: '{cod} Hoja logueo RevC {mina}', c: 'cod fecha', nec: [['cod']] },
+    { k: 'CAL_CONO', cal: 1, n: 'Cono de arena', ext: '.xlsx', tit: 'ensayos de cono de arena', pat: '{cod} Cono de arena {mina}', c: 'cod fecha desde', nec: [['cod']] },
+    { k: 'CAL_AGUA', cal: 1, n: 'Reemplazo por agua', ext: '.xlsx', tit: 'ensayos de reemplazo por agua', pat: '{cod} Reemplazo por agua {mina}', c: 'cod fecha desde', nec: [['cod']] },
+    { k: 'CAL_INF', cal: 1, n: 'Infiltración', ext: '.xlsx', tit: 'ensayos de infiltración', pat: '{cod} Ensayo de Infiltración Rev.C {mina}', c: 'cod fecha desde', nec: [['cod']] },
+    { k: 'CAL_VEL', cal: 1, n: 'Veleta', ext: '.xlsx', tit: 'ensayos de veleta', pat: '{cod} Ensayo de veleta RevC {mina}', c: 'cod fecha desde', nec: [['cod']] }];
+  function siguiente(cod) { return String(cod || '').replace(/(\d+)(?!.*\d)/, function (t) { return String(+t + 1).padStart(t.length, '0'); }); }
+  // opciones de nombre de un formato de la lista, para el proyecto id. x = datos del archivo
+  function formato(clave, x, id) {
+    var F = FORMATOS.find(function (f) { return f.k === clave; }), c = {}, d = datos(id) || {}; F.c.split(' ').forEach(function (k) { c[k] = x[k]; }); c.mina = d.mina || ''; if (F.cal) c.sig = siguiente(c.cod);
+    return { id: id, clave: clave, ext: F.ext, titulo: F.tit, lbl: F.lbl, necesita: F.nec, actual: armarNombre(F.pat, c) + F.ext, c: c };
+  }
+  // menú ☰ → Nombres de archivos: todos los de la app en la que estás, con el nombre que tendrán y «Cambiar»
+  function verNombres(sel) {
+    var cal = enCal(), L = deTipo(cal), act = activoId(), G = [], hoy = new Date(), z = function (v) { return String(v).padStart(2, '0'); }, y = 0, viejo = document.querySelector('#prHoja>div'); if (viejo && viejo.dataset.nm) y = viejo.scrollTop;
+    L.forEach(function (s) { var k = claveDe(s.id), g = G.find(function (q) { return q.k === k; }); if (!g) G.push({ k: k, id: s.id, n: (datos(s.id) || {}).mina || s.codigo }); else if (s.id === act) g.id = s.id; });
+    var g = G.find(function (q) { return q.k === sel; }) || G.find(function (q) { return act && q.k === claveDe(act); }) || G[0] || null, id = g ? g.id : null, d = id ? datos(id) || {} : {}, FF = FORMATOS.filter(function (f) { return !!f.cal === cal; }), cod = d.codigo || (cal ? 'CA-01' : 'SONDAJE');
+    var O = FF.map(function (f) { return formato(f.k, { cod: f.k === 'RELEVO' ? d.ubic || 'Área' : cod, tipo: f.k === 'CAJA' ? 'Caja' : f.k, num: 1, pre: 1, desde: cal ? 1.5 : 10, hasta: 13, fecha: hoy.getFullYear() + '-' + z(hoy.getMonth() + 1) + '-' + z(hoy.getDate()), turno: 'D', estado: 'D' }, id || 'gen'); });
+    var otros = get('nombres_archivo', []).filter(function (x) { var q = x.id.split('|'); return FF.some(function (f) { return f.k === q[1]; }) && !G.some(function (e) { return e.k === q[0]; }) && !(id && q[0] === 's:' + id); });
+    var link = 'border:0;background:none;color:var(--pri,#B84A1B);font:700 14px Roboto,Arial,sans-serif;cursor:pointer;min-height:44px;padding:0 6px';
+    var f = hoja('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:19px">Nombres de archivos</b><button type="button" id="prX" aria-label="Cerrar" style="border:0;background:none;font-size:24px;min-width:44px;min-height:44px;margin-right:-10px;color:var(--muted,#55504B);cursor:pointer">×</button></div><p style="margin:0 0 12px;font-size:14px;line-height:1.4;color:var(--muted,#55504B)">Así se descarga cada archivo de ' + (cal ? 'calicatas' : 'sondajes') + ', con datos de ejemplo. Si cambias uno, los siguientes de la misma unidad minera salen igual.</p>' +
+      (G.length > 1 ? '<div role="group" aria-label="Unidad minera" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">' + G.map(function (q) { var on = q === g; return '<button type="button" data-nmg="' + esc(q.k) + '" aria-pressed="' + on + '" style="min-height:44px;padding:0 16px;border-radius:22px;border:1px solid ' + (on ? '#ED6631' : 'var(--line,#E2DDDB)') + ';background:' + (on ? '#ED6631' : 'var(--card,#fff)') + ';color:' + (on ? '#000' : 'var(--fg,#000)') + ';font:700 14px Roboto,Arial,sans-serif;cursor:pointer">' + esc(q.n) + '</button>'; }).join('') + '</div>' : '') +
+      (id ? '' : '<p style="margin:0 0 12px;font-size:14px;color:var(--warn,#7A4300)">Crea ' + (cal ? 'una calicata' : 'un sondaje') + ' para poder cambiarlos.</p>') +
+      '<div style="' + S.card + ';padding:0 12px">' + O.map(function (o, i) { var mio = id && tieneNombre(o); return '<div style="padding:10px 0;display:flex;align-items:center;gap:10px' + (i ? ';border-top:1px solid var(--line,#E2DDDB)' : '') + '"><div style="flex:1;min-width:0"><div style="font-size:13px;color:var(--muted,#55504B)">' + FF[i].n + (mio ? ' · cambiado por ti' : '') + '</div><div style="font-size:15px;font-weight:500;line-height:1.35;word-break:break-word;margin-top:2px">' + esc(nombreDe(o)) + '</div>' + (mio ? '<button type="button" data-nmx="' + i + '" style="' + link + ';margin-left:-6px">Volver al original</button>' : '') + '</div>' + (id ? '<button type="button" data-nmc="' + i + '" aria-label="Cambiar el nombre de ' + FF[i].n + '" style="' + link + ';flex:none">Cambiar</button>' : '') + '</div>'; }).join('') + '</div>' +
+      (otros.length ? '<div style="' + S.h2 + ';margin:16px 0 8px">Guardados sin proyecto</div>' + otros.map(function (x) { var q = x.id.split('|'), m = O[FF.findIndex(function (e) { return e.k === q[1]; })]; return '<div style="' + S.card + ';display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><span style="font-size:13px;color:var(--muted,#55504B)">' + esc((q[0][0] === 'm' ? q[0].slice(2) + ' · ' : '') + (x.tit || q[1])) + '</span><b style="display:block;font-size:14px;font-weight:500;word-break:break-word">' + esc(armarNombre(x.pat, m.c)) + '</b></span><button type="button" data-nmo="' + esc(x.id) + '" style="' + link + '">Borrar</button></div>'; }).join('') : '')), caja = f.firstChild;
+    caja.dataset.nm = '1'; caja.scrollTop = y;
+    var quita = function (k) { put('nombres_archivo', get('nombres_archivo', []).filter(function (x) { return x.id !== k; })); verNombres(g && g.k); };
     f.querySelector('#prX').onclick = function () { f.remove(); };
-    f.querySelectorAll('[data-nmx]').forEach(function (b) { b.onclick = function () { if (!confirm('¿Borrar este nombre?')) return; put('nombres_archivo', get('nombres_archivo', []).filter(function (x) { return x.id !== b.dataset.nmx; })); verNombres(); }; });
+    f.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; var o = O[b.dataset.nmc || b.dataset.nmx];
+      if (b.dataset.nmg) verNombres(b.dataset.nmg);
+      else if (b.dataset.nmc) { o.ejemplo = true; var otra = function () { verNombres(claveDe(id)); }; definirNombre(o, otra, otra); }
+      else if (b.dataset.nmx) { if (confirm('¿Volver al nombre original?')) { put('nombres_archivo', get('nombres_archivo', []).filter(function (x) { return x.id !== 's:' + id + '|' + o.clave; })); quita(claveDe(id) + '|' + o.clave); } }
+      else if (b.dataset.nmo && confirm('¿Borrar este nombre?')) quita(b.dataset.nmo);
+    });
   }
 
   /* ---------- botón «Proyecto» ---------- */
@@ -323,6 +370,7 @@
 
   /* ---------- en cada app: ofrecer usar los datos del proyecto ---------- */
   var pag = location.pathname.split('/').pop() || 'index.html';
+  fijaTipo(); window.addEventListener('pageshow', function (e) { if (!e.persisted) return; fijaTipo(); if (pag === 'index.html' && enCal()) location.replace('calicatas.html'); });
   function Dvig(p) { var r = p.reperf && n(p.DR) !== null; return n(r ? p.DR : p.D); }            // diámetro con el que se perfora ahora (cm)
   function tubVig(p) { return p.reperf && n(p.DR) !== null ? (p.tubR || '') : (p.tubD || ''); }
   var incN = function (p) { var x = n(p.incl); return x === null ? null : -Math.abs(x); };
@@ -444,10 +492,11 @@
   var sugT = null;
   function vigilarNombres() { sugerir(); new MutationObserver(function () { clearTimeout(sugT); sugT = setTimeout(sugerir, 200); }).observe(document.body, { childList: true, subtree: true }); }
 
-  window.Proyectos = { vacio: vacio, lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, poner: poner, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, aplicar: aplicar, Dvig: Dvig, tubVig: tubVig, ofrecer: aplicar, nombreDe: nombreDe, tieneNombre: tieneNombre, definirNombre: definirNombre, nombrar: nombrar, lineaNombre: lineaNombre, verNombres: verNombres, aprenderNombre: aprender, armarNombre: armarNombre, personas: personas, sugerir: sugerir, importar: importar, TUB_D: TUB_D, TUB_d: TUB_d };
+  window.Proyectos = { vacio: vacio, lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, poner: poner, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, aplicar: aplicar, Dvig: Dvig, tubVig: tubVig, ofrecer: aplicar, nombreDe: nombreDe, tieneNombre: tieneNombre, definirNombre: definirNombre, nombrar: nombrar, lineaNombre: lineaNombre, verNombres: function () { verNombres(); }, formato: formato, pasar: pasar, FORMATOS: FORMATOS, aprenderNombre: aprender, armarNombre: armarNombre, personas: personas, sugerir: sugerir, importar: importar, TUB_D: TUB_D, TUB_d: TUB_d };
 
   // En las apps: botón en la barra de arriba y oferta de datos
   function iniciar() {
+    if (pag === 'index.html') try { if (sessionStorage.getItem('ver_proyectos')) { sessionStorage.removeItem('ver_proyectos'); if (!activoId()) setTimeout(function () { selector(); }, 350); } } catch (e) {} // vino de calicatas y no hay un sondaje elegido
     if (pag !== 'index.html' && pag !== '') {
       var bar = document.getElementById('pwaHome');
       if (!bar) { if ((iniciar.n = (iniciar.n || 0) + 1) < 20) setTimeout(iniciar, 150); return; }

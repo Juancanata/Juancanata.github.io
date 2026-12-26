@@ -160,9 +160,9 @@ const INCLUIDOS=[{id:'logueo',g:'log',t:'Manual maestro de logueo geotécnico',d
   {id:'supervisor',g:'perf',t:'Guía del supervisor de campo',d:'Rutina de turno, reporte, relevo, fotos, seguridad y decisiones · une los demás manuales',src:'manuales/supervisor.html',ico:'SUP'}];
 
 /* ---------- Perforación y Calicatas van separados. Con una calicata elegida se abre en Calicatas ---------- */
-const M_CAL=['calicatas','densidad','infiltracion','veleta'],M_TAMB=['muestreo','logueo','laboratorio','seguridad','supervisor'],T_CAL=['calicata','densidad','infil','veleta'],T_TAMB=['suelo','lab','seguridad'];
+const M_CAL=['calicatas','densidad','infiltracion','veleta'],M_TAMB=['muestreo','shelby','logueo','laboratorio','seguridad','supervisor'],T_CAL=['calicata','densidad','infil','veleta'],T_TAMB=['suelo','lab','seguridad'];
 let AREA='per',VOLVER=false;{const u=new URLSearchParams(location.search),j=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};VOLVER=u.has('v');
-  AREA=u.get('g')||(M_CAL.includes(u.get('m'))||T_CAL.includes(u.get('tarea'))||(j('proyecto_tipo')==='calicata'&&j('calicata_activa'))?'cal':'per');if(AREA!=='cal')AREA='per';}
+  AREA=u.get('g')||(M_CAL.includes(u.get('m'))||T_CAL.includes(u.get('tarea'))||j('proyecto_tipo')==='calicata'?'cal':'per');if(AREA!=='cal')AREA='per';}
 const NOMA={cal:'Calicatas',per:'Perforación'};
 
 /* ---------- almacén del equipo ---------- */
