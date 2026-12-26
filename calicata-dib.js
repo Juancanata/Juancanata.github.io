@@ -54,6 +54,55 @@
       '<g class="cvel"><path d="' + (con ? 'M195 112L217 128V180L195 196L173 180V128Z' : 'M173 122H217V190H173Z') + '" fill="#ED6631"/><path d="M195 ' + (con ? '112V196' : '122V190') + '" stroke="' + '#2B2724' + '" stroke-width="3"/></g>' +
       '<path d="M150 98a45 11 0 0 0 90 0" fill="none" stroke="' + k + '" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5"/><path d="M240 98l-8 3M240 98l3 8" stroke="' + k + '" stroke-width="3" stroke-linecap="round"/><g stroke="' + k + '" stroke-width="1.8"><path d="M236 ' + (con ? 128 : 122) + 'V' + (con ? 180 : 190) + 'M231 ' + (con ? 128 : 122) + 'h10M231 ' + (con ? 180 : 190) + 'h10M173 203h44M173 199v8M217 199v8"/></g></svg>';
   }
+  /* ---------- excavación a mano: personas con pico, pala y vigía. El suelo está en y = 0 y una persona mide 120 ---------- */
+  var CG = ['#4A443E', '#2B2724', '#ED6631', '#C98F65', '#F2B90C', '#B98A55', '#6E675F', '#fff', '#8A6545'], CGN = ['#7A7168', '#5E564E', '#ED6631', '#C98F65', '#F2B90C', '#B98A55', '#A39B92', '#F2EFEC', '#8A6545']; // pantalón, bota y manga, chaleco, piel, casco, madera, metal, cinta, tierra
+  function tr(d, c, w) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function piernas(c, ab) { ab = ab == null ? 1 : ab; return '<g class="pza">' + tr('M-3 -56L' + -14 * ab + ' -31L' + -21 * ab + ' -7', c[0], 13) + '<path d="M' + (-21 * ab - 7) + ' -9h13l7 5v4h-20z" fill="' + c[1] + '"/></g><g class="pzb">' + tr('M4 -56L' + 17 * ab + ' -33L' + 14 * ab + ' -7', c[0], 13) + '<path d="M' + (14 * ab - 7) + ' -9h13l8 5v4h-21z" fill="' + c[1] + '"/></g>'; }
+  function torso(c) { return '<path d="M-10 -53L-12 -86Q-12 -97 0 -97Q13 -97 13 -86L11 -53Z" fill="' + c[2] + '"/><path d="M-11.4 -73H12M-7 -96L-5 -73M8 -96L6 -73" stroke="' + c[7] + '" stroke-width="4"/>'; }
+  function cabeza(c) { return '<path d="M-2 -102h8v9h-8z" fill="' + c[3] + '"/><circle cx="3" cy="-108" r="9.5" fill="' + c[3] + '"/><path d="M-9 -110Q-8 -123 3 -123Q14 -123 15 -112L20 -109H-9Z" fill="' + c[4] + '"/>'; }
+  // brazos y herramienta giran desde el hombro (1, -89)
+  function pico(c) { return '<g class="pt">' + torso(c) + cabeza(c) + '<g transform="translate(1 -89)"><g class="pk">' + tr('M8 6L72 1', c[5], 5) + '<path d="M66 -26Q80 0 70 27Q72 1 66 -26Z" fill="' + c[6] + '" stroke="' + c[6] + '" stroke-width="5" stroke-linejoin="round"/>' + tr('M0 0L16 15L32 4', c[1], 9) + tr('M0 1L10 13L17 6', c[1], 9) + '<circle cx="33" cy="4" r="5" fill="' + c[3] + '"/><circle cx="17" cy="6" r="5" fill="' + c[3] + '"/></g></g></g>'; }
+  function pala(c) { return '<g class="pt2">' + torso(c) + cabeza(c) + '<g transform="translate(1 -89)"><g class="pl">' + tr('M-2 30L82 15', c[5], 5) + tr('M-6 24L0 36', c[5], 5) + '<path d="M78 9L103 4Q111 11 106 19L82 23Z" fill="' + c[6] + '"/><path class="tb" d="M80 10Q90 -6 105 6L106 9L81 14Z" fill="' + c[8] + '"/>' + tr('M0 0L4 18L4 28', c[1], 9) + tr('M0 0L24 6L38 22', c[1], 9) + '<circle cx="4" cy="29" r="5" fill="' + c[3] + '"/><circle cx="39" cy="23" r="5" fill="' + c[3] + '"/></g></g></g>'; }
+  // de pie, con la pala como bastón; al: brazo levantado para avisar
+  function pie(c, al) { return torso(c) + cabeza(c) + tr('M34 0L30 -84', c[5], 5) + '<path d="M26 -2L42 -3L40 -24L28 -23Z" fill="' + c[6] + '"/>' + tr('M9 -89L21 -76L31 -70', c[1], 9) + '<circle cx="31" cy="-70" r="5" fill="' + c[3] + '"/>' + (al ? '<g class="vg" style="transform-origin:-7px -89px">' + tr('M-7 -89L-20 -100L-17 -118', c[1], 9) + '<circle cx="-17" cy="-120" r="5" fill="' + c[3] + '"/></g>' : tr('M-7 -89L-14 -72L-9 -57', c[1], 9) + '<circle cx="-9" cy="-56" r="5" fill="' + c[3] + '"/>'); }
+  function persona(q, x, y, k, n) { var c = n ? CGN : CG; return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + k.toFixed(3) + ')">' + (q === 'pico' ? piernas(c) + pico(c) : q === 'pala' ? piernas(c) + pala(c) + '<g class="tv" fill="' + c[8] + '"><circle cx="96" cy="-122" r="5"/><circle cx="106" cy="-128" r="4"/><circle cx="104" cy="-116" r="4"/><circle cx="113" cy="-119" r="3"/></g>' : piernas(c, .45) + pie(c, q === 'vigia')) + '</g>'; }
+  // cuadrilla en el terreno: ancho W, suelo en Y, escala k; dentro = el del pico está dentro de la calicata y arriba queda el vigía; 'cierra' = los dos con pala
+  function cuadrilla(W, Y, k, n, dentro) { return persona(dentro === 'cierra' ? 'pala' : dentro ? 'vigia' : 'pico', dentro ? 44 : 38, Y, k, n) + persona('pala', W - 98 - 166 * k, Y, k, n); }
+  function escalera(x, y0, y1) { var h = '', dx = 12, N = Math.max(3, Math.round((y1 - y0) / 17)), i, t; h += '<g stroke="#C9A866" stroke-width="4" stroke-linecap="round"><path d="M' + x + ' ' + y1 + 'L' + (x + dx) + ' ' + y0 + 'M' + (x + 22) + ' ' + y1 + 'L' + (x + 22 + dx) + ' ' + y0 + '"/><path stroke-width="3" d="'; for (i = 1; i < N; i++) { t = i / N; h += 'M' + (x + dx * t).toFixed(1) + ' ' + (y1 - (y1 - y0) * t).toFixed(1) + 'h22'; } return h + '"/></g>'; }
+  var CSSG = '.pt,.pt2{transform-origin:0 -55px;transform:rotate(6deg)}.pk{transform:rotate(26deg)}.pl{transform:rotate(18deg)}.tb,.tv{opacity:0}' +
+    '.cava .pt{animation:gPt 2.4s ease-in-out infinite}.cava .pk{animation:gPk 2.4s ease-in-out infinite}.cava .pt2{animation:gP2 3s ease-in-out infinite}.cava .pl{animation:gPl 3s ease-in-out infinite}.cava .tb{animation:gTb 3s linear infinite}.cava .tv{animation:gTv 3s linear infinite}.cava .vg{animation:gVg 3s ease-in-out infinite}' +
+    '@keyframes gPt{0%,100%{transform:rotate(8deg)}42%,50%{transform:rotate(-6deg)}66%,82%{transform:rotate(40deg)}}@keyframes gPk{0%,100%{transform:rotate(20deg)}42%,50%{transform:rotate(-112deg)}66%,82%{transform:rotate(24deg)}}' +
+    '@keyframes gP2{0%,24%{transform:rotate(40deg)}30%{transform:rotate(44deg)}52%,60%{transform:rotate(0)}100%{transform:rotate(40deg)}}@keyframes gPl{0%,30%{transform:rotate(26deg)}52%{transform:rotate(-30deg)}60%{transform:rotate(-22deg)}100%{transform:rotate(26deg)}}' +
+    '@keyframes gTb{0%,22%{opacity:0}28%,51%{opacity:1}52%,100%{opacity:0}}@keyframes gTv{0%,51%{opacity:0;transform:none}52%{opacity:1;transform:none}62%{opacity:1;transform:translate(36px,-6px)}74%{opacity:1;transform:translate(68px,104px)}76%,100%{opacity:0;transform:translate(68px,108px)}}@keyframes gVg{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(14deg)}}';
+  if (G.document) { var stG = document.createElement('style'); stG.id = 'cGenteCss'; stG.textContent = CSSG; document.head.appendChild(stG); }
+  /* ---------- pantalla de carga de calicatas: 0-50 % llega la excavadora (o la cuadrilla), 50-100 % abre el hueco y al 100 % sigue excavando ---------- */
+  var KF = [[0, .22, .42, .58, .66, .78, 1], [2, 6, -48, -50, -48, -48, 2], [70, 94, 130, 90, 82, 82, 70], [15, 78, 98, 140, -26, -26, 15]];
+  function pose(j, t) { var T = KF[0], i = 0; while (i < 5 && t > T[i + 1]) i++; var u = (t - T[i]) / (T[i + 1] - T[i]); u = u * u * (3 - 2 * u); return KF[j][i] + (KF[j][i + 1] - KF[j][i]) * u; }
+  var RUEDAS = '<g fill="none" stroke="#8F877E" stroke-width="4"><circle class="cgR" cx="134" cy="298" r="24.5" stroke-dasharray="7 8.4"/><circle class="cgR" cx="56" cy="308" r="16.5" stroke-dasharray="6 6.95"/></g>';
+  var carga = {
+    fondo: function (n) {
+      var c = n ? ['#0B0A09', '#6B5640', '#3A291C', '#241A12', '#34302C'] : ['#FBE3D6', '#B99A78', '#5A4030', '#4A3524', '#C9C4BD'];
+      return '<path d="M0 0H360V194H0z" fill="' + c[0] + '"/>' + (n ? '<g fill="#fff"><circle cx="24" cy="26" r="1.1"/><circle cx="70" cy="14" r="1.4"/><circle cx="104" cy="40" r="1"/><circle cx="150" cy="18" r="1.2"/><circle cx="212" cy="26" r="1.3"/><circle cx="334" cy="62" r="1.2"/></g><circle cx="196" cy="34" r="13" fill="#F2EFEC"/><circle cx="190" cy="30" r="11.5" fill="#0B0A09"/>' : '<circle cx="196" cy="36" r="20" fill="#F6B594"/><circle cx="196" cy="36" r="13" fill="#ED6631"/>') +
+        cerros(360, 144, .62, n) + '<path d="M0 144H360V194H0z" fill="' + c[1] + '"/><path d="M0 144H360V151H0z" fill="' + c[2] + '"/><g fill="' + (n ? '#8C7355' : '#8C6B4C') + '"><ellipse cx="28" cy="176" rx="8" ry="6"/><ellipse cx="96" cy="170" rx="5" ry="4"/><ellipse cx="150" cy="183" rx="7" ry="5"/><ellipse cx="312" cy="178" rx="9" ry="6"/><ellipse cx="344" cy="164" rx="5" ry="4"/></g>' +
+        '<path id="cgHue" d="" fill="' + c[3] + '"/><g id="cgPil" transform="translate(292 144) scale(0)">' + pila(0, 0, .62, n) + '</g><path d="M0 138H360V145H0z" fill="' + c[4] + '"/><path id="pwaBarra" d="M0 138H0V145H0z" fill="#ED6631"/>';
+    },
+    html: function (n, man) { return '<svg viewBox="0 0 360 194" aria-hidden="true" id="pwaMaq">' + carga.fondo(n) + (man ? '<g id="cgV">' + persona('pie', 0, 0, .5, n) + '</g><g id="cgW">' + persona('pie', 0, 0, .5, n) + '</g><g id="cgC" class="cava" style="display:none">' + persona('pico', 152, 138, .5, n) + persona('pala', 226, 138, .5, n) + '</g>' : '<g id="cgM">' + retro(0, 0, .36, n).replace(/<\/g>$/, RUEDAS + '</g>') + '</g>') + '</svg>'; },
+    /* p: 0 a 100; t: milisegundos; ya: milisegundos desde que llegó a 100 */
+    cuadro: function (R, p, t, ya) {
+      var q = function (s) { return R.querySelector(s); }, x = Math.min(1, p / 50), k = Math.max(0, (p - 50) / 50), e = x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, h = (k > 0 ? 11 + 24 * k : 0) + (ya ? Math.min(8, ya / 1000 * 6) : 0), man = !q('#cgM'), hx = man ? 191 : 221, px = man ? 311 : 292, a = man ? 15 : 19;
+      q('#pwaBarra').setAttribute('d', 'M0 138H' + (p * 3.6).toFixed(1) + 'V145H0z');
+      q('#cgHue').setAttribute('d', h > .5 ? 'M' + (hx - a) + ' 138H' + (hx + a) + 'L' + (hx + a - 3) + ' ' + (143 + h).toFixed(1) + 'H' + (hx - a + 3) + 'Z' : ''); q('#cgPil').setAttribute('transform', 'translate(' + px + ' 138) scale(' + Math.min(1, k * 1.1).toFixed(2) + ')');
+      if (man) {
+        q('#cgC').style.display = k > 0 ? '' : 'none'; q('#cgV').style.display = q('#cgW').style.display = k > 0 ? 'none' : '';
+        [['#cgV', 0, 226], ['#cgW', 1.6, 152]].forEach(function (o) { var g = q(o[0]), f = Math.sin(t / 170 + o[1]) * 24 * (x < 1 ? 1 : 0); g.setAttribute('transform', 'translate(' + (-60 + (o[2] + 60) * e).toFixed(1) + ' ' + (138 - Math.abs(f) * .05).toFixed(1) + ')'); g.querySelector('.pza').setAttribute('transform', 'rotate(' + f.toFixed(1) + ' 0 -56)'); g.querySelector('.pzb').setAttribute('transform', 'rotate(' + (-f).toFixed(1) + ' 0 -56)'); });
+        return;
+      }
+      var X = -78 + 209 * e; q('#cgM').setAttribute('transform', 'translate(' + X.toFixed(1) + ' 138)'); R.querySelectorAll('.cgR').forEach(function (c) { c.setAttribute('stroke-dashoffset', (-X * 2.78).toFixed(1)); });
+      var u = k > 0 ? (t % 1700) / 1700 : 0, m = Math.min(1, k * 12), V = [-38, 128, 60], g = ['.bo', '.st', '.bu'].map(q); // brazo recogido al viajar
+      [1, 2, 3].forEach(function (j) { g[j - 1].style.animation = 'none'; g[j - 1].style.transform = 'rotate(' + (V[j - 1] * (1 - m) + pose(j, u) * m).toFixed(1) + 'deg)'; });
+      var ti = q('.bu .ti'); ti.style.animation = 'none'; ti.style.opacity = m === 1 && u > .2 && u < .63 ? 1 : 0; var ca = q('.ca'); ca.style.animation = 'none'; var s = (u - .62) / .14; ca.style.opacity = m === 1 && s > 0 && s < 1 ? 1 : 0; ca.style.transform = 'translateY(' + (-34 + 52 * s).toFixed(0) + 'px)';
+    }
+  };
   /* símbolo gráfico SUCS para la columna del registro: grava círculos, arena puntos, limo rayas verticales, arcilla rayas inclinadas, orgánico rayas cortas */
   function simbolo(sucs, w, h) {
     return new Promise(function (ok) {
@@ -68,5 +117,5 @@
       x.strokeRect(.5, .5, w - 1, h - 1); c.toBlob(function (b) { b.arrayBuffer().then(function (a) { ok(new Uint8Array(a)); }); }, 'image/png');
     });
   }
-  G.CalDib = { retro: retro, pila: pila, cerros: cerros, pared: pared, wincha: wincha, esquinas: esquinas, cono: cono, ic: ic, agua: agua, infil: infil, veleta: veleta, simbolo: simbolo, tono: tono, claro: claro, COL: COL };
+  G.CalDib = { retro: retro, pila: pila, cerros: cerros, pared: pared, wincha: wincha, esquinas: esquinas, cono: cono, ic: ic, agua: agua, infil: infil, veleta: veleta, persona: persona, cuadrilla: cuadrilla, escalera: escalera, carga: carga, simbolo: simbolo, tono: tono, claro: claro, COL: COL };
 })(window);

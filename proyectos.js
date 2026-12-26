@@ -24,6 +24,8 @@
   }
   function activo() { var id = activoId(); if (!id) return null; var d = datos(id); d.id = id; return d; }
   function tocar(id, cod) { var L = get('sondajes', []), k = L.findIndex(function (x) { return x.id === id; }); if (k >= 0) { L[k].upd = Date.now(); if (cod) L[k].codigo = cod; put('sondajes', L); } }
+  /* cambia un dato suelto del proyecto (p. ej. el método de excavación desde la app de calicatas) */
+  function poner(id, o) { var d = datos(id); if (!d) return; Object.assign(d, o); d.upd = Date.now(); put('sondaje_' + id, d); tocar(id); }
   var oyentes = [];
   function elegir(id) { var cal = esCal(datos(id)); put('proyecto_tipo', cal ? 'calicata' : 'sondaje'); put(cal ? 'calicata_activa' : 'proyecto_activo', id); tocar(id); oyentes.forEach(function (f) { try { f(activo()); } catch (e) {} }); }
 
@@ -174,6 +176,8 @@
       var k = e.target.dataset.p; if (k !== 'tubD' && k !== 'tubd' && k !== 'tubR') return;
       var T = k === 'tubd' ? TUB_d : TUB_D, v = T[e.target.value]; if (v != null) f.querySelector('[data-p="' + ({ tubD: 'D', tubd: 'd', tubR: 'DR' })[k] + '"]').value = v.toFixed(2);
     });
+    // calicata a mano: cambian los nombres de las casillas
+    if (cal) { var mt = f.querySelector('[data-p="metodo"]'), vm = function () { var m = mt.value === 'Manual', q = function (k, t) { var i = f.querySelector('[data-p="' + k + '"]'); i.previousSibling.nodeValue = t; return i; }, e = q('maq', m ? 'Herramientas' : 'Equipo'); e.placeholder = m ? 'Pico, pala y barreta' : 'Retroexcavadora'; if (m && /retro|excavadora/i.test(e.value)) e.value = ''; q('oper', m ? 'Responsable' : 'Operador'); q('ayud', m ? 'Excavadores y ayudantes' : 'Ayudantes'); }; mt.addEventListener('change', vm); vm(); }
     f.querySelector('#prX').onclick = function () { f.remove(); };
     f.querySelector('#prGuardar').onclick = function () {
       f.querySelectorAll('[data-p]').forEach(function (i) { d[i.dataset.p] = i.type === 'checkbox' ? i.checked : i.value.trim(); });
@@ -440,7 +444,7 @@
   var sugT = null;
   function vigilarNombres() { sugerir(); new MutationObserver(function () { clearTimeout(sugT); sugT = setTimeout(sugerir, 200); }).observe(document.body, { childList: true, subtree: true }); }
 
-  window.Proyectos = { vacio: vacio, lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, aplicar: aplicar, Dvig: Dvig, tubVig: tubVig, ofrecer: aplicar, nombreDe: nombreDe, tieneNombre: tieneNombre, definirNombre: definirNombre, nombrar: nombrar, lineaNombre: lineaNombre, verNombres: verNombres, aprenderNombre: aprender, armarNombre: armarNombre, personas: personas, sugerir: sugerir, importar: importar, TUB_D: TUB_D, TUB_d: TUB_d };
+  window.Proyectos = { vacio: vacio, lista: lista, datos: datos, activo: activo, activoId: activoId, elegir: elegir, poner: poner, selector: selector, formulario: formulario, boton: boton, alCambiar: function (f) { oyentes.push(f); }, aplicar: aplicar, Dvig: Dvig, tubVig: tubVig, ofrecer: aplicar, nombreDe: nombreDe, tieneNombre: tieneNombre, definirNombre: definirNombre, nombrar: nombrar, lineaNombre: lineaNombre, verNombres: verNombres, aprenderNombre: aprender, armarNombre: armarNombre, personas: personas, sugerir: sugerir, importar: importar, TUB_D: TUB_D, TUB_d: TUB_d };
 
   // En las apps: botón en la barra de arriba y oferta de datos
   function iniciar() {

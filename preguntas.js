@@ -130,6 +130,7 @@ cptu:[
  ['¿Qué se compara para conocer la deriva?',['Los ceros de antes y de después','Los datos de dos sondeos vecinos','La qt con la fricción del manguito'],'Si la diferencia es grande, puede haber que repetir.','c4']],
 calicatas:[
  ['¿Desde qué profundidad hace falta PETAR?',['1.50 m','3.00 m','0.50 m'],'Y nadie entra sin talud, banqueta o entibado evaluado.','c0'],
+ ['Se excava a mano y ya van 1.30 m. ¿Qué hace falta?',['Escalera que sobresalga 1 m y un vigía arriba','Nada, hasta llegar a 1.50 m','Solo casco y guantes'],'La escalera va desde 1.20 m. A mano siempre hay una persona dentro.','c4-1'],
  ['¿Desde dónde se miden los estratos?',['Desde el terreno natural','Desde el borde del acopio','Desde el fondo'],'Medir desde el acopio corre todas las profundidades.','c5'],
  ['Densidad húmeda 1.95 g/cm³ y humedad 12 %. ¿Cuál es la densidad seca?',['1.74 g/cm³','2.18 g/cm³','1.83 g/cm³'],'1.95 ÷ 1.12 = 1.74.','c7-1'],
  ['Hay bolones que no caben en la bolsa. ¿Qué haces?',['Anotar su porcentaje y tamaño máximo','Dejarlos fuera, porque no se ensayan','Romperlos y mandarlos en la bolsa'],'El laboratorio no los ve. Si no se anotan, el diseño los ignora.','c5'],

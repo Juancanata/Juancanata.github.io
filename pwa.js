@@ -75,7 +75,14 @@
   /* Pantalla de carga: 0–50 % la perforadora avanza sobre la barra (su centro va en el borde naranja), 50–100 % se detiene y levanta
      el mástil, y al 100 % perfora hasta que la app se recarga o termina la carga. */
   var ANIM = { cur: 0, meta: 0, corre: false, tb: 0, fin: -1, alCerrar: null };
+  /* ¿Se está trabajando en calicatas? (su app, o los manuales y el inicio con una calicata elegida). Devuelve sus datos o null */
+  function calicata() {
+    var g = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, pg = location.pathname.split('/').pop(), id = g('calicata_activa'), d = id && g('sondaje_' + id);
+    d = d && d.tipo === 'calicata' ? d : null; if (pg === 'calicatas.html') return d || {}; return d && g('proyecto_tipo') === 'calicata' && /^(|index\.html|manuales\.html)$/.test(pg) ? d : null;
+  }
+  window.campoCalicata = calicata;
   function escenaCarga() {
+    var K = calicata(); if (K && window.CalDib) return window.CalDib.carga.html(esNoche(), /manual/i.test(K.metodo || '')); // en calicatas: la excavadora, o la cuadrilla si es a mano
     var n = esNoche(), c = n ? ['#0B0A09', '#2B2724', '#1C1A18', '#8C857D', '#4A3524', '#35302C', 'rgba(255,255,255,.16)', '#000', '#C9C4BD', '#34302C'] : ['#FBE3D6', '#B7AFA7', '#D3CCC5', '#fff', '#E5CBA8', '#D3CCC5', 'rgba(0,0,0,.17)', '#F7F5F3', '#55504B', '#C9C4BD'];
     return '<svg viewBox="0 0 360 194" aria-hidden="true" class="mq' + (n ? ' n' : '') + '" id="pwaMaq"><path d="M0 0H360V194H0z" fill="' + c[0] + '"/>' +
       (n ? '<g fill="#fff"><circle cx="24" cy="26" r="1.1"/><circle cx="70" cy="14" r="1.4"/><circle cx="104" cy="40" r="1"/><circle cx="150" cy="18" r="1.2"/><circle cx="212" cy="26" r="1.3"/><circle cx="276" cy="12" r="1"/><circle cx="334" cy="52" r="1.2"/></g><circle cx="248" cy="48" r="14" fill="#F2EFEC"/><circle cx="242" cy="44" r="12.4" fill="#0B0A09"/>' : '<circle cx="248" cy="48" r="22" fill="#F6B594"/><circle cx="248" cy="48" r="14" fill="#ED6631"/>') +
@@ -85,6 +92,7 @@
       '<path d="M0 138H360V145H0z" fill="' + c[9] + '"/><path id="pwaBarra" d="M0 138H0V145H0z" fill="#ED6631"/><g id="pwaRig">' + maquina(false) + '</g></svg>';
   }
   function cuadroCarga(ahora) {
+    if (document.getElementById('cgHue')) { window.CalDib.carga.cuadro(document.getElementById('pwaMaq'), ANIM.cur, ahora, ANIM.tb ? ahora - ANIM.tb : 0); document.getElementById('pwaPct').textContent = Math.floor(ANIM.cur) + '%'; return; }
     var p = ANIM.cur, x = p < 50 ? p * 3.6 : 180, k = Math.max(0, Math.min(1, (p - 50) / 45)), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, g = document.getElementById('pwaRig'); if (!g) return;
     g.setAttribute('transform', 'translate(' + (x - 59.4).toFixed(2) + ' ' + (138 - 154.1).toFixed(2) + ') scale(.36)');
     g.querySelector('.mqMas').setAttribute('transform', 'rotate(' + (-90 * (1 - e)).toFixed(2) + ' 165 326)');
@@ -167,7 +175,7 @@
       '.cHoja .hx{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-8px;border:0;background:none;color:inherit;cursor:pointer}' +
       '@keyframes cHs{from{transform:translateY(100%)}}@keyframes cHv{from{opacity:0}}' +
       '.cUl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cUl a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:98px;padding:8px 4px;border-radius:20px;background:#ED6631;color:#000;font-size:15px;font-weight:700;line-height:1.15;text-align:center;text-decoration:none}' +
-      '.cTo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}.cTo a{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:84px;font-size:13px;font-weight:500;line-height:1.2;text-align:center;color:inherit;text-decoration:none}.cTo span{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px;background:var(--accbg,#FDE7DC);color:var(--pri,#B84A1B)}.cTo a[aria-current] span{box-shadow:0 0 0 3px #ED6631}' +
+      '.cTo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}.cTo a{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:84px;font-size:13px;font-weight:500;line-height:1.2;text-align:center;color:inherit;text-decoration:none}.cTo span{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px;background:var(--accbg,#FDE7DC);color:var(--pri,#B84A1B)}.cTo a[aria-current] span{box-shadow:0 0 0 3px #ED6631}.cTo.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 2px}.cTo.c5 a{font-size:clamp(11px,3.1vw,13px)}' +
       '.cPi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}.cPi>*{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#E2DDDB);color:inherit;font:700 15px Roboto,Arial,sans-serif;text-decoration:none;cursor:pointer}.cHoja h3{font-size:16px;font-weight:700;margin:16px 4px 10px}.cHoja h3:first-child{margin-top:4px}' +
       '.cMe{background:var(--card,#fff);border:1px solid var(--line,#E2DDDB);border-radius:18px;overflow:hidden}.cMe button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px;border:0;border-top:1px solid var(--line,#E2DDDB);background:none;color:inherit;font:500 16px Roboto,Arial,sans-serif;text-align:left;cursor:pointer}.cMe button:first-child{border-top:0}.cMe i{flex:none;display:flex;color:var(--pri,#B84A1B)}.cMe b{flex:1;font-weight:500}.cMe span{color:var(--muted,#55504B);font-size:14px;text-align:right}' +
       '@media (prefers-reduced-motion:reduce){.cHoja *,.cHoja{animation:none!important}}';
@@ -196,6 +204,7 @@
   // ☰ dentro de una app: saltar a otra sin pasar por el inicio
   function saltar() {
     if (document.getElementById('cHoja')) { cerrarHoja(); return; }
+    var K = calicata(); if (K) { menuCal(K); return; }
     var U = ultimas().filter(function (u) { return u !== aqui; }).slice(0, 3);
     var v = hoja('Ir a otra app', (U.length ? '<h3>Las últimas</h3><div class="cUl">' + U.map(function (u) { var a = appDe(u); return '<a href="' + u + '">' + icono(a.d, 30) + (corto[u] || a.n) + '</a>'; }).join('') + '</div><h3>Todas</h3>' : '') +
       '<div class="cTo">' + APPS.map(function (a) { return '<a href="' + a.u + '"' + (a.u === aqui ? ' aria-current="page"' : '') + '><span>' + icono(a.d, 27) + '</span>' + a.n + '</a>'; }).join('') + '</div>' +
@@ -203,6 +212,25 @@
     v.querySelector('[data-mas]').onclick = function () { abrirMas(); };
     v.addEventListener('click', function (e) { var a = e.target.closest('a[aria-current]'); if (a) { e.preventDefault(); cerrarHoja(); } });
   }
+
+  /* en calicatas, el menú es solo de calicatas: sus etapas y sus manuales. Los de perforación van aparte; a un sondaje se pasa por «Proyectos» */
+  var ETAPAS = [['ruta', 'Ruta de hoy', 'M6 3v18M6 4h11l-2.5 3.5L17 11H6'], ['dat', 'Datos', 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM9.5 9.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0'], ['exc', 'Excavar', 'M2 6h20M5 6l3 14h8l3-14M12 10v6M9.5 13.5L12 16l2.5-2.5'], ['estr', 'Registrar', 'M4 4h16v16H4zM4 9.5q4-2 8 0t8 0M4 15q4-2 8 0t8 0'], ['ens', 'Ensayos', 'M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.4 2h12.2a1.5 1.5 0 0 0 1.4-2L14 9V3M7.5 15h9'], ['fot', 'Fotos', 'M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0'], ['cie', 'Cerrar', 'M4 12.5l5.5 5.5L20 7'], ['proy', 'Proyectos', 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z']];
+  var MANC = [['calicatas', 'Calicatas', 'M2 6h20M5 6l3 14h8l3-14M8 11h8M9.5 15.5h5'], ['densidad', 'Densidad', 'M8 3h8v5l-3 3h-2L8 8zM11 11h2l5 9H6z'], ['infiltracion', 'Infiltración', 'M5 4v15M19 4v15M5 9h14M9 13v5M12 15v5M15 13v5'], ['veleta', 'Veleta', 'M12 2v20M7 11l5-3 5 3v7l-5 3-5-3z']];
+  var MANP = [['perf', 'Perforación', 'M9 2v20M15 2v20M6 6h12M6 12h12M6 18h12'], ['ens', 'Ensayos', 'M3 20h18M3 20V4M6 16l4-5 3 3 6-7'], ['sue', 'Suelos', 'M4 4h16v16H4zM4 9.5q4-2 8 0t8 0M4 15q4-2 8 0t8 0'], ['ins', 'Piezómetros', 'M10 2h4v20h-4zM10 15h4M10 17h4M10 19h4M5 6h3M16 6h3'], ['log', 'Logueo', 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 9h18M3 14h18M9 4v16']];
+  function menuCal(K) {
+    var app = window.Calicata, ic = function (a, at) { return '<a ' + at + '><span>' + icono(a[2], 27) + '</span>' + a[1] + '</a>'; }, doc = pagina === 'manuales.html' ? new URLSearchParams(location.search).get('m') : null;
+    var v = hoja(K.codigo ? 'Calicata ' + K.codigo : 'Calicatas', (K.codigo ? '<div class="cTo">' : '<div class="cTo" style="display:none">') + ETAPAS.map(function (a) { return ic(a, 'href="calicatas.html' + (a[0] === 'ruta' || a[0] === 'proy' ? '' : '#' + a[0]) + '" data-cal="' + a[0] + '"' + (app && app.donde() === a[0] ? ' aria-current="page"' : '')); }).join('') + '</div>' +
+      '<h3>Manuales de calicatas</h3><div class="cTo">' + MANC.map(function (a) { return ic(a, 'href="manuales.html?m=' + a[0] + '"' + (doc === a[0] ? ' aria-current="page"' : '')); }).join('') + '</div>' +
+      '<h3>Manuales de perforación</h3><div class="cTo c5">' + MANP.map(function (a) { return ic(a, 'href="manuales.html?g=per#g-' + a[0] + '" data-gp'); }).join('') + '</div>' +
+      '<div class="cPi" style="grid-template-columns:1fr 1fr"><a href="manuales.html?g=cal">' + icono(IC.man, 21) + 'Manuales</a><button type="button" data-mas>' + icono(IC.mas, 21) + 'Más</button></div>');
+    v.querySelector('[data-mas]').onclick = function () { abrirMas(); };
+    v.addEventListener('click', function (e) {
+      if (e.target.closest('a[aria-current]')) { e.preventDefault(); cerrarHoja(); return; } var gp = e.target.closest('[data-gp]'); if (gp && pagina === 'manuales.html') { e.preventDefault(); location.href = gp.getAttribute('href'); if (/[?&]g=per/.test(location.search)) location.reload(); return; } var a = e.target.closest('[data-cal]'); if (!a) return; var k = a.dataset.cal;
+      if (k === 'proy') { e.preventDefault(); cerrarHoja(true); if (app) app.proyectos(); else window.Proyectos.selector(function () { location.href = './'; }); return; }
+      if (app) { e.preventDefault(); e.stopPropagation(); cerrarHoja(true); app.ir(k); }
+    });
+  }
+  window.campoMenu = saltar;
 
   // Más: opciones de la app (para agregar otra: window.pwaMenu.push({ic:'nube',t:'Texto',s:'valor',f:funcion}))
   var MENU = window.pwaMenu = [
@@ -227,7 +255,7 @@
   document.addEventListener('change', function (e) { var i = e.target, c = i.closest && i.closest('div'); if (!c) return; setTimeout(function () { var er = c.querySelector(':scope>.err'); if (!er || !er.textContent.trim()) return; i.classList.remove('sacude'); void i.offsetWidth; i.classList.add('sacude'); }, 30); });
   function botonMenu() {
     var m = document.createElement('button');
-    m.id = 'pwaMenuBtn'; m.type = 'button'; m.setAttribute('aria-label', 'Ir a otra app'); m.innerHTML = icono(IC.mas, 26);
+    m.id = 'pwaMenuBtn'; m.type = 'button'; m.setAttribute('aria-label', 'Menú'); m.innerHTML = icono(IC.mas, 26);
     m.setAttribute('style', 'display:flex;align-items:center;justify-content:center;background:transparent;color:#fff;border:0;padding:0;width:44px;height:44px;margin-right:-8px;cursor:pointer');
     m.onclick = function (e) { e.stopPropagation(); saltar(); };
     return m;
@@ -238,11 +266,11 @@
     d.id = 'pwaHome';
     d.setAttribute('style', 'position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#000;color:#fff;border-bottom:3px solid #ED6631;font:500 15px Roboto,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 14px 10px');
     // Ruta arriba: Apps de campo › nombre de la app (el primer tramo vuelve al inicio, donde lo dejaste)
-    var ap = appDe(aqui), pg = ap ? ap.l : pagina === 'manuales.html' ? 'Manuales' : '';
+    var ap = appDe(aqui), pg = ap ? ap.l : pagina === 'manuales.html' ? 'Manuales' : '', casa = calicata() && pagina !== 'calicatas.html' ? 'Calicatas' : 'Apps de campo';
     var ruta = document.createElement('a');
     ruta.href = './'; ruta.className = 'pwaRuta';
     var a = document.createElement('span'); a.className = pg ? 'pwaRuta1' : '';
-    a.textContent = pg ? '‹ Apps de campo ›' : '‹ Apps de campo';
+    a.textContent = '‹ ' + casa + (pg ? ' ›' : '');
     ruta.appendChild(a);
     if (pg) { var nom = document.createElement('b'); nom.className = 'pwaRuta2'; nom.textContent = pg; ruta.appendChild(nom); }
     // en la computadora va al costado; en el celular, debajo (por el espacio)

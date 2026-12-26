@@ -92,5 +92,12 @@ F.ve_curva=()=>S(360,190,L(48,14,48,150)+L(48,150,346,150)+T(18,86,'Torque (N·m
 F.cl_acopio=()=>S(360,170,SUELO(10,60,340,102)+D('M170 60 L186 150 L270 150 L286 60Z',CARD+' stroke="'+GR+'"')+D('M36 60 Q60 22 92 60Z',' fill="'+AR+'" fill-opacity=".5"')+T(64,18,'Material','middle',{b:1,s:10})+
  COTA(92,48,170,48,'',0,0)+T(131,42,'≥ H ÷ 2','middle',{b:1,s:11,c:NA})+COTA(300,60,300,150,'H = 2 m',306,109)+T(228,110,'Calicata','middle',{s:10})+T(131,78,'1 m o más','middle',c9)+
  T(90,120,'Si el suelo se','middle',c9)+T(90,133,'desmorona: ≥ H','middle',{b:1,s:10,c:RO}));
+/* a mano: vigía, escalera y acopio. La calicata del dibujo tiene 2 m (55 por metro) */
+F.cl_manual=()=>{const Q=window.CalDib;return S(360,232,
+ SUELO(6,92,124,130)+SUELO(236,92,118,130)+R(130,92,106,110,FILL(GR,.16))+D('M130 92V202H236V92',' stroke="'+GR+'"')+R(6,202,348,20,' fill="url(#fcT)" stroke="none"')+
+ (Q?'<g stroke="none">'+Q.escalera(200,37,202)+Q.persona('pico',160,202,.72,0)+Q.persona('vigia',84,92,.72,0)+Q.pila(320,92,.9,0)+'</g>':'')+
+ COTA(18,92,18,202,'2.00 m',24,150)+COTA(250,37,250,92,'1 m',255,68)+L(214,37,254,37,DSH+' stroke-width=".8"')+
+ COTA(237,106,288,106,'',0,0)+T(244,120,'1 m o más',null,{b:1})+T(244,132,'la mitad de la profundidad',null,{s:9})+
+ T(56,30,'Vigía','end',{b:1})+T(208,30,'Escalera amarrada','middle',{b:1})+T(320,60,'Acopio','middle',{b:1}));};
 window.FIG=Object.assign(window.FIG||{},F);
 })();

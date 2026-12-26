@@ -23,6 +23,8 @@ input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid v
 .paso h2{display:flex;align-items:center;gap:8px}.paso a{display:flex;align-items:center;gap:8px;min-height:50px;padding:7px 2px;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:15px}.paso a:last-child{border-bottom:0}.paso a span{margin-left:auto;font-size:12px;color:var(--muted);text-align:right;flex:none;max-width:42%}
 .preg{padding:12px 0;border-bottom:1px solid var(--line)}.preg:last-of-type{border-bottom:0}.preg p{margin:0 0 8px;font-weight:700;font-size:15px;line-height:1.4}.preg button{display:flex;gap:8px;width:100%;text-align:left;font:inherit;font-size:14.5px;line-height:1.35;min-height:46px;align-items:center;padding:8px 11px;margin-bottom:7px;border:1px solid var(--line);border-radius:10px;background:var(--soft,#F7F5F3);color:var(--fg);cursor:pointer}.preg button:disabled{cursor:default;opacity:1;color:var(--fg)}.preg .si{background:var(--okbg,#E6F4EA);border-color:var(--ok,#1E6B34);font-weight:700}.preg .no{background:var(--badbg,#FDECEA);border-color:var(--bad,#B3261E)}.preg .exp{font-size:14px;line-height:1.4;margin:2px 0 0;font-weight:400}.preg .exp a{color:var(--pri)}
 .man b{display:block;font-size:15px}.man span{font-size:12.5px;color:var(--muted)}.man .del{margin-left:auto;border:0;background:none;color:var(--bad,#B3261E);font-size:22px;cursor:pointer}
+/* manuales separados: Perforación y Calicatas */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.seg button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--fg);font:700 15.5px Roboto,Arial,sans-serif;cursor:pointer}.seg [aria-pressed=true]{background:var(--naranja,#ED6631);color:#000}.area{font-size:19px;margin:18px 2px 10px}.area:first-child{margin-top:4px}
 /* lector */
 .top{position:sticky;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center}
 .top .btn{flex:none}
@@ -73,6 +75,7 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 <main>
 <div id="lista">
 <div class="top"><input id="busG" type="search" placeholder="Buscar en todos los manuales" aria-label="Buscar en todos los manuales" autocomplete="off"></div>
+<div class="seg" id="seg" role="group" aria-label="Manuales de"><button type="button" data-g="per">Perforación</button><button type="button" data-g="cal">Calicatas</button></div>
 <section class="card" id="secGuia"><div class="man" id="abreGuia" role="button" tabindex="0"><div class="ico">HOY</div><div><b>¿Qué voy a hacer hoy?</b><span>Elige la tarea y te lleva a los capítulos que necesitas</span></div></div></section>
 <div id="incluidos"></div>
 <section class="card" id="secPropios">
@@ -113,6 +116,7 @@ mark{background:#FFE08A;color:#000;border-radius:2px}mark.on{background:var(--na
 <script src="figuras-avanzado.js"></script>
 <script src="figuras-testigos.js"></script>
 <script src="figuras-refuerzo.js"></script>
+<script src="calicata-dib.js"></script>
 <script src="figuras-calicatas.js"></script>
 <script src="iconos.js"></script>
 <script src="animaciones.js"></script>
@@ -152,6 +156,12 @@ const INCLUIDOS=[{id:'logueo',g:'log',t:'Manual maestro de logueo geotécnico',d
   {id:'seguridad',g:'perf',t:'Manual de seguridad del supervisor',d:'IPERC continuo, permisos, controles críticos, inspección planeada y OPT',src:'manuales/seguridad.html',ico:'SEG'},
   {id:'supervisor',g:'perf',t:'Guía del supervisor de campo',d:'Rutina de turno, reporte, relevo, fotos, seguridad y decisiones · une los demás manuales',src:'manuales/supervisor.html',ico:'SUP'}];
 
+/* ---------- Perforación y Calicatas van separados. Con una calicata elegida se abre en Calicatas ---------- */
+const M_CAL=['calicatas','densidad','infiltracion','veleta'],M_TAMB=['muestreo','logueo','laboratorio','seguridad','supervisor'],T_CAL=['calicata','densidad','infil','veleta'],T_TAMB=['suelo','lab','seguridad'];
+let AREA='per',VOLVER=false;{const u=new URLSearchParams(location.search),j=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};VOLVER=u.has('v');
+  AREA=u.get('g')||(M_CAL.includes(u.get('m'))||T_CAL.includes(u.get('tarea'))||(j('proyecto_tipo')==='calicata'&&j('calicata_activa'))?'cal':'per');if(AREA!=='cal')AREA='per';}
+const NOMA={cal:'Calicatas',per:'Perforación'};
+
 /* ---------- almacén del equipo ---------- */
 let IDBP=null;
 function idb(){return IDBP=IDBP||new Promise((ok,ko)=>{if(!window.indexedDB)return ko(new Error('sin almacén'));const r=indexedDB.open('manuales',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});}
@@ -170,8 +180,12 @@ function cargarTextos(){return TEXTOS=TEXTOS||Promise.all(INCLUIDOS.map(async m=
 let NP=0;
 async function pintarLista(){const mio=++NP,q=sinT($('busG').value.trim()),TX=q.length>1?await cargarTextos():null,L=await propios();if(mio!==NP)return;
   const cuenta=m=>TX?TX[m.id].split(q).length-1:0,va=m=>!TX||sinT(m.t+' '+m.d).includes(q)||cuenta(m)>0;
-  const H=GRUPOS.map(([g,t])=>{const M=INCLUIDOS.filter(m=>m.g===g&&va(m));if(TX)M.sort((a,b)=>cuenta(b)-cuenta(a));
-    return M.length?'<section class="card"><h2>'+t+'</h2>'+M.map(m=>{const n=cuenta(m);return fila(m,'data-inc="'+m.id+'"',m.ico,TX&&n?n+(n===1?' vez':' veces')+' en este manual':esc(m.d));}).join('')+'</section>':'';}).join('');
+  const sec=(t,B,g)=>{const M=B.filter(va);if(TX)M.sort((a,b)=>cuenta(b)-cuenta(a));
+    return M.length?'<section class="card"'+(g?' id="g-'+g+'" style="scroll-margin-top:150px"':'')+'><h2>'+t+'</h2>'+M.map(m=>{const n=cuenta(m);return fila(m,'data-inc="'+m.id+'"',m.ico,TX&&n?n+(n===1?' vez':' veces')+' en este manual':esc(m.d));}).join('')+'</section>':'';};
+  const de=ids=>ids.map(id=>INCLUIDOS.find(m=>m.id===id)),HA={cal:()=>sec('Calicatas',de(M_CAL))+(TX?'':sec('También sirven en calicatas',de(M_TAMB))),per:()=>GRUPOS.map(([g,t])=>sec(t,INCLUIDOS.filter(m=>m.g===g&&!M_CAL.includes(m.id)),g)).join('')};
+  // al buscar salen los dos grupos, cada uno con su título
+  const H=TX?[AREA,AREA==='cal'?'per':'cal'].map(a=>{const h=HA[a]();return h?'<h1 class="area">'+NOMA[a]+'</h1>'+h:'';}).join(''):HA[AREA]();
+  $('seg').classList.toggle('hide',!!TX);document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===AREA));
   const P=L.filter(m=>!TX||sinT(m.t+' '+m.name).includes(q));
   $('incluidos').innerHTML=H||(P.length?'':'<section class="card"><div class="hint">Ningún manual tiene «'+esc($('busG').value.trim())+'». Prueba con otra palabra.</div></section>');
   $('secPropios').classList.toggle('hide',!!TX&&!P.length);$('secGuia').classList.toggle('hide',!!TX);
@@ -184,14 +198,14 @@ function ponerIdioma(){$('cont').dataset.idi=IDI;$('bIdi').textContent=IDI==='es
 /* ---------- lector ---------- */
 let ACT=null;
 function ver(v){['lista','guia','lector'].forEach(x=>$(x).classList.toggle('hide',x!==v));window.scrollTo(0,0);}
-function mostrarLector(si){ver(si?'lector':'lista');$('bVolver').textContent=DESDE?'‹ Tarea':'‹ Manuales';$('quiz').classList.add('hide');}
+function mostrarLector(si){ver(si?'lector':'lista');$('bVolver').textContent=VOLVER?'‹ Volver':DESDE?'‹ Tarea':'‹ Manuales';$('quiz').classList.add('hide');}
 /* ---------- ¿qué voy a hacer hoy? ---------- */
 let DESDE=null; // tarea desde la que se abrió el manual
 function guia(id){DESDE=null;const t=id&&TAREAS.find(x=>x[0]===id);$('bVolverG').textContent=t?'‹ Tareas':'‹ Manuales';$('bVolverG').dataset.a=t?'tareas':'lista';
   const nom=m=>(INCLUIDOS.find(x=>x.id===m)||{}).t.replace(/^Manual (de |del |maestro de )?|\s*\(.*\)/g,'').replace(/^(ensayos de permeabilidad|ensayo|supervisión de la|instalación de|muestreo geotécnico de) /i,'').replace(/^./,c=>c.toUpperCase());
   $('guiaC').innerHTML=t?'<section class="card"><h1 style="font-size:21px;margin:0">'+esc(t[1])+'</h1><div class="hint" style="margin-top:4px">Lee lo de «Antes» y deja «Durante» a la mano.</div>'+(t[4].length?'<div class="btns">'+t[4].map(a=>'<a class="btn pri" style="text-decoration:none" href="'+a[0]+'">'+esc(a[1])+'</a>').join('')+'</div>':'')+'</section>'+
     [['antes','Antes'],['durante','Durante'],['fin','Al terminar']].map(([k,n])=>'<section class="card paso"><h2>'+n+'</h2>'+t[3][k].map(l=>'<a href="manuales.html?m='+l[1]+'#'+l[2]+'" data-ir="'+l[1]+'|'+l[2]+'|'+t[0]+'">'+esc(l[0])+'<span>'+esc(nom(l[1]))+'</span></a>').join('')+'</section>').join('')
-   :'<section class="card"><h1 style="font-size:21px;margin:0 0 10px">¿Qué voy a hacer hoy?</h1><div class="tar">'+TAREAS.map(x=>'<button type="button" data-tarea="'+x[0]+'"><span class="ico">'+x[2]+'</span>'+esc(x[1])+'</button>').join('')+'</div></section>';
+   :'<section class="card"><h1 style="font-size:21px;margin:0 0 10px">¿Qué voy a hacer hoy?</h1>'+[AREA,AREA==='cal'?'per':'cal'].map((a,i)=>'<h2 style="margin:'+(i?18:0)+'px 0 8px">'+NOMA[a]+'</h2><div class="tar">'+(a==='cal'?[...T_CAL,...T_TAMB].map(k=>TAREAS.find(x=>x[0]===k)):TAREAS.filter(x=>!T_CAL.includes(x[0]))).map(x=>'<button type="button" data-tarea="'+x[0]+'"><span class="ico">'+x[2]+'</span>'+esc(x[1])+'</button>').join('')+'</div>').join('')+'</section>';
   ver('guia');history.replaceState(null,'','?tarea='+(id||''));}
 /* ---------- preguntas de práctica ---------- */
 function quiz(id){const P=(window.PREG||{})[id],Q=$('quiz');Q.classList.toggle('hide',!P);if(!P)return;let hechas=0,bien=0;
@@ -258,6 +272,7 @@ $('bus').addEventListener('input',()=>{clearTimeout(tB);tB=setTimeout(buscar,300
 $('bus').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sig();}});
 document.addEventListener('click',async e=>{const t=e.target;
   const del=t.closest('[data-del]');if(del){e.stopPropagation();if(!confirm('¿Quitar este manual del equipo?'))return;let L=await propios();L=L.filter(x=>x.id!==del.dataset.del);await iput('lista',L);await idel('man_'+del.dataset.del);pintarLista();return;}
+  const sg=t.closest('#seg [data-g]');if(sg){AREA=sg.dataset.g;history.replaceState(null,'','?g='+AREA);pintarLista();return;}
   if(t.closest('#abreGuia')){guia();return;}
   const ta=t.closest('[data-tarea]');if(ta){guia(ta.dataset.tarea);return;}
   const ir=t.closest('[data-ir]');if(ir){e.preventDefault();const[m,c,q]=ir.dataset.ir.split('|');DESDE=q;abrirIncluido(m,c);return;}
@@ -267,7 +282,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   const pro=t.closest('[data-pro]');if(pro){abrirPropio(pro.dataset.pro);return;}
   const a=t.closest('.toc a');if(a){e.preventDefault();$('tocDet').open=false;const el=document.getElementById(a.getAttribute('href').slice(1));if(el)el.scrollIntoView();return;}
   const fg=t.closest('#cont figure:not(.anim)');if(fg){zoom(fg);return;}
-  if(t.id==='bVolver'){if(DESDE){guia(DESDE);ACT=null;return;}mostrarLector(false);ACT=null;history.replaceState(null,'','manuales.html');return;}
+  if(t.id==='bVolver'){if(VOLVER){if(history.length>1)history.back();else location.href='calicatas.html';return;}if(DESDE){guia(DESDE);ACT=null;return;}mostrarLector(false);ACT=null;history.replaceState(null,'','manuales.html');return;}
   if(t.id==='bIdi'){const ref=[...$('cont').querySelectorAll('h2,h3')].filter(h=>h.getBoundingClientRect().top<160).pop();IDI=IDI==='es'?'en':'es';try{localStorage.setItem('man_idi',IDI);}catch(e){}
     ponerIdioma();$('toc').innerHTML=[...$('cont').querySelectorAll('h2,h3')].map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'s':'')+'">'+esc(visible(h))+'</a>').join('')+(ACT&&window.PREG&&PREG[ACT.id]?'<a href="#quiz">Preguntas de práctica</a>':'');buscar();if(ref)ref.scrollIntoView();return;}
   if(t.id==='bSig'){sig();return;}
@@ -277,7 +292,7 @@ $('inMan').addEventListener('change',async e=>{const fs=[...e.target.files];if(!
     try{await iput('man_'+id,await f.arrayBuffer());L.push({id,t:t.trim()||f.name,name:f.name,kb:Math.round(f.size/1024),at:Date.now()});}catch(err){alert('No se pudo guardar '+f.name+': '+err.message);}}
   await iput('lista',L);e.target.value='';pintarLista();});
 
-pintarLista();
+pintarLista().then(()=>{const e=/^#g-/.test(location.hash)&&document.getElementById(location.hash.slice(1));if(e)e.scrollIntoView();});
 {const u=new URLSearchParams(location.search),q=u.get('m');if(q)abrirIncluido(q,location.hash.slice(1));else if(u.has('tarea'))guia(u.get('tarea'));}
 </script>
 <script src="pwa.js"></script>
