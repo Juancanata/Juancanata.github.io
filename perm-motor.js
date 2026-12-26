@@ -198,6 +198,7 @@ Book.prototype.fn = function (name, args, sheet) {
     case 'MAX': l = nums(); if (isErr(l)) return l; return l.length ? Math.max.apply(null, l) : 0;
     case 'MIN': l = nums(); if (isErr(l)) return l; return l.length ? Math.min.apply(null, l) : 0;
     case 'SUM': l = nums(); if (isErr(l)) return l; return l.reduce(function (a, b) { return a + b; }, 0);
+    case 'COS': case 'SIN': x = num(one(E(0))); if (isErr(x)) return x; return name === 'COS' ? Math.cos(x) : Math.sin(x);
     case 'LN': x = num(one(E(0))); if (isErr(x)) return x; return x <= 0 ? new Err('#NUM!') : Math.log(x);
     case 'SQRT': x = num(one(E(0))); if (isErr(x)) return x; return x < 0 ? new Err('#NUM!') : Math.sqrt(x);
     case 'SIN': x = num(one(E(0))); if (isErr(x)) return x; return Math.sin(x);
@@ -356,6 +357,11 @@ async function guardar(L) {
     if (e.name === 'xl/calcChain.xml') continue;
     if (res[e.name] != null) out.push(await mkEntry(e.name, te.encode(res[e.name])));
     else out.push(e);
+  }
+  // partes que agrega o cambia quien llama (fotos, dibujos): L.extra = { ruta: texto o bytes }
+  for (var ex in (L.extra || {})) {
+    var en = await mkEntry(ex, typeof L.extra[ex] === 'string' ? te.encode(L.extra[ex]) : L.extra[ex]), ix = out.findIndex(function (e) { return e.name === ex; });
+    if (ix < 0) out.push(en); else out[ix] = en;
   }
   // quitar calcChain de las relaciones y tipos
   var quitarCC = async function (name, re) { var idx = out.findIndex(function (e) { return e.name === name; }); if (idx < 0) return; var x = td.decode(await entryBytes(out[idx])); out[idx] = await mkEntry(name, te.encode(x.replace(re, ''))); };

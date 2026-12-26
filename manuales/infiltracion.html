@@ -1,0 +1,124 @@
+<article data-titulo="Manual del ensayo de infiltración en calicatas" data-version="1.0 · diciembre 2026">
+
+<h1>Manual del ensayo de infiltración en calicatas</h1>
+<p class="sub">Hueco, saturación, cronómetro, Hvorslev, Porchet, interpretación y errores · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Qué mide.</b> Cuánto tarda en bajar el agua dentro de un hueco pequeño. Con eso se calcula la conductividad hidráulica K del suelo, en cm/s. Es un ensayo de nivel variable, sobre el nivel freático.</div>
+<div class="mal"><b>El error más común.</b> Anotar el tiempo entre una lectura y otra. El formato pide el tiempo <b>acumulado desde el inicio</b>. Con tiempos parciales la K sale varias veces mayor.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<table>
+<tr><th>Tema</th><th>Regla</th></tr>
+<tr><td>Hueco</td><td>30 cm de diámetro × 30 cm de profundidad, con paredes rectas</td></tr>
+<tr><td>Fondo</td><td>Paredes raspadas y 5 cm de grava limpia para que no se socave</td></tr>
+<tr><td>Saturación</td><td>3 horas con agua antes de medir, o lo que pida el programa</td></tr>
+<tr><td>Cronómetro</td><td>Arranca una vez y no se detiene</td></tr>
+<tr><td>Lecturas</td><td>Cada 1 o 2 cm de bajada; 12 como máximo en el formato</td></tr>
+<tr><td>Cuándo parar</td><td>Últimas 3 K parecidas (10 %) y al menos 4 lecturas</td></tr>
+<tr><td>Porchet</td><td>R es el <b>radio</b>: la mitad del diámetro</td></tr>
+</table>
+
+<h2 id="c1">1. Cuándo se hace</h2>
+<ul><li>Para zanjas y pozos de percolación, drenajes, depósitos y plataformas.</li><li>Para comparar la permeabilidad de los suelos de un área.</li></ul>
+<table><tr><th>Material</th><th>¿Sirve?</th><th>Cuidado</th></tr>
+<tr><td>SM, SC, GM, GC</td><td>Sí</td><td>Sin lavar los finos de las paredes</td></tr>
+<tr><td>SP, SW</td><td>Sí</td><td>Baja rápido: lecturas cada 5 cm</td></tr>
+<tr><td>GP, GW</td><td>Con cuidado</td><td>El agua se va antes de la primera lectura; ten varios baldes</td></tr>
+<tr><td>ML, CL</td><td>Sí</td><td>Lento: puede tomar horas</td></tr>
+<tr><td>CH, MH</td><td>Con cuidado</td><td>Puede bajar menos de 1 cm en una hora</td></tr>
+<tr><td>Bajo el nivel de agua</td><td>No</td><td>Se hace Lefranc u otro ensayo en pozo</td></tr></table>
+
+<h2 id="c2">2. Equipo</h2>
+<ul class="check"><li>Pala, barreta, cuchara y brocha.</li><li>Agua limpia: 25 a 100 litros. Cada llenada usa 21 litros.</li><li>Wincha rígida o regla, y un listón para fijarla.</li><li>Cronómetro o la app.</li><li>Grava limpia de ½" a 1".</li><li>Formato, pizarra y cámara.</li></ul>
+
+<h2 id="c3">3. Preparación</h2>
+<figure data-fig="if_montaje"><figcaption>Figura 1. Hueco de 30 × 30 cm con grava al fondo y wincha fija.</figcaption></figure>
+<ol>
+<li><b>Elige el sitio</b> en el estrato que interesa, sobre terreno natural, sin grietas ni raíces.</li>
+<li><b>Excava</b> el hueco. Mide el diámetro en dos direcciones y anota el promedio.</li>
+<li><b>Raspa las paredes</b>: la pala las deja selladas y el agua no entra.</li>
+<li><b>Pon 5 cm de grava</b> en el fondo.</li>
+<li><b>Fija la wincha</b> para leer siempre en el mismo punto.</li>
+<li><b>Satura.</b> Llena y mantén el nivel. La norma chilena NCh3610 pide 3 horas; la norma peruana IS.020 pide 4 horas con 30 cm de agua. Usa lo que diga tu programa.</li>
+</ol>
+<div class="nota"><b>¿No hay tiempo para saturar?</b> Se puede medir igual, pero se anota. En suelo seco las primeras lecturas salen altas y la K no es la del suelo saturado.</div>
+
+<h2 id="c4">4. Medición con el cronómetro</h2>
+<ol>
+<li>Llena hasta el nivel inicial. En la hoja del proyecto son <b>30 cm</b> de agua.</li>
+<li>Arranca el cronómetro. Es la lectura 1: 30 cm y 0 segundos.</li>
+<li>Cuando el agua baja <b>2 cm</b>, anota el tiempo que marca. No lo detengas ni lo pongas en cero.</li>
+<li>Repite: 28, 26, 24… hasta 8 cm, o hasta que la K se quede quieta.</li>
+<li>Si baja muy rápido, lee cada 5 cm. Si baja muy lento, cada 1 cm.</li>
+<li>Si puedes, vuelve a llenar y repite. La segunda vez es la que más se parece al suelo saturado.</li>
+</ol>
+<figure data-fig="if_tiempo"><figcaption>Figura 2. Las mismas lecturas, bien y mal anotadas.</figcaption></figure>
+<table><tr><th>Situación</th><th>Qué se anota</th></tr>
+<tr><td>Bajó menos de 1 cm en 1 hora</td><td>«Sin lectura: bajó menos de 10 mm en 1 h»</td></tr>
+<tr><td>Más de 10 cm en 30 segundos, tres veces seguidas</td><td>Muy permeable: no se puede medir con este hueco</td></tr>
+<tr><td>Se derrumbó la pared</td><td>Se descarta y se hace otro hueco</td></tr></table>
+
+<h2 id="c5">5. Cálculo</h2>
+<h3 id="c5-1">5.1 Hvorslev</h3>
+<p class="formula">K = π d² ÷ (11 D t) × ln(H₁ ÷ H₂)</p>
+<p>d y D son iguales cuando el hueco no tiene tubo. H₁ es el nivel inicial, H₂ el de cada lectura y t el tiempo acumulado. El factor 11 ÷ 4 = 2.75 es el de Hvorslev (1951) para un fondo plano en suelo uniforme.</p>
+<h3 id="c5-2">5.2 Porchet</h3>
+<p class="formula">K = R ÷ (2 t) × ln[(2 h₁ + R) ÷ (2 h₂ + R)]</p>
+<p>R es el radio. Toma en cuenta que el agua sale por el fondo y también por las paredes. Por eso da menos que Hvorslev en el mismo hueco.</p>
+<h3 id="c5-3">5.3 Media geométrica</h3>
+<p>Se calcula una K por lectura y se saca la media geométrica. La primera lectura no tiene K porque el tiempo es cero.</p>
+<div class="ej"><b>Ejemplo.</b> Hueco de 30 cm, agua de 30 a 8 cm.<br>
+<table><tr><th>Nivel (cm)</th><th>t acumulado (s)</th><th>K Hvorslev (× 10⁻³ cm/s)</th></tr>
+<tr><td>30</td><td>0</td><td>–</td></tr>
+<tr><td>28</td><td>172</td><td>3.44</td></tr>
+<tr><td>26</td><td>391</td><td>3.14</td></tr>
+<tr><td>24</td><td>677</td><td>2.82</td></tr>
+<tr><td>20</td><td>1 284</td><td>2.71</td></tr>
+<tr><td>14</td><td>2 519</td><td>2.59</td></tr>
+<tr><td>8</td><td>4 559</td><td>2.48</td></tr></table>
+Lectura de 28 cm: K = π × 30 × ln(30 ÷ 28) ÷ (11 × 172) = 3.44 × 10⁻³ cm/s.<br>Media de las 11 lecturas: Hvorslev <b>2.7 × 10⁻³ cm/s</b>; Porchet (R = 15) <b>1.8 × 10⁻³ cm/s</b>.</div>
+<div class="mal"><b>El mismo ensayo con tiempos parciales</b> (172, 219, 286… 714) da 9.8 × 10⁻³ cm/s en Hvorslev: 3.6 veces más. Y Porchet con R = 30 en vez de 15 lo sube otra vez.</div>
+
+<h2 id="c6">6. Revisar una hoja ya llena</h2>
+<figure data-fig="if_curva"><figcaption>Figura 3. La K de cada lectura. En un suelo parejo baja un poco y se queda.</figcaption></figure>
+<ol>
+<li><b>Mira la última lectura y Dt.</b> Deben ser iguales. Si Dt es la suma de los tiempos, se anotaron parciales.</li>
+<li><b>Mira la K.</b> Si sube en cada lectura, sospecha de los tiempos.</li>
+<li><b>Mira R.</b> Si es igual al diámetro, está mal: va la mitad.</li>
+<li><b>Mira el diámetro.</b> 30 cm puede ser el diámetro o el nivel inicial. Compruébalo con la foto o la hoja de campo.</li>
+</ol>
+<p>Para corregir no hace falta repetir el ensayo: se suman los tiempos y se vuelve a calcular.</p>
+
+<h2 id="c7">7. Qué significa el resultado</h2>
+<table><tr><th>K (cm/s)</th><th>Permeabilidad</th><th>Suelo típico</th></tr>
+<tr><td>Más de 10⁻¹</td><td>Muy alta</td><td>Grava limpia</td></tr>
+<tr><td>10⁻¹ a 10⁻³</td><td>Alta a media</td><td>Arena limpia, arena con grava</td></tr>
+<tr><td>10⁻³ a 10⁻⁵</td><td>Media a baja</td><td>Arena limosa, morrena</td></tr>
+<tr><td>10⁻⁵ a 10⁻⁷</td><td>Baja</td><td>Limo, arena arcillosa</td></tr>
+<tr><td>Menos de 10⁻⁷</td><td>Muy baja</td><td>Arcilla</td></tr></table>
+<p>Compara siempre con el SUCS del estrato. Dos o tres ensayos por material dan más confianza que uno solo.</p>
+
+<h2 id="c8">8. Control de calidad</h2>
+<ul class="check"><li>Diámetro medido, no supuesto.</li><li>Saturación anotada, con horas.</li><li>Un solo cronómetro, sin parar.</li><li>Lecturas a niveles exactos.</li><li>Tiempos que siempre crecen.</li><li>K estable en las últimas 3 lecturas.</li><li>Profundidad, estrato, SUCS, nivel freático, clima y fotos.</li></ul>
+
+<h2 id="c9">9. Errores frecuentes</h2>
+<table><tr><th>Error</th><th>Qué pasa</th></tr>
+<tr><td>Tiempos parciales</td><td>K varias veces mayor</td></tr>
+<tr><td>Diámetro en vez de radio en Porchet</td><td>K mayor</td></tr>
+<tr><td>Suelo sin saturar</td><td>K mayor al inicio</td></tr>
+<tr><td>Paredes selladas por la pala</td><td>K menor</td></tr>
+<tr><td>Agua turbia</td><td>Tapa los poros: K menor</td></tr>
+<tr><td>Lluvia durante el ensayo</td><td>El nivel baja menos: K menor</td></tr></table>
+
+<h2 id="c10">10. En la app</h2>
+<ol><li>Abre el ensayo de infiltración y pon el diámetro, el agua al inicio y cuánto baja por lectura.</li><li>Toca <b>Iniciar</b> cuando el agua esté en el nivel inicial.</li><li>Cada vez que llegue al nivel que dice el botón, tócalo. El tiempo acumulado se guarda solo.</li><li>Si traes una hoja con tiempos parciales, escríbelos y toca <b>Mis tiempos son parciales</b>: la app los suma.</li><li>Toca <b>Excel</b>: sale el formato con las dos K y el gráfico.</li></ol>
+
+<h2 id="c11">11. Referencias</h2>
+<ul>
+<li>Hvorslev, M. J. (1951). Time lag and soil permeability in ground-water observations. Bulletin 36, U.S. Army Corps of Engineers.</li>
+<li>NCh3610:2020, conductividad hidráulica saturada de campo: nivel constante, nivel variable (Porchet) y doble anillo.</li>
+<li>Reglamento Nacional de Edificaciones del Perú, norma IS.020 Tanques sépticos: prueba de percolación.</li>
+<li>ASTM D3385: infiltración con doble anillo.</li>
+<li>Formato de Stantec: «Ensayo de velocidad de infiltración in situ».</li>
+</ul>
+</article>

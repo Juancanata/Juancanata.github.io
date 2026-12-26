@@ -14,11 +14,18 @@
 
   function lista() { return get('sondajes', []).slice().sort(function (a, b) { return (b.upd || 0) - (a.upd || 0); }); }
   function datos(id) { return get('sondaje_' + id, null); }
-  function activoId() { var id = get('proyecto_activo', null); return id && datos(id) ? id : null; }
+  /* Un proyecto es un sondaje o una calicata. 'proyecto_activo' guarda siempre un sondaje, así las apps de perforación no cambian;
+     la calicata elegida va aparte ('calicata_activa') y la ven solo el inicio, los manuales y su app cuando 'proyecto_tipo' es calicata. */
+  function esCal(d) { return !!d && d.tipo === 'calicata'; }
+  function veCal() { return /^(|index\.html|calicatas\.html|manuales\.html)$/.test(pag); }
+  function activoId() {
+    if (veCal() && get('proyecto_tipo', '') === 'calicata') { var c = get('calicata_activa', null); if (c && datos(c)) return c; }
+    var id = get('proyecto_activo', null), d = id ? datos(id) : null; return d && !esCal(d) ? id : null;
+  }
   function activo() { var id = activoId(); if (!id) return null; var d = datos(id); d.id = id; return d; }
   function tocar(id, cod) { var L = get('sondajes', []), k = L.findIndex(function (x) { return x.id === id; }); if (k >= 0) { L[k].upd = Date.now(); if (cod) L[k].codigo = cod; put('sondajes', L); } }
   var oyentes = [];
-  function elegir(id) { put('proyecto_activo', id); tocar(id); oyentes.forEach(function (f) { try { f(activo()); } catch (e) {} }); }
+  function elegir(id) { var cal = esCal(datos(id)); put('proyecto_tipo', cal ? 'calicata' : 'sondaje'); put(cal ? 'calicata_activa' : 'proyecto_activo', id); tocar(id); oyentes.forEach(function (f) { try { f(activo()); } catch (e) {} }); }
 
   /* ---------- hojas (paneles que suben desde abajo) ---------- */
   function hoja(html) {
@@ -41,22 +48,28 @@
   function campo(k, lbl, extra) { return '<label style="' + S.lab + (extra && extra.w ? ';grid-column:1/-1' : '') + '">' + lbl + '<input data-p="' + k + '" style="' + S.inp + '"' + (extra && extra.num ? ' inputmode="decimal"' : '') + (extra && extra.ph ? ' placeholder="' + extra.ph + '"' : '') + '></label>'; }
   function selTub(k, T, lbl) { var o = '<option value="">—</option>'; Object.keys(T).forEach(function (t) { o += '<option>' + t + '</option>'; }); return '<label style="' + S.lab + '">' + lbl + '<select data-p="' + k + '" style="' + S.inp + '">' + o + '<option>Otro</option></select></label>'; }
 
+  /* Desde otra app, elegir una calicata abre la app de calicatas */
+  function irCal(d) { if (!esCal(d) || pag === 'calicatas.html') return false; location.href = 'calicatas.html'; return true; }
+
   /* Lista de proyectos */
   function selector(alElegir) {
     var act = activoId(), L = lista(), h = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><b style="font-size:19px">Proyectos</b><button type="button" id="prX" style="border:0;background:none;font-size:24px;color:var(--muted,#55504B);cursor:pointer">×</button></div>';
-    h += '<div style="' + S.card + '"><div style="' + S.h2 + '">Nuevo proyecto (sondaje)</div><div style="display:flex;gap:8px"><input id="prNuevo" placeholder="Código, p. ej. SGH-3C-22" autocapitalize="characters" style="' + S.inp + ';flex:1"><button type="button" id="prCrear" style="' + S.btn + ';width:auto;padding:0 18px;font-size:15px">Crear</button></div></div>';
-    if (!L.length) h += '<div style="text-align:center;color:var(--muted,#55504B);padding:16px;border:1px dashed var(--line,#E2DDDB);border-radius:14px">Aún no hay proyectos. Escribe el código del sondaje y toca «Crear».</div>';
+    h += '<div style="' + S.card + '"><div style="' + S.h2 + '">Nuevo proyecto</div><div role="group" aria-label="Tipo de proyecto" style="' + S.g + ';margin-bottom:8px">' + ['sondaje', 'calicata'].map(function (t) { return '<button type="button" data-tipo="' + t + '" style="' + S.btn2 + ';margin-top:0;min-height:48px;font-weight:700">' + (t === 'sondaje' ? 'Sondaje' : 'Calicata') + '</button>'; }).join('') + '</div><div style="display:flex;gap:8px"><input id="prNuevo" placeholder="Código, p. ej. SGH-3C-22" autocapitalize="characters" style="' + S.inp + ';flex:1"><button type="button" id="prCrear" style="' + S.btn + ';width:auto;padding:0 18px;font-size:15px">Crear</button></div></div>';
+    if (!L.length) h += '<div style="text-align:center;color:var(--muted,#55504B);padding:16px;border:1px dashed var(--line,#E2DDDB);border-radius:14px">Aún no hay proyectos. Elige sondaje o calicata, escribe el código y toca «Crear».</div>';
     L.forEach(function (s) {
       var d = datos(s.id) || {}, on = s.id === act;
       h += '<div data-pid="' + s.id + '" style="display:flex;align-items:center;gap:12px;background:var(--card,#fff);border:' + (on ? '2px solid #ED6631' : '1px solid var(--line,#E2DDDB)') + ';border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer">' +
         '<span style="width:22px;height:22px;border-radius:999px;border:2px solid ' + (on ? '#ED6631' : 'var(--line,#C9C4BD)') + ';display:flex;align-items:center;justify-content:center;flex:none">' + (on ? '<span style="width:12px;height:12px;border-radius:999px;background:#ED6631"></span>' : '') + '</span>' +
-        '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">' + esc(s.codigo) + '</b><span style="font-size:12.5px;color:var(--muted,#55504B)">' + esc([d.mina, d.ubic, d.maq, d.ok ? '' : 'faltan datos'].filter(Boolean).join(' · ')) + '</span></span>' +
+        '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">' + esc(s.codigo) + '</b><span style="font-size:12.5px;color:var(--muted,#55504B)">' + esc([esCal(d) ? 'Calicata' : 'Sondaje', d.mina, d.ubic, d.maq, d.ok ? '' : 'faltan datos'].filter(Boolean).join(' · ')) + '</span></span>' +
         '<button type="button" data-edit="' + s.id + '" style="border:0;background:none;color:var(--pri,#B84A1B);font:700 13px Roboto,Arial,sans-serif;cursor:pointer;padding:6px 10px;min-height:44px">Editar</button></div>';
     });
     if (act) h += '<button type="button" id="prQuitar" style="' + S.btn2 + '">Trabajar sin proyecto</button>';
     var f = hoja(h);
     f.querySelector('#prX').onclick = function () { f.remove(); };
-    var crear = function () { crearProyecto(f.querySelector('#prNuevo'), alElegir, function () { f.remove(); }); };
+    var tipo = 'sondaje', ver = function () { f.querySelectorAll('[data-tipo]').forEach(function (b) { var on = b.dataset.tipo === tipo; b.setAttribute('aria-pressed', on); b.style.background = on ? '#ED6631' : 'var(--card,#fff)'; b.style.borderColor = on ? '#ED6631' : 'var(--line,#E2DDDB)'; b.style.color = on ? '#000' : 'var(--fg,#000)'; }); f.querySelector('#prNuevo').placeholder = 'Código, p. ej. ' + (tipo === 'sondaje' ? 'SGH-3C-22' : 'CA-01'); };
+    if (esCal(datos(act)) || pag === 'calicatas.html') tipo = 'calicata';
+    f.querySelectorAll('[data-tipo]').forEach(function (b) { b.onclick = function () { tipo = b.dataset.tipo; ver(); }; }); ver();
+    var crear = function () { crearProyecto(f.querySelector('#prNuevo'), alElegir, function () { f.remove(); }, tipo); };
     f.querySelector('#prCrear').onclick = crear;
     f.querySelector('#prNuevo').addEventListener('keydown', function (e) { if (e.key === 'Enter') crear(); });
     f.querySelectorAll('[data-pid]').forEach(function (el) {
@@ -65,18 +78,21 @@
         if (ed) { formulario(ed.dataset.edit, false, alElegir); return; }
         var id = el.dataset.pid, d = datos(id);
         if (d && !d.ok) { formulario(id, true, alElegir); return; }   // nuevo: primero los datos generales
-        elegir(id); if (alElegir) alElegir();
+        elegir(id); if (irCal(d)) return; if (alElegir) alElegir();
       });
     });
-    var q = f.querySelector('#prQuitar'); if (q) q.onclick = function () { put('proyecto_activo', null); f.remove(); oyentes.forEach(function (fn) { fn(null); }); if (alElegir) alElegir(); };
+    var q = f.querySelector('#prQuitar'); if (q) q.onclick = function () { put('proyecto_activo', null); put('proyecto_tipo', 'sondaje'); f.remove(); oyentes.forEach(function (fn) { fn(null); }); if (alElegir) alElegir(); };
   }
 
   /* Crea el sondaje con el código escrito en el campo y pide sus datos generales */
-  function crearProyecto(inp, alElegir, cerrar) {
+  function crearProyecto(inp, alElegir, cerrar, tipo) {
       var c = inp.value.trim().toUpperCase(); if (!c) { inp.focus(); return; }
       var L2 = get('sondajes', []), ex = L2.find(function (x) { return x.codigo === c; });
-      if (ex) { if (confirm('Ya existe ' + c + '. ¿Abrirlo?')) { cerrar(); elegir(ex.id); if (alElegir) alElegir(); } return; }
-      var id = uid(), prev = lista().length ? (datos(lista()[0].id) || {}) : {};
+      if (ex) { if (confirm('Ya existe ' + c + '. ¿Abrirlo?')) { cerrar(); elegir(ex.id); if (irCal(datos(ex.id))) return; if (alElegir) alElegir(); } return; }
+      var cal = tipo === 'calicata', otros = lista().map(function (x) { return datos(x.id) || {}; }), prev = otros.filter(function (d) { return esCal(d) === cal; })[0] || otros[0] || {};
+      var id = uid();
+      if (cal) put('sondaje_' + id, { tipo: 'calicata', codigo: c, mina: prev.mina || '', cli: prev.cli || '', ubic: '', prof: '', largo: '', ancho: '', cara: '', metodo: 'Mecánica', maq: esCal(prev) ? prev.maq || '' : '', contr: esCal(prev) ? prev.contr || '' : '', oper: '', ayud: '', ini: '', fin: '', norte: '', este: '', cota: '', ing: prev.ing || '', proy: prev.proy || '60502158', task: prev.task || '', nproy: prev.nproy || 'Investigaciones Hidrogeológicas - Geotécnicas', ok: false });
+      else
       put('sondaje_' + id, { codigo: c, mina: prev.mina || '', ubic: '', maq: prev.maq || '', prof: '', incl: '90', azi: 'N.A.', norte: '', este: '', cota: '', tubD: prev.tubD || 'HQ', D: prev.tubD ? prev.D : '9.61', tubd: prev.tubd || '', d: prev.d || '',
         contr: prev.contr || '', resp: prev.resp || '', ing: prev.ing || '', proy: prev.proy || '60502158', task: prev.task || '', nproy: prev.nproy || 'Investigaciones Hidrogeológicas - Geotécnicas', ok: false });
       L2.push({ id: id, codigo: c, upd: Date.now() }); put('sondajes', L2);
@@ -87,22 +103,29 @@
   function vacio(el, texto, alElegir) {
     if (typeof el === 'string') el = document.getElementById(el); if (!el) return;
     alElegir = alElegir || function () { location.reload(); };
-    var L = lista();
+    var L = lista().filter(function (x) { return !esCal(datos(x.id)); });
     el.innerHTML = '<h2>' + (L.length ? '¿En qué sondaje vas a trabajar?' : 'Crea tu primer sondaje') + '</h2>' + (texto ? '<p style="margin:-4px 0 12px;font-size:14px;line-height:1.4;color:var(--muted)">' + texto + '</p>' : '') +
       L.map(function (s) { var d = datos(s.id) || {};
         return '<button type="button" data-vid="' + s.id + '" style="display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);padding:10px 14px;margin-bottom:8px;cursor:pointer"><span style="flex:1;min-width:0"><b style="display:block;font-size:16px">' + esc(s.codigo) + '</b><span style="font-size:13px;color:var(--muted)">' + esc([d.mina, d.ubic, d.maq, d.ok ? '' : 'faltan datos'].filter(Boolean).join(' · ')) + '</span></span><span aria-hidden="true" style="color:var(--muted);font-size:22px">›</span></button>'; }).join('') +
       '<label style="display:block;font-size:13px;color:var(--muted);margin:' + (L.length ? '14px' : '4px') + ' 0 4px">Nuevo sondaje</label><div style="display:flex;gap:8px"><input class="vacN" placeholder="Código, p. ej. SGH-3C-22" autocapitalize="characters" data-pr-sug="0" style="flex:1;min-width:0;border:1px solid var(--line);padding:9px 12px"><button type="button" class="btn pri vacC" style="width:auto;flex:none">Crear</button></div>';
-    var inp = el.querySelector('.vacN'), crear = function () { crearProyecto(inp, alElegir, function () {}); if (lista().length !== L.length) vacio(el, texto, alElegir); };
+    var inp = el.querySelector('.vacN'), crear = function () { var antes = lista().length; crearProyecto(inp, alElegir, function () {}); if (lista().length !== antes) vacio(el, texto, alElegir); };
     el.querySelector('.vacC').onclick = crear; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') crear(); });
     el.querySelectorAll('[data-vid]').forEach(function (b) { b.onclick = function () { var id = b.dataset.vid, d = datos(id); if (d && !d.ok) { formulario(id, true, alElegir); return; } elegir(id); alElegir(); }; });
   }
 
   /* Datos generales del proyecto (una sola vez) */
+  function selec(k, lbl, ops) { return '<label style="' + S.lab + '">' + lbl + '<select data-p="' + k + '" style="' + S.inp + '">' + ops.map(function (o) { return '<option value="' + o + '">' + (o || '—') + '</option>'; }).join('') + '</select></label>'; }
+  function fechaP(k, lbl) { return campo(k, lbl).replace('<input ', '<input type="date" '); }
+  function tarjetasCal() {
+    var t = function (tit, c) { return '<div style="' + S.card + '"><div style="' + S.h2 + '">' + tit + '</div><div style="' + S.g + '">' + c + '</div></div>'; };
+    return t('Calicata', campo('codigo', 'Código de la calicata') + campo('mina', 'Unidad minera', { ph: 'Mina o proyecto' }) + campo('cli', 'Cliente', { w: 1, ph: 'Como sale en los formatos' }) + campo('ubic', 'Ubicación / zona', { w: 1 }) + campo('prof', 'Prof. programada (m)', { num: 1 }) + selec('cara', 'Cara de logueo', ['', 'Norte', 'Sur', 'Este', 'Oeste']) + campo('largo', 'Largo (m)', { num: 1 }) + campo('ancho', 'Ancho (m)', { num: 1 }) + fechaP('ini', 'Fecha de inicio') + fechaP('fin', 'Fecha de término')) +
+      t('Excavación', selec('metodo', 'Método', ['Mecánica', 'Manual']) + campo('maq', 'Equipo', { ph: 'Retroexcavadora' }) + campo('contr', 'Contratista', { w: 1 }) + campo('oper', 'Operador') + campo('ayud', 'Ayudantes', { ph: 'Nombres o cantidad' }) + campo('ing', 'Ingeniero de Stantec', { w: 1 }));
+  }
   function formulario(id, nuevo, alElegir, alGuardar) {
-    var d = datos(id) || {};
+    var d = datos(id) || {}, cal = esCal(d);
     var h = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:19px">' + (nuevo ? 'Datos del proyecto' : 'Editar proyecto') + '</b><button type="button" id="prX" style="border:0;background:none;font-size:24px;color:var(--muted,#55504B);cursor:pointer">×</button></div>' +
       '<p style="margin:0 0 10px;font-size:13px;color:var(--muted,#55504B)">Se llenan una sola vez. Los reportes y cálculos los toman de aquí; en cada uno igual puedes cambiarlos.</p>' +
-      '<div style="' + S.card + '"><div style="' + S.h2 + '">Sondaje</div><div style="' + S.g + '">' + campo('codigo', 'Código del sondaje') + campo('mina', 'Unidad minera', { ph: 'Mina o proyecto' }) + campo('ubic', 'Ubicación / zona', { ph: 'TAJO, Valle C…' }) + campo('maq', 'Máquina', { ph: 'DE710-11' }) + campo('prof', 'Prof. programada (m)', { num: 1 }) + campo('incl', 'Inclinación (°)', { num: 1 }) + campo('azi', 'Azimut') + '</div>' +
+      (cal ? tarjetasCal() : '<div style="' + S.card + '"><div style="' + S.h2 + '">Sondaje</div><div style="' + S.g + '">' + campo('codigo', 'Código del sondaje') + campo('mina', 'Unidad minera', { ph: 'Mina o proyecto' }) + campo('ubic', 'Ubicación / zona', { ph: 'TAJO, Valle C…' }) + campo('maq', 'Máquina', { ph: 'DE710-11' }) + campo('prof', 'Prof. programada (m)', { num: 1 }) + campo('incl', 'Inclinación (°)', { num: 1 }) + campo('azi', 'Azimut') + '</div>' +
         '<div style="font-size:12px;color:var(--muted,#55504B);margin-top:6px">La profundidad programada no cambia hasta terminar el pozo. Si el avance la pasa, el reporte diario muestra la profundidad real.</div></div>' +
       '<div style="' + S.card + '"><div style="' + S.h2 + '">Tubería</div><div style="' + S.g + '">' + selTub('tubD', TUB_D, 'Perforación') + campo('D', 'D · diámetro del pozo (cm)', { num: 1 }) + selTub('tubd', TUB_d, 'Casing / donde se mide') + campo('d', 'd · diámetro interior (cm)', { num: 1 }) +
         campo('T', 'Largo de tubo (m)', { num: 1, ph: '3.00' }) + campo('bar', 'Largo del barril (m)', { num: 1 }) + campo('bro', 'Largo de broca aparte (m)', { num: 1, ph: 'si va aparte' }) + '</div>' +
@@ -113,23 +136,25 @@
         '<div style="grid-column:1/-1;font-size:12px;color:var(--muted,#55504B)">Desde que lo marcas, los cálculos usan el diámetro de reperforación.</div></div></div>' +
       '<div style="' + S.card + '"><div style="' + S.h2 + '">Personas</div><div style="' + S.g + '">' + campo('contr', 'Contratista', { ph: 'Explomin' }) + campo('resp', 'Responsable del contratista (habitual)') + campo('ing', 'Ingeniero de Stantec', { w: 1 }) + '</div>' +
         '<div style="' + S.h2 + ';margin-top:14px">Equipo en campo</div><div style="font-size:12px;color:var(--muted,#55504B);margin:-4px 0 6px">Supervisores de la contratista, perforistas y ayudantes. En los reportes y ensayos salen en una lista para solo elegirlos.</div><div id="prGente"></div>' +
-        '<button type="button" id="prAddP" style="' + S.btn2 + ';margin-top:6px">+ Agregar persona</button></div>' +
+        '<button type="button" id="prAddP" style="' + S.btn2 + ';margin-top:6px">+ Agregar persona</button></div>') +
       '<div style="' + S.card + '"><div style="' + S.h2 + '">Coordenadas · WGS84 18L</div><div style="' + S.g + '">' + campo('norte', 'Norte (m)', { num: 1 }) + campo('este', 'Este (m)', { num: 1 }) + campo('cota', 'Cota (m)', { num: 1, ph: '- si no hay dato' }) + '</div></div>' +
       '<div style="' + S.card + '"><div style="' + S.h2 + '">Proyecto Stantec</div><div style="' + S.g + '">' + campo('proy', 'N° de proyecto', { num: 1 }) + campo('task', 'Task', { num: 1 }) + campo('nproy', 'Nombre del proyecto', { w: 1 }) + '</div></div>' +
       '<button type="button" id="prGuardar" style="' + S.btn + '">' + (nuevo ? 'Guardar y usar este proyecto' : 'Guardar') + '</button>' +
       (nuevo ? '' : '<button type="button" id="prBorrar" style="' + S.btn2 + ';color:#B3261E">Eliminar proyecto</button>');
     var f = hoja(h);
     f.querySelectorAll('[data-p]').forEach(function (i) { var v = d[i.dataset.p]; if (i.type === 'checkbox') i.checked = !!v; else i.value = v == null ? '' : v; });
+    if (!cal) {
     var verRe = function () { var c = f.querySelector('[data-p="reperf"]'); f.querySelector('#prReperf').style.display = c.checked ? 'grid' : 'none'; };
     verRe(); f.querySelector('[data-p="reperf"]').addEventListener('change', verRe);
+    }
     (function () { var r = f.querySelector('[data-p="mina"]'), dl = document.createElement('datalist'); dl.id = 'prMinasL'; dl.innerHTML = minas().map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join(''); f.appendChild(dl); r.setAttribute('list', 'prMinasL'); r.setAttribute('autocomplete', 'off'); r.dataset.prSug = '0'; })();
     // responsable: lista de los supervisores ya anotados
-    (function () { var r = f.querySelector('[data-p="resp"]'), dl = document.createElement('datalist'); dl.id = 'prRespL'; f.appendChild(dl); r.setAttribute('list', 'prRespL'); r.setAttribute('autocomplete', 'off'); r.dataset.prSug = '0';
+    if (!cal) (function () { var r = f.querySelector('[data-p="resp"]'), dl = document.createElement('datalist'); dl.id = 'prRespL'; f.appendChild(dl); r.setAttribute('list', 'prRespL'); r.setAttribute('autocomplete', 'off'); r.dataset.prSug = '0';
       var pinta = function () { dl.innerHTML = gente.filter(function (x) { return x.nom; }).sort(function (a, b) { return (b.rol === 'Supervisor') - (a.rol === 'Supervisor'); }).map(function (x) { return '<option value="' + esc(x.nom) + '" label="' + esc(x.rol + (x.emp ? ' · ' + x.emp : '')) + '"></option>'; }).join(''); };
       r.addEventListener('focus', pinta); })();
     var gente = (d.gente || []).map(function (x) { return { nom: x.nom || '', rol: x.rol || 'Perforista', emp: x.emp || '' }; });
     function pintarGente() {
-      var c = f.querySelector('#prGente');
+      var c = f.querySelector('#prGente'); if (!c) return;
       c.innerHTML = gente.length ? gente.map(function (x, i) {
         return '<div data-gi="' + i + '" style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line,#E2DDDB)">' +
           '<input data-g="nom" placeholder="Nombre y apellido" style="' + S.inp + ';grid-column:1/3" value="' + esc(x.nom) + '">' +
@@ -153,18 +178,19 @@
     f.querySelector('#prGuardar').onclick = function () {
       f.querySelectorAll('[data-p]').forEach(function (i) { d[i.dataset.p] = i.type === 'checkbox' ? i.checked : i.value.trim(); });
       if (!d.cota) d.cota = '-'; // el teclado numérico no tiene guion
-      d.gente = gente.map(function (x) { return { nom: x.nom.trim(), rol: x.rol, emp: x.emp.trim() }; }).filter(function (x) { return x.nom; });
-      d.codigo = (d.codigo || '').toUpperCase(); if (!d.codigo) { alert('Falta el código del sondaje.'); return; }
+      if (!cal) d.gente = gente.map(function (x) { return { nom: x.nom.trim(), rol: x.rol, emp: x.emp.trim() }; }).filter(function (x) { return x.nom; });
+      d.codigo = (d.codigo || '').toUpperCase(); if (!d.codigo) { alert('Falta el código ' + (cal ? 'de la calicata.' : 'del sondaje.')); return; }
       d.ok = true; d.upd = Date.now(); put('sondaje_' + id, d); tocar(id, d.codigo); f.remove();
       if (alGuardar) { if (nuevo || activoId() === id) elegir(id); alGuardar(datos(id)); return; }
-      if (nuevo || activoId() === id) { elegir(id); if (alElegir) alElegir(); else aplicar(true); } else selector(alElegir);
+      if (nuevo || activoId() === id) { elegir(id); if (irCal(d)) return; if (alElegir) alElegir(); else aplicar(true); } else selector(alElegir);
     };
     var b = f.querySelector('#prBorrar');
     if (b) b.onclick = function () {
-      if (!confirm('¿Eliminar el proyecto ' + d.codigo + ' con sus ensayos de permeabilidad? No se puede deshacer.')) return;
-      try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); ls.removeItem('lug_' + id); ls.removeItem('vw_' + id); ls.removeItem('sarta_eq_' + id); ls.removeItem('sopl_' + id); ls.removeItem('estado_prox_' + id); } catch (e) {}
+      if (!confirm('¿Eliminar el proyecto ' + d.codigo + ' con sus ensayos' + (cal ? '' : ' de permeabilidad') + '? No se puede deshacer.')) return;
+      try { ls.removeItem('sondaje_' + id); ls.removeItem('perm_' + id); ls.removeItem('lug_' + id); ls.removeItem('vw_' + id); ls.removeItem('sarta_eq_' + id); ls.removeItem('sopl_' + id); ls.removeItem('estado_prox_' + id); ls.removeItem('cal_' + id); } catch (e) {}
       put('sondajes', get('sondajes', []).filter(function (x) { return x.id !== id; }));
-      if (activoId() === null || get('proyecto_activo', null) === id) put('proyecto_activo', null);
+      if (get('calicata_activa', null) === id) { put('calicata_activa', null); put('proyecto_tipo', 'sondaje'); }
+      if (!get('proyecto_activo', null) || get('proyecto_activo', null) === id) put('proyecto_activo', null);
       f.remove(); selector(alElegir);
     };
   }

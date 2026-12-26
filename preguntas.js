@@ -134,6 +134,24 @@ calicatas:[
  ['Densidad húmeda 1.95 g/cm³ y humedad 12 %. ¿Cuál es la densidad seca?',['1.74 g/cm³','2.18 g/cm³','1.83 g/cm³'],'1.95 ÷ 1.12 = 1.74.','c7-1'],
  ['Hay bolones que no caben en la bolsa. ¿Qué haces?',['Anotar su porcentaje y tamaño máximo','Dejarlos fuera, porque no se ensayan','Romperlos y mandarlos en la bolsa'],'El laboratorio no los ve. Si no se anotan, el diseño los ignora.','c5'],
  ['Aparece una grieta en el borde y hay alguien adentro. ¿Qué haces?',['Sacar a todos de inmediato','Terminar la muestra rápido','Medir la grieta y tomar una foto'],'Una pared puede caer sin avisar.','c3']],
+densidad:[
+ ['Morrena con bolones de 6". ¿Qué ensayo haces?',['Reemplazo por agua','Cono de arena','Veleta'],'El cono no da para partículas de más de 2 a 3 pulgadas.','c2'],
+ ['Partículas de 1½" y el hueco salió de 2 405 cm³. ¿Vale?',['No: pide 2 830 cm³','Sí: pide 1 415 cm³','Sí, si la arena está calibrada'],'Se hace otro hueco más grande al costado.','c2'],
+ ['Pasa un camión mientras cae la arena. ¿Qué efecto tiene?',['Entra más arena y la densidad sale menor','Entra menos arena y sale mayor','Ninguno'],'La arena se acomoda con la vibración: el volumen sale mayor.','c8'],
+ ['En el reemplazo por agua, ¿para qué se llena el marco antes de excavar?',['Para restar el agua del marco','Para mojar el suelo','Para calibrar la balanza'],'El hueco es la segunda llenada menos la primera.','c4-2'],
+ ['No tienes la humedad del laboratorio. ¿Qué pones en densidad seca?',['Pendiente','La densidad húmeda','La calculo con 10 %'],'La humedad no se inventa.','c5']],
+infiltracion:[
+ ['El agua bajó de 28 a 26 cm. ¿Qué tiempo anotas?',['El que marca el cronómetro desde el inicio','El que pasó desde los 28 cm','El promedio'],'El formato pide tiempo acumulado.','c4'],
+ ['El hueco tiene 30 cm de diámetro. ¿Cuánto es R en Porchet?',['15 cm','30 cm','60 cm'],'R es el radio.','c5-2'],
+ ['En la hoja la K sube en cada lectura. ¿Qué sospechas?',['Que los tiempos son parciales','Que el suelo es muy fino','Que llovió'],'En un suelo parejo la K baja un poco y se queda.','c6'],
+ ['¿Por qué se satura antes?',['Porque en seco la K sale alta al inicio','Para lavar los finos','Para medir el diámetro'],'El suelo seco chupa agua además de dejarla pasar.','c3'],
+ ['Bajó 0.6 cm en una hora. ¿Qué haces?',['Anotar «sin lectura»','Calcular la K igual','Agrandar el hueco'],'Menos de 10 mm en una hora no se puede medir así.','c4']],
+veleta:[
+ ['¿A qué velocidad se gira?',['0.1° por segundo','1° por segundo','10° por segundo'],'Son 6° por minuto. Más rápido, Su sale alto.','c3'],
+ ['¿En cuál de estos suelos sirve?',['Arcilla saturada','Arena limosa','Grava arcillosa'],'La veleta mide resistencia sin drenaje en suelos finos.','c0'],
+ ['Pico 123 kPa y remoldeado 34 kPa. ¿Cuánto es la sensitividad?',['3.6','0.28','89'],'123 ÷ 34.','c4'],
+ ['Falló en 10 segundos. ¿Qué pasó?',['Se giró muy rápido','El suelo es muy blando','La veleta es chica'],'Lo normal es de 2 a 5 minutos.','c5'],
+ ['¿Cuánto esperas como máximo entre hincar y girar?',['5 minutos','30 minutos','1 hora'],'Si esperas más, el suelo se consolida.','c3']],
 geofisica:[
  ['En refracción, ¿qué capa puede quedar escondida?',['Una lenta debajo de una rápida','Una rápida debajo de una lenta','La primera'],'La onda no se refracta hacia arriba desde una capa más lenta.','c2'],
  ['5 m a 180 m/s, 10 m a 300 y 15 m a 600. ¿Cuánto es Vs₃₀?',['348 m/s','430 m/s','360 m/s'],'30 ÷ (5/180 + 10/300 + 15/600). Se suman tiempos, no se promedian velocidades.','c3-1'],

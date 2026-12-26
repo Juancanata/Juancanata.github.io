@@ -147,7 +147,8 @@
     { u: 'casagrande.html', n: 'Casagrande', l: 'Casagrande', d: 'M10 2h4v20h-4zM10 15h4M10 17h4M10 19h4M5 6h3M16 6h3' },
     { u: 'vibrante.html', n: 'Cuerda vibrante', l: 'Cuerda vibrante', d: 'M12 2v7M10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-6a1.5 1.5 0 0 1 1.5-1.5zM11 21h2M5 11c-1 1.6-1 3.4 0 5M19 11c1 1.6 1 3.4 0 5' },
     { u: 'reporte.html', n: 'Reporte diario', l: 'Reporte diario', d: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6M9 9h2' },
-    { u: 'relevo.html', n: 'Cambio de guardia', l: 'Cambio de guardia', d: 'M4 8h13l-3-3M20 16H7l3 3' }];
+    { u: 'relevo.html', n: 'Cambio de guardia', l: 'Cambio de guardia', d: 'M4 8h13l-3-3M20 16H7l3 3' },
+    { u: 'calicatas.html', n: 'Calicata', l: 'Calicata', d: 'M2 6h20M5 6l3 14h8l3-14M8 11h8M9.5 15.5h5' }];
   window.campoIconos = IC;
   function icono(d, t) { return '<svg width="' + t + '" height="' + t + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   window.campoIcono = icono;

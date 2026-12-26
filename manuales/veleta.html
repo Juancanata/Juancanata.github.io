@@ -1,0 +1,98 @@
+<article data-titulo="Manual del ensayo de veleta de campo" data-version="1.0 · diciembre 2026">
+
+<h1>Manual del ensayo de veleta de campo</h1>
+<p class="sub">Equipo, paso a paso, cálculo de Su, sensitividad, formato y control de calidad · Versión 1.0 · diciembre 2026 · Elaborado por Juan Rivera Chavez</p>
+
+<div class="nota"><b>Qué mide.</b> La resistencia al corte sin drenaje (Su) de un suelo fino y saturado. Se hinca una cruz de cuatro aletas, se gira despacio y se mide el torque que rompe el suelo.</div>
+
+<h2 id="c0">Cartilla rápida</h2>
+<table>
+<tr><th>Tema</th><th>Regla (ASTM D2573)</th></tr>
+<tr><td>Suelo</td><td>Arcillas y limos saturados, con Su menor de 200 kPa</td></tr>
+<tr><td>No sirve</td><td>Arena, grava, limo arenoso que drena o con lentes de arena</td></tr>
+<tr><td>Veleta</td><td>D de 35 a 100 mm; H de 1 a 2.5 veces D</td></tr>
+<tr><td>Hincado</td><td>5 diámetros del hueco por debajo del fondo, sin golpes ni giros</td></tr>
+<tr><td>Espera</td><td>5 minutos como máximo antes de girar</td></tr>
+<tr><td>Velocidad</td><td>0.1° por segundo (6° por minuto)</td></tr>
+<tr><td>Falla</td><td>De 2 a 5 minutos; de 10 a 20 en suelos muy blandos</td></tr>
+<tr><td>Remoldeado</td><td>5 a 10 vueltas rápidas y medir antes de 1 minuto</td></tr>
+</table>
+
+<h2 id="c1">1. Cuándo se usa</h2>
+<ul><li>Arcillas y limos blandos a firmes: bofedales, lagunas, fundaciones de diques.</li><li>Para saber cuánta resistencia pierde el suelo al amasarse.</li><li>En relaves finos, con cuidado: la velocidad normal puede ser muy lenta y el relave drena.</li></ul>
+<table><tr><th>Consistencia</th><th>Su (kPa)</th><th>En la mano</th></tr>
+<tr><td>Muy blanda</td><td>&lt; 12</td><td>Se escurre entre los dedos</td></tr>
+<tr><td>Blanda</td><td>12 a 25</td><td>Se amasa fácil</td></tr>
+<tr><td>Media</td><td>25 a 50</td><td>Se amasa con fuerza</td></tr>
+<tr><td>Firme</td><td>50 a 100</td><td>El pulgar deja marca</td></tr>
+<tr><td>Muy firme</td><td>100 a 200</td><td>La uña deja marca</td></tr>
+<tr><td>Dura</td><td>&gt; 200</td><td>Ni la uña: no uses la veleta</td></tr></table>
+
+<h2 id="c2">2. Equipo</h2>
+<figure data-fig="ve_partes"><figcaption>Figura 1. Medidas de la veleta. H es solo la parte recta de las aletas.</figcaption></figure>
+<ul class="check"><li>Veleta sin aletas dobladas ni gastadas. Mide D y H con pie de rey.</li><li>Varillas rectas y bien ajustadas.</li><li>Torquímetro calibrado, con la constancia a la mano.</li><li>Veleta grande para suelo blando; chica para suelo firme.</li><li>Cronómetro y transportador o marca para controlar el giro.</li></ul>
+
+<h2 id="c3">3. Paso a paso</h2>
+<figure data-fig="ve_pasos"><figcaption>Figura 2. El ensayo en cuatro pasos.</figcaption></figure>
+<ol>
+<li><b>Limpia el fondo</b> de la calicata o del pozo. Anota Zo, la profundidad del fondo.</li>
+<li><b>Hinca la veleta</b> de un solo empujón, vertical. La punta queda a 5 diámetros del hueco o más bajo el fondo. Anota Zf.</li>
+<li><b>Mide la fricción</b> de las varillas: gira sin veleta a la misma profundidad, o usa un acople que gira libre.</li>
+<li><b>Antes de 5 minutos</b>, gira a 0.1° por segundo, parejo.</li>
+<li><b>Anota el torque máximo</b> y el tiempo en que se dio.</li>
+<li><b>Da de 5 a 10 vueltas rápidas</b> para amasar el suelo.</li>
+<li><b>Antes de 1 minuto</b>, gira otra vez a 0.1° por segundo y anota el torque remoldeado.</li>
+<li><b>Baja</b> 0.50 a 0.75 m para el siguiente ensayo.</li>
+<li><b>Saca muestra</b> de ese nivel: humedad, límites y SUCS.</li>
+</ol>
+<figure data-fig="ve_curva"><figcaption>Figura 3. Torque contra giro: el pico y el remoldeado.</figcaption></figure>
+<div class="mal"><b>Seguridad.</b> En una calicata de 1.50 m o más nadie baja sin talud, banqueta o entibado evaluado. Es mejor hacer el ensayo en una banqueta o desde arriba con varillas.</div>
+
+<h2 id="c4">4. Cálculo</h2>
+<p class="formula">Su = 12 T ÷ [π D² (D ÷ cos i<sub>T</sub> + D ÷ cos i<sub>B</sub> + 6 H)]</p>
+<p>T es el torque sin la fricción. i<sub>T</sub> e i<sub>B</sub> son los ángulos de arriba y de abajo: 45° en la cónica y 0° en la rectangular. En el formato D y H van en cm y T en N·m; el resultado se multiplica por 1 000 para tener kPa.</p>
+<p>Con veleta rectangular y H = 2D queda más simple: Su = 6 T ÷ (7 π D³).</p>
+<div class="ej"><b>Ejemplo.</b> Cónica de 45°, D = 7 cm, H = 12 cm, T = 145 N·m.<br>D ÷ cos 45° = 9.90; suma = 9.90 + 9.90 + 72 = 91.8.<br>Su = 1 000 × 12 × 145 ÷ (π × 49 × 91.8) = <b>123 kPa</b>.<br>Remoldeado con 40 N·m: <b>34 kPa</b>. Sensitividad = 123 ÷ 34 = <b>3.6</b>.</div>
+<h3 id="c4-1">4.1 Sensitividad</h3>
+<table><tr><th>St = pico ÷ remoldeado</th><th>Qué significa</th></tr>
+<tr><td>1 a 2</td><td>Casi no pierde resistencia</td></tr><tr><td>2 a 4</td><td>Baja a media</td></tr><tr><td>4 a 8</td><td>Sensitiva: cuidado con el tránsito y la vibración</td></tr><tr><td>&gt; 8</td><td>Muy sensitiva: puede fluir</td></tr></table>
+<p>Los límites cambian un poco según el autor.</p>
+<h3 id="c4-2">4.2 Del ensayo al diseño</h3>
+<p>La veleta suele dar más resistencia que la que el suelo tiene en una falla real. Para diseño se corrige según la plasticidad:</p>
+<p class="formula">Su diseño = μ × Su veleta &nbsp;&nbsp; μ ≈ 1.7 − 0.54 log(IP)</p>
+<div class="ej"><b>Ejemplo.</b> IP = 40: μ = 1.7 − 0.54 × 1.602 = 0.835. Su = 0.835 × 123 = <b>103 kPa</b>.</div>
+<p>Es la corrección de Bjerrum. La aplica quien diseña; en el formato de campo va el valor medido.</p>
+
+<h2 id="c5">5. ¿El resultado tiene sentido?</h2>
+<table><tr><th>Señal</th><th>Qué revisar</th></tr>
+<tr><td>Falló en menos de 2 minutos</td><td>Se giró muy rápido: Su sale alto. En 10 segundos, a 0.1° por segundo, la veleta solo gira 1°</td></tr>
+<tr><td>El torque salta</td><td>Hay grava, raíces o conchas</td></tr>
+<tr><td>Pasa de 200 kPa</td><td>Fuera de la norma: usa otro ensayo</td></tr>
+<tr><td>Remoldeado mayor que el pico</td><td>Torques cambiados o veleta en suelo ya removido</td></tr>
+<tr><td>H ÷ D fuera de 1 a 2.5</td><td>Medidas mal anotadas o mm en vez de cm</td></tr>
+<tr><td>Zf − Zo muy chico</td><td>La veleta quedó en el suelo alterado del fondo</td></tr></table>
+
+<h2 id="c6">6. Qué se anota</h2>
+<ul class="check"><li>Forma, D, H, diámetro de la varilla y ángulos.</li><li>Zo, Zf y nivel de agua.</li><li>Tiempo entre hincado y giro, y tiempo hasta la falla.</li><li>Torque máximo, remoldeado y fricción.</li><li>Vueltas de remoldeo y velocidad.</li><li>Serie y calibración del torquímetro.</li><li>SUCS, humedad y cómo fue el hincado.</li></ul>
+
+<h2 id="c7">7. Errores frecuentes</h2>
+<table><tr><th>Error</th><th>Qué pasa</th></tr>
+<tr><td>Girar rápido</td><td>Su mayor</td></tr>
+<tr><td>Hincar a golpes</td><td>Suelo alterado: Su menor</td></tr>
+<tr><td>Esperar mucho antes de girar</td><td>El suelo se consolida: Su mayor</td></tr>
+<tr><td>No restar la fricción</td><td>Su mayor</td></tr>
+<tr><td>Usarla en arena limosa</td><td>El número no es Su</td></tr>
+<tr><td>Medir H con las puntas</td><td>Su menor</td></tr></table>
+
+<h2 id="c8">8. En la app</h2>
+<ol><li>La app sugiere la veleta solo en suelos finos.</li><li>Escribe las medidas y los torques. Si hay fricción, la resta.</li><li>Avisa si falló muy rápido, si pasa de 200 kPa o si las medidas no cuadran.</li><li>Toca <b>Excel</b> para sacar el formato.</li></ol>
+
+<h2 id="c9">9. Referencias</h2>
+<ul>
+<li>ASTM D2573/D2573M, veleta de campo en suelos finos saturados.</li>
+<li>NTP 339.155, ensayo de corte por veleta de campo en suelos cohesivos.</li>
+<li>Bjerrum, L. (1972, 1973): corrección de la veleta por plasticidad.</li>
+<li>ASTM STP 1014, Vane Shear Strength Testing in Soils.</li>
+<li>Formato de Stantec: «Ensayo de corte con veleta».</li>
+</ul>
+</article>

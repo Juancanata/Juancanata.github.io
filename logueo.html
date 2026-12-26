@@ -123,6 +123,7 @@ tr.cl{cursor:pointer}tr.cl:active td{background:var(--soft,#f3f3f3)}
 </div>
 </main>
 
+<script src="sucs.js"></script>
 <script src="logueo-motor.js"></script>
 <script src="figuras-logueo.js"></script>
 <script>
@@ -278,21 +279,16 @@ function qaSuelo(){const out=[],ts=D.suelo.tramos;let prevH=null;const add=(i,lv
     const F=N(t.F);if(F==null)add(i,'err','Falta la recuperación (m).');else if(F>h-d+0.005)add(i,'err','Recuperación '+F+' m mayor que el tramo ('+(h-d).toFixed(2)+' m).');
     const p=['Q','R','S','T'].map(k=>N(t[k])),s=p.reduce((a,b)=>a+(b||0),0);
     if(p.some(x=>x!=null)&&Math.abs(s-100)>2)add(i,'av','Los porcentajes suman '+s+' %.');
-    const sg=sugSucs(t);if(sg&&ok(t.W)&&String(t.W)!=='-'&&sg.fam&&sg.fam.indexOf(String(t.W)[0])<0)add(i,'av','SUCS '+t.W+' no coincide con los porcentajes (sugerido '+sg.s+').');
+    const sg=Sucs.revisa(t.W,porc(t));if(sg)add(i,'av',sg);
     if(String(t.X||'')!==''&&String(t.W||'')==='-')return;
     [['H','densidad/consistencia'],['M','humedad'],['W','el SUCS'],['X','la descripción']].forEach(([k,tx])=>{if(vac(t[k]))add(i,'av','Falta '+tx+'.');});});
   return out;}
 
 /* ---------- SUCS y descripción de suelo ---------- */
-function sugSucs(t){const G=N(t.R)||0,S=N(t.S)||0,F=N(t.T),pl=String(t.L||'').split('/')[0];if(F==null)return null;
-  if(F>50){const s=pl==='A'?'CH o MH':pl==='M'?'CL':pl==='B'?'ML o CL':'ML';return{s,fam:'MCOP',uno:s.length<=2};}
-  const g=G>S?'G':'S',fino=pl==='M'||pl==='A'?'C':'M';
-  if(F<=5)return{s:g+'P',fam:g,uno:1};if(F<12)return{s:g+'P-'+g+fino,fam:g,uno:1};return{s:g+fino,fam:g,uno:1};}
-function nombreSuelo(t){const s=String(t.W||'').trim(),G=N(t.R)||0,S=N(t.S)||0;if(!s||s==='-')return'';
-  const fn={ML:'Limo',CL:'Arcilla pobre',MH:'Limo elástico',CH:'Arcilla grasa','CL-ML':'Arcilla limosa',OL:'Limo orgánico',OH:'Arcilla orgánica',PT:'Turba'};
-  if(fn[s]){let n=fn[s];const gr=G+S;if(gr>=30){const pre=S>=G?'arenos':'gravos',fem=/Arcilla/.test(n);n+=' '+pre+(fem?'a':'o');const otro=S>=G?G:S;if(otro>=15)n+=' con '+(S>=G?'grava':'arena');}else if(gr>=15)n+=' con '+(S>=G?'arena':'grava');return n;}
-  const base=s.split('-')[0],dual=s.split('-')[1],G1=base[0]==='G',nom=(G1?'Grava ':'Arena ')+({W:'bien gradada',P:'mal gradada',M:G1?'limosa':'limosa',C:G1?'arcillosa':'arcillosa'}[base[1]]||'');
-  let n=nom;if(dual)n+=' con '+(dual[1]==='M'?'limo':'arcilla');const otro=G1?S:G;if(otro>=15)n+=(dual?' y ':' con ')+(G1?'arena':'grava');return n;}
+// La regla de los porcentajes está en sucs.js (la misma de las calicatas)
+function porc(t){const q=N(t.Q)||0,G=N(t.R)||0,S=N(t.S)||0,F=N(t.T),k=q>0&&F!=null&&G+S+F>0?100/(G+S+F):1;return{g:G*k,s:S*k,f:F==null?null:F*k,pl:t.L};} // el SUCS se decide con lo menor de 3", sin los bolones
+function sugSucs(t){return Sucs.sug(porc(t));}
+function nombreSuelo(t){return Sucs.nombre(t.W,porc(t)).replace('pobremente','mal');}
 const DESC={MS:'muy suelto',S:'suelto',Md:'medio denso',D:'denso',MD:'muy denso',MB:'muy blando',B:'blando',CM:'de consistencia media',C:'consistente',MC:'muy consistente'};
 const HUMT={S:'seco',LH:'ligeramente húmedo',H:'húmedo',MH:'muy húmedo',M:'mojado'},CEMT={D:'débil',M:'moderada',F:'fuerte'},PLT={N:'nula',B:'baja',M:'media',A:'alta'};
 const dos=(v,T)=>String(v||'').split('/').map(x=>T[x.trim()]).filter(Boolean).join(' a ');
@@ -470,7 +466,8 @@ function abrirTr(i){const t=D.suelo.tramos[i];if(!t)return;ED={tipo:'tr',i};
 function refrescarTr(){if(!ED||ED.tipo!=='tr')return;const t=D.suelo.tramos[ED.i],d=N(t.B),h=N(t.C),F=N(t.F);
   $('trCalc').textContent=d!=null&&h!=null?'Corrida '+(h-d).toFixed(2)+' m'+(F!=null&&h>d?' · recuperación '+f0(F/(h-d)*100)+' %':''):'';
   const p=['Q','R','S','T'].map(k=>N(t[k])),s=p.reduce((a,b)=>a+(b||0),0);$('sumP').textContent=p.some(x=>x!=null)?'Suma: '+s+' %':'';
-  const sg=sugSucs(t);$('sugS').innerHTML=sg?'Sugerido por % y plasticidad: <b>'+sg.s+'</b>'+(sg.s[1]==='P'&&sg.s.length<=5?' (W si está bien gradada)':'')+(sg.uno&&t.W!==sg.s?' · <u data-fill="sucs">aplicar</u>':''):'';
+  const sg=sugSucs(t),mal=Sucs.revisa(t.W,porc(t)),nmS=sg&&sg.uno?Sucs.nombre(sg.s,porc(t)).replace('pobremente','mal'):'';
+  $('sugS').innerHTML=sg?(mal?'<b style="color:var(--warn)">Revisa el SUCS.</b> ':'')+'Por los porcentajes: <b>'+sg.s+'</b>'+(nmS?' · '+nmS:'')+(sg.s[1]==='P'&&sg.uno?' (W si está bien gradada)':'')+(sg.uno&&t.W!==sg.s?' · <u data-fill="sucs">usar</u>':'')+'<br><span style="font-size:13px">'+sg.por.charAt(0).toUpperCase()+sg.por.slice(1)+'.</span>':'';
   const q=qaSuelo().filter(x=>x.i===ED.i);$('edQA').innerHTML=q.length?'<div class="card"><ul class="qa" style="margin:0">'+q.map(x=>'<li><span class="chip '+x.lvl+'">'+(x.lvl==='err'?'Error':'Aviso')+'</span><span>'+esc(x.msg)+'</span></li>').join('')+'</ul></div>':'';}
 
 
