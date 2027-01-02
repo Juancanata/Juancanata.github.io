@@ -1,6 +1,6 @@
 /* Service worker: guarda la app en el teléfono para usarla sin internet. La app llega cifrada y se abre con la llave de la cuenta (puerta.js) */
-const VERSION = '20270102ai';
-const PUBLICADA = '2027-01-02T10:13:25-05:00';
+const VERSION = '20270102ql';
+const PUBLICADA = '2027-01-02T11:24:14-05:00';
 importScripts('puerta.js');
 const PRE = Puerta.PRE, CACHE = PRE + VERSION, ENTRADA = 'puerta-' + VERSION;
 const FILES = ['entrar.html', 'puerta.js', 'lib/firebase.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
