@@ -1,0 +1,110 @@
+/* Gastos de los dos: lector de avisos de pago.
+   Corre dentro de tu cuenta de Google, cada 5 minutos. Solo lee los avisos de BCP, Yape y Falabella:
+   no borra, no envía ni cambia correos, y nunca abre los de códigos de seguridad.
+   La llave de abajo solo sirve para dejar avisos en "Por anotar"; no permite leer tus gastos. No la compartas.
+   Para empezar: elige "instalar" arriba y toca Ejecutar. Para detenerlo: ejecuta "quitar". */
+const APP = { proyecto: '@@PROYECTO@@', clave: '@@APIKEY@@', uid: '@@UID@@', q: '@@Q@@', llave: '@@LLAVE@@' };
+
+const DE = ['notificaciones@notificacionesbcp.com.pe', 'notificaciones@yape.pe', 'notificaciones@pe.notificaciones.bancofalabella.com'];
+const MONTO = '(S\\/|US\\$|\\$)\\s*([\\d,]+\\.\\d{2})';
+/* Un tipo por cada aviso: asunto exacto, dónde está el monto y dónde el nombre. Lo que no está aquí no se abre. */
+const TIPOS = [
+  { de: 0, asunto: /^Realizaste un consumo con tu Tarjeta de (Crédito|Débito) BCP/i, monto: 'consumo de ' + MONTO, nombre: /con tu Tarjeta de (?:Crédito|Débito) BCP en (.+?)\. Por tu seguridad/i, medio: a => /cr[eé]dito/i.test(a) ? 'BCP crédito' : 'BCP débito' },
+  { de: 0, asunto: /^Realizamos una devolución/i, monto: 'devuelto ' + MONTO, nombre: /Nombre del Comercio (.+?) Número de operación/i, medio: () => 'BCP', signo: -1, nota: 'Devolución' },
+  { de: 0, asunto: /CONSTANCIA DE PAGO DE SERVICIO/i, monto: 'Monto total: ' + MONTO, nombre: /Empresa: (.+?) Servicio:/i, medio: () => 'BCP' },
+  { de: 0, asunto: /^Constancia de Transferencia a (Otros Bancos|Terceros)/i, monto: '(?:transferido|enviado) ' + MONTO, nombre: /Enviado a (.+?) \*{2,}/i, medio: () => 'Transferencia BCP', propia: true },
+  { de: 0, asunto: /^Realizaste un retiro en un cajero/i, monto: 'retiro de ' + MONTO, fijo: 'Retiro en cajero', medio: () => 'BCP débito' },
+  { de: 1, asunto: /^Pago exitoso/i, monto: 'Monto total ' + MONTO, nombre: /Tu pago en (.+?) fue exitoso/i, medio: () => 'Yape' },
+  { de: 1, asunto: /notificaremos por cada yapeo que realices/i, monto: 'Monto de yapeo\\*? ' + MONTO, nombre: /Nombre del Beneficiario (.+?)\*? N[º°o]/i, medio: () => 'Yape' },
+  { de: 2, asunto: /^Notificación de Operaciones CMR/i, monto: 'Monto: ' + MONTO, nombre: /Comercio: (.+?) Monto:/i, medio: () => 'CMR Falabella' }
+];
+
+function instalar() {
+  quitar();
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('desde')) p.setProperty('desde', Utilities.formatDate(new Date(), 'America/Lima', 'yyyy/MM') + '/01'); // la primera vez trae lo de este mes
+  revisar();
+  ScriptApp.newTrigger('revisar').timeBased().everyMinutes(5).create();
+  console.log('Listo. Desde ahora reviso tu correo cada 5 minutos. Ya puedes cerrar esta página.');
+}
+
+function quitar() { ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t)); }
+
+function revisar() {
+  const turno = LockService.getScriptLock(); if (!turno.tryLock(1000)) return;
+  try {
+    const p = PropertiesService.getScriptProperties(), hechos = JSON.parse(p.getProperty('hechos') || '{}'), desde = p.getProperty('desde');
+    const correo = Gmail.Users.getProfile('me').emailAddress, hoy = Date.now(), guarda = () => p.setProperty('hechos', JSON.stringify(Object.fromEntries(Object.entries(hechos).slice(-300))));
+    let pagina, lista = [], nuevos = 0; const raros = [];
+    const q = '{' + DE.map(d => 'from:' + d).join(' ') + '} -in:spam ' + (p.getProperty('inicio') ? 'newer_than:3d' : 'after:' + desde);
+    do { const r = Gmail.Users.Messages.list('me', { q: q, maxResults: 100, includeSpamTrash: true, pageToken: pagina }); lista = lista.concat(r.messages || []); pagina = r.nextPageToken; } while (pagina);
+    lista.reverse().forEach(x => {
+      if (hechos[x.id]) return;
+      // primero solo el asunto: si no es un aviso de pago, el correo ni se abre
+      const cab = {}; Gmail.Users.Messages.get('me', x.id, { format: 'metadata', metadataHeaders: ['From', 'Subject'] }).payload.headers.forEach(h => cab[h.name.toLowerCase()] = h.value);
+      const de = DE.findIndex(d => (cab.from || '').toLowerCase().replace(/^.*<|>.*$/g, '').trim() === d), t = TIPOS.find(t => t.de === de && t.asunto.test(cab.subject || ''));
+      if (t) {
+        const m = Gmail.Users.Messages.get('me', x.id, { format: 'full' }), g = leer(t, cab.subject, texto(cuerpo(m.payload)), Number(m.internalDate));
+        if (!g) raros.push(cab.subject.split(' - Servicio')[0].slice(0, 60)); else if (!g.omitir) { if (dejar('g' + x.id, g)) nuevos++; else raros.push(cab.subject.split(' - Servicio')[0].slice(0, 60)); }
+      }
+      hechos[x.id] = Math.floor(hoy / 86400000); guarda();
+    });
+    Object.keys(hechos).forEach(k => { if (hechos[k] < hoy / 86400000 - 6) delete hechos[k]; }); guarda(); p.setProperty('inicio', 'hecho');
+    estado(correo, raros);
+    console.log(nuevos + ' pagos nuevos en "Por anotar".' + (raros.length ? ' No entendí: ' + raros.join('; ') : ''));
+  } finally { turno.releaseLock(); }
+}
+
+/* saca monto, comercio y fecha del texto de un aviso */
+function leer(t, asunto, s, recibido) {
+  const m = s.match(new RegExp(t.monto, 'i')), n = t.fijo || ((s.match(t.nombre) || [])[1]);
+  if (!m || !n) return null;
+  if (t.propia) { const yo = ((s.match(/^¡?Hola,? ([^,!]+)/i) || [])[1] || '').trim().toLowerCase(); if (yo && n.toLowerCase().indexOf(yo) === 0) return { omitir: true }; } // a tus propias cuentas
+  const g = { f: fecha(s, recibido), n: t.fijo || nombre(n), m: Number(m[2].replace(/,/g, '')) * (t.signo || 1), c: m[1] === 'S/' ? 'S/' : '$', o: t.medio(asunto), q: APP.q };
+  if (t.nota) g.d = t.nota;
+  return g.m ? g : null;
+}
+
+function nombre(n) {
+  const plin = /^PLIN-/i.test(n); n = n.replace(/^PLIN-/i, '').replace(/^(DLC|IZI|PAYU|MP|MERPAGO|NIUBIZ|CULQI|DL)\s*\*\s*/i, '').replace(/\*+\d*$/, '').replace(/\b\d{5,}\b.*$/, '').replace(/[*_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  n = n.toLowerCase().replace(/(^|[\s\-.\/])([a-záéíóúñ])/g, (_, a, b) => a + b.toUpperCase()).slice(0, 60) || 'Pago';
+  return plin ? 'Plin a ' + n : n;
+}
+
+function fecha(s, recibido) {
+  const M = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, set: 9, sep: 9, oct: 10, nov: 11, dic: 12 }, d2 = n => ('0' + n).slice(-2);
+  const r = Utilities.formatDate(new Date(recibido), 'America/Lima', "yyyy-MM-dd'T'HH:mm");
+  const x = s.match(/(\d{1,2})[\s-]+(?:de\s+)?([a-z]{3})[a-z]*[\s-]+(?:de\s+)?(\d{4})\s*(?:-|Hora:)\s*(\d{1,2}):(\d{2})\s*([ap])?/i);
+  if (!x || !M[x[2].toLowerCase()]) return r;
+  let h = Number(x[4]); if (x[6]) h = h % 12 + (/p/i.test(x[6]) ? 12 : 0);
+  const f = x[3] + '-' + d2(M[x[2].toLowerCase()]) + '-' + d2(x[1]) + 'T' + d2(h) + ':' + x[5];
+  return Math.abs(new Date(f.slice(0, 10)) - new Date(r.slice(0, 10))) > 4 * 86400000 ? r : f; // si la fecha no cuadra, vale la del correo
+}
+
+function cuerpo(p) {
+  const busca = (x, tipo) => x.mimeType === tipo && x.body && x.body.data ? x.body.data : (x.parts || []).reduce((a, y) => a || busca(y, tipo), null);
+  const d = busca(p, 'text/html') || busca(p, 'text/plain'); if (!d) return '';
+  return Utilities.newBlob(typeof d === 'string' ? Utilities.base64DecodeWebSafe(d) : d).getDataAsString('UTF-8');
+}
+
+function texto(h) {
+  const V = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú' };
+  return h.replace(/<(style|script|head|title)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&([aeiou])acute;/gi, (_, v) => V[v]).replace(/&ntilde;/g, 'ñ').replace(/&Ntilde;/g, 'Ñ').replace(/&iexcl;/g, '¡').replace(/&ordm;/g, 'º').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    .replace(/[\u200b-\u200d\u034f\ufeff\u00ad]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+/* deja el pago en tu lista privada; si ya estaba, no lo repite */
+function dejar(id, g) { const r = enviar('post', '?documentId=' + id + '&', g); if (r === 400) return false; if (r !== 200 && r !== 409) throw new Error(aviso(r)); return true; }
+function estado(correo, raros) {
+  const r = enviar('patch', '/estado-' + correo.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '?', { tipo: 'estado', correo: correo, ult: new Date().toISOString(), raros: raros.join('; ').slice(0, 300) });
+  if (r !== 200) throw new Error(aviso(r));
+}
+function aviso(r) { return r === 403 ? 'Firebase no aceptó la llave. Revisa que las reglas nuevas estén publicadas, o copia otra vez el programa desde la app.' : 'Firebase respondió ' + r + '. Se intentará de nuevo solo.'; }
+function enviar(metodo, resto, datos) {
+  const fields = {}, d = Object.assign({}, datos, { llave: APP.llave });
+  Object.keys(d).forEach(k => fields[k] = typeof d[k] === 'number' ? { doubleValue: d[k] } : { stringValue: String(d[k]) });
+  return UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + APP.proyecto + '/databases/(default)/documents/usuarios/' + APP.uid + '/datos' + resto + 'key=' + APP.clave,
+    { method: metodo, contentType: 'application/json', payload: JSON.stringify({ fields: fields }), muteHttpExceptions: true }).getResponseCode();
+}

@@ -8,9 +8,20 @@ service cloud.firestore {
     }
     match /gastos/{id} { allow read, write: if nosotros(); }
     match /config/{id} { allow read, write: if nosotros(); }
+
     // Lo de cada uno: su pareja no lo ve
     match /usuarios/{uid}/datos/{id} {
       allow read, write: if nosotros() && request.auth.uid == uid;
+      // El lector de correos solo puede dejar avisos, con su llave
+      allow create: if id.matches('g[0-9a-f]{8,24}') && lector(uid)
+        && nuevo().keys().hasOnly(['f', 'n', 'm', 'c', 'o', 'q', 'd', 'llave']);
+      allow create, update: if id.matches('estado-[a-z0-9-]{3,80}') && lector(uid)
+        && nuevo().keys().hasOnly(['tipo', 'correo', 'ult', 'raros', 'llave']);
+    }
+    function nuevo() { return request.resource.data; }
+    function lector(uid) {
+      return nuevo().llave is string && nuevo().llave.size() > 30
+        && nuevo().llave == get(/databases/$(database)/documents/usuarios/$(uid)/datos/lector).data.llave;
     }
   }
 }

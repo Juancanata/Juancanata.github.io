@@ -10,3 +10,7 @@ App de gastos para una pareja, instalable en el teléfono y usable sin señal. P
 - Antes de subir cambios: `python3 gastos/publicar.py`.
 
 Datos: `gastos/` y `config/` son de los dos; `usuarios/{uid}/datos/` es de cada uno (pagos por anotar, gastos privados, reglas recordadas, color).
+
+## Lector de correos
+
+`lector.txt` (programa) y `lector-permisos.txt` (manifiesto) se copian desde Ajustes > Leer mis correos y se pegan en script.google.com. La app llena los `@@…@@` con la cuenta y una llave propia. La llave solo permite crear avisos `g…` y actualizar `estado-…` en `usuarios/{uid}/datos/` (ver `fuente/firestore.rules`); no permite leer. Cada aviso reconocido está en `TIPOS`; los demás correos no se abren. La app clasifica sola lo que tenga una regla recordada. Un pago deshecho lleva `man` para que no se vuelva a clasificar solo.
