@@ -3,7 +3,7 @@
  "short_name": "Gastos",
  "start_url": "./",
  "scope": "./",
- "id": "./",
+ "id": "/gastos/",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#ffffff",

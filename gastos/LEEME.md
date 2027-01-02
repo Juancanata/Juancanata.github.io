@@ -8,6 +8,7 @@ App de gastos para una pareja, instalable en el teléfono y usable sin señal. P
 - `fuente/firestore.rules`: reglas para pegar en Firebase. Los correos reales se escriben solo en la consola, no aquí.
 - No usar `localStorage`: la app de campo vive en la misma página y sube a su nube todo lo que encuentra ahí.
 - Antes de subir cambios: `python3 gastos/publicar.py`.
+- En `manifest.webmanifest`, `id` debe ser `/gastos/`. Con `./` queda igual al de la app de campo y el navegador las toma como una sola.
 
 Datos: `gastos/` y `config/` son de los dos; `usuarios/{uid}/datos/` es de cada uno (pagos por anotar, gastos privados, reglas recordadas, color).
 
