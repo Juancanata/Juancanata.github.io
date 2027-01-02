@@ -1,6 +1,6 @@
 /* Service worker: guarda la app en el teléfono para usarla sin internet. La app llega cifrada y se abre con la llave de la cuenta (puerta.js) */
-const VERSION = '20270102ql';
-const PUBLICADA = '2027-01-02T11:24:14-05:00';
+const VERSION = '20270102ro';
+const PUBLICADA = '2027-01-02T13:02:26-05:00';
 importScripts('puerta.js');
 const PRE = Puerta.PRE, CACHE = PRE + VERSION, ENTRADA = 'puerta-' + VERSION;
 const FILES = ['entrar.html', 'puerta.js', 'lib/firebase.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
@@ -40,6 +40,7 @@ self.addEventListener('fetch', e => {
   if (url.host === 'tiles.maps.eox.at') { e.respondWith(foto(e.request)); return; } // foto del mapa: lo ya visto queda para usarlo sin señal
   if (url.origin !== location.origin || !url.pathname.startsWith(BASE)) return;
   const p = url.pathname.slice(BASE.length);
+  if (e.request.mode === 'navigate' && /^gastos\/?$/i.test(p) && p !== 'gastos/') { e.respondWith(Response.redirect(new URL('gastos/' + url.search, self.location.href).href)); return; } // sin la barra final o con mayúscula también es la app de gastos
   if (/^(gastos|c)\//.test(p) || p === 'sw.js' || p === 'llave.json') return; // otra app, y lo que se necesita siempre fresco
   e.respondWith((async () => {
     const ir = e.request.mode === 'navigate', en = await caches.open(ENTRADA), ab = (await Puerta.abiertas())[0];
