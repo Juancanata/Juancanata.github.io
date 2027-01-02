@@ -28,7 +28,7 @@ const TIPOS = [
 function instalar() {
   quitar();
   const p = PropertiesService.getScriptProperties();
-  p.setProperty('desde', Utilities.formatDate(new Date(), 'America/Lima', 'yyyy/MM') + '/01'); p.setProperty('inicio', ''); // al instalar trae lo de este mes; lo que ya llegó no se repite
+  p.setProperty('desde', Utilities.formatDate(new Date(), 'America/Lima', 'yyyy/MM') + '/01'); p.deleteProperty('inicio'); // al instalar trae lo de este mes; lo que ya llegó no se repite
   revisar();
   ScriptApp.newTrigger('revisar').timeBased().everyMinutes(5).create();
   console.log('Listo. Desde ahora reviso tu correo cada 5 minutos. Ya puedes cerrar esta página.');
