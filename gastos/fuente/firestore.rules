@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo estos dos correos entran (en minúsculas)
+    function nosotros() {
+      return request.auth != null
+        && request.auth.token.email in ['CORREO_1', 'CORREO_2'];
+    }
+    match /gastos/{id} { allow read, write: if nosotros(); }
+    match /config/{id} { allow read, write: if nosotros(); }
+    // Lo de cada uno: su pareja no lo ve
+    match /usuarios/{uid}/datos/{id} {
+      allow read, write: if nosotros() && request.auth.uid == uid;
+    }
+  }
+}

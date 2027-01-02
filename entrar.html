@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>try{(function(){var T=localStorage.getItem("tema")||"auto",h=new Date().getHours(),M=JSON.parse(localStorage.getItem("turno_mano")||"null"),n=M&&M.hasta>Date.now()?M.t=="N":h<7||h>=19,d=document.documentElement;d.dataset.tema=T=="auto"?(n?"oscuro":"claro"):T;if(localStorage.getItem("anim")=="no")d.dataset.anim="no"})()}catch(e){}</script>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Campo"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+html{--bg:#F2EFEC;--card:#FFFFFF;--fg:#000000;--muted:#55504B;--line:#E2DDDB;--inp:#FFFFFF;--pri:#B84A1B;--ok:#1E6B34;--okbg:#E6F4EA;--warn:#7A4300;--warnbg:#FFF1D6;color-scheme:light}
+html[data-tema="oscuro"]{--bg:#000000;--card:#1C1A18;--fg:#F2EFEC;--muted:#C9C4BD;--line:#34302C;--inp:#24211F;--pri:#ED6631;--ok:#8FDDA6;--okbg:#12301C;--warn:#F5C26B;--warnbg:#33260E;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;font:16px/1.4 Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+header{background:#000;color:#fff;border-bottom:3px solid #ED6631;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px 16px;font-size:18px;font-weight:700}
+main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:clamp(20px,9vh,96px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+form{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 20px 16px}
+h1{margin:0;font-size:22px;line-height:1.25}p{margin:6px 0 0;font-size:14.5px;color:var(--muted)}
+label{display:block;margin-top:16px;font-size:14px;color:var(--muted)}
+input{display:block;width:100%;min-height:50px;margin-top:5px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--inp);color:var(--fg);font:16px Roboto,Arial,sans-serif}
+button{width:100%;min-height:52px;border:0;border-radius:26px;font:700 16px Roboto,Arial,sans-serif;cursor:pointer}
+#en{margin-top:20px;background:#ED6631;color:#000}#en:disabled{opacity:.7;cursor:default}#ol{margin-top:4px;background:none;color:var(--pri);font-size:15px}
+:focus-visible{outline:3px solid #ED6631;outline-offset:2px}
+#er{margin-top:14px;border-radius:12px;padding:10px 13px;background:var(--warnbg);color:var(--warn);font-size:14.5px}#er.ok{background:var(--okbg);color:var(--ok)}#ba{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:18px 0 8px}#ba i{display:block;height:10px;width:0;border-radius:5px;background:#ED6631;transition:width .2s}#pc{font-variant-numeric:tabular-nums}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>Apps de campo</header>
+<main>
+<form id="f" novalidate hidden>
+<h1>Entra con tu cuenta</h1>
+<p id="nt">Se pide una vez en cada equipo, con internet. Después la app funciona sin señal.</p>
+<label>Correo<input type="email" id="em" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+<label>Contraseña<input type="password" id="pw" autocomplete="current-password"></label>
+<div id="er" role="alert" hidden></div>
+<button type="submit" id="en">Entrar</button>
+<button type="button" id="ol">Olvidé mi contraseña</button>
+</form>
+<form id="g" hidden onsubmit="return false">
+<h1>Abriendo la app</h1>
+<p id="gt" role="status">Un momento…</p>
+<div id="ba"><i></i></div><p id="pc"></p>
+<button type="button" id="ot" hidden style="margin-top:16px;background:#ED6631;color:#000">Intentar otra vez</button>
+<button type="button" id="cs" hidden style="margin-top:4px;background:none;color:var(--pri);font-size:15px">Entrar con mi correo y contraseña</button>
+</form></main>
+<script src="puerta.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CONFIG = {
+    apiKey: 'AIzaSyCjz38bA5FBMbSQfZkyhUnumYCADEmvFGo',
+    authDomain: 'apps-campo.firebaseapp.com',
+    projectId: 'apps-campo',
+    storageBucket: 'apps-campo.firebasestorage.app',
+    messagingSenderId: '805477773715',
+    appId: '1:805477773715:web:c7b639c194b5ff38673866'
+  };
+  var $ = function (i) { return document.getElementById(i); }, P = window.Puerta, ls = window.localStorage, FB = null, A = null, usuario = null, q = new URLSearchParams(location.search).get('a') || '', va = /^[a-z]+\.html(\?[^#]*)?$/.test(q) && !/^entrar/.test(q) ? q : './';
+  function get(k) { try { return JSON.parse(ls.getItem(k)); } catch (e) { return null; } }
+  function dice(t, ok) { var e = $('er'); e.textContent = t; e.className = ok ? 'ok' : ''; e.hidden = !t; }
+  function ve(c) { $('f').hidden = c !== 'f'; $('g').hidden = c !== 'g'; }
+  function paso(t, n, m) { $('gt').textContent = t; $('ba').firstChild.style.width = (m ? n / m * 100 : 0) + '%'; $('pc').textContent = m ? Math.round(n / m * 100) + ' %' : ''; }
+  function porque(e) { var c = String(e && (e.code || e.message || e)); return /invalid-credential|wrong-password|user-not-found|invalid-email/.test(c) ? 'Correo o contraseña incorrectos.' : /too-many/.test(c) ? 'Muchos intentos. Espera unos minutos.' : /otra-cuenta/.test(c) ? 'Este equipo guarda datos de otra cuenta. Entra con esa cuenta.' : /sin-acceso/.test(c) ? 'Esta cuenta no tiene acceso a la app.' : /network|offline|unavailable|fetch|load failed|Firebase$/i.test(c) ? 'Sin señal. Intenta cuando tengas internet.' : / \d{3}$/.test(c) ? 'La descarga se cortó. Intenta otra vez: sigue desde donde quedó.' : /DecompressionStream/.test(c) ? 'Este navegador es muy antiguo. Actualiza el teléfono.' : /quota/i.test(c) ? 'No queda espacio en este equipo para guardar la app.' : 'No se pudo abrir: ' + c; }
+
+  /* ---------- cuenta ---------- */
+  async function fb() {
+    if (!FB) { await new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'lib/firebase.js'; s.onload = ok; s.onerror = function () { ko(new Error('No se pudo cargar Firebase')); }; document.head.appendChild(s); }); FB = window.FB; var app = FB.initializeApp(CONFIG); A = { app: app, auth: FB.initializeAuth(app, { persistence: [FB.indexedDBLocalPersistence, FB.browserLocalPersistence] }), db: FB.getFirestore(app) }; window.PuertaFB = A; }
+    return new Promise(function (ok) { var un = FB.onAuthStateChanged(A.auth, function (u) { usuario = u; setTimeout(function () { if (un) un(); }, 0); ok(u); }); });
+  }
+  async function llave(u) { var x = null; (await FB.getDocs(FB.collection(A.db, 'usuarios', u.uid, 'app'))).forEach(function (d) { if (d.id === 'llave') x = d.data(); }); return x && x.priv || null; }
+  async function entra(em, pw) {
+    await fb(); var u = (await FB.signInWithEmailAndPassword(A.auth, em, pw)).user, d = get('sync_uid'), no = '', k = null; if (d && d !== u.uid) no = 'otra-cuenta'; else { k = await llave(u); if (!k) no = 'sin-acceso'; }
+    if (no) { try { await FB.signOut(A.auth); } catch (e) {} throw { code: no }; }
+    usuario = u; await P.guarda(k); ls.setItem('sync_on', 'true'); ls.setItem('sync_email', JSON.stringify(em)); ls.setItem('sync_uid', JSON.stringify(u.uid));
+  }
+
+  /* ---------- abrir la app en este equipo ---------- */
+  async function controla() { // que el guardián de la app esté atendiendo esta página
+    if (!('serviceWorker' in navigator)) throw new Error('este navegador no puede guardar la app'); var sw = navigator.serviceWorker; await sw.register('sw.js', { updateViaCache: 'none' }); await sw.ready;
+    if (!sw.controller) await new Promise(function (ok) { var t = setTimeout(ok, 9000); sw.addEventListener('controllerchange', function () { clearTimeout(t); ok(); }); }); return !!sw.controller;
+  }
+  async function abre() {
+    var ya = (await P.abiertas()).length; if (!ya) {
+      if (!navigator.onLine) throw new Error('network'); paso('Comprobando tu cuenta…'); var k = await P.lee(); if (!k) { var u = usuario || await fb(); if (!u) { ls.setItem('sync_on', 'false'); var x = new Error('sesion'); x.sesion = 1; throw x; } k = await llave(u); if (!k) throw { code: 'sin-acceso' }; await P.guarda(k); }
+      paso('Guardando la app en este equipo. Deja esta página abierta.', 0, 1); var vivo = true; try { await P.instala(k, function (n, m) { if (vivo) paso('Guardando la app en este equipo. Deja esta página abierta.', n, m); }); } catch (x) { vivo = false; throw x; }
+    }
+    paso(ya ? 'Un momento…' : 'Ya casi…', 1, 1); if (!(await controla()) && !sessionStorage.getItem('puerta_otra')) { sessionStorage.setItem('puerta_otra', '1'); location.reload(); return; } sessionStorage.removeItem('puerta_otra');
+    if (usuario && !ya) try { await trae(); } catch (e) { /* la app vuelve a sincronizar al abrir */ }
+    location.replace(va);
+  }
+  async function trae() { // los datos de la cuenta, antes de mostrar la app
+    var c = (await P.abiertas())[0].c, r = await c.match('sync.js'), u = URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' })); window.FB = FB; await new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+    await window.campoSync.sincronizar({ prog: function (p) { paso('Bajando tus datos…', p, 100); } });
+  }
+  async function va2() { ve('g'); $('ot').hidden = $('cs').hidden = true; try { await abre(); } catch (e) { if (e && e.sesion) { forma(); dice('Tu sesión venció. Entra otra vez.'); return; } $('gt').textContent = porque(e); $('ba').firstChild.style.width = 0; $('pc').textContent = ''; $('ot').hidden = false; $('cs').hidden = false; } }
+
+  function forma() { ve('f'); var c = get('sync_email'); if (c && !$('em').value) $('em').value = c; if (Object.keys(ls).some(function (k) { return /^(sondaje|calicata)_/.test(k); }) && !/sigue aquí/.test($('nt').textContent)) $('nt').textContent += ' Lo que tienes guardado en este equipo sigue aquí y lo verás al entrar.'; $('en').disabled = false; $('en').textContent = 'Entrar'; }
+  $('ot').onclick = va2; $('cs').onclick = function () { forma(); dice(''); };
+  $('f').addEventListener('submit', async function (ev) {
+    ev.preventDefault(); var em = $('em').value.trim(), pw = $('pw').value, b = $('en'); dice(''); if (!em || !pw) { dice('Escribe tu correo y tu contraseña.'); (em ? $('pw') : $('em')).focus(); return; }
+    if (!navigator.onLine) { dice('Sin señal. Para entrar necesitas internet.'); return; } b.disabled = true; b.textContent = 'Entrando…';
+    try { await entra(em, pw); } catch (x) { dice(porque(x)); b.disabled = false; b.textContent = 'Entrar'; return; } $('pw').value = ''; va2();
+  });
+  $('ol').onclick = async function () { var em = $('em').value.trim(); if (!em) { dice('Escribe tu correo arriba.'); $('em').focus(); return; } try { await fb(); await FB.sendPasswordResetEmail(A.auth, em); dice('Te enviamos un correo para cambiar la contraseña. Revisa también la carpeta de no deseados.', 1); } catch (x) { dice(porque(x)); } };
+  if (ls.getItem('sync_on') === 'true') va2(); else forma();
+})();
+</script>
+</body>
+</html>

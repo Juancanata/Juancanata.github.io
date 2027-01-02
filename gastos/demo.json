@@ -1,0 +1,1124 @@
+{
+"ingresos": {
+"2026-11": {
+"a": 3500,
+"b": 3200
+},
+"2026-12": {
+"a": 3500,
+"b": 3200
+}
+},
+"presupuesto": {
+"2026-11": {
+"a": {
+"seguros": 85,
+"suscripciones": 30,
+"gasolina": 240,
+"gym": 80,
+"celular": 40,
+"salidas": 120,
+"comida": 450,
+"compras": 200,
+"imprevistos": 100,
+"inversiones": 200,
+"internet": 90,
+"transporte": 50,
+"ahorro": 400
+},
+"b": {
+"seguros": 60,
+"suscripciones": 35,
+"celular": 30,
+"salidas": 80,
+"comida": 350,
+"compras": 220,
+"imprevistos": 80,
+"tesis": 150,
+"transporte": 90,
+"unas": 60,
+"ahorro": 500
+}
+}
+},
+"gastos": [
+{
+"id": "d094",
+"f": "2026-12-31T08:12",
+"n": "Yuli C.",
+"m": 12,
+"c": "S/",
+"cat": null,
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "d095",
+"f": "2026-12-30T20:41",
+"n": "Comercial Andes SAC",
+"m": 48.5,
+"c": "S/",
+"cat": null,
+"q": "a",
+"o": "BCP débito"
+},
+{
+"id": "d097",
+"f": "2026-12-30T17:22",
+"n": "Carmen V.",
+"m": 20,
+"c": "S/",
+"cat": null,
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "d096",
+"f": "2026-12-29T14:05",
+"n": "Marco T.",
+"m": 35,
+"c": "S/",
+"cat": null,
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e081",
+"f": "2026-12-27T08:55",
+"n": "Taxi Volcán",
+"m": 9.5,
+"c": "S/",
+"cat": "transporte",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e050",
+"f": "2026-12-26T17:21",
+"n": "Minimarket Sol",
+"m": 29.0,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP débito"
+},
+{
+"id": "e078",
+"f": "2026-12-25T19:45",
+"n": "Tienda Norte",
+"m": 38.5,
+"c": "S/",
+"cat": "compras",
+"q": "b",
+"o": "Tarjeta"
+},
+{
+"id": "e064",
+"f": "2026-12-25T09:08",
+"n": "Minimarket Sol",
+"m": 25.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP débito"
+},
+{
+"id": "e100",
+"f": "2026-12-24T13:15",
+"n": "Cena de Nochebuena",
+"m": 142.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e099",
+"f": "2026-12-23T19:40",
+"n": "Regalos de Navidad",
+"m": 145,
+"c": "S/",
+"cat": "compras",
+"q": "b",
+"o": "Tarjeta"
+},
+{
+"id": "e048",
+"f": "2026-12-21T18:36",
+"n": "Pollería Don Pepe",
+"m": 48.0,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e092",
+"f": "2026-12-21T11:30",
+"n": "Grifo El Trébol",
+"m": 130,
+"c": "S/",
+"cat": "gasolina",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e052",
+"f": "2026-12-20T18:15",
+"n": "Café Central",
+"m": 10.0,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e054",
+"f": "2026-12-20T15:53",
+"n": "Tienda Norte",
+"m": 88.0,
+"c": "S/",
+"cat": "compras",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e065",
+"f": "2026-12-19T18:54",
+"n": "Taxi Volcán",
+"m": 9.0,
+"c": "S/",
+"cat": "transporte",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e098",
+"f": "2026-12-19T15:40",
+"n": "Impresiones Rápidas",
+"m": 48,
+"c": "S/",
+"cat": "tesis",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e077",
+"f": "2026-12-19T13:47",
+"n": "Bus Ruta 7",
+"m": 2.0,
+"c": "S/",
+"cat": "transporte",
+"q": "b",
+"o": "Efectivo"
+},
+{
+"id": "e058",
+"f": "2026-12-19T11:43",
+"n": "Taxi Volcán",
+"m": 12.5,
+"c": "S/",
+"cat": "transporte",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e072",
+"f": "2026-12-18T17:08",
+"n": "Librería Punto",
+"m": 29.0,
+"c": "S/",
+"cat": "tesis",
+"q": "b",
+"o": "Efectivo"
+},
+{
+"id": "e059",
+"f": "2026-12-17T17:05",
+"n": "Café Central",
+"m": 21.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e063",
+"f": "2026-12-17T12:33",
+"n": "Menú La Esquina",
+"m": 15.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e071",
+"f": "2026-12-16T13:42",
+"n": "Tienda Norte",
+"m": 45.5,
+"c": "S/",
+"cat": "compras",
+"q": "b",
+"o": "Tarjeta"
+},
+{
+"id": "e097",
+"f": "2026-12-16T09:00",
+"n": "Aporte a ETF",
+"m": 200,
+"c": "S/",
+"cat": "inversiones",
+"q": "a",
+"o": "Transferencia"
+},
+{
+"id": "e068",
+"f": "2026-12-15T15:15",
+"n": "Menú La Esquina",
+"m": 12.5,
+"c": "S/",
+"cat": "comida",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e096",
+"f": "2026-12-15T12:10",
+"n": "A mi cuenta de ahorros",
+"m": 500,
+"c": "S/",
+"cat": "ahorro",
+"q": "b",
+"o": "Transferencia"
+},
+{
+"id": "e095",
+"f": "2026-12-15T12:00",
+"n": "A mi cuenta de ahorros",
+"m": 400,
+"c": "S/",
+"cat": "ahorro",
+"q": "a",
+"o": "Transferencia"
+},
+{
+"id": "e055",
+"f": "2026-12-14T10:40",
+"n": "Pollería Don Pepe",
+"m": 54.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e051",
+"f": "2026-12-14T09:04",
+"n": "Taxi Volcán",
+"m": 14.5,
+"c": "S/",
+"cat": "transporte",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e093",
+"f": "2026-12-13T16:00",
+"n": "Salón Lila",
+"m": 55,
+"c": "S/",
+"cat": "unas",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e053",
+"f": "2026-12-13T13:39",
+"n": "Cine Plaza",
+"m": 28.5,
+"c": "S/",
+"cat": "salidas",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e094",
+"f": "2026-12-12T18:20",
+"n": "Ferretería El Clavo",
+"m": 58,
+"c": "S/",
+"cat": "imprevistos",
+"q": "a",
+"o": "Efectivo"
+},
+{
+"id": "e079",
+"f": "2026-12-12T13:05",
+"n": "Librería Punto",
+"m": 15.0,
+"c": "S/",
+"cat": "tesis",
+"q": "b",
+"o": "Efectivo"
+},
+{
+"id": "e076",
+"f": "2026-12-12T10:04",
+"n": "Heladería Nieve",
+"m": 20.0,
+"c": "S/",
+"cat": "salidas",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e074",
+"f": "2026-12-11T08:01",
+"n": "Taxi Volcán",
+"m": 9.0,
+"c": "S/",
+"cat": "transporte",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e062",
+"f": "2026-12-10T14:52",
+"n": "Pollería Don Pepe",
+"m": 59.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e061",
+"f": "2026-12-10T11:47",
+"n": "Tienda Norte",
+"m": 93.5,
+"c": "S/",
+"cat": "compras",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e056",
+"f": "2026-12-09T21:39",
+"n": "Menú La Esquina",
+"m": 12.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e091",
+"f": "2026-12-09T12:30",
+"n": "Grifo El Trébol",
+"m": 120,
+"c": "S/",
+"cat": "gasolina",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e067",
+"f": "2026-12-08T19:01",
+"n": "Taxi Volcán",
+"m": 13.5,
+"c": "S/",
+"cat": "transporte",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e057",
+"f": "2026-12-08T10:47",
+"n": "Minimarket Sol",
+"m": 28.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP débito"
+},
+{
+"id": "e090",
+"f": "2026-12-08T07:00",
+"n": "Series Plus",
+"m": 34.9,
+"c": "S/",
+"cat": "suscripciones",
+"q": "b",
+"o": "Tarjeta"
+},
+{
+"id": "e069",
+"f": "2026-12-07T12:23",
+"n": "Heladería Nieve",
+"m": 11.0,
+"c": "S/",
+"cat": "salidas",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e049",
+"f": "2026-12-06T11:28",
+"n": "Menú La Esquina",
+"m": 12.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e070",
+"f": "2026-12-06T09:23",
+"n": "Bus Ruta 7",
+"m": 3.0,
+"c": "S/",
+"cat": "transporte",
+"q": "b",
+"o": "Efectivo"
+},
+{
+"id": "e089",
+"f": "2026-12-06T07:00",
+"n": "Música Sin Fin",
+"m": 6.99,
+"c": "$",
+"cat": "suscripciones",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e088",
+"f": "2026-12-05T19:00",
+"n": "Gimnasio Fuerza",
+"m": 80,
+"c": "S/",
+"cat": "gym",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e060",
+"f": "2026-12-05T09:02",
+"n": "Cine Plaza",
+"m": 41.5,
+"c": "S/",
+"cat": "salidas",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e080",
+"f": "2026-12-04T21:54",
+"n": "Mercado Central Puesto 12",
+"m": 64.5,
+"c": "S/",
+"cat": "comida",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e075",
+"f": "2026-12-04T15:04",
+"n": "Menú La Esquina",
+"m": 14.5,
+"c": "S/",
+"cat": "comida",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e066",
+"f": "2026-12-04T12:13",
+"n": "Mercado Central Puesto 12",
+"m": 61.0,
+"c": "S/",
+"cat": "comida",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e087",
+"f": "2026-12-04T10:20",
+"n": "Plan Celular",
+"m": 29.9,
+"c": "S/",
+"cat": "celular",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e086",
+"f": "2026-12-04T10:00",
+"n": "Plan Celular",
+"m": 39.9,
+"c": "S/",
+"cat": "celular",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e082",
+"f": "2026-12-02T17:42",
+"n": "Menú La Esquina",
+"m": 14.0,
+"c": "S/",
+"cat": "comida",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e073",
+"f": "2026-12-02T15:58",
+"n": "Mercado Central Puesto 12",
+"m": 59.5,
+"c": "S/",
+"cat": "comida",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e085",
+"f": "2026-12-02T09:10",
+"n": "Internet Hogar",
+"m": 89.9,
+"c": "S/",
+"cat": "internet",
+"q": "a",
+"o": "BCP débito"
+},
+{
+"id": "e084",
+"f": "2026-12-01T08:05",
+"n": "Seguro Andino",
+"m": 60,
+"c": "S/",
+"cat": "seguros",
+"q": "b",
+"o": "Tarjeta"
+},
+{
+"id": "e083",
+"f": "2026-12-01T08:00",
+"n": "Seguro Andino",
+"m": 85,
+"c": "S/",
+"cat": "seguros",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e015",
+"f": "2026-11-28T09:45",
+"n": "Pollería Don Pepe",
+"m": 70.0,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e031",
+"f": "2026-11-27T17:19",
+"n": "Mercado Central Puesto 12",
+"m": 73.0,
+"c": "S/",
+"cat": "comida",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e016",
+"f": "2026-11-26T11:32",
+"n": "Menú La Esquina",
+"m": 13.0,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e028",
+"f": "2026-11-25T20:08",
+"n": "Bus Ruta 7",
+"m": 3.0,
+"c": "S/",
+"cat": "transporte",
+"q": "b",
+"o": "Efectivo"
+},
+{
+"id": "e006",
+"f": "2026-11-24T18:02",
+"n": "Cine Plaza",
+"m": 45.0,
+"c": "S/",
+"cat": "salidas",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e021",
+"f": "2026-11-24T14:26",
+"n": "Bus Ruta 7",
+"m": 3.0,
+"c": "S/",
+"cat": "transporte",
+"q": "b",
+"o": "Efectivo"
+},
+{
+"id": "e022",
+"f": "2026-11-22T11:49",
+"n": "Tienda Norte",
+"m": 40.5,
+"c": "S/",
+"cat": "compras",
+"q": "b",
+"o": "Tarjeta"
+},
+{
+"id": "e008",
+"f": "2026-11-22T10:39",
+"n": "Pollería Don Pepe",
+"m": 60.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e004",
+"f": "2026-11-21T20:11",
+"n": "Taxi Volcán",
+"m": 11.5,
+"c": "S/",
+"cat": "transporte",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e042",
+"f": "2026-11-21T11:30",
+"n": "Grifo El Trébol",
+"m": 98,
+"c": "S/",
+"cat": "gasolina",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e001",
+"f": "2026-11-19T21:59",
+"n": "Pollería Don Pepe",
+"m": 50.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e027",
+"f": "2026-11-19T11:28",
+"n": "Heladería Nieve",
+"m": 12.5,
+"c": "S/",
+"cat": "salidas",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e012",
+"f": "2026-11-18T11:40",
+"n": "Café Central",
+"m": 20.0,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e009",
+"f": "2026-11-18T09:03",
+"n": "Menú La Esquina",
+"m": 12.0,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e026",
+"f": "2026-11-16T20:31",
+"n": "Menú La Esquina",
+"m": 12.0,
+"c": "S/",
+"cat": "comida",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e002",
+"f": "2026-11-16T16:54",
+"n": "Menú La Esquina",
+"m": 15.0,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e047",
+"f": "2026-11-16T09:00",
+"n": "Aporte a ETF",
+"m": 200,
+"c": "S/",
+"cat": "inversiones",
+"q": "a",
+"o": "Transferencia"
+},
+{
+"id": "e024",
+"f": "2026-11-15T20:59",
+"n": "Mercado Central Puesto 12",
+"m": 46.5,
+"c": "S/",
+"cat": "comida",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e046",
+"f": "2026-11-15T12:10",
+"n": "A mi cuenta de ahorros",
+"m": 500,
+"c": "S/",
+"cat": "ahorro",
+"q": "b",
+"o": "Transferencia"
+},
+{
+"id": "e045",
+"f": "2026-11-15T12:00",
+"n": "A mi cuenta de ahorros",
+"m": 400,
+"c": "S/",
+"cat": "ahorro",
+"q": "a",
+"o": "Transferencia"
+},
+{
+"id": "e007",
+"f": "2026-11-14T15:41",
+"n": "Tienda Norte",
+"m": 101.5,
+"c": "S/",
+"cat": "compras",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e029",
+"f": "2026-11-14T09:25",
+"n": "Tienda Norte",
+"m": 66.5,
+"c": "S/",
+"cat": "compras",
+"q": "b",
+"o": "Tarjeta"
+},
+{
+"id": "e043",
+"f": "2026-11-13T16:00",
+"n": "Salón Lila",
+"m": 50,
+"c": "S/",
+"cat": "unas",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e044",
+"f": "2026-11-12T18:20",
+"n": "Ferretería El Clavo",
+"m": 23.5,
+"c": "S/",
+"cat": "imprevistos",
+"q": "a",
+"o": "Efectivo"
+},
+{
+"id": "e011",
+"f": "2026-11-12T15:37",
+"n": "Taxi Volcán",
+"m": 14.0,
+"c": "S/",
+"cat": "transporte",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e023",
+"f": "2026-11-12T09:19",
+"n": "Librería Punto",
+"m": 27.5,
+"c": "S/",
+"cat": "tesis",
+"q": "b",
+"o": "Efectivo"
+},
+{
+"id": "e005",
+"f": "2026-11-11T10:05",
+"n": "Café Central",
+"m": 10.0,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e014",
+"f": "2026-11-10T14:35",
+"n": "Tienda Norte",
+"m": 88.5,
+"c": "S/",
+"cat": "compras",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e025",
+"f": "2026-11-09T19:06",
+"n": "Taxi Volcán",
+"m": 7.0,
+"c": "S/",
+"cat": "transporte",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e010",
+"f": "2026-11-09T17:01",
+"n": "Minimarket Sol",
+"m": 19.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP débito"
+},
+{
+"id": "e041",
+"f": "2026-11-09T12:30",
+"n": "Grifo El Trébol",
+"m": 105,
+"c": "S/",
+"cat": "gasolina",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e020",
+"f": "2026-11-08T08:30",
+"n": "Heladería Nieve",
+"m": 10.0,
+"c": "S/",
+"cat": "salidas",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e030",
+"f": "2026-11-08T08:17",
+"n": "Librería Punto",
+"m": 21.5,
+"c": "S/",
+"cat": "tesis",
+"q": "b",
+"o": "Efectivo"
+},
+{
+"id": "e040",
+"f": "2026-11-08T07:00",
+"n": "Series Plus",
+"m": 34.9,
+"c": "S/",
+"cat": "suscripciones",
+"q": "b",
+"o": "Tarjeta"
+},
+{
+"id": "e003",
+"f": "2026-11-07T20:32",
+"n": "Minimarket Sol",
+"m": 42.5,
+"c": "S/",
+"cat": "comida",
+"q": "a",
+"o": "BCP débito"
+},
+{
+"id": "e039",
+"f": "2026-11-06T07:00",
+"n": "Música Sin Fin",
+"m": 6.99,
+"c": "$",
+"cat": "suscripciones",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e018",
+"f": "2026-11-05T21:18",
+"n": "Taxi Volcán",
+"m": 7.0,
+"c": "S/",
+"cat": "transporte",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e038",
+"f": "2026-11-05T19:00",
+"n": "Gimnasio Fuerza",
+"m": 80,
+"c": "S/",
+"cat": "gym",
+"q": "a",
+"o": "Yape"
+},
+{
+"id": "e017",
+"f": "2026-11-04T17:49",
+"n": "Mercado Central Puesto 12",
+"m": 44.5,
+"c": "S/",
+"cat": "comida",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e037",
+"f": "2026-11-04T10:20",
+"n": "Plan Celular",
+"m": 29.9,
+"c": "S/",
+"cat": "celular",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e036",
+"f": "2026-11-04T10:00",
+"n": "Plan Celular",
+"m": 39.9,
+"c": "S/",
+"cat": "celular",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e019",
+"f": "2026-11-02T21:43",
+"n": "Menú La Esquina",
+"m": 13.5,
+"c": "S/",
+"cat": "comida",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e013",
+"f": "2026-11-02T18:05",
+"n": "Cine Plaza",
+"m": 37.5,
+"c": "S/",
+"cat": "salidas",
+"q": "a",
+"o": "BCP crédito"
+},
+{
+"id": "e032",
+"f": "2026-11-02T11:11",
+"n": "Taxi Volcán",
+"m": 14.0,
+"c": "S/",
+"cat": "transporte",
+"q": "b",
+"o": "Yape"
+},
+{
+"id": "e035",
+"f": "2026-11-02T09:10",
+"n": "Internet Hogar",
+"m": 89.9,
+"c": "S/",
+"cat": "internet",
+"q": "a",
+"o": "BCP débito"
+},
+{
+"id": "e034",
+"f": "2026-11-01T08:05",
+"n": "Seguro Andino",
+"m": 60,
+"c": "S/",
+"cat": "seguros",
+"q": "b",
+"o": "Tarjeta"
+},
+{
+"id": "e033",
+"f": "2026-11-01T08:00",
+"n": "Seguro Andino",
+"m": 85,
+"c": "S/",
+"cat": "seguros",
+"q": "a",
+"o": "BCP crédito"
+}
+],
+"sims": [
+{
+"n": "Rosa M.",
+"m": 12,
+"c": "S/",
+"o": "Yape"
+},
+{
+"n": "Taxi Volcán",
+"m": 9.5,
+"c": "S/",
+"o": "Yape"
+},
+{
+"n": "Rosa M.",
+"m": 14.5,
+"c": "S/",
+"o": "Yape"
+},
+{
+"n": "Farmacia La Salud",
+"m": 26.9,
+"c": "S/",
+"o": "BCP débito"
+},
+{
+"n": "Curso en línea",
+"m": 9.99,
+"c": "$",
+"o": "BCP crédito"
+},
+{
+"n": "Yuli C.",
+"m": 8,
+"c": "S/",
+"o": "Yape"
+}
+]
+}
