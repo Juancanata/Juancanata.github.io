@@ -1,11 +1,11 @@
 /* Gastos de los dos: lector de avisos de pago.
-   Corre dentro de tu cuenta de Google, cada 5 minutos. Solo lee los avisos de BCP, Yape y Falabella:
+   Corre dentro de tu cuenta de Google, cada 5 minutos. Solo lee los avisos de BCP, Yape, Falabella, Scotiabank y Efectiva:
    no borra, no envía ni cambia correos, y nunca abre los de códigos de seguridad.
    La llave de abajo solo sirve para dejar avisos en "Por anotar"; no permite leer tus gastos. No la compartas.
    Para empezar: elige "instalar" arriba y toca Ejecutar. Para detenerlo: ejecuta "quitar". */
 const APP = { proyecto: '@@PROYECTO@@', clave: '@@APIKEY@@', uid: '@@UID@@', q: '@@Q@@', llave: '@@LLAVE@@' };
 
-const DE = ['notificaciones@notificacionesbcp.com.pe', 'notificaciones@yape.pe', 'notificaciones@pe.notificaciones.bancofalabella.com'];
+const DE = ['notificaciones@notificacionesbcp.com.pe', 'notificaciones@yape.pe', 'notificaciones@pe.notificaciones.bancofalabella.com', 'bancadigital@scotiabank.com.pe', 'notificaciones@efectibank.pe'];
 const MONTO = '(S\\/|US\\$|\\$)\\s*([\\d,]+\\.\\d{2})';
 /* Un tipo por cada aviso: asunto exacto, dónde está el monto y dónde el nombre. Lo que no está aquí no se abre. */
 const TIPOS = [
@@ -16,13 +16,19 @@ const TIPOS = [
   { de: 0, asunto: /^Realizaste un retiro en un cajero/i, monto: 'retiro de ' + MONTO, fijo: 'Retiro en cajero', medio: () => 'BCP débito' },
   { de: 1, asunto: /^Pago exitoso/i, monto: 'Monto total ' + MONTO, nombre: /Tu pago en (.+?) fue exitoso/i, medio: () => 'Yape' },
   { de: 1, asunto: /notificaremos por cada yapeo que realices/i, monto: 'Monto de yapeo\\*? ' + MONTO, nombre: /Nombre del Beneficiario (.+?)\*? N[º°o]/i, medio: () => 'Yape' },
-  { de: 2, asunto: /^Notificación de Operaciones CMR/i, monto: 'Monto: ' + MONTO, nombre: /Comercio: (.+?) Monto:/i, medio: () => 'CMR Falabella' }
+  { de: 2, asunto: /^Notificación de Operaciones CMR/i, monto: 'Monto: ' + MONTO, nombre: /Comercio: (.+?) Monto:/i, medio: () => 'CMR Falabella' },
+  { de: 3, asunto: /^Constancia de operación - Transferencia Plin/i, monto: 'Monto enviado: ' + MONTO, nombre: /Enviado a: (.+?)(?: \*{2,} \*{2,} \d+)? (?:Con Plin|Mensaje:|Descripción|Muchas gracias)/i, medio: () => 'Plin Scotiabank' },
+  { de: 3, asunto: /^Pago con QR/i, monto: 'Monto: ' + MONTO, nombre: /Pagaste a: (.+?) Muchas gracias/i, medio: () => 'Scotiabank' },
+  { de: 3, asunto: /^Constancia de operación - Transferencia a (otro banco|otra cuenta Scotiabank)/i, monto: 'Monto enviado: ' + MONTO, nombre: /Cuenta de destino: (.+?)(?: (?:Ahorro|Cuenta|Corriente)\b.*?)?(?: \d[\d-]{6,}| Descripción| Muchas gracias)/i, medio: () => 'Transferencia Scotiabank' },
+  { de: 3, asunto: /^Constancia de operación\s*$/i, monto: 'Monto pagado: ' + MONTO, nombre: /Empresa o institución: (.+?) Servicio:/i, medio: () => 'Scotiabank', salta: /pago de Tarjeta de Crédito/i }, // pagar la tarjeta no es un gasto nuevo
+  { de: 4, asunto: /^Constancia de operación\s*$/i, monto: 'Has enviado ' + MONTO, nombre: /Has enviado \S+ ?[\d,.]* a (.+?) el \d{1,2}\//i, medio: () => 'Efectiva' },
+  { de: 4, asunto: /^Constancia de operación - Transferencia a otros bancos/i, monto: ' Monto ' + MONTO, nombre: /Transfiriendo a (.+?) \d{6,}/i, medio: () => 'Transferencia Efectiva' }
 ];
 
 function instalar() {
   quitar();
   const p = PropertiesService.getScriptProperties();
-  if (!p.getProperty('desde')) p.setProperty('desde', Utilities.formatDate(new Date(), 'America/Lima', 'yyyy/MM') + '/01'); // la primera vez trae lo de este mes
+  p.setProperty('desde', Utilities.formatDate(new Date(), 'America/Lima', 'yyyy/MM') + '/01'); p.setProperty('inicio', ''); // al instalar trae lo de este mes; lo que ya llegó no se repite
   revisar();
   ScriptApp.newTrigger('revisar').timeBased().everyMinutes(5).create();
   console.log('Listo. Desde ahora reviso tu correo cada 5 minutos. Ya puedes cerrar esta página.');
@@ -36,7 +42,7 @@ function revisar() {
     const p = PropertiesService.getScriptProperties(), hechos = JSON.parse(p.getProperty('hechos') || '{}'), desde = p.getProperty('desde');
     const correo = Gmail.Users.getProfile('me').emailAddress, hoy = Date.now(), guarda = () => p.setProperty('hechos', JSON.stringify(Object.fromEntries(Object.entries(hechos).slice(-300))));
     let pagina, lista = [], nuevos = 0; const raros = [];
-    const q = '{' + DE.map(d => 'from:' + d).join(' ') + '} -in:spam ' + (p.getProperty('inicio') ? 'newer_than:3d' : 'after:' + desde);
+    const q = '{' + DE.map(d => 'from:' + d).join(' ') + '} -in:spam ' + (p.getProperty('inicio') ? 'newer_than:3d ' : '') + 'after:' + desde;
     do { const r = Gmail.Users.Messages.list('me', { q: q, maxResults: 100, includeSpamTrash: true, pageToken: pagina }); lista = lista.concat(r.messages || []); pagina = r.nextPageToken; } while (pagina);
     lista.reverse().forEach(x => {
       if (hechos[x.id]) return;
@@ -45,7 +51,7 @@ function revisar() {
       const de = DE.findIndex(d => (cab.from || '').toLowerCase().replace(/^.*<|>.*$/g, '').trim() === d), t = TIPOS.find(t => t.de === de && t.asunto.test(cab.subject || ''));
       if (t) {
         const m = Gmail.Users.Messages.get('me', x.id, { format: 'full' }), g = leer(t, cab.subject, texto(cuerpo(m.payload)), Number(m.internalDate));
-        if (!g) raros.push(cab.subject.split(' - Servicio')[0].slice(0, 60)); else if (!g.omitir) { if (dejar('g' + x.id, g)) nuevos++; else raros.push(cab.subject.split(' - Servicio')[0].slice(0, 60)); }
+        if (!g) raros.push(cab.subject.split(' - Servicio')[0].slice(0, 60)); else if (!g.omitir) { const d = dejar('g' + x.id, g); if (d === 'nuevo') nuevos++; else if (!d) raros.push(cab.subject.split(' - Servicio')[0].slice(0, 60)); }
       }
       hechos[x.id] = Math.floor(hoy / 86400000); guarda();
     });
@@ -58,6 +64,7 @@ function revisar() {
 /* saca monto, comercio y fecha del texto de un aviso */
 function leer(t, asunto, s, recibido) {
   const m = s.match(new RegExp(t.monto, 'i')), n = t.fijo || ((s.match(t.nombre) || [])[1]);
+  if (t.salta && t.salta.test(s)) return { omitir: true };
   if (!m || !n) return null;
   if (t.propia) { const yo = ((s.match(/^¡?Hola,? ([^,!]+)/i) || [])[1] || '').trim().toLowerCase(); if (yo && n.toLowerCase().indexOf(yo) === 0) return { omitir: true }; } // a tus propias cuentas
   const g = { f: fecha(s, recibido), n: t.fijo || nombre(n), m: Number(m[2].replace(/,/g, '')) * (t.signo || 1), c: m[1] === 'S/' ? 'S/' : '$', o: t.medio(asunto), q: APP.q };
@@ -96,7 +103,7 @@ function texto(h) {
 }
 
 /* deja el pago en tu lista privada; si ya estaba, no lo repite */
-function dejar(id, g) { const r = enviar('post', '?documentId=' + id + '&', g); if (r === 400) return false; if (r !== 200 && r !== 409) throw new Error(aviso(r)); return true; }
+function dejar(id, g) { const r = enviar('post', '?documentId=' + id + '&', g); if (r === 400) return false; if (r !== 200 && r !== 409) throw new Error(aviso(r)); return r === 200 ? 'nuevo' : 'ya estaba'; }
 function estado(correo, raros) {
   const r = enviar('patch', '/estado-' + correo.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '?', { tipo: 'estado', correo: correo, ult: new Date().toISOString(), raros: raros.join('; ').slice(0, 300) });
   if (r !== 200) throw new Error(aviso(r));
